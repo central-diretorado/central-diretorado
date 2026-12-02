@@ -41,7 +41,14 @@ Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite,
 - **08 Agenda**: dia/semana/mês; tipos (entrevista de início, apresentação, treinamento, retorno, reunião);
   vínculo com consultora/potencial/cliente; lembretes (integração de calendário opcional e autorizada).
 - **09 Universidade MK**: 7 cursos oficiais com categoria (permitir novos); vínculo individual; status (sem
-  registro, não realizado, concluído) com data e observações; progresso e filtros.
+  registro, não realizado, concluído) com data e observações; progresso e filtros. Títulos no PDF:
+  1. Reforma Tributária: como preparar o seu Negócio Independente
+  2. Especialista na Nova Base TimeWise 3D®
+  3. Conhecimento que Vende: Experiência e Produtos Mary Kay
+  4. Carreira Mary Kay: de Consultora à Líder
+  5. Elite Digital Mary Kay
+  6. Iniciadoras: A Arte de Iniciar e Acompanhar
+  7. Novas Consultoras: Minha Jornada como Consultora Mary Kay
 - **10 Trilhas**: trilha de 30 dias (organização, produto, abordagem, demonstração, fechamento, pós-venda, gestão,
   continuidade); conteúdo por etapa; assistiu x executou; plano da Luandra (qualificação até dezembro).
 - **11 Metas**: pontos, inícios, ativas, A3, qualificação, marcos; histórico mensal; Carro Rosa (data-alvo
