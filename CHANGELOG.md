@@ -24,6 +24,21 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **Potenciais** (tela 03): funil com as etapas do PDF, contatos (somente acréscimo), retornos atrasados e
   resumo (contatos do dia, inícios do mês). A confirmação de início cria ou vincula a consultora numa
   transação só e publica `potencial.convertido`. O painel passou a mostrar os indicadores do funil.
+- **Tarefas** (tela 07), no novo serviço de **execução** (banco `central_execucao`, porta 3336):
+  - título, descrição, prioridade, responsável, prazo e vínculo com consultora ou potencial;
+  - estados do PDF, vencidas no topo da lista e filtro "Só as minhas";
+  - conclusão com resultado e data; concluída ou cancelada fica somente leitura até ser reaberta, e nada é
+    apagado;
+  - indicadores no painel (vencidas, que vencem hoje, concluídas no mês) e as tarefas abertas no perfil da
+    consultora e do potencial;
+  - se a equipe ou a execução cair, essas telas abrem com um aviso no lugar dos dados do serviço fora do ar.
+    Responsável e vínculo ficam guardados só pelo ID, com o nome montado na tela
+    ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)). Falta importar as 77 tarefas históricas.
+- Listas de consultoras e de potenciais aceitam `ids=` (até 100) para outra tela buscar vários nomes de uma
+  vez.
+- `npm run infra:atualizar-bancos`: cria no PostgreSQL local os papéis e bancos que faltam (serviço novo) sem
+  apagar dados. **Quem já tem o ambiente** deve rodar uma vez, depois `npm run configurar` e
+  `npm run banco:migrar` ([docs/guias/como-rodar.md](docs/guias/como-rodar.md)).
 - **Isolamento por unidade** com RLS forçado no PostgreSQL. Cada serviço verifica na partida que não
   roda como superusuário nem como dono das tabelas, e que toda tabela com `unidade_id` tem RLS.
 - **Web** (Next.js 16): telas de entrar, definir senha, aceitar convite, escolher unidade, painel,
@@ -37,7 +52,7 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **CI**: formato, lint com tipos, TypeScript estrito, testes com containers reais, auditoria de todas as
   dependências, análise estática de segurança com o Semgrep CE ([ADR 0023](docs/adr/0023-semgrep.md)) e build das
   imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e correções de segurança ligados.
-- **Documentação**: arquitetura, 22 ADRs, segurança, dados, API, guias e requisitos.
+- **Documentação**: arquitetura, 23 ADRs, segurança, dados, API, guias e requisitos.
 
 ### Mudou
 
@@ -53,6 +68,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   serviços ficavam em loop de reinício sem o banco.
 - Na web, textos longos sem espaço (nomes, e-mails) quebram em vez de alargar a página no celular, e as
   tabelas rolam dentro do próprio cartão.
+- Na web, campos lado a lado não se esticam mais quando o vizinho mostra ajuda ou erro, e um aviso solto na
+  página (ex.: "Início confirmado") não encosta mais no bloco seguinte.
 - A CI deixou de rodar o CodeQL e a revisão de dependências. Em repositório privado, os dois exigem licença
   paga do GitHub, e os termos do CodeQL não permitem usá-lo em CI sem ela
   ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)). No lugar, a auditoria passou a cobrir também as dependências
@@ -66,6 +83,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   licença paga ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)). Repositório privado nesse plano não tem proteção
   de branch, então a CI verde antes do merge vale por regra do projeto. O [SECURITY.md](SECURITY.md) deixou de
   indicar o relato privado do GitHub, que só existe em repositório público.
+- `npm run configurar` passou a acrescentar, nos `.env` que já existem, as variáveis novas do `.env.exemplo`
+  (ex.: `EXECUCAO_URL` no gateway), sem mudar nenhum valor. Antes, quem já tinha o ambiente ficava com o
+  serviço recusando a partida até editar o `.env` à mão. Segredo novo não é gerado assim: o script avisa e
+  pede `--forcar`.
 
 ### Segurança
 

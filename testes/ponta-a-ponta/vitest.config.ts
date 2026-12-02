@@ -1,5 +1,5 @@
 /**
- * Testes ponta a ponta: o sistema inteiro (gateway + identidade + equipe) com PostgreSQL e RabbitMQ reais.
+ * Testes ponta a ponta: o sistema inteiro (gateway + identidade + equipe + execução) com PostgreSQL e RabbitMQ reais.
  * Exige Docker e os serviços compilados (o script "test" da raiz compila antes).
  */
 import { defineConfig } from 'vitest/config';

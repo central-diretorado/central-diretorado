@@ -59,6 +59,15 @@ export type Problema = z.infer<typeof problemaSchema>;
 /** Limite máximo de itens por página. Evita respostas gigantes (abuso/DoS) e consultas sem limite. */
 export const TAMANHO_MAXIMO_DE_PAGINA = 100;
 
+/**
+ * Vários IDs na query string, separados por vírgula ("?ids=a,b,c"), até 100. Serve para buscar de uma vez os
+ * registros que outra tela referencia só pelo ID (ex.: os vínculos das tarefas, que são da equipe: ADR 0021).
+ */
+export const idsQuerySchema = z
+  .string()
+  .transform((texto) => texto.split(','))
+  .pipe(z.array(idSchema).min(1).max(TAMANHO_MAXIMO_DE_PAGINA, 'Informe no máximo 100 IDs.'));
+
 export const paginacaoQuerySchema = z.object({
   pagina: z.coerce.number().int().min(1).max(100_000).default(1),
   tamanhoPagina: z.coerce.number().int().min(1).max(TAMANHO_MAXIMO_DE_PAGINA).default(20),

@@ -14,7 +14,7 @@ import {
   normalizarCaminho,
   problemaDeIndisponibilidade,
 } from './encaminhador.js';
-import { encontrarRota } from './rotas.js';
+import { type Destino, encontrarRota } from './rotas.js';
 
 const METODOS_ACEITOS = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE']);
 
@@ -25,8 +25,16 @@ function problema(requisicaoId: string, status: number, titulo: string, codigo: 
 @Controller()
 export class GatewayController {
   private readonly logger = new Logger('Gateway');
+  /** Endereço interno de cada destino. O tipo exige todos: um destino novo sem endereço não compila. */
+  private readonly enderecos: Readonly<Record<Destino, string>>;
 
-  constructor(@Inject(AMBIENTE) private readonly ambiente: Ambiente) {}
+  constructor(@Inject(AMBIENTE) private readonly ambiente: Ambiente) {
+    this.enderecos = {
+      identidade: ambiente.IDENTIDADE_URL,
+      equipe: ambiente.EQUIPE_URL,
+      execucao: ambiente.EXECUCAO_URL,
+    };
+  }
 
   @All('*')
   async atender(@Req() requisicao: FastifyRequest, @Res() resposta: FastifyReply): Promise<void> {
@@ -60,7 +68,7 @@ export class GatewayController {
       return;
     }
 
-    const destino = rota.destino === 'identidade' ? this.ambiente.IDENTIDADE_URL : this.ambiente.EQUIPE_URL;
+    const destino = this.enderecos[rota.destino];
     const extras: Record<string, string> = {};
 
     if (rota.destino === 'identidade') {

@@ -162,6 +162,7 @@ export class PotenciaisRepository {
     if (filtros.etapa === 'em_andamento') condicoes.push(emAndamento);
     else if (filtros.etapa !== 'todas') condicoes.push(eq(potencial.etapa, filtros.etapa));
     if (filtros.atrasados) condicoes.push(atrasado);
+    if (filtros.ids) condicoes.push(inArray(potencial.id, filtros.ids));
     if (filtros.busca) {
       const padrao = `%${escaparLike(filtros.busca)}%`;
       condicoes.push(

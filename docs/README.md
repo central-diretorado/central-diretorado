@@ -20,7 +20,8 @@ explicação de algo que existe no código, isso é um defeito de documentação
 
 - [Gateway](servicos/gateway.md)
 - [Identidade](servicos/identidade.md) — login, unidades, papéis, convites
-- [Equipe](servicos/equipe.md) — consultoras, histórico de alterações
+- [Equipe](servicos/equipe.md) — consultoras, potenciais, histórico de alterações
+- [Execução](servicos/execucao.md) — tarefas
 
 ## API
 

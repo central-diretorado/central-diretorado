@@ -37,6 +37,7 @@ export class AppModule {
           verificacoes: () => [
             { nome: 'identidade', verificar: () => servicoResponde(ambiente.IDENTIDADE_URL) },
             { nome: 'equipe', verificar: () => servicoResponde(ambiente.EQUIPE_URL) },
+            { nome: 'execucao', verificar: () => servicoResponde(ambiente.EXECUCAO_URL) },
           ],
         }),
       ],

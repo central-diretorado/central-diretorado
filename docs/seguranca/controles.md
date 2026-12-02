@@ -5,16 +5,20 @@ ASVS 5.0. Mudou um controle? Atualize esta tabela no mesmo PR.
 
 ## Acesso e isolamento (OWASP A01)
 
-| Controle                                                                             | Onde                                                | Teste                                                               |
-| ------------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------- |
-| Isolamento por unidade no banco (RLS forçado + filtro no código)                     | `packages/nucleo/src/banco`, migrações dos serviços | `servicos/equipe/test/banco.e2e-spec.ts`, `consultoras.e2e-spec.ts` |
-| Serviço recusa subir com papel superusuário/dono ou tabela sem RLS                   | `verificacao-de-seguranca.ts`                       | `banco.e2e-spec.ts`                                                 |
-| Toda rota declara `@ExigePermissao` ou `@Publico`; sem declaração = negada           | `guarda-de-contexto.ts`                             | `equipe/test/acesso.e2e-spec.ts`                                    |
-| Papel do usuário relido a cada requisição (removido perde acesso na hora)            | `identidade/src/acesso/contexto.controller.ts`      | `identidade/test/contexto.e2e-spec.ts`, ponta a ponta               |
-| Recurso de outra unidade responde 404                                                | serviços de domínio                                 | `consultoras.e2e-spec.ts`, `potenciais.e2e-spec.ts`                 |
-| FKs compostas `(unidade_id, id)`                                                     | `consultoras.schema.ts`, `potenciais.schema.ts`     | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)             |
-| Consultora não lista membros/convites da unidade                                     | hook no `auth.ts`                                   | ponta a ponta                                                       |
-| Administrador não cria, não promove nem rebaixa diretora; unidade nunca sem diretora | Better Auth (creatorRole)                           | `convites.e2e-spec.ts`, `papeis.e2e-spec.ts`                        |
+| Controle                                                                                                         | Onde                                                | Teste                                                                                |
+| ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Isolamento por unidade no banco (RLS forçado + filtro no código)                                                 | `packages/nucleo/src/banco`, migrações dos serviços | `banco.e2e-spec.ts` da equipe e da execução, `consultoras.e2e-spec.ts`               |
+| Serviço recusa subir com papel superusuário/dono ou tabela sem RLS                                               | `verificacao-de-seguranca.ts`                       | `banco.e2e-spec.ts`                                                                  |
+| Toda rota declara `@ExigePermissao` ou `@Publico`; sem declaração = negada                                       | `guarda-de-contexto.ts`                             | `acesso.e2e-spec.ts` da equipe e da execução                                         |
+| Papel do usuário relido a cada requisição (removido perde acesso na hora)                                        | `identidade/src/acesso/contexto.controller.ts`      | `identidade/test/contexto.e2e-spec.ts`, ponta a ponta                                |
+| Recurso de outra unidade responde 404                                                                            | serviços de domínio                                 | `consultoras.e2e-spec.ts`, `potenciais.e2e-spec.ts`, `tarefas.e2e-spec.ts`           |
+| Referência a outro serviço (só ID) não revela dado de outra unidade: o nome vem do dono, com a sessão de quem vê | `apps/web/src/lib/tarefas.ts`, ADR 0021             | `consultoras.e2e-spec.ts` e `potenciais.e2e-spec.ts` (busca por `ids` só na unidade) |
+| Busca em lote limitada a 100 IDs válidos                                                                         | `contratos/src/comum.ts` (`idsQuerySchema`)         | `comum.spec.ts`, `consultoras.e2e-spec.ts`                                           |
+| FKs compostas `(unidade_id, id)`                                                                                 | `consultoras.schema.ts`, `potenciais.schema.ts`     | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)                              |
+| Consultora não lista membros/convites da unidade                                                                 | hook no `auth.ts`                                   | ponta a ponta                                                                        |
+| Consultora não vê nem altera tarefas da unidade                                                                  | `permissoes.ts` (`tarefa:*`)                        | `permissoes.spec.ts`, `tarefas.e2e-spec.ts`, ponta a ponta                           |
+| Tarefa e histórico não são apagados pela aplicação                                                               | migração 0001 da execução (sem `DELETE`)            | `execucao/test/banco.e2e-spec.ts`                                                    |
+| Administrador não cria, não promove nem rebaixa diretora; unidade nunca sem diretora                             | Better Auth (creatorRole)                           | `convites.e2e-spec.ts`, `papeis.e2e-spec.ts`                                         |
 
 ## Autenticação e sessão (A07)
 

@@ -22,7 +22,7 @@ flowchart TB
   subgraph interna[Rede interna: sem acesso a partir da borda]
     identidade[Identidade]
     equipe[Equipe]
-    execucao[Execução - futuro]
+    execucao[Execução]
     desenvolvimento[Desenvolvimento - futuro]
     bd[(PostgreSQL<br/>um banco por serviço)]
     rabbit[[RabbitMQ<br/>central.eventos]]
@@ -34,10 +34,11 @@ flowchart TB
   web -->|SSR com o cookie do usuário| gateway
   gateway --> identidade
   gateway --> equipe
-  gateway -.-> execucao
+  gateway --> execucao
   gateway -.-> desenvolvimento
   identidade --> bd
   equipe --> bd
+  execucao --> bd
   equipe --> rabbit
   rabbit -.-> desenvolvimento
   rabbit -.-> execucao
@@ -50,7 +51,7 @@ flowchart TB
 | Gateway                  | Única porta pública da API. Cabeçalhos, CSRF, limites, troca sessão→token, roteamento.       | —                         |
 | Identidade               | Better Auth: login, sessões, unidades, membros, papéis, convites. Emite o token de contexto. | `central_identidade`      |
 | Equipe                   | Consultoras (cadastro único), histórico e potenciais; depois reativação. Publica eventos.    | `central_equipe`          |
-| Execução (futuro)        | Clientes e vendas, passo a passo, tarefas, agenda.                                           | `central_execucao`        |
+| Execução                 | Tarefas; depois agenda, passo a passo e clientes e vendas. Ainda sem eventos.                | `central_execucao`        |
 | Desenvolvimento (futuro) | Universidade MK, trilhas individuais, metas.                                                 | `central_desenvolvimento` |
 
 A divisão segue as três áreas do PDF (gestão da equipe, execução diária, desenvolvimento) mais a

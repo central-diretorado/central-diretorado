@@ -78,7 +78,7 @@ Por que assim:
 No compose (e recomendado em produção):
 
 - **borda**: proxy, web, gateway. É de onde o gateway aceita `X-Forwarded-For` (`PROXIES_CONFIAVEIS`).
-- **interna**: gateway, identidade, equipe, banco e RabbitMQ. Proxy e web **não alcançam** serviços nem banco.
+- **interna**: gateway, identidade, equipe, execução, banco e RabbitMQ. Proxy e web **não alcançam** serviços nem banco.
 
 ## Testes que provam
 

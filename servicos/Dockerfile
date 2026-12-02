@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Imagem de QUALQUER serviço NestJS do monorepo (gateway, identidade, equipe...).
+# Imagem de QUALQUER serviço NestJS do monorepo (gateway, identidade, equipe, execucao...).
 # Build a partir da RAIZ:  docker build -f servicos/Dockerfile --build-arg SERVICO=equipe -t central-equipe .
 # Decisões de segurança: docs/adr/0011-containers.md
 #
@@ -16,6 +16,7 @@ COPY packages/nucleo/package.json packages/nucleo/
 COPY servicos/gateway/package.json servicos/gateway/
 COPY servicos/identidade/package.json servicos/identidade/
 COPY servicos/equipe/package.json servicos/equipe/
+COPY servicos/execucao/package.json servicos/execucao/
 COPY apps/web/package.json apps/web/
 COPY apps/mobile/package.json apps/mobile/
 COPY testes/ponta-a-ponta/package.json testes/ponta-a-ponta/
@@ -23,7 +24,7 @@ COPY testes/ponta-a-ponta/package.json testes/ponta-a-ponta/
 # ---- 2. Compilação (com dependências de desenvolvimento) ------------------------------------------
 FROM manifestos AS compilacao
 ARG SERVICO
-RUN test -n "$SERVICO" || (echo "Informe --build-arg SERVICO=<gateway|identidade|equipe>" && exit 1)
+RUN test -n "$SERVICO" || (echo "Informe --build-arg SERVICO=<gateway|identidade|equipe|execucao>" && exit 1)
 # --ignore-scripts: nenhum script de instalação de dependência roda dentro do build.
 # O cache do npm (--mount=type=cache) é compartilhado entre estágios e builds: menos download, menos falha de rede.
 RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --ignore-scripts --no-audit --no-fund

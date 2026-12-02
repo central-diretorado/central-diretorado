@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { StatusOficial } from '../../../../componentes/StatusOficial';
+import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
 import { exigirSessao } from '../../../../lib/sessao';
@@ -103,13 +104,15 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
         )}
       </section>
 
+      <TarefasVinculadas sessao={sessao} vinculo={{ tipo: 'consultora', id: consultora.id }} />
+
       <section className={ui.cartao} aria-labelledby="titulo-perfil">
         <h2 className={ui.secaoTitulo} id="titulo-perfil">
           Perfil vinculado
         </h2>
         <p className={ui.texto}>
-          Produção, tarefas, agenda, treinamentos e trilha desta consultora aparecerão aqui, ligados a este mesmo
-          cadastro, conforme os módulos forem entregues.
+          Produção, agenda, treinamentos e trilha desta consultora aparecerão aqui, ligados a este mesmo cadastro,
+          conforme os módulos forem entregues.
         </p>
       </section>
 

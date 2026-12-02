@@ -229,6 +229,8 @@
 .campo {
   display: grid;
   gap: 4px;
+  /* Na mesma linha, um campo com ajuda ou erro embaixo não pode esticar a caixa do campo ao lado. */
+  align-content: start;
 }
 
 .rotulo {
@@ -289,6 +291,11 @@
   color: var(--cor-texto);
 }
 
+/* Aviso solto na página (ex.: "Concluída em...") não encosta no bloco seguinte. */
+:is(.alertaErro, .alertaSucesso, .alertaInfo) + :is(.cartao, .grade, .filtros) {
+  margin-top: 16px;
+}
+
 .acoes {
   display: flex;
   flex-wrap: wrap;
@@ -302,6 +309,15 @@
   gap: 12px;
   align-items: end;
   margin-bottom: 16px;
+}
+
+/* Mais filtros (tarefas): as colunas se ajustam à largura e quebram linha quando falta espaço. */
+.filtrosAmplos {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.filtrosAmplos > button {
+  justify-self: start;
 }
 
 @media (max-width: 720px) {

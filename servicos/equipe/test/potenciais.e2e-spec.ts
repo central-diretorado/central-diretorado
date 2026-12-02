@@ -306,6 +306,21 @@ describe('conversão (início confirmado)', () => {
   });
 });
 
+describe('busca em lote por IDs', () => {
+  it('traz os potenciais pedidos, de qualquer etapa com etapa=todas, e nunca os de outra unidade', async () => {
+    const unidade = new Cliente(app, novoContexto('diretora'));
+    const aberto = await criarPotencial(unidade, { nome: 'Aberto' });
+    const arquivado = await criarPotencial(unidade, { nome: 'Arquivado' });
+    await unidade.patch(`/api/potenciais/${arquivado.id}`, { etapa: 'arquivado' });
+    const deFora = await criarPotencial(outraUnidade, { nome: 'De fora' });
+
+    const ids = [aberto.id, arquivado.id, deFora.id].join(',');
+    const lote = (await unidade.get(`/api/potenciais?ids=${ids}&etapa=todas`)).json<Pagina<Potencial>>();
+    expect(lote.itens.map((p) => p.nome).sort((a, b) => a.localeCompare(b))).toEqual(['Aberto', 'Arquivado']);
+    expect((await unidade.get('/api/potenciais?ids=x')).status).toBe(400);
+  });
+});
+
 describe('isolamento e papéis', () => {
   it('potencial de outra unidade não existe para quem está fora dela', async () => {
     const criado = await criarPotencial(diretora, { nome: 'Só da unidade A' });

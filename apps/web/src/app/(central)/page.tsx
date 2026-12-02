@@ -1,20 +1,29 @@
-import { METAS_PROVISORIAS_DO_FUNIL, type ResumoConsultoras, type ResumoPotenciais } from '@central/contratos';
+import {
+  METAS_PROVISORIAS_DO_FUNIL,
+  type ResumoConsultoras,
+  type ResumoPotenciais,
+  type ResumoTarefas,
+} from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StatusOficial } from '../../componentes/StatusOficial';
 import ui from '../../componentes/ui.module.css';
-import { buscarNaApi } from '../../lib/api-servidor';
+import { buscarNaApi, buscarNaApiSeDisponivel } from '../../lib/api-servidor';
 import { exigirSessao } from '../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Painel' };
 
-/** Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras e o funil de potenciais. */
+/** Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras, funil de potenciais e tarefas. */
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
-  const [resumo, funil] = await Promise.all([
+  const [resumo, funil, tarefas] = await Promise.all([
     podeVerEquipe ? buscarNaApi<ResumoConsultoras>('/api/consultoras/resumo') : null,
     sessao.pode({ potencial: ['ler'] }) ? buscarNaApi<ResumoPotenciais>('/api/potenciais/resumo') : null,
+    // Lido na hora: concluir uma tarefa já muda o painel na próxima visita (critério da tela 07). As tarefas
+    // são de outro serviço (execução): se ele cair, o painel abre com um aviso no lugar dos cartões
+    // (`null`). `undefined` quer dizer sem permissão, e aí não aparece nada.
+    sessao.pode({ tarefa: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoTarefas>('/api/tarefas/resumo') : undefined,
   ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
 
@@ -48,6 +57,30 @@ export default async function PaginaPainel() {
             <div className={ui.indicadorValor}>{funil.retornosAtrasados}</div>
             <div className={ui.indicadorLegenda}>Potenciais com contato vencido</div>
           </Link>
+        </div>
+      ) : null}
+
+      {tarefas ? (
+        <div className={ui.grade}>
+          <Link className={ui.cartao} href="/tarefas?vencidas=true">
+            <div className={ui.indicadorRotulo}>Tarefas vencidas</div>
+            <div className={ui.indicadorValor}>{tarefas.vencidas}</div>
+            <div className={ui.indicadorLegenda}>Prazo passou e a tarefa segue aberta</div>
+          </Link>
+          <Link className={ui.cartao} href="/tarefas">
+            <div className={ui.indicadorRotulo}>Tarefas que vencem hoje</div>
+            <div className={ui.indicadorValor}>{tarefas.vencemHoje}</div>
+            <div className={ui.indicadorLegenda}>De {tarefas.abertas} abertas</div>
+          </Link>
+          <Link className={ui.cartao} href="/tarefas?estado=concluida">
+            <div className={ui.indicadorRotulo}>Tarefas concluídas no mês</div>
+            <div className={ui.indicadorValor}>{tarefas.concluidasNoMes}</div>
+            <div className={ui.indicadorLegenda}>Com resultado registrado</div>
+          </Link>
+        </div>
+      ) : tarefas === null ? (
+        <div className={ui.alertaInfo} role="status">
+          Os indicadores de tarefas estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
@@ -116,8 +149,8 @@ export default async function PaginaPainel() {
           Próximos indicadores
         </h2>
         <p className={ui.texto}>
-          Pontos do mês, ativas, tarefas vencidas e metas (Diretoria e Carro Rosa) entram no painel junto com os módulos
-          de produção, tarefas e metas, a partir de dados reais e com a origem e a data de atualização de cada número.
+          Pontos do mês, ativas e metas (Diretoria e Carro Rosa) entram no painel junto com os módulos de produção e
+          metas, a partir de dados reais e com a origem e a data de atualização de cada número.
         </p>
       </section>
     </>

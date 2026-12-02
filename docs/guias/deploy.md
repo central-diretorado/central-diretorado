@@ -19,7 +19,7 @@ o perfil `completo` do `docker-compose.yml` mostra a topologia de referência.
 
 ## Checklist antes da primeira subida
 
-- [ ] Papéis do banco criados por serviço (`_migrador`, `_app`) com senhas do cofre ([dados/papeis-do-banco.md](../dados/papeis-do-banco.md)); conexões com TLS (`sslmode=verify-full`).
+- [ ] Papéis do banco criados por serviço (`_migrador`, `_app`) com senhas do cofre ([dados/papeis-do-banco.md](../dados/papeis-do-banco.md)): identidade, equipe e execução; conexões com TLS (`sslmode=verify-full`).
 - [ ] RabbitMQ configurado como na seção [RabbitMQ](#rabbitmq) abaixo.
 - [ ] Segredos gerados para produção (nunca os de desenvolvimento): `BETTER_AUTH_SECRET`, `CHAVE_DO_GATEWAY`, `CONTEXTO_CHAVE_PRIVADA`.
 - [ ] `NODE_ENV=production` em tudo (ativa as recusas de configuração insegura, cookies `Secure`, HSTS).

@@ -6,13 +6,13 @@ oficiais. Situação em 01/12/2026.
 
 | #   | Tela                | Área / serviço           | Situação                                          | Critério de aceite (PDF)                                                 |
 | --- | ------------------- | ------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------ |
-| 01  | Painel              | composição (gateway/web) | Parcial: consultoras e funil                      | Totais refletem cadastros reais, sem duplicidade                         |
+| 01  | Painel              | composição (gateway/web) | Parcial: consultoras, funil e tarefas             | Totais refletem cadastros reais, sem duplicidade                         |
 | 02  | Consultoras         | equipe                   | **Feito** (cadastro, busca, arquivar, histórico)  | ID único; alterar nome não apaga histórico                               |
 | 03  | Potenciais          | equipe                   | **Feito** (funil, contatos, atrasados, conversão) | Início confirmado entra no cadastro e nas metas do mês                   |
 | 04  | Reativação          | equipe                   | A fazer                                           | Reativação confirmada por dados oficiais                                 |
 | 05  | Clientes e vendas   | execução                 | A fazer                                           | Venda atualiza indicadores sem confundir receita com pontos              |
 | 06  | Passo a passo       | execução                 | A fazer                                           | Progresso calculado das ações registradas; definir os 3 grupos de vendas |
-| 07  | Tarefas             | execução                 | A fazer                                           | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
+| 07  | Tarefas             | execução                 | **Feito** (falta importar as 77 históricas)       | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
 | 08  | Agenda              | execução                 | A fazer                                           | Abrir uma consultora mostra seus eventos                                 |
 | 09  | Universidade MK     | desenvolvimento          | A fazer                                           | Marcar curso de uma consultora não altera as outras                      |
 | 10  | Trilhas individuais | desenvolvimento          | A fazer                                           | Plano individual sem alterar a trilha padrão                             |

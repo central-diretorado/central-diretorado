@@ -8,7 +8,7 @@
  * (ex.: `unidadeId`, `arquivadaEm`, `criadoPor`).
  */
 import { z } from './zod.js';
-import { emailSchema, idSchema, paginacaoQuerySchema } from './comum.js';
+import { emailSchema, idSchema, idsQuerySchema, paginacaoQuerySchema } from './comum.js';
 
 /** Remove espaços nas pontas e transforma texto vazio em `null` (campo "apagado" no formulário). */
 export const textoOpcional = (maximo: number) =>
@@ -99,6 +99,8 @@ export const listarConsultorasQuerySchema = z.strictObject({
     .optional()
     .describe('Código oficial ou A_CONFIRMAR (sem status)'),
   situacao: z.enum(['ativas', 'arquivadas', 'todas']).default('ativas'),
+  /** Só estas consultoras (até 100). Para achar também as arquivadas, use junto situacao=todas. */
+  ids: idsQuerySchema.optional(),
 });
 export type ListarConsultorasQuery = z.input<typeof listarConsultorasQuerySchema>;
 

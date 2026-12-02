@@ -81,6 +81,17 @@ services:
     depends_on: { banco: { condition: service_healthy } }
     restart: 'no'
 
+  migracao-execucao:
+    profiles: [completo]
+    image: central-do-diretorado/execucao:local
+    pull_policy: never
+    command: ['node', 'dist/banco/migrar.js']
+    environment:
+      BANCO_URL_MIGRACAO: postgres://execucao_migrador:migrador-dev@banco:5432/central_execucao
+    networks: [interna]
+    depends_on: { banco: { condition: service_healthy } }
+    restart: 'no'
+
   identidade:
     <<: *servico
     profiles: [completo]
@@ -118,6 +129,23 @@ services:
       mensageria: { condition: service_healthy }
       identidade: { condition: service_healthy }
 
+  # Tarefas (e, em seguida, agenda e passo a passo). Ainda não usa a mensageria (docs/servicos/execucao.md).
+  execucao:
+    <<: *servico
+    profiles: [completo]
+    image: central-do-diretorado/execucao:local
+    build: { context: ., dockerfile: servicos/Dockerfile, args: { SERVICO: execucao } }
+    environment:
+      NODE_ENV: production
+      PORTA: '3333'
+      BANCO_URL: postgres://execucao_app:app-dev@banco:5432/central_execucao
+      IDENTIDADE_JWKS_URL: http://identidade:3333/interno/jwks
+      ORIGENS_CONFIAVEIS: https://localhost:8443
+    networks: [interna]
+    depends_on:
+      migracao-execucao: { condition: service_completed_successfully }
+      identidade: { condition: service_healthy }
+
   gateway:
     <<: *servico
     profiles: [completo]
@@ -128,6 +156,7 @@ services:
       PORTA: '3333'
       IDENTIDADE_URL: http://identidade:3333
       EQUIPE_URL: http://equipe:3333
+      EXECUCAO_URL: http://execucao:3333
       CHAVE_DO_GATEWAY: ${CHAVE_DO_GATEWAY:?execute npm run configurar}
       ORIGENS_CONFIAVEIS: https://localhost:8443
       # Só a rede de borda (Caddy e web) pode informar o IP do cliente.
@@ -136,6 +165,7 @@ services:
     depends_on:
       identidade: { condition: service_healthy }
       equipe: { condition: service_healthy }
+      execucao: { condition: service_healthy }
 
   web:
     <<: *servico

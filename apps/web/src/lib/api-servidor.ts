@@ -47,6 +47,21 @@ export async function buscarNaApi<T>(caminho: string): Promise<T> {
   throw new ErroDaApi(resposta.status, problema);
 }
 
+/**
+ * Para dado de OUTRO serviço que não é o assunto da página (nomes, um resumo no painel, uma seção do
+ * perfil): se o serviço falhar (5xx: fora do ar, tempo esgotado), devolve `null` e a página abre sem
+ * aquela parte, avisando no lugar dela. Assim a queda de um serviço não derruba as telas dos outros
+ * (ADR 0005 e ADR 0021). Os outros erros sobem: um 4xx aqui é defeito da própria página.
+ */
+export async function buscarNaApiSeDisponivel<T>(caminho: string): Promise<T | null> {
+  try {
+    return await buscarNaApi<T>(caminho);
+  } catch (erro) {
+    if (erro instanceof ErroDaApi && erro.status >= 500) return null;
+    throw erro;
+  }
+}
+
 /** Versão que devolve `null` em 404 (útil para "não encontrado" na página). */
 export async function buscarNaApiOuNulo<T>(caminho: string): Promise<T | null> {
   try {

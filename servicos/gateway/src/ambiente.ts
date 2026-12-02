@@ -19,6 +19,7 @@ const esquema = z
     /** Endereços INTERNOS dos serviços (rede privada; nunca expostos à internet). */
     IDENTIDADE_URL: urlHttp,
     EQUIPE_URL: urlHttp,
+    EXECUCAO_URL: urlHttp,
     /** Segredo compartilhado SÓ com a identidade: prova que a chamada veio do gateway. */
     CHAVE_DO_GATEWAY: segredo(32),
     /** Origens públicas que podem mandar requisições que alteram dados pelo navegador (a URL da web). */

@@ -9,7 +9,7 @@
  *   `consultoraId` no cadastro).
  */
 import { z } from './zod.js';
-import { idSchema, paginacaoQuerySchema } from './comum.js';
+import { idSchema, idsQuerySchema, paginacaoQuerySchema } from './comum.js';
 import {
   codigoMkSchema,
   consultoraSchema,
@@ -107,6 +107,8 @@ export const listarPotenciaisQuerySchema = z.strictObject({
   etapa: z.enum([...ETAPAS_DO_POTENCIAL, 'em_andamento', 'todas']).default('em_andamento'),
   /** Só quem está com o retorno atrasado (próximo contato antes de hoje, funil em andamento). */
   atrasados: z.stringbool().optional(),
+  /** Só estes potenciais (até 100). Para achar os de qualquer etapa, use junto etapa=todas. */
+  ids: idsQuerySchema.optional(),
 });
 export type ListarPotenciaisQuery = z.input<typeof listarPotenciaisQuerySchema>;
 export type ListarPotenciaisQueryValidada = z.output<typeof listarPotenciaisQuerySchema>;

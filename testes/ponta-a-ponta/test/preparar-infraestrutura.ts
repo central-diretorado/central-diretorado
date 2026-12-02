@@ -7,6 +7,7 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { RabbitMQContainer, type StartedRabbitMQContainer } from '@testcontainers/rabbitmq';
 import { migrarEquipe } from '@central/equipe/banco/migrar';
+import { migrarExecucao } from '@central/execucao/banco/migrar';
 import { migrarIdentidade } from '@central/identidade/banco/migrar';
 import amqp from 'amqplib';
 import pg from 'pg';
@@ -16,6 +17,7 @@ declare module 'vitest' {
   export interface ProvidedContext {
     identidadeBancoUrl: string;
     equipeBancoUrl: string;
+    execucaoBancoUrl: string;
     mensageriaUrlEquipe: string;
     mensageriaUrlAdmin: string;
   }
@@ -33,7 +35,7 @@ export default async function preparar(projeto: TestProject) {
   const admin = new pg.Client({ connectionString: banco.getConnectionUri() });
   await admin.connect();
   try {
-    for (const servico of ['identidade', 'equipe']) {
+    for (const servico of ['identidade', 'equipe', 'execucao']) {
       await admin.query(
         `create role ${servico}_migrador login password 'migrador-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
       );
@@ -49,8 +51,10 @@ export default async function preparar(projeto: TestProject) {
     `postgres://${servico}_${papel}:${senha}@${banco!.getHost()}:${banco!.getPort()}/central_${servico}`;
   await migrarIdentidade(url('identidade', 'migrador', 'migrador-teste'));
   await migrarEquipe(url('equipe', 'migrador', 'migrador-teste'));
+  await migrarExecucao(url('execucao', 'migrador', 'migrador-teste'));
   projeto.provide('identidadeBancoUrl', url('identidade', 'app', 'app-teste'));
   projeto.provide('equipeBancoUrl', url('equipe', 'app', 'app-teste'));
+  projeto.provide('execucaoBancoUrl', url('execucao', 'app', 'app-teste'));
 
   const executar = async (comando: string[]) => {
     const resultado = await mensageria!.exec(comando);

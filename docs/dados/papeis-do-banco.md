@@ -24,7 +24,10 @@ REVOKE ALL ON DATABASE central_equipe FROM PUBLIC;
 GRANT CONNECT ON DATABASE central_equipe TO equipe_app;
 ```
 
-Em desenvolvimento isso já vem pronto: `infra/postgres/init/01-papeis-e-bancos.sql` (senhas públicas, só local).
+Em desenvolvimento isso já vem pronto: `infra/postgres/init/01-papeis-e-bancos.sql` (senhas públicas, só local),
+para todos os serviços da lista no topo do arquivo. Ele roda sozinho quando o volume do PostgreSQL é criado e é
+**idempotente**: num volume que já existe, `npm run infra:atualizar-bancos` cria só o que falta (serviço novo)
+sem apagar dados. Serviço novo com banco: acrescente o nome na lista do arquivo.
 
 ## Permissões por tabela (hoje)
 
@@ -32,7 +35,11 @@ Em desenvolvimento isso já vem pronto: `infra/postgres/init/01-papeis-e-bancos.
 | ---------- | ---------------------- | ------------------------------------------------------------------------------------------ |
 | identidade | tabelas do Better Auth | SELECT, INSERT, UPDATE, DELETE                                                             |
 | equipe     | `consultora`           | SELECT, INSERT, UPDATE (sem DELETE)                                                        |
+| equipe     | `potencial`            | SELECT, INSERT, UPDATE (sem DELETE: quem desiste é arquivado)                              |
+| equipe     | `interacao_potencial`  | SELECT, INSERT (somente acréscimo)                                                         |
 | equipe     | `registro_auditoria`   | SELECT, INSERT (somente acréscimo)                                                         |
 | equipe     | `nest_outbox.*`        | SELECT/INSERT/UPDATE/DELETE em `messages`, `dead_letters`, `inbox`; SELECT em `migrations` |
+| execução   | `tarefa`               | SELECT, INSERT, UPDATE (sem DELETE: quem desiste cancela)                                  |
+| execução   | `registro_auditoria`   | SELECT, INSERT (somente acréscimo)                                                         |
 
 Tabela nova sem `GRANT` fica **inacessível** para o serviço: o erro aparece nos testes (falha segura).

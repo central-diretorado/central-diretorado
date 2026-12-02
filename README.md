@@ -20,9 +20,11 @@ flowchart LR
   end
   subgraph interna[Rede interna]
     gateway[Gateway<br/>NestJS] -->|sessão -> token de contexto| identidade[Identidade<br/>Better Auth]
-    gateway -->|token de contexto| equipe[Equipe<br/>consultoras]
+    gateway -->|token de contexto| equipe[Equipe<br/>consultoras e potenciais]
+    gateway -->|token de contexto| execucao[Execução<br/>tarefas]
     identidade --> bdI[(PostgreSQL<br/>central_identidade)]
     equipe --> bdE[(PostgreSQL<br/>central_equipe)]
+    execucao --> bdX[(PostgreSQL<br/>central_execucao)]
     equipe -->|eventos| rabbit[[RabbitMQ]]
   end
 ```
@@ -63,7 +65,7 @@ npm ci                 # instala exatamente o lockfile (scripts de instalação 
 npm run configurar     # cria os .env com segredos aleatórios (cada dev tem os seus)
 npm run infra:subir    # PostgreSQL + RabbitMQ locais
 npm run banco:migrar   # aplica as migrações de cada serviço
-npm run dev            # sobe contratos, núcleo, identidade, equipe, gateway e web juntos
+npm run dev            # sobe contratos, núcleo, identidade, equipe, execução, gateway e web juntos
 ```
 
 Crie a primeira unidade e a diretora (o link impresso serve para ela definir a senha):
