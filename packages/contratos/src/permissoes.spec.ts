@@ -15,6 +15,13 @@ describe('papelTemPermissao', () => {
     }
   });
 
+  it('concede à diretora e ao administrador as tarefas; a consultora ainda não as vê', () => {
+    for (const papel of ['diretora', 'administrador']) {
+      expect(papelTemPermissao(papel, { tarefa: ['ler', 'criar', 'editar'] })).toBe(true);
+    }
+    expect(papelTemPermissao('consultora', { tarefa: ['ler'] })).toBe(false);
+  });
+
   it('não concede à consultora acesso aos dados da equipe', () => {
     expect(papelTemPermissao('consultora', { consultora: ['ler'] })).toBe(false);
     expect(papelTemPermissao('consultora', { potencial: ['ler'] })).toBe(false);

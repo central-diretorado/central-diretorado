@@ -14,7 +14,7 @@ import type {
   ResumoConsultoras,
 } from '@central/contratos';
 import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, desc, eq, ilike, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { registroAuditoria } from '../auditoria/auditoria.schema.js';
 import { consultora } from './consultoras.schema.js';
@@ -25,6 +25,7 @@ export interface FiltrosDeConsultoras {
   busca?: string | undefined;
   status?: string | undefined;
   situacao: 'ativas' | 'arquivadas' | 'todas';
+  ids?: string[] | undefined;
 }
 
 /** Escapa curingas do LIKE (% e _) para que a busca seja literal. */
@@ -107,6 +108,7 @@ export class ConsultorasRepository {
     if (filtros.situacao === 'arquivadas') condicoes.push(isNotNull(consultora.arquivadaEm));
     if (filtros.status === 'A_CONFIRMAR') condicoes.push(isNull(consultora.statusOficial));
     else if (filtros.status) condicoes.push(eq(consultora.statusOficial, filtros.status));
+    if (filtros.ids) condicoes.push(inArray(consultora.id, filtros.ids));
     if (filtros.busca) {
       const padrao = `%${escaparLike(filtros.busca)}%`;
       const busca = or(ilike(consultora.nome, padrao), ilike(consultora.codigoMk, padrao));

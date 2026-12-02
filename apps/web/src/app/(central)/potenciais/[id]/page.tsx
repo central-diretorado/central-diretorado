@@ -11,6 +11,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { EtapaDoPotencial, SeloAtrasado } from '../../../../componentes/EtapaDoPotencial';
+import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
 import { formatarDia } from '../../../../lib/datas';
@@ -89,6 +90,8 @@ export default async function PaginaPotencial({ params }: PageProps<'/potenciais
           <FormularioContato potencialId={potencial.id} etapaAtual={potencial.etapa} />
         </section>
       ) : null}
+
+      <TarefasVinculadas sessao={sessao} vinculo={{ tipo: 'potencial', id: potencial.id }} />
 
       <section className={ui.cartao} aria-labelledby="titulo-historico">
         <h2 className={ui.secaoTitulo} id="titulo-historico">

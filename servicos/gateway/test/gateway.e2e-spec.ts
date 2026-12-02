@@ -22,6 +22,7 @@ const silencioso: LoggerService = {
 let gateway: NestFastifyApplication;
 let identidade: ServicoSimulado;
 let equipe: ServicoSimulado;
+let execucao: ServicoSimulado;
 
 const RESPOSTA_DO_CONTEXTO = responderJson(200, {
   token: 'token-de-contexto-simulado',
@@ -33,11 +34,13 @@ beforeAll(async () => {
   equipe = await subirServicoSimulado(
     responderJson(200, { itens: [] }, { 'x-powered-by': 'Express', server: 'interno/1.0' }),
   );
+  execucao = await subirServicoSimulado(responderJson(200, { id: 'tarefa-simulada' }));
   gateway = await criarApp(
     lerAmbiente({
       NODE_ENV: 'test',
       IDENTIDADE_URL: identidade.url,
       EQUIPE_URL: equipe.url,
+      EXECUCAO_URL: execucao.url,
       CHAVE_DO_GATEWAY,
       ORIGENS_CONFIAVEIS: 'http://localhost:3000',
       PROXIES_CONFIAVEIS: '127.0.0.1',
@@ -54,11 +57,13 @@ afterAll(async () => {
   await gateway?.close();
   await identidade?.fechar();
   await equipe?.fechar();
+  await execucao?.fechar();
 });
 
 beforeEach(() => {
   identidade.recebidas.length = 0;
   equipe.recebidas.length = 0;
+  execucao.recebidas.length = 0;
   identidade.responder = RESPOSTA_DO_CONTEXTO;
 });
 
@@ -66,12 +71,13 @@ const json = (corpo: string) => JSON.parse(corpo) as Record<string, unknown>;
 
 describe('roteamento', () => {
   it('caminho fora da tabela recebe 404 no próprio gateway; rotas internas nunca são expostas', async () => {
-    for (const url of ['/api/nao-existe', '/interno/contexto', '/interno/jwks', '/api/consultorasX']) {
+    for (const url of ['/api/nao-existe', '/interno/contexto', '/interno/jwks', '/api/consultorasX', '/api/tarefasX']) {
       const r = await gateway.inject({ method: 'GET', url });
       expect(r.statusCode, url).toBe(404);
     }
     expect(identidade.recebidas).toHaveLength(0);
     expect(equipe.recebidas).toHaveLength(0);
+    expect(execucao.recebidas).toHaveLength(0);
   });
 
   it('caminho com barra codificada é recusado; ".." é normalizado ANTES de rotear (gateway e serviço veem o mesmo caminho)', async () => {
@@ -188,6 +194,28 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
   });
 
+  it('tarefas vão para o serviço de execução (e só para ele), como rota protegida', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/tarefas' })).statusCode).toBe(401);
+    const r = await gateway.inject({
+      method: 'POST',
+      url: '/api/tarefas/1/conclusao',
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'http://localhost:3000',
+      },
+      payload: '{"resultado":"Pedido enviado"}',
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = execucao.recebidas.at(-1)!;
+    expect(recebida.url).toBe('/api/tarefas/1/conclusao');
+    expect(recebida.corpo).toBe('{"resultado":"Pedido enviado"}');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+    expect(recebida.cabecalhos['x-central-chave-gateway']).toBeUndefined();
+    expect(equipe.recebidas).toHaveLength(0);
+  });
+
   it('decisão da identidade é repassada (ex.: unidade não selecionada) e o serviço não é chamado', async () => {
     identidade.responder = responderJson(403, {
       codigo: 'UNIDADE_NAO_SELECIONADA',
@@ -218,6 +246,7 @@ describe('falhas dos serviços', () => {
         NODE_ENV: 'test',
         IDENTIDADE_URL: identidade.url,
         EQUIPE_URL: fora.url,
+        EXECUCAO_URL: execucao.url,
         CHAVE_DO_GATEWAY,
         ORIGENS_CONFIAVEIS: 'http://localhost:3000',
         LOG_NIVEL: 'error',

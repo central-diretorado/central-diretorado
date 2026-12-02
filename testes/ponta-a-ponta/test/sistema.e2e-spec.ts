@@ -1,7 +1,7 @@
 /**
  * O sistema inteiro, pela porta da frente (gateway), como a web e o app usam.
  */
-import type { Consultora, EnvelopeDeEvento, Pagina } from '@central/contratos';
+import type { Consultora, EnvelopeDeEvento, Pagina, ResumoTarefas, Tarefa } from '@central/contratos';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { convidar, Navegador, type Sistema, subirSistema } from './sistema.js';
@@ -85,6 +85,27 @@ describe('isolamento e papéis através dos serviços', () => {
     const r = await b.diretora.get('/api/consultoras');
     expect(r.status).toBe(403);
     expect(r.json()).toMatchObject({ codigo: 'UNIDADE_NAO_SELECIONADA' });
+  });
+});
+
+describe('tarefas (serviço de execução) pela porta da frente', () => {
+  it('o responsável padrão é a pessoa da sessão; consultora e outra unidade não enxergam', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const sessao = (await diretora.get('/api/auth/get-session')).json<{ user: { id: string } }>();
+    const criada = await diretora.post('/api/tarefas', { titulo: 'Ligar para a Luandra', prioridade: 'alta' });
+    expect(criada.status).toBe(201);
+    const tarefa = criada.json<Tarefa>();
+    expect(tarefa).toMatchObject({ estado: 'pendente', prioridade: 'alta', responsavelId: sessao.user.id });
+
+    const concluida = await diretora.post(`/api/tarefas/${tarefa.id}/conclusao`, { resultado: 'Combinado o retorno' });
+    expect(concluida.json<Tarefa>()).toMatchObject({ estado: 'concluida', resultado: 'Combinado o retorno' });
+    expect((await diretora.get('/api/tarefas/resumo')).json<ResumoTarefas>().concluidasNoMes).toBe(1);
+
+    const { pessoa: consultora } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await consultora.get('/api/tarefas')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/tarefas/${tarefa.id}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/tarefas')).status).toBe(401);
   });
 });
 

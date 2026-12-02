@@ -21,6 +21,11 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Início confirmado entra no cadastro de consultoras, sem repetir o cadastro                                        | equipe       | conversão de potencial (uma transação)  |
 | Potencial convertido não muda mais; uma consultora = no máximo um potencial                                       | equipe       | CHECK + índice único                    |
 | Contatos do funil não são reescritos                                                                              | equipe       | `interacao_potencial` somente acréscimo |
+| Tarefa concluída sai das pendentes e fica no histórico                                                            | execução     | filtro "abertas" + estado `concluida`   |
+| Concluir registra resultado e data (sem data, hoje; nunca no futuro)                                              | execução     | `POST /api/tarefas/{id}/conclusao`      |
+| Tarefa concluída ou cancelada só muda depois de reaberta                                                          | execução     | 409 `TAREFA_ENCERRADA` + CHECKs         |
+| Tarefa é cancelada, nunca apagada pela aplicação                                                                  | execução     | sem `DELETE` para `execucao_app`        |
+| Tarefa concluída atualiza o painel                                                                                | execução/web | painel lê `/api/tarefas/resumo`         |
 
 ## Previstas (com o evento que liga os serviços)
 
@@ -29,7 +34,6 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Início confirmado entra nas metas do mês                    | equipe              | desenvolvimento                 | `potencial.convertido`                   |
 | Toda consultora recebe os cursos da Universidade MK         | equipe              | desenvolvimento                 | `consultora.criada`                      |
 | Reativação confirmada por dados oficiais                    | equipe (reativação) | desenvolvimento (metas)         | `consultora.atualizada` (status oficial) |
-| Tarefa concluída atualiza o painel                          | execução            | painel (composição)             | `tarefa.concluida`                       |
 | Venda atualiza indicadores sem confundir receita com pontos | execução            | painel                          | `venda.registrada`                       |
 | Abrir uma consultora mostra seus eventos                    | execução (agenda)   | web (consulta por consultoraId) | — (consulta)                             |
 

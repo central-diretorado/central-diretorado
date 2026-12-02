@@ -96,6 +96,47 @@ erDiagram
   (sem UPDATE nem DELETE). Migrações 0002 e 0003 da equipe.
 - Schema `nest_outbox` (caixa de saída de eventos): `messages`, `dead_letters`, `inbox`, `migrations`.
 
+## Execução
+
+Banco `central_execucao`.
+
+```mermaid
+erDiagram
+  tarefa ||--o{ registro_auditoria : "histórico (gatilho)"
+  tarefa {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text titulo "2 a 200"
+    text descricao "até 2000"
+    text prioridade "alta, media, baixa"
+    text estado "pendente, em_andamento, em_espera, concluida, cancelada"
+    date prazo
+    uuid responsavel_id "pessoa da identidade (sem FK)"
+    text vinculo_tipo "consultora ou potencial"
+    uuid vinculo_id "registro da equipe (sem FK)"
+    text resultado "só em concluída"
+    date concluida_em "se e somente se concluída"
+  }
+  registro_auditoria {
+    uuid id PK
+    uuid unidade_id "RLS"
+    text tabela
+    uuid registro_id
+    text operacao "INSERT/UPDATE/DELETE"
+    jsonb dados_anteriores
+    jsonb dados_novos
+  }
+```
+
+- Responsável e vínculo apontam para dados de **outros serviços**: guardados só pelo ID, sem FK, com o nome
+  montado na tela ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)). O banco garante o formato:
+  tipo de vínculo da lista e tipo e ID sempre juntos.
+- Coerência garantida no banco: "concluída" se e somente se houver `concluida_em`; `resultado` só em concluída;
+  prioridade e estado de listas fechadas.
+- `tarefa` não tem DELETE para a aplicação: quem desiste cancela. Migrações 0000 e 0001 da execução.
+- Índices pensados nas consultas da tela: `(unidade_id, estado, prazo)` para a lista e as vencidas,
+  `(unidade_id, responsavel_id)` para "minhas" e `(unidade_id, vinculo_tipo, vinculo_id)` para o perfil.
+
 ## Convenções
 
 - Tabelas e colunas em português, `snake_case`; tabelas do Better Auth em inglês.

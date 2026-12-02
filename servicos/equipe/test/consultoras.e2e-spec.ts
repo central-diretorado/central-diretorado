@@ -109,6 +109,27 @@ describe('cadastro', () => {
     expect((await cliente.get('/api/consultoras?tamanhoPagina=1000')).status).toBe(400);
   });
 
+  it('busca em lote por IDs (para outras telas mostrarem o nome), só dentro da unidade', async () => {
+    const cliente = new Cliente(app, novoContexto('diretora'));
+    const ana = await criarConsultora(cliente, { nome: 'Ana' });
+    const bia = await criarConsultora(cliente, { nome: 'Bia' });
+    await criarConsultora(cliente, { nome: 'Carla' });
+    await cliente.post(`/api/consultoras/${bia.id}/arquivar`);
+    const deOutra = await criarConsultora(diretoraB, { nome: 'De outra unidade' });
+
+    const ids = [ana.id, bia.id, deOutra.id].join(',');
+    const lote = (await cliente.get(`/api/consultoras?ids=${ids}&situacao=todas`)).json<Pagina<Consultora>>();
+    expect(lote.itens.map((c) => c.nome)).toEqual(['Ana', 'Bia']);
+    // Sem situacao=todas, vale o padrão (só ativas).
+    const ativas = (await cliente.get(`/api/consultoras?ids=${ids}`)).json<Pagina<Consultora>>();
+    expect(ativas.itens.map((c) => c.nome)).toEqual(['Ana']);
+
+    expect((await cliente.get('/api/consultoras?ids=')).status).toBe(400);
+    expect((await cliente.get(`/api/consultoras?ids=${ana.id},nao-e-id`)).status).toBe(400);
+    const demais = Array.from({ length: 101 }, () => ana.id).join(',');
+    expect((await cliente.get(`/api/consultoras?ids=${demais}`)).status).toBe(400);
+  });
+
   it('resumo conta por status oficial ("A confirmar" = sem status)', async () => {
     const cliente = new Cliente(app, novoContexto('diretora'));
     await criarConsultora(cliente, { nome: 'Com status', statusOficial: 'A3' });

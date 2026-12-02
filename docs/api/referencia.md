@@ -47,7 +47,9 @@ Todas exigem sessão e unidade ativa (o gateway troca por token de contexto).
 | `POST /api/consultoras/{id}/reativar`                                                           | `consultora:arquivar` | `Consultora` (idempotente)                      |
 | `GET /api/consultoras/{id}/historico`                                                           | `auditoria:ler`       | `Alteracao[]` (até 200, mais recentes primeiro) |
 
-`status=A_CONFIRMAR` filtra quem não tem status oficial.
+`status=A_CONFIRMAR` filtra quem não tem status oficial. `ids=<id>,<id>` (até 100) traz só essas consultoras,
+para outra tela mostrar nomes de uma vez ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)); use
+junto `situacao=todas` para incluir as arquivadas.
 
 Erros específicos: `CODIGO_MK_DUPLICADO` (409), `INICIADORA_INVALIDA` (422), `CONSULTORA_NAO_ENCONTRADA` (404).
 
@@ -68,12 +70,40 @@ Todas exigem sessão e unidade ativa.
 
 `etapa`: uma etapa (`novo_contato`, `abordado`, `interessado`, `apresentacao`, `follow_up`, `inicio`,
 `arquivado`), `em_andamento` (padrão) ou `todas`. `PATCH` e contatos não aceitam `inicio`: só a conversão.
+`ids=<id>,<id>` (até 100) traz só esses potenciais; use junto `etapa=todas` para qualquer etapa.
 
 Corpo da conversão: `{ "modo": "criar", "codigoMk"?, "dataInicio"?, "iniciadoraId"? }` (data de início padrão:
 hoje; iniciadora padrão: a do potencial) ou `{ "modo": "vincular", "consultoraId" }`.
 
 Erros específicos: `POTENCIAL_NAO_ENCONTRADO` (404), `POTENCIAL_JA_CONVERTIDO` (409), `CONSULTORA_JA_VINCULADA`
 (409), `CODIGO_MK_DUPLICADO` (409), `CONSULTORA_INVALIDA` (422), `INICIADORA_INVALIDA` (422), `DATA_NO_FUTURO` (422).
+
+## Tarefas
+
+Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#tarefas)). Todas exigem sessão e unidade ativa.
+
+| Método e rota                                                                                                           | Permissão       | Resposta                                                          |
+| ----------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------- |
+| `GET /api/tarefas?busca=&estado=&prioridade=&responsavel=&vencidas=true&vinculoTipo=&vinculoId=&pagina=&tamanhoPagina=` | `tarefa:ler`    | `Pagina<Tarefa>` (máx. 100 por página)                            |
+| `GET /api/tarefas/resumo`                                                                                               | `tarefa:ler`    | `{ abertas, vencidas, vencemHoje, concluidasNoMes, porEstado[] }` |
+| `GET /api/tarefas/{id}`                                                                                                 | `tarefa:ler`    | `Tarefa` (404 se de outra unidade)                                |
+| `POST /api/tarefas`                                                                                                     | `tarefa:criar`  | `201 Tarefa`                                                      |
+| `PATCH /api/tarefas/{id}`                                                                                               | `tarefa:editar` | `Tarefa` (409 se concluída ou cancelada)                          |
+| `POST /api/tarefas/{id}/conclusao`                                                                                      | `tarefa:editar` | `Tarefa` (409 se já concluída ou cancelada)                       |
+| `POST /api/tarefas/{id}/reabertura`                                                                                     | `tarefa:editar` | `Tarefa` (volta a pendente; idempotente se já aberta)             |
+
+Filtros da lista: `estado` é um estado (`pendente`, `em_andamento`, `em_espera`, `concluida`, `cancelada`),
+`abertas` (padrão: os três primeiros) ou `todas`; `responsavel` é `eu` (a pessoa da sessão) ou o ID de uma
+pessoa; `vinculoTipo` (`consultora` ou `potencial`) e `vinculoId` vão juntos. Ordem: prazo (vencidas
+primeiro, sem prazo no fim) e, no mesmo prazo, prioridade.
+
+Corpo da criação: `{ titulo, descricao?, prioridade? (alta|media|baixa, padrão media), estado? (aberto,
+padrão pendente), prazo?, responsavelId?, vinculo? }`. Sem `responsavelId`, o responsável é quem cria; `null`
+deixa sem responsável. `vinculo` é `{ "tipo": "consultora" | "potencial", "id" }` ou `null`. O `PATCH` aceita
+os mesmos campos (ao menos um) e `estado: "cancelada"`, mas não `concluida`: concluir tem rota própria, com
+`{ resultado?, concluidaEm? }` (padrão: hoje; no futuro, recusado).
+
+Erros específicos: `TAREFA_NAO_ENCONTRADA` (404), `TAREFA_ENCERRADA` (409), `DATA_NO_FUTURO` (422).
 
 ## Saúde
 

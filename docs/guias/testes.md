@@ -8,6 +8,7 @@ Decisão: [ADR 0019](../adr/0019-testes.md). Exigem Docker (Testcontainers).
 | `packages/nucleo`      | Token de contexto, formato de erro (inclusive recusa de CSRF)                                                                 | `npm test -w @central/nucleo`               |
 | `servicos/identidade`  | Login, convites, quem pode editar (unidade e papéis), criação de unidade, troca por token, chave do gateway (PostgreSQL real) | `npm test -w @central/identidade`           |
 | `servicos/equipe`      | Consultoras, potenciais, RLS, histórico, eventos, permissões do RabbitMQ (PostgreSQL + RabbitMQ reais)                        | `npm test -w @central/equipe`               |
+| `servicos/execucao`    | Tarefas, vencidas, conclusão e reabertura, concorrência, RLS, histórico, CHECKs (PostgreSQL real)                             | `npm test -w @central/execucao`             |
 | `servicos/gateway`     | Roteamento, cabeçalhos, proteções de borda, falhas (serviços simulados)                                                       | `npm test -w @central/gateway`              |
 | `apps/web`             | CSP, destino seguro pós-login                                                                                                 | `npm test -w @central/web`                  |
 | `testes/ponta-a-ponta` | Sistema inteiro com serviços reais                                                                                            | `npm test -w @central/testes-ponta-a-ponta` |

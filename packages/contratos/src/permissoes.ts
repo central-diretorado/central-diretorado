@@ -24,6 +24,8 @@ export const declaracoesDePermissao = {
   consultora: ['ler', 'criar', 'editar', 'arquivar'],
   /** Funil de novas consultoras. "converter" confirma o início (cria ou vincula a consultora). */
   potencial: ['ler', 'criar', 'editar', 'converter'],
+  /** Central de prioridades (tela 07). Concluir, cancelar e reabrir fazem parte de "editar". */
+  tarefa: ['ler', 'criar', 'editar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -50,6 +52,7 @@ export const papeis = {
     ...ownerAc.statements,
     consultora: ['ler', 'criar', 'editar', 'arquivar'],
     potencial: ['ler', 'criar', 'editar', 'converter'],
+    tarefa: ['ler', 'criar', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -57,6 +60,7 @@ export const papeis = {
     ...adminAc.statements,
     consultora: ['ler', 'criar', 'editar', 'arquivar'],
     potencial: ['ler', 'criar', 'editar', 'converter'],
+    tarefa: ['ler', 'criar', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

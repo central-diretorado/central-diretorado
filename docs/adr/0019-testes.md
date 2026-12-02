@@ -15,7 +15,7 @@ permissões de usuário do broker) só existem de verdade no PostgreSQL e no Rab
   permissões de produção, e aplicam as migrações pelo mesmo código de produção.
 - Cada serviço é testado pela **mesma função de montagem usada em produção** (`criarApp`).
 - Testes de **recusa** são obrigatórios: 401, 403, 404 de outra unidade, validação, limites, CSRF.
-- Suíte **ponta a ponta** (`testes/ponta-a-ponta`) com gateway + identidade + equipe reais em portas reais.
+- Suíte **ponta a ponta** (`testes/ponta-a-ponta`) com gateway + identidade + equipe + execução reais em portas reais.
 - Testes de invariantes: toda rota declara regra de acesso; lista de rotas públicas travada no teste.
 
 Guia: [guias/testes.md](../guias/testes.md).

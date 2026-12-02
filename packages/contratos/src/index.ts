@@ -4,6 +4,7 @@ export * from './comum.js';
 export * from './consultoras.js';
 export * from './convites.js';
 export * from './potenciais.js';
+export * from './tarefas.js';
 export * from './eventos.js';
 export {
   PAPEIS,

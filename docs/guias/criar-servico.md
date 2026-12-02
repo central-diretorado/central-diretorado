@@ -21,15 +21,23 @@
 8. **Testes**: caminho feliz, validação, 401/403, 404 de outra unidade, RLS direto no banco, evento publicado.
 9. **Documentação**: serviço, API, dados, controles de segurança, CHANGELOG; ADR se houve decisão.
 
-## Serviço novo (ex.: execução, desenvolvimento)
+## Serviço novo (ex.: desenvolvimento)
 
-1. Copie a estrutura de `servicos/equipe` (sem as consultoras): `ambiente.ts`, `app.ts`, `app.module.ts`
+O exemplo mais recente e mais enxuto é `servicos/execucao` (sem mensageria).
+
+1. Copie a estrutura de `servicos/execucao` (sem as tarefas): `ambiente.ts`, `app.ts`, `app.module.ts`
    (com `provedoresGlobaisDoServico(GuardaDeContexto)`), `main.ts`, `banco/`, configs (`tsconfig*`, `nest-cli.json`,
    `vitest.config.ts`, `drizzle.config.ts`) e `package.json` (`@central/<servico>`).
-2. Banco e papéis próprios: acrescente em `infra/postgres/init/01-papeis-e-bancos.sql` e nos testes.
-3. Usuário próprio no RabbitMQ (`infra/rabbitmq/definicoes.json`) com o mínimo: fila própria para ler,
-   `central.eventos` para publicar, nada de `configure`.
-4. Gateway: URL interna nova (`<SERVICO>_URL` no ambiente) e rotas na tabela; saúde em `app.module.ts`.
-5. Compose: serviço + migração (mesma imagem), rede `interna`, mesmos endurecimentos.
-6. CI: incluir na matriz de imagens; testes ponta a ponta cobrindo o fluxo principal.
-7. ADR se a divisão ou a tecnologia fugir do padrão; documentação em `docs/servicos/<servico>.md`.
+2. Banco e papéis próprios: acrescente o nome na lista de `infra/postgres/init/01-papeis-e-bancos.sql` e nos
+   testes (`test/preparar-ambiente.ts` do serviço e `testes/ponta-a-ponta`). Quem já tem o ambiente roda
+   `npm run infra:atualizar-bancos`, que cria só o que falta.
+3. Se publicar ou consumir eventos: usuário próprio no RabbitMQ (`infra/rabbitmq/definicoes.json`) com o
+   mínimo: fila própria para ler, `central.eventos` para publicar, nada de `configure`.
+4. Gateway: URL interna nova (`<SERVICO>_URL` no ambiente e no `.env.exemplo`), destino no mapa
+   `enderecos` do controlador, rotas na tabela e saúde em `app.module.ts`.
+5. Compose: serviço + migração (mesma imagem), rede `interna`, mesmos endurecimentos. Os Dockerfiles
+   (`servicos/Dockerfile` e `apps/web/Dockerfile`) copiam o `package.json` de todo workspace: acrescente o novo.
+6. Scripts da raiz: `servicos:compilar` e `banco:migrar` (`package.json`), `scripts/dev.mjs` e
+   `scripts/configurar-ambiente.mjs` (o `.env` do serviço).
+7. CI: incluir na matriz de imagens; testes ponta a ponta cobrindo o fluxo principal.
+8. ADR se a divisão ou a tecnologia fugir do padrão; documentação em `docs/servicos/<servico>.md`.

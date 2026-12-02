@@ -14,6 +14,9 @@ Este trecho fica fora do bloco gerado pelo Next e não é regravado. As regras g
 da raiz do repositório. Na web, valem também:
 
 - Os dados das páginas são lidos pelo servidor (`buscarNaApi`, em `src/lib/api-servidor.ts`).
+- Dado de outro serviço que não é o assunto da página (nomes, um resumo no painel, uma seção do perfil) usa
+  `buscarNaApiSeDisponivel`: se aquele serviço cair, a página abre com um aviso no lugar dessa parte
+  (ADR 0021).
 - Formulários enviam com `enviarParaApi` (`src/lib/api-cliente.ts`). O navegador só fala com `/api` do
   mesmo domínio, nunca com serviços internos.
 - Sem `style={{...}}`, `<script>` inline nem `dangerouslySetInnerHTML`, porque a CSP com nonce

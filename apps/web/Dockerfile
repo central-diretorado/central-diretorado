@@ -11,6 +11,7 @@ COPY packages/nucleo/package.json packages/nucleo/
 COPY servicos/gateway/package.json servicos/gateway/
 COPY servicos/identidade/package.json servicos/identidade/
 COPY servicos/equipe/package.json servicos/equipe/
+COPY servicos/execucao/package.json servicos/execucao/
 COPY apps/web/package.json apps/web/
 COPY apps/mobile/package.json apps/mobile/
 COPY testes/ponta-a-ponta/package.json testes/ponta-a-ponta/

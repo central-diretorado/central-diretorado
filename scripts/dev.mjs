@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Sobe o ambiente de desenvolvimento inteiro num terminal só, com a saída de cada processo identificada:
- * contratos e núcleo em modo "watch", os três serviços e a web. Ctrl+C encerra tudo.
+ * contratos e núcleo em modo "watch", os serviços e a web. Ctrl+C encerra tudo.
  *
  * Antes: npm run infra:subir (PostgreSQL + RabbitMQ), npm run configurar (.env) e npm run banco:migrar.
  * Guia: docs/guias/como-rodar.md
@@ -13,6 +13,7 @@ const processos = [
   { nome: 'nucleo    ', cor: 90, args: ['run', 'dev', '-w', '@central/nucleo'] },
   { nome: 'identidade', cor: 35, args: ['run', 'dev', '-w', '@central/identidade'] },
   { nome: 'equipe    ', cor: 36, args: ['run', 'dev', '-w', '@central/equipe'] },
+  { nome: 'execucao  ', cor: 34, args: ['run', 'dev', '-w', '@central/execucao'] },
   { nome: 'gateway   ', cor: 33, args: ['run', 'dev', '-w', '@central/gateway'] },
   { nome: 'web       ', cor: 32, args: ['run', 'dev', '-w', '@central/web'] },
 ];

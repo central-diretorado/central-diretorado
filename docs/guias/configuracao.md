@@ -4,6 +4,12 @@ Cada serviço **valida tudo na partida** e não sobe com configuração inválid
 cada problema, sem mostrar valores). Modelos comentados: `.env.exemplo` de cada pasta. Em desenvolvimento,
 `npm run configurar` cria os `.env`. **Nunca versione `.env`**; em produção os segredos vêm do cofre da plataforma.
 
+Variável nova entra no `.env.exemplo` do serviço. Quem já tem o ambiente roda `npm run configurar` de novo: o
+script acrescenta ao `.env` existente as variáveis que faltam, com o valor do exemplo, e não muda nenhum valor
+que já estava lá. **Segredo novo é exceção**: o script não o gera num `.env` que já existe (a chave do gateway,
+por exemplo, precisa ser a mesma em dois arquivos), avisa e termina com erro. Nesse caso, rode
+`npm run configurar -- --forcar`, que recria todos e invalida as sessões locais.
+
 Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PORTA`, `HOST` (padrão
 `0.0.0.0`, necessário em container), `LOG_NIVEL` (`debug`/`info`/`warn`/`error`).
 
@@ -13,6 +19,7 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | ------------------------------ | :---------: | ------------------------------------------------------------------------------- |
 | `IDENTIDADE_URL`               |     sim     | URL interna da identidade (ex.: `http://identidade:3333`)                       |
 | `EQUIPE_URL`                   |     sim     | URL interna da equipe                                                           |
+| `EXECUCAO_URL`                 |     sim     | URL interna da execução (tarefas)                                               |
 | `CHAVE_DO_GATEWAY`             |     sim     | Segredo (32+) compartilhado **só** com a identidade                             |
 | `ORIGENS_CONFIAVEIS`           |     sim     | Origem pública da web (CSRF). Produção: só `https://`                           |
 | `PROXIES_CONFIAVEIS`           |  produção   | IP/CIDR do proxy reverso e da web (únicos de quem o `X-Forwarded-For` é aceito) |
@@ -43,6 +50,18 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                |
 | `MENSAGERIA_URL`      |     sim     | `amqp(s)://equipe:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção) |
 | `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)                                          |
+
+## Execução
+
+| Variável              | Obrigatória | Descrição                                                        |
+| --------------------- | :---------: | ---------------------------------------------------------------- |
+| `BANCO_URL`           |     sim     | Papel `execucao_app`                                             |
+| `BANCO_URL_MIGRACAO`  | só migração | Papel `execucao_migrador`                                        |
+| `BANCO_POOL_MAXIMO`   |     não     | Padrão 10                                                        |
+| `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens) |
+| `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)           |
+
+Sem `MENSAGERIA_URL`: o serviço ainda não publica nem consome eventos ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
 
 ## Web
 

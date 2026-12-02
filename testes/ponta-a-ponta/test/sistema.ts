@@ -1,11 +1,12 @@
 /**
- * Sobe o SISTEMA INTEIRO para um arquivo de teste: identidade e equipe ouvindo em portas reais
+ * Sobe o SISTEMA INTEIRO para um arquivo de teste: identidade, equipe e execução ouvindo em portas reais
  * (o gateway fala com eles por HTTP de verdade) e o gateway, que os testes chamam como o navegador.
  */
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { LoggerService } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { criarApp as criarEquipe, lerAmbiente as lerAmbienteDaEquipe } from '@central/equipe/app';
+import { criarApp as criarExecucao, lerAmbiente as lerAmbienteDaExecucao } from '@central/execucao/app';
 import { criarApp as criarGateway, lerAmbiente as lerAmbienteDoGateway } from '@central/gateway/app';
 import { criarApp as criarIdentidade, lerAmbiente as lerAmbienteDaIdentidade } from '@central/identidade/app';
 import { criarUnidadeComDiretora } from '@central/identidade/scripts/criar-unidade';
@@ -28,6 +29,7 @@ export interface Sistema {
   gateway: NestFastifyApplication;
   identidade: NestFastifyApplication;
   equipe: NestFastifyApplication;
+  execucao: NestFastifyApplication;
   /** Cria unidade + diretora pelo script de administração e faz a diretora definir a senha e entrar. */
   criarUnidade(): Promise<{ unidadeId: string; diretora: Navegador; email: string }>;
   parar(): Promise<void>;
@@ -69,11 +71,25 @@ export async function subirSistema(): Promise<Sistema> {
   );
   await equipe.listen({ port: 0, host: '127.0.0.1' });
 
+  const execucao = await criarExecucao(
+    lerAmbienteDaExecucao({
+      NODE_ENV: 'test',
+      BANCO_URL: inject('execucaoBancoUrl'),
+      BANCO_POOL_MAXIMO: '4',
+      IDENTIDADE_JWKS_URL: `${urlDaIdentidade}/interno/jwks`,
+      ORIGENS_CONFIAVEIS: ORIGEM_DA_WEB,
+      LOG_NIVEL: 'error',
+    }),
+    { logger: silencioso },
+  );
+  await execucao.listen({ port: 0, host: '127.0.0.1' });
+
   const gateway = await criarGateway(
     lerAmbienteDoGateway({
       NODE_ENV: 'test',
       IDENTIDADE_URL: urlDaIdentidade,
       EQUIPE_URL: await equipe.getUrl(),
+      EXECUCAO_URL: await execucao.getUrl(),
       CHAVE_DO_GATEWAY: chaveDoGateway,
       ORIGENS_CONFIAVEIS: ORIGEM_DA_WEB,
       PROXIES_CONFIAVEIS: '127.0.0.1',
@@ -88,6 +104,7 @@ export async function subirSistema(): Promise<Sistema> {
     gateway,
     identidade,
     equipe,
+    execucao,
     async criarUnidade() {
       const email = `diretora.${randomUUID().slice(0, 8)}@exemplo.test`;
       const resultado = await criarUnidadeComDiretora(ambienteDaIdentidade, identidade.get<BancoDrizzle>(DRIZZLE), {
@@ -105,6 +122,7 @@ export async function subirSistema(): Promise<Sistema> {
     },
     async parar() {
       await gateway.close();
+      await execucao.close();
       await equipe.close();
       await identidade.close();
     },
