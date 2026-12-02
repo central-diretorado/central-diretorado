@@ -123,6 +123,73 @@ describe('menor privilégio do papel da aplicação', () => {
   });
 });
 
+describe('funil de potenciais', () => {
+  async function novoPotencial(unidade: string): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(
+        `insert into potencial (unidade_id, nome) values ($1, 'Potencial de teste') returning id`,
+        [unidade],
+      );
+      return r.rows[0]!.id;
+    });
+  }
+
+  it('RLS também nos potenciais e nos contatos', async () => {
+    const potencial = await novoPotencial(unidadeA);
+    await naUnidade(unidadeA, (c) =>
+      c.query(
+        `insert into interacao_potencial (unidade_id, potencial_id, ocorrido_em, canal) values ($1, $2, current_date, 'whatsapp')`,
+        [unidadeA, potencial],
+      ),
+    );
+    const daOutra = await naUnidade(unidadeB, async (c) => ({
+      potenciais: (await c.query('select id from potencial where id = $1', [potencial])).rowCount,
+      contatos: (await c.query('select id from interacao_potencial where potencial_id = $1', [potencial])).rowCount,
+    }));
+    expect(daOutra).toEqual({ potenciais: 0, contatos: 0 });
+  });
+
+  it('contato de uma unidade não pode apontar para potencial de outra (FK composta)', async () => {
+    const potencialDeA = await novoPotencial(unidadeA);
+    await expect(
+      naUnidade(unidadeB, (c) =>
+        c.query(
+          `insert into interacao_potencial (unidade_id, potencial_id, ocorrido_em, canal) values ($1, $2, current_date, 'whatsapp')`,
+          [unidadeB, potencialDeA],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23503' });
+  });
+
+  it('contatos são somente acréscimo e potenciais não são apagados', async () => {
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`update interacao_potencial set canal = 'outro'`)),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(naUnidade(unidadeA, (c) => c.query('delete from interacao_potencial'))).rejects.toMatchObject({
+      code: '42501',
+    });
+    await expect(naUnidade(unidadeA, (c) => c.query('delete from potencial'))).rejects.toMatchObject({
+      code: '42501',
+    });
+  });
+
+  it('"início" só existe com consultora e data de conversão, e convertido não muda de etapa', async () => {
+    const potencial = await novoPotencial(unidadeA);
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`update potencial set etapa = 'inicio' where id = $1`, [potencial])),
+    ).rejects.toMatchObject({ code: '23514' });
+    await naUnidade(unidadeA, (c) =>
+      c.query(`update potencial set etapa = 'inicio', consultora_id = $2, convertido_em = now() where id = $1`, [
+        potencial,
+        consultoraDeA,
+      ]),
+    );
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`update potencial set etapa = 'abordado' where id = $1`, [potencial])),
+    ).rejects.toMatchObject({ code: '23514' });
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();

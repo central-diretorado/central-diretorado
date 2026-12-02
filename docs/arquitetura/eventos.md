@@ -76,7 +76,8 @@ Propriedades AMQP: `persistent`, `messageId` = `id`, `type` = `tipo`, `appId` = 
 **Minimização de dados (LGPD):** telefone, e-mail e observações **não** trafegam no barramento.
 
 Eventos publicados hoje (serviço de equipe): `consultora.criada`, `consultora.atualizada`,
-`consultora.arquivada`, `consultora.reativada`.
+`consultora.arquivada`, `consultora.reativada` e `potencial.convertido` (início confirmado, só com ids e
+datas: é por ele que o serviço de metas vai contar os inícios do mês).
 
 ## Como escrever o primeiro consumidor (serviço de desenvolvimento, por exemplo)
 

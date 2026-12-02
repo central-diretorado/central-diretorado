@@ -23,7 +23,7 @@ const naoEncontrada = () =>
   new NotFoundException({ codigo: 'CONSULTORA_NAO_ENCONTRADA', message: 'Consultora não encontrada.' });
 
 /** Traduz violações de restrição do banco para mensagens úteis (sem expor dados nem SQL). */
-function traduzirErroDeGravacao(erro: unknown): never {
+export function traduzirErroDeGravacao(erro: unknown): never {
   const erroDoBanco = extrairErroDoBanco(erro);
   if (erroDoBanco?.codigo === SQLSTATE.VIOLACAO_DE_UNICIDADE && erroDoBanco.restricao === 'consultora_codigo_mk_un') {
     throw new ConflictException({

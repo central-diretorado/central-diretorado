@@ -9,8 +9,15 @@ describe('papelTemPermissao', () => {
     }
   });
 
+  it('concede à diretora e ao administrador o funil de potenciais, inclusive a conversão', () => {
+    for (const papel of ['diretora', 'administrador']) {
+      expect(papelTemPermissao(papel, { potencial: ['ler', 'criar', 'editar', 'converter'] })).toBe(true);
+    }
+  });
+
   it('não concede à consultora acesso aos dados da equipe', () => {
     expect(papelTemPermissao('consultora', { consultora: ['ler'] })).toBe(false);
+    expect(papelTemPermissao('consultora', { potencial: ['ler'] })).toBe(false);
     expect(papelTemPermissao('consultora', { equipe: ['ler'] })).toBe(false);
     expect(papelTemPermissao('consultora', { auditoria: ['ler'] })).toBe(false);
   });

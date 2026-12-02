@@ -11,7 +11,7 @@ export default async function LayoutDaCentral({ children }: LayoutProps<'/'>) {
   const itens: ItemDoMenu[] = [
     { rotulo: 'Painel', href: '/' },
     ...(sessao.pode({ consultora: ['ler'] }) ? [{ rotulo: 'Consultoras', href: '/consultoras' }] : []),
-    { rotulo: 'Potenciais' },
+    ...(sessao.pode({ potencial: ['ler'] }) ? [{ rotulo: 'Potenciais', href: '/potenciais' }] : []),
     { rotulo: 'Reativação' },
     { rotulo: 'Clientes e vendas' },
     { rotulo: 'Passo a passo' },

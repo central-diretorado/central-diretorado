@@ -7,6 +7,7 @@ import { EventosDeConsultora } from './eventos-de-consultora.js';
 @Module({
   controllers: [ConsultorasController],
   providers: [ConsultorasService, ConsultorasRepository, EventosDeConsultora],
-  exports: [ConsultorasService],
+  // O funil de potenciais cria ou vincula consultoras na conversão, na mesma transação.
+  exports: [ConsultorasService, ConsultorasRepository, EventosDeConsultora],
 })
 export class ConsultorasModule {}

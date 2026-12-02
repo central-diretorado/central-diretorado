@@ -11,7 +11,7 @@ import { z } from './zod.js';
 import { emailSchema, idSchema, paginacaoQuerySchema } from './comum.js';
 
 /** Remove espaços nas pontas e transforma texto vazio em `null` (campo "apagado" no formulário). */
-const textoOpcional = (maximo: number) =>
+export const textoOpcional = (maximo: number) =>
   z
     .string()
     .trim()
@@ -48,20 +48,29 @@ export const telefoneSchema = z
   .transform((valor) => valor.replace(/[\s().-]/g, ''))
   .pipe(z.string().regex(/^\+?\d{10,15}$/, 'Telefone inválido. Inclua o DDD.'));
 
+/** Telefone opcional: vazio vira `null`. Mesma regra em consultoras e potenciais. */
+export const telefoneOpcionalSchema = z
+  .union([z.literal(''), telefoneSchema])
+  .transform((valor) => (valor === '' ? null : valor))
+  .nullable()
+  .optional();
+
+/** E-mail opcional, guardado em minúsculas: vazio vira `null`. */
+export const emailOpcionalSchema = z
+  .union([z.literal(''), emailSchema])
+  .transform((valor) => (valor === '' ? null : valor.toLowerCase()))
+  .nullable()
+  .optional();
+
+/** Data no formato AAAA-MM-DD, opcional. */
+export const dataOpcionalSchema = z.iso.date('Data inválida.').nullable().optional();
+
 const camposEditaveis = {
   nome: z.string().trim().min(2, 'Informe o nome.').max(120),
   codigoMk: codigoMkSchema.nullable().optional(),
-  telefone: z
-    .union([z.literal(''), telefoneSchema])
-    .transform((valor) => (valor === '' ? null : valor))
-    .nullable()
-    .optional(),
-  email: z
-    .union([z.literal(''), emailSchema])
-    .transform((valor) => (valor === '' ? null : valor.toLowerCase()))
-    .nullable()
-    .optional(),
-  dataInicio: z.iso.date('Data inválida.').nullable().optional(),
+  telefone: telefoneOpcionalSchema,
+  email: emailOpcionalSchema,
+  dataInicio: dataOpcionalSchema,
   iniciadoraId: idSchema.nullable().optional(),
   statusOficial: z
     .union([z.literal(''), statusOficialSchema])

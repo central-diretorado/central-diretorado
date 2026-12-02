@@ -3,6 +3,7 @@ export { z } from './zod.js';
 export * from './comum.js';
 export * from './consultoras.js';
 export * from './convites.js';
+export * from './potenciais.js';
 export * from './eventos.js';
 export {
   PAPEIS,

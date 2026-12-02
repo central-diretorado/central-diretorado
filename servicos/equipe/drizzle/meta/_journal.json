@@ -15,6 +15,20 @@
       "when": 1796146809041,
       "tag": "0001_seguranca_auditoria_e_eventos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796234343689,
+      "tag": "0002_potenciais",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796234351886,
+      "tag": "0003_seguranca_dos_potenciais",
+      "breakpoints": true
     }
   ]
 }

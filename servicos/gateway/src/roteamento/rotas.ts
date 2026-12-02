@@ -10,9 +10,9 @@
  * - "protegida": exige sessão. O gateway troca o cookie por um TOKEN DE CONTEXTO na identidade e envia
  *   só o token ao serviço (o cookie nunca sai do gateway para serviços de domínio).
  *
- * Ao criar um módulo novo: acrescente o prefixo aqui (e um teste em test/roteamento.e2e-spec.ts).
+ * Ao criar um módulo novo: acrescente o prefixo aqui (e um teste em test/gateway.e2e-spec.ts).
  * Serviços futuros já previstos (docs/arquitetura/visao-geral.md):
- *   equipe:          /api/potenciais, /api/reativacao
+ *   equipe:          /api/reativacao
  *   execucao:        /api/clientes, /api/vendas, /api/rotina, /api/tarefas, /api/agenda
  *   desenvolvimento: /api/cursos, /api/trilhas, /api/metas
  */
@@ -29,6 +29,7 @@ export const ROTAS: readonly Rota[] = [
   { prefixo: '/api/auth', destino: 'identidade', modo: 'autenticacao' },
   { prefixo: '/api/convites', destino: 'identidade', modo: 'publica' },
   { prefixo: '/api/consultoras', destino: 'equipe', modo: 'protegida' },
+  { prefixo: '/api/potenciais', destino: 'equipe', modo: 'protegida' },
 ];
 
 /** Casa o prefixo inteiro por segmento: "/api/consultoras" casa "/api/consultoras/1", não "/api/consultorasX". */

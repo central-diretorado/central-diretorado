@@ -49,7 +49,7 @@ flowchart TB
 | Web                      | Telas; lê dados no servidor (SSR) e envia formulários pelo mesmo domínio.                    | —                         |
 | Gateway                  | Única porta pública da API. Cabeçalhos, CSRF, limites, troca sessão→token, roteamento.       | —                         |
 | Identidade               | Better Auth: login, sessões, unidades, membros, papéis, convites. Emite o token de contexto. | `central_identidade`      |
-| Equipe                   | Consultoras (cadastro único), histórico; depois potenciais e reativação. Publica eventos.    | `central_equipe`          |
+| Equipe                   | Consultoras (cadastro único), histórico e potenciais; depois reativação. Publica eventos.    | `central_equipe`          |
 | Execução (futuro)        | Clientes e vendas, passo a passo, tarefas, agenda.                                           | `central_execucao`        |
 | Desenvolvimento (futuro) | Universidade MK, trilhas individuais, metas.                                                 | `central_desenvolvimento` |
 

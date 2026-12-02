@@ -51,3 +51,23 @@ export const dadosDeConsultoraNoEventoSchema = z.object({
   arquivada: z.boolean(),
 });
 export type DadosDeConsultoraNoEvento = z.infer<typeof dadosDeConsultoraNoEventoSchema>;
+
+/**
+ * Início confirmado: um potencial virou consultora (criada agora ou já cadastrada e vinculada).
+ * É o sinal para "início confirmado entra nas metas do mês" (PDF, tela 03). Só ids e datas: nome e
+ * contato do potencial não trafegam no barramento.
+ */
+export const EVENTOS_DE_POTENCIAL = {
+  convertido: 'potencial.convertido',
+} as const;
+export type TipoDeEventoDePotencial = (typeof EVENTOS_DE_POTENCIAL)[keyof typeof EVENTOS_DE_POTENCIAL];
+
+export const dadosDePotencialConvertidoSchema = z.object({
+  potencialId: z.uuid(),
+  consultoraId: z.uuid(),
+  /** true = a consultora foi criada na conversão; false = uma consultora já cadastrada foi vinculada. */
+  consultoraCriada: z.boolean(),
+  dataInicio: z.iso.date().nullable(),
+  convertidoEm: z.iso.datetime(),
+});
+export type DadosDePotencialConvertido = z.infer<typeof dadosDePotencialConvertidoSchema>;

@@ -169,6 +169,25 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(recebida.cabecalhos['x-central-chave-gateway']).toBeUndefined();
   });
 
+  it('potenciais também são da equipe, como rota protegida', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/potenciais' })).statusCode).toBe(401);
+    const r = await gateway.inject({
+      method: 'POST',
+      url: '/api/potenciais/1/conversao',
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'http://localhost:3000',
+      },
+      payload: '{"modo":"criar"}',
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = equipe.recebidas.at(-1)!;
+    expect(recebida.url).toBe('/api/potenciais/1/conversao');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+  });
+
   it('decisão da identidade é repassada (ex.: unidade não selecionada) e o serviço não é chamado', async () => {
     identidade.responder = responderJson(403, {
       codigo: 'UNIDADE_NAO_SELECIONADA',

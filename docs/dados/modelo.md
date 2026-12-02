@@ -34,6 +34,9 @@ Banco `central_equipe`.
 erDiagram
   consultora ||--o{ consultora : "iniciou (mesma unidade)"
   consultora ||--o{ registro_auditoria : "histórico (gatilho)"
+  consultora ||--o{ potencial : "trouxe (iniciadora)"
+  consultora ||--o| potencial : "virou (conversão)"
+  potencial ||--o{ interacao_potencial : "contatos (só acréscimo)"
   consultora {
     uuid id PK "uuidv7()"
     uuid unidade_id "RLS"
@@ -47,6 +50,30 @@ erDiagram
     text observacoes
     uuid usuario_id "conta da consultora (futuro)"
     timestamptz arquivada_em
+  }
+  potencial {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text nome
+    text etapa "funil; inicio só pela conversão"
+    text proxima_acao
+    date proximo_contato_em
+    date ultimo_contato_em
+    uuid iniciadora_id "FK composta"
+    uuid consultora_id "FK composta; única por unidade"
+    timestamptz convertido_em
+  }
+  interacao_potencial {
+    uuid id PK
+    uuid unidade_id "RLS"
+    uuid potencial_id "FK composta"
+    date ocorrido_em
+    text canal
+    text resposta
+    text interesse
+    text etapa_nova
+    uuid registrada_por
+    text registrada_por_nome
   }
   registro_auditoria {
     uuid id PK
@@ -63,7 +90,10 @@ erDiagram
 
 - Sem FK para tabelas de outros serviços: a unidade e o usuário vêm do token de contexto assinado.
 - Restrições no banco (além da validação na API): tamanho do nome, formato do código MK e do status,
-  observações ≤ 2000, iniciadora diferente da própria consultora.
+  observações ≤ 2000, iniciadora diferente da própria consultora. No funil: etapas, canais e interesses de uma
+  lista fechada, e "início" se e somente se houver consultora e data de conversão.
+- `potencial` não tem DELETE para a aplicação (é arquivado); `interacao_potencial` é somente acréscimo
+  (sem UPDATE nem DELETE). Migrações 0002 e 0003 da equipe.
 - Schema `nest_outbox` (caixa de saída de eventos): `messages`, `dead_letters`, `inbox`, `migrations`.
 
 ## Convenções
