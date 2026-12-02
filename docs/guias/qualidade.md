@@ -18,7 +18,9 @@ Regras de lint ligadas de propósito (não desligue sem ADR): `no-floating-promi
 Exceção pontual: comentário `// oxlint-disable-next-line <regra> -- motivo`.
 
 Workflows em `.github/workflows`: ações fixadas por SHA, permissões mínimas (`contents: read`), sem segredos.
-Dependabot semanal com espera de 7 dias e grupos (NestJS, Better Auth, Expo, Next/React, Drizzle, testes).
+Dependabot semanal com espera de 7 dias e grupos (NestJS, Better Auth, Expo, Next/React, Drizzle, testes). Versões
+maiores de TypeScript e PostgreSQL ficam de fora até avaliação
+([dependências](../seguranca/dependencias.md#versões-maiores-que-exigem-avaliação)).
 
 ## Ao abrir um PR
 
