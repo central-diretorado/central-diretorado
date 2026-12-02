@@ -22,6 +22,26 @@ Decisões: [ADR 0007](../adr/0007-autenticacao-better-auth.md), [ADR 0008](../ad
 | Convite para papel indevido                  | Better Auth: só quem tem `invitation:create`; administrador não convida diretora                  |
 | Link vazado depois de usado                  | Aceitar exige login com o e-mail do convite e e-mail verificado                                   |
 
+## Quem pode editar
+
+Regra confirmada em 02/12/2026 (item "definir quem pode editar" do PDF), testada em
+`test/papeis.e2e-spec.ts` e `test/convites.e2e-spec.ts`.
+
+| Ação                                      | Diretora |  Administrador(a)  | Consultora |
+| ----------------------------------------- | :------: | :----------------: | :--------: |
+| Alterar os dados da unidade (ex.: o nome) |    ✓     |         ✓          |     —      |
+| Convidar e remover pessoas                |    ✓     | ✓, exceto diretora |     —      |
+| Mudar o papel das pessoas                 |    ✓     | ✓, exceto diretora |     —      |
+| Dar ou tirar o papel de diretora          |    ✓     |         —          |     —      |
+| Criar ou excluir a unidade                |    —     |         —          |     —      |
+
+- A unidade nunca fica sem diretora: a única diretora não pode deixar de ser diretora nem ser removida.
+- A troca de papel vale na próxima requisição (o papel é relido a cada troca de token).
+- Unidade nova só pelo script de administração ([guias/primeiro-acesso.md](../guias/primeiro-acesso.md));
+  ninguém exclui unidade (rota desligada).
+- Ainda não há tela para mudar papel: hoje se remove a pessoa e se convida de novo com o papel novo. A API
+  (`/api/auth/organization/update-member-role`) já aplica as regras acima.
+
 ## Tabelas
 
 Tabelas do Better Auth (nomes em inglês, como a biblioteca espera): `user`, `session`, `account`,

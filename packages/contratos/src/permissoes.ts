@@ -35,12 +35,15 @@ export const controleDeAcesso: AccessControl<typeof declaracoesDePermissao> =
 
 /**
  * Papéis de um usuário DENTRO de uma unidade (um usuário pode ter papéis diferentes em unidades diferentes).
- * - diretora: dona da unidade. Tudo que o administrador faz + atualizar dados da unidade.
- * - administrador: gestão delegada da unidade (cadastros, equipe, convites).
+ * - diretora: dona da unidade. Tudo o que a administradora faz e, além disso, só ela dá ou tira o papel de
+ *   diretora (regra do Better Auth). A unidade nunca fica sem diretora, e ninguém exclui a unidade.
+ * - administrador: gestão da unidade: cadastros, equipe, convites, dados da unidade (ex.: o nome) e o papel
+ *   das pessoas, exceto o de diretora. Confirmado em 02/12/2026 ("definir quem pode editar", do PDF).
  * - consultora: acesso individual limitado. Por enquanto não enxerga dados da equipe nem o funil de
  *   potenciais; as telas "minha trilha / meus cursos" virão com os módulos de desenvolvimento.
  *
- * Os papéis exatos ainda precisam de confirmação do negócio: docs/requisitos/pendencias.md.
+ * O que a consultora verá no acesso individual ainda depende do negócio: docs/requisitos/pendencias.md.
+ * As regras de unidade e papéis estão testadas em servicos/identidade/test/papeis.e2e-spec.ts.
  */
 export const papeis = {
   diretora: controleDeAcesso.newRole({

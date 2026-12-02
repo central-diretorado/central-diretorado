@@ -20,10 +20,15 @@ pertencer a mais de uma unidade, com papéis diferentes.
   teste automatizado em cada serviço percorre as rotas para garantir.
 - A consultora não lista membros/convites da unidade (hook no Better Auth): evitaria expor nome e e-mail das
   colegas (LGPD).
-- Administrador não pode convidar/promover alguém a diretora (regra do Better Auth, testada).
+- Administrador não pode convidar nem promover alguém a diretora, nem mudar o papel de uma diretora (regras
+  do Better Auth, testadas em `convites.e2e-spec.ts` e `papeis.e2e-spec.ts`).
 
 ## Consequências
 
 - Novo módulo = novo recurso no mapa + concessão aos papéis + `@ExigePermissao` nas rotas.
 - O vínculo com a unidade é relido a cada troca de token: remover alguém tira o acesso na hora.
-- Os nomes e o escopo exatos dos papéis precisam de confirmação do negócio (pendências).
+- O que a consultora verá no acesso individual ainda precisa de confirmação do negócio (pendências).
+- **Confirmado em 02/12/2026** (item "definir quem pode editar" do PDF): a administradora também altera os
+  dados da unidade (ex.: o nome) e muda o papel das pessoas, exceto o de diretora. Dar ou tirar o papel de
+  diretora é só da diretora, e a unidade nunca fica sem diretora. Ainda não há tela para mudar papel: hoje se
+  remove a pessoa e se convida de novo com o papel novo.

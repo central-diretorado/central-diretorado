@@ -26,8 +26,9 @@ antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até 
   - Proposta: o pós-venda clássico da Mary Kay, com contato 2 dias, 2 semanas e 2 meses depois da compra. O
     sistema montaria as listas do dia a partir das vendas registradas.
   - Enquanto isso: os grupos serão configuráveis (nome e regra).
-- [ ] **Papéis**: nomes e escopo de diretora, administrador(a) e consultora; o que a consultora verá no acesso
-      individual (trilha, cursos, agenda próprios?).
+- [ ] **Papéis**: o que a consultora verá no acesso individual (trilha, cursos, agenda próprios?).
+      Decidido em 02/12/2026: a administradora altera os dados da unidade e muda o papel das pessoas, exceto o
+      de diretora ([servicos/identidade.md](../servicos/identidade.md#quem-pode-editar)).
 - [ ] **Critérios de carreira** no regulamento vigente. Valores do PDF, todos marcados como "a validar":
       Qualificação = 10 ativas; Diretoria = 40 ativas e 40.000 pontos; Carro Rosa = 60.000 pontos por 6 meses,
       com data-alvo em 20/06/2027. Metas internas do PDF: 10.000 pontos e 10 inícios por mês; base-alvo de 50
