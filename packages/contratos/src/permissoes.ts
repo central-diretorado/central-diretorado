@@ -22,6 +22,8 @@ import { adminAc, defaultStatements, memberAc, ownerAc } from 'better-auth/plugi
 export const declaracoesDePermissao = {
   ...defaultStatements,
   consultora: ['ler', 'criar', 'editar', 'arquivar'],
+  /** Funil de novas consultoras. "converter" confirma o início (cria ou vincula a consultora). */
+  potencial: ['ler', 'criar', 'editar', 'converter'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -35,8 +37,8 @@ export const controleDeAcesso: AccessControl<typeof declaracoesDePermissao> =
  * Papéis de um usuário DENTRO de uma unidade (um usuário pode ter papéis diferentes em unidades diferentes).
  * - diretora: dona da unidade. Tudo que o administrador faz + atualizar dados da unidade.
  * - administrador: gestão delegada da unidade (cadastros, equipe, convites).
- * - consultora: acesso individual limitado. Por enquanto não enxerga dados da equipe;
- *   as telas "minha trilha / meus cursos" virão com os módulos de desenvolvimento.
+ * - consultora: acesso individual limitado. Por enquanto não enxerga dados da equipe nem o funil de
+ *   potenciais; as telas "minha trilha / meus cursos" virão com os módulos de desenvolvimento.
  *
  * Os papéis exatos ainda precisam de confirmação do negócio: docs/requisitos/pendencias.md.
  */
@@ -44,12 +46,14 @@ export const papeis = {
   diretora: controleDeAcesso.newRole({
     ...ownerAc.statements,
     consultora: ['ler', 'criar', 'editar', 'arquivar'],
+    potencial: ['ler', 'criar', 'editar', 'converter'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
   administrador: controleDeAcesso.newRole({
     ...adminAc.statements,
     consultora: ['ler', 'criar', 'editar', 'arquivar'],
+    potencial: ['ler', 'criar', 'editar', 'converter'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

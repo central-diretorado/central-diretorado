@@ -7,6 +7,25 @@ import { z } from './zod.js';
 /** Identificadores gerados pelo banco (UUID). Validar o formato evita consultas inúteis e erros 500 do driver. */
 export const idSchema = z.uuid({ error: 'Identificador inválido.' });
 
+/**
+ * Fuso horário usado para "hoje", "dia" e "mês" (contatos do dia, inícios do mês, retornos atrasados).
+ * Por enquanto é o mesmo para todas as unidades; fuso por unidade está nas pendências
+ * (docs/requisitos/pendencias.md). O banco usa o mesmo valor nas consultas.
+ */
+export const FUSO_HORARIO_DA_UNIDADE = 'America/Sao_Paulo';
+
+/** A data de hoje (AAAA-MM-DD) no fuso da unidade, independente do fuso do servidor ou do aparelho. */
+export function hojeNoFuso(agora: Date = new Date()): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: FUSO_HORARIO_DA_UNIDADE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(agora);
+  const parte = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? '';
+  return `${parte('year')}-${parte('month')}-${parte('day')}`;
+}
+
 /** E-mail com até 254 caracteres (limite prático de endereço). O mesmo vale no cadastro e nos convites. */
 export const emailSchema = z.email('E-mail inválido.').max(254);
 

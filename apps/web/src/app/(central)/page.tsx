@@ -1,4 +1,4 @@
-import type { ResumoConsultoras } from '@central/contratos';
+import { METAS_PROVISORIAS_DO_FUNIL, type ResumoConsultoras, type ResumoPotenciais } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StatusOficial } from '../../componentes/StatusOficial';
@@ -8,11 +8,14 @@ import { exigirSessao } from '../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Painel' };
 
-/** Tela 01 — Painel. Por enquanto mostra o que já existe de verdade (consultoras). */
+/** Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras e o funil de potenciais. */
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
-  const resumo = podeVerEquipe ? await buscarNaApi<ResumoConsultoras>('/api/consultoras/resumo') : null;
+  const [resumo, funil] = await Promise.all([
+    podeVerEquipe ? buscarNaApi<ResumoConsultoras>('/api/consultoras/resumo') : null,
+    sessao.pode({ potencial: ['ler'] }) ? buscarNaApi<ResumoPotenciais>('/api/potenciais/resumo') : null,
+  ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
 
   return (
@@ -23,6 +26,30 @@ export default async function PaginaPainel() {
           <p className={ui.subtitulo}>Resumo da unidade {sessao.unidade.nome}.</p>
         </div>
       </div>
+
+      {funil ? (
+        <div className={ui.grade}>
+          <Link className={ui.cartao} href="/potenciais">
+            <div className={ui.indicadorRotulo}>Inícios no mês</div>
+            <div className={ui.indicadorValor}>
+              {funil.iniciosNoMes} / {METAS_PROVISORIAS_DO_FUNIL.iniciosPorMes}
+            </div>
+            <div className={ui.indicadorLegenda}>Meta interna do mês</div>
+          </Link>
+          <Link className={ui.cartao} href="/potenciais">
+            <div className={ui.indicadorRotulo}>Contatos hoje</div>
+            <div className={ui.indicadorValor}>
+              {funil.contatosHoje} / {METAS_PROVISORIAS_DO_FUNIL.contatosPorDia}
+            </div>
+            <div className={ui.indicadorLegenda}>Potenciais abordados (mínimo diário)</div>
+          </Link>
+          <Link className={ui.cartao} href="/potenciais?atrasados=true">
+            <div className={ui.indicadorRotulo}>Retornos atrasados</div>
+            <div className={ui.indicadorValor}>{funil.retornosAtrasados}</div>
+            <div className={ui.indicadorLegenda}>Potenciais com contato vencido</div>
+          </Link>
+        </div>
+      ) : null}
 
       {resumo ? (
         <>
@@ -89,9 +116,8 @@ export default async function PaginaPainel() {
           Próximos indicadores
         </h2>
         <p className={ui.texto}>
-          Pontos do mês, inícios, ativas, tarefas vencidas e metas (Diretoria e Carro Rosa) entram no painel junto com
-          os módulos de produção, potenciais, tarefas e metas, a partir de dados reais e com a origem e a data de
-          atualização de cada número.
+          Pontos do mês, ativas, tarefas vencidas e metas (Diretoria e Carro Rosa) entram no painel junto com os módulos
+          de produção, tarefas e metas, a partir de dados reais e com a origem e a data de atualização de cada número.
         </p>
       </section>
     </>

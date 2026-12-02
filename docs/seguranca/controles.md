@@ -11,8 +11,8 @@ ASVS 5.0. Mudou um controle? Atualize esta tabela no mesmo PR.
 | Serviço recusa subir com papel superusuário/dono ou tabela sem RLS         | `verificacao-de-seguranca.ts`                       | `banco.e2e-spec.ts`                                                 |
 | Toda rota declara `@ExigePermissao` ou `@Publico`; sem declaração = negada | `guarda-de-contexto.ts`                             | `equipe/test/acesso.e2e-spec.ts`                                    |
 | Papel do usuário relido a cada requisição (removido perde acesso na hora)  | `identidade/src/acesso/contexto.controller.ts`      | `identidade/test/contexto.e2e-spec.ts`, ponta a ponta               |
-| Recurso de outra unidade responde 404                                      | serviços de domínio                                 | `consultoras.e2e-spec.ts`                                           |
-| FKs compostas `(unidade_id, id)`                                           | `consultoras.schema.ts`                             | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)             |
+| Recurso de outra unidade responde 404                                      | serviços de domínio                                 | `consultoras.e2e-spec.ts`, `potenciais.e2e-spec.ts`                 |
+| FKs compostas `(unidade_id, id)`                                           | `consultoras.schema.ts`, `potenciais.schema.ts`     | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)             |
 | Consultora não lista membros/convites da unidade                           | hook no `auth.ts`                                   | ponta a ponta                                                       |
 | Administrador não cria diretora                                            | Better Auth (creatorRole)                           | `identidade/test/convites.e2e-spec.ts`                              |
 
@@ -72,13 +72,15 @@ e `text/plain` recebe 415.
 
 ## Dados, erros e logs (A09/A10)
 
-| Controle                                                        | Onde                                 | Teste                                            |
-| --------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------ |
-| 5xx genérico; erro do banco sem SQL/parâmetros                  | `nucleo/src/erros`                   | `filtro-de-erros.spec.ts`, `gateway.e2e-spec.ts` |
-| Histórico de alterações por gatilho, somente acréscimo          | migração 0001 da equipe              | `banco.e2e-spec.ts`                              |
-| Consultora arquivada, não apagada (sem DELETE para a aplicação) | migração 0001                        | `banco.e2e-spec.ts`                              |
-| Logs com redact e sem URL/IDs                                   | `nucleo/src/logs`, `nucleo/src/http` | revisão                                          |
-| Evento sem contato pessoal                                      | `eventos-de-consultora.ts`           | `eventos.e2e-spec.ts`                            |
+| Controle                                                                                  | Onde                                                  | Teste                                            |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------ |
+| 5xx genérico; erro do banco sem SQL/parâmetros                                            | `nucleo/src/erros`                                    | `filtro-de-erros.spec.ts`, `gateway.e2e-spec.ts` |
+| Histórico de alterações por gatilho, somente acréscimo                                    | migração 0001 da equipe                               | `banco.e2e-spec.ts`                              |
+| Consultora arquivada, não apagada (sem DELETE para a aplicação)                           | migração 0001                                         | `banco.e2e-spec.ts`                              |
+| Contatos do funil somente acréscimo (sem UPDATE/DELETE); potencial arquivado, não apagado | migração 0003 da equipe                               | `banco.e2e-spec.ts`                              |
+| Conversão de potencial atômica, com a linha bloqueada (sem início em dobro)               | `potenciais.service.ts`, CHECK e índice único         | `potenciais.e2e-spec.ts`, `banco.e2e-spec.ts`    |
+| Logs com redact e sem URL/IDs                                                             | `nucleo/src/logs`, `nucleo/src/http`                  | revisão                                          |
+| Evento sem contato pessoal                                                                | `eventos-de-consultora.ts`, `eventos-de-potencial.ts` | `eventos.e2e-spec.ts`                            |
 
 ## Configuração, cadeia de suprimentos e infraestrutura (A02/A06/A08)
 

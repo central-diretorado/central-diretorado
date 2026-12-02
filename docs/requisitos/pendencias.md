@@ -23,6 +23,8 @@ Itens que dependem do negócio ou da operação. Quando decidir, registre aqui (
 
 ## Técnicas / operação
 
+- [ ] **Fuso horário por unidade**: hoje todas usam `America/Sao_Paulo` para "hoje" e "mês" (contatos do dia,
+      inícios do mês, retornos atrasados). Unidade em outro fuso precisaria do próprio.
 - [ ] **Plataforma de produção** (Kubernetes, PaaS ou servidor próprio) — decidida "para depois".
 - [ ] **Provedor de e-mail** (convites e "esqueci minha senha" self-service).
 - [ ] **MFA** (TOTP) para diretora e administração.

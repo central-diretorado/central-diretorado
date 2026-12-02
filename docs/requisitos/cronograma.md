@@ -5,7 +5,7 @@ Referência do PDF: seis semanas (o time estima prazo e custo reais). Ajustado �
 | Semana | Fase (PDF)            | Serviços                    | Entregas                                             | Situação                                                                |
 | ------ | --------------------- | --------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
 | 01     | Base e migração       | gateway, identidade, equipe | Login, bancos, cadastro único, segurança de base, CI | **Base entregue** (falta importação: depende do formato do Em Sintonia) |
-| 02     | Gestão da equipe      | equipe                      | Painel, potenciais, reativação                       | A fazer                                                                 |
+| 02     | Gestão da equipe      | equipe                      | Painel, potenciais, reativação                       | Em andamento: potenciais feito; reativação depende da diretora          |
 | 03     | Execução diária       | **execução** (novo)         | Clientes, vendas, passo a passo, tarefas, agenda     | A fazer                                                                 |
 | 04     | Universidade MK       | **desenvolvimento** (novo)  | Catálogo, vínculo individual, status, filtros        | A fazer                                                                 |
 | 05     | Trilhas e metas       | desenvolvimento             | Planos individuais, indicadores, histórico           | A fazer                                                                 |

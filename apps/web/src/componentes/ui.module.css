@@ -355,3 +355,19 @@
   padding: 14px 16px;
   font-size: 14px;
 }
+
+/* Grupo de opções (radio): sem a moldura padrão do fieldset, alinhado aos outros campos. */
+.grupoDeOpcoes {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.grupoDeOpcoes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}

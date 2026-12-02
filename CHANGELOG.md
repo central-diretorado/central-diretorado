@@ -21,6 +21,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **Equipe**: cadastro de consultoras com código MK único por unidade, iniciadora e status oficial
   ("A confirmar" quando vazio). Inclui busca, arquivamento, histórico de alterações e os eventos
   `consultora.*`.
+- **Potenciais** (tela 03): funil com as etapas do PDF, contatos (somente acréscimo), retornos atrasados e
+  resumo (contatos do dia, inícios do mês). A confirmação de início cria ou vincula a consultora numa
+  transação só e publica `potencial.convertido`. O painel passou a mostrar os indicadores do funil.
 - **Isolamento por unidade** com RLS forçado no PostgreSQL. Cada serviço verifica na partida que não
   roda como superusuário nem como dono das tabelas, e que toda tabela com `unidade_id` tem RLS.
 - **Web** (Next.js 16): telas de entrar, definir senha, aceitar convite, escolher unidade, painel,

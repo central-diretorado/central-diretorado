@@ -4,19 +4,19 @@ Origem: "Central do Diretorado — Projeto Visual v1.0" (28/11/2026). As imagens
 interface**, não capturas do sistema antigo; a migração deve preservar os cadastros e confirmar as regras
 oficiais. Situação em 01/12/2026.
 
-| #   | Tela                | Área / serviço           | Situação                                         | Critério de aceite (PDF)                                                 |
-| --- | ------------------- | ------------------------ | ------------------------------------------------ | ------------------------------------------------------------------------ |
-| 01  | Painel              | composição (gateway/web) | Parcial: resumo de consultoras                   | Totais refletem cadastros reais, sem duplicidade                         |
-| 02  | Consultoras         | equipe                   | **Feito** (cadastro, busca, arquivar, histórico) | ID único; alterar nome não apaga histórico                               |
-| 03  | Potenciais          | equipe                   | A fazer                                          | Início confirmado entra no cadastro e nas metas do mês                   |
-| 04  | Reativação          | equipe                   | A fazer                                          | Reativação confirmada por dados oficiais                                 |
-| 05  | Clientes e vendas   | execução                 | A fazer                                          | Venda atualiza indicadores sem confundir receita com pontos              |
-| 06  | Passo a passo       | execução                 | A fazer                                          | Progresso calculado das ações registradas; definir os 3 grupos de vendas |
-| 07  | Tarefas             | execução                 | A fazer                                          | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
-| 08  | Agenda              | execução                 | A fazer                                          | Abrir uma consultora mostra seus eventos                                 |
-| 09  | Universidade MK     | desenvolvimento          | A fazer                                          | Marcar curso de uma consultora não altera as outras                      |
-| 10  | Trilhas individuais | desenvolvimento          | A fazer                                          | Plano individual sem alterar a trilha padrão                             |
-| 11  | Metas               | desenvolvimento          | A fazer                                          | Não apresentar elegibilidade oficial com dados incompletos               |
+| #   | Tela                | Área / serviço           | Situação                                          | Critério de aceite (PDF)                                                 |
+| --- | ------------------- | ------------------------ | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| 01  | Painel              | composição (gateway/web) | Parcial: consultoras e funil                      | Totais refletem cadastros reais, sem duplicidade                         |
+| 02  | Consultoras         | equipe                   | **Feito** (cadastro, busca, arquivar, histórico)  | ID único; alterar nome não apaga histórico                               |
+| 03  | Potenciais          | equipe                   | **Feito** (funil, contatos, atrasados, conversão) | Início confirmado entra no cadastro e nas metas do mês                   |
+| 04  | Reativação          | equipe                   | A fazer                                           | Reativação confirmada por dados oficiais                                 |
+| 05  | Clientes e vendas   | execução                 | A fazer                                           | Venda atualiza indicadores sem confundir receita com pontos              |
+| 06  | Passo a passo       | execução                 | A fazer                                           | Progresso calculado das ações registradas; definir os 3 grupos de vendas |
+| 07  | Tarefas             | execução                 | A fazer                                           | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
+| 08  | Agenda              | execução                 | A fazer                                           | Abrir uma consultora mostra seus eventos                                 |
+| 09  | Universidade MK     | desenvolvimento          | A fazer                                           | Marcar curso de uma consultora não altera as outras                      |
+| 10  | Trilhas individuais | desenvolvimento          | A fazer                                           | Plano individual sem alterar a trilha padrão                             |
+| 11  | Metas               | desenvolvimento          | A fazer                                           | Não apresentar elegibilidade oficial com dados incompletos               |
 
 Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite, escolher unidade e
 **Equipe e acessos** (convidar, listar e remover pessoas).

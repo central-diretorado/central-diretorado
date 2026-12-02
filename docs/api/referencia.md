@@ -51,6 +51,30 @@ Todas exigem sessão e unidade ativa (o gateway troca por token de contexto).
 
 Erros específicos: `CODIGO_MK_DUPLICADO` (409), `INICIADORA_INVALIDA` (422), `CONSULTORA_NAO_ENCONTRADA` (404).
 
+## Potenciais
+
+Todas exigem sessão e unidade ativa.
+
+| Método e rota                                                             | Permissão                                  | Resposta                                                                     |
+| ------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
+| `GET /api/potenciais?busca=&etapa=&atrasados=true&pagina=&tamanhoPagina=` | `potencial:ler`                            | `Pagina<Potencial>` (máx. 100 por página)                                    |
+| `GET /api/potenciais/resumo`                                              | `potencial:ler`                            | `{ contatosHoje, iniciosNoMes, retornosAtrasados, emAndamento, porEtapa[] }` |
+| `GET /api/potenciais/{id}`                                                | `potencial:ler`                            | `Potencial` (404 se de outra unidade)                                        |
+| `POST /api/potenciais`                                                    | `potencial:criar`                          | `201 Potencial`                                                              |
+| `PATCH /api/potenciais/{id}`                                              | `potencial:editar`                         | `Potencial` (409 se já convertido)                                           |
+| `GET /api/potenciais/{id}/interacoes`                                     | `potencial:ler`                            | `Interacao[]` (até 200, mais recentes primeiro)                              |
+| `POST /api/potenciais/{id}/interacoes`                                    | `potencial:editar`                         | `201 Interacao`                                                              |
+| `POST /api/potenciais/{id}/conversao`                                     | `potencial:converter` e `consultora:criar` | `{ potencial, consultora }`                                                  |
+
+`etapa`: uma etapa (`novo_contato`, `abordado`, `interessado`, `apresentacao`, `follow_up`, `inicio`,
+`arquivado`), `em_andamento` (padrão) ou `todas`. `PATCH` e contatos não aceitam `inicio`: só a conversão.
+
+Corpo da conversão: `{ "modo": "criar", "codigoMk"?, "dataInicio"?, "iniciadoraId"? }` (data de início padrão:
+hoje; iniciadora padrão: a do potencial) ou `{ "modo": "vincular", "consultoraId" }`.
+
+Erros específicos: `POTENCIAL_NAO_ENCONTRADO` (404), `POTENCIAL_JA_CONVERTIDO` (409), `CONSULTORA_JA_VINCULADA`
+(409), `CODIGO_MK_DUPLICADO` (409), `CONSULTORA_INVALIDA` (422), `INICIADORA_INVALIDA` (422), `DATA_NO_FUTURO` (422).
+
 ## Saúde
 
 `GET /api/saude` e `GET /api/saude/pronto` (sem login; para o orquestrador).
