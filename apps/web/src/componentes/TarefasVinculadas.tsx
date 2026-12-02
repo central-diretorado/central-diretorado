@@ -3,10 +3,9 @@
  * treinamentos, tarefas, agenda e plano"). Componente de servidor: lê a API com a sessão de quem está vendo.
  * As tarefas são de outro serviço (execução): se ele cair, só esta seção mostra o aviso e o perfil abre.
  */
-import type { Pagina, Tarefa, Vinculo } from '@central/contratos';
+import { formatarDia, type Pagina, type Tarefa, type Vinculo } from '@central/contratos';
 import Link from 'next/link';
 import { buscarNaApiSeDisponivel } from '../lib/api-servidor';
-import { formatarDia } from '../lib/datas';
 import type { SessaoDaCentral } from '../lib/sessao';
 import { chaveDoVinculo, nomeDoResponsavel, pessoasDaUnidade } from '../lib/tarefas';
 import { ChipDoEstado, SeloVencida } from './Tarefa';

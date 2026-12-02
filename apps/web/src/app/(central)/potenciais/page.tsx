@@ -1,4 +1,5 @@
 import {
+  formatarDia,
   ETAPAS_DO_POTENCIAL,
   METAS_PROVISORIAS_DO_FUNIL,
   ROTULOS_DAS_ETAPAS,
@@ -12,7 +13,6 @@ import { notFound } from 'next/navigation';
 import { EtapaDoPotencial, SeloAtrasado } from '../../../componentes/EtapaDoPotencial';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
-import { formatarDia } from '../../../lib/datas';
 import { exigirSessao } from '../../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Potenciais' };

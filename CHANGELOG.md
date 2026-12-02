@@ -43,8 +43,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   roda como superusuário nem como dono das tabelas, e que toda tabela com `unidade_id` tem RLS.
 - **Web** (Next.js 16): telas de entrar, definir senha, aceitar convite, escolher unidade, painel,
   consultoras, e equipe e acessos. Tem CSP com nonce e o mesmo domínio da API.
-- **App** (Expo): telas de entrar, escolher unidade e consultoras. A sessão fica no armazenamento seguro
-  do aparelho.
+- **App** (Expo): telas de entrar, escolher unidade, início (só os módulos do papel), consultoras e potenciais
+  (lista com indicadores e filtros, ligar e WhatsApp, registrar contato, cadastrar, editar e confirmar início).
+  A sessão fica no armazenamento seguro do aparelho.
 - **Ambiente local**:
   - Docker Compose com PostgreSQL e RabbitMQ;
   - perfil `completo` com todos os serviços em containers endurecidos e proxy Caddy;

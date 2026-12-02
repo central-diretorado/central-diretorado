@@ -1,5 +1,6 @@
 import {
   ESTADOS_DA_TAREFA,
+  formatarDia,
   PRIORIDADES_DA_TAREFA,
   ROTULOS_DAS_PRIORIDADES,
   ROTULOS_DOS_ESTADOS,
@@ -13,7 +14,6 @@ import { notFound } from 'next/navigation';
 import { ChipDaPrioridade, ChipDoEstado, SeloVencida } from '../../../componentes/Tarefa';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
-import { formatarDia } from '../../../lib/datas';
 import { exigirSessao } from '../../../lib/sessao';
 import {
   chaveDoVinculo,

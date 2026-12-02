@@ -13,7 +13,7 @@ export default function SelecionarUnidade() {
     // A identidade confere se você é membro da unidade antes de ativá-la.
     const { error } = await authCliente.organization.setActive({ organizationId: unidadeId });
     if (error) setErro('Não foi possível abrir esta unidade.');
-    else router.replace('/consultoras');
+    else router.replace('/inicio');
   }
 
   if (isPending) return <ActivityIndicator style={{ marginTop: 40 }} color={cores.rosa} />;

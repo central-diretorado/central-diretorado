@@ -1,4 +1,5 @@
 import {
+  formatarDia,
   ROTULOS_DAS_ETAPAS,
   ROTULOS_DOS_CANAIS,
   ROTULOS_DOS_INTERESSES,
@@ -14,7 +15,6 @@ import { EtapaDoPotencial, SeloAtrasado } from '../../../../componentes/EtapaDoP
 import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
-import { formatarDia } from '../../../../lib/datas';
 import { exigirSessao } from '../../../../lib/sessao';
 import { FormularioPotencial } from '../FormularioPotencial';
 import { ConfirmarInicio } from './ConfirmarInicio';

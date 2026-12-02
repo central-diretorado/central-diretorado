@@ -27,7 +27,14 @@ export default function LayoutDaCentral() {
         ),
       }}
     >
+      <Stack.Screen name="inicio" options={{ title: 'Central do Diretorado' }} />
       <Stack.Screen name="consultoras" options={{ title: 'Consultoras' }} />
+      <Stack.Screen name="potenciais/index" options={{ title: 'Potenciais' }} />
+      <Stack.Screen name="potenciais/novo" options={{ title: 'Novo potencial' }} />
+      <Stack.Screen name="potenciais/[id]/index" options={{ title: 'Potencial' }} />
+      <Stack.Screen name="potenciais/[id]/contato" options={{ title: 'Registrar contato' }} />
+      <Stack.Screen name="potenciais/[id]/editar" options={{ title: 'Editar potencial' }} />
+      <Stack.Screen name="potenciais/[id]/confirmar-inicio" options={{ title: 'Confirmar início' }} />
     </Stack>
   );
 }
