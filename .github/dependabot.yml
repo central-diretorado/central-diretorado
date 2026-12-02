@@ -1,6 +1,9 @@
 # Atualizações automáticas por pull request (nunca direto na main). Cada PR passa pela CI inteira.
 # "cooldown": espera a versão ter alguns dias de publicada, como o min-release-age do .npmrc
 # (pacotes sequestrados costumam ser retirados do registro em horas ou dias).
+# "ignore": versões MAIORES que exigem avaliação antes (motivos e como reavaliar:
+# docs/seguranca/dependencias.md, seção "Versões maiores que exigem avaliação"). Para atualizar, tire a regra
+# no mesmo PR da atualização.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -24,6 +27,10 @@ updates:
         patterns: ['drizzle-orm', 'drizzle-kit']
       ferramentas-de-teste:
         patterns: ['vitest', 'vite', 'testcontainers', '@testcontainers/*']
+    ignore:
+      # O 7 é a reescrita nativa do compilador; o NestJS (schematics e CLI) ainda exige o 6.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
@@ -45,3 +52,8 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Versão maior do banco muda o formato dos dados (exige migração planejada) e também está fixada nos
+      # testes, que o Dependabot não atualiza.
+      - dependency-name: postgres
+        update-types: ['version-update:semver-major']

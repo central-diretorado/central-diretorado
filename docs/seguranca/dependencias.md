@@ -12,6 +12,18 @@ Decisão e motivos: [ADR 0004](../adr/0004-cadeia-de-dependencias.md).
    `npm approve-scripts <pacote>` (aprovação fixada na versão) e explique no PR.
 5. PR com o motivo da dependência.
 
+## Versões maiores que exigem avaliação
+
+O Dependabot ignora a **versão maior** destes pacotes (regras `ignore` em `.github/dependabot.yml`). Correções
+e versões menores continuam chegando normalmente. Decidido em 02/12/2026, ao fechar os PRs #9 e #3.
+
+| Pacote                       | Por que não atualizar sozinho                                                                                                                                                                                                                                                          | Como atualizar                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript (6 → 7)           | O `@nestjs/schematics` exige `typescript ^6` e o `@nestjs/cli` 12 compila com o próprio TypeScript 6. O 7 é a reescrita nativa do compilador, com outra API para as ferramentas.                                                                                                       | Quando NestJS, Next e Expo suportarem o 7: atualizar em todos os workspaces de uma vez, rodar `npm run verificar` e registrar em ADR. |
+| PostgreSQL (imagem, 18 → 19) | O formato dos dados muda entre versões maiores: um volume existente não sobe na versão nova sem `pg_upgrade` ou dump e restauração. A versão também está fixada nos testes (`preparar-ambiente.ts`, `preparar-banco.ts`, `preparar-infraestrutura.ts`), que o Dependabot não atualiza. | Plano de migração com backup e **teste de restauração**; compose e as três preparações de teste no mesmo PR; ADR.                     |
+
+Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
+
 ## Correção de segurança urgente (exceção à idade mínima)
 
 Quando `npm audit` aponta vulnerabilidade alta/crítica e a correção tem menos de 7 dias:
