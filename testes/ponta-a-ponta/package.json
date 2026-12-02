@@ -19,7 +19,7 @@
     "@nestjs/platform-fastify": "12.6.0",
     "@testcontainers/postgresql": "12.2.2",
     "@testcontainers/rabbitmq": "12.2.2",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.10",
     "@types/pg": "8.23.1",
     "amqplib": "2.4.1",
     "pg": "8.23.1",
