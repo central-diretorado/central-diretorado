@@ -1,0 +1,37 @@
+# Proxy reverso de REFERÊNCIA (perfil "completo" do docker-compose). Única porta exposta à internet.
+# Em produção: troque "https://localhost:8443" pelo domínio real e remova "tls internal";
+# o Caddy emite e renova o certificado HTTPS sozinho. Guia: docs/guias/deploy.md
+#
+# Por que um proxy na frente (docs/adr/0010-web-nextjs-mesmo-dominio.md):
+# - um ÚNICO domínio público: /api/* vai para o GATEWAY, o resto para a web (cookies de primeira parte, sem CORS);
+# - HTTPS termina aqui;
+# - o Caddy SUBSTITUI o X-Forwarded-For enviado pelo cliente pelo IP real da conexão. O gateway só confia
+#   nesse cabeçalho vindo da rede de borda (PROXIES_CONFIAVEIS), então o limite de tentativas de login não
+#   pode ser burlado forjando IP.
+# Os serviços internos (identidade, equipe) NÃO são alcançáveis daqui: ficam só na rede interna.
+
+{
+	auto_https disable_redirects
+}
+
+https://localhost:8443 {
+	tls internal
+	encode zstd gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	handle /api/* {
+		reverse_proxy gateway:3333
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+	}
+}

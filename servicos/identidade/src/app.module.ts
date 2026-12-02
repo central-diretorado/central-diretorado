@@ -1,0 +1,57 @@
+/**
+ * Serviço de IDENTIDADE: login, sessões, unidades, membros, papéis, convites e emissão do token de contexto.
+ * Só é chamado pelo gateway (GuardaDoGateway). Arquitetura: docs/arquitetura/visao-geral.md.
+ */
+import { type DynamicModule, Global, Module } from '@nestjs/common';
+import { BancoModule } from '@central/nucleo/banco';
+import { provedoresGlobaisDoServico } from '@central/nucleo/http';
+import { SaudeModule } from '@central/nucleo/saude';
+import { POOL } from '@central/nucleo/banco';
+import { ThrottlerModule } from '@nestjs/throttler';
+import type pg from 'pg';
+import { AcessoModule } from './acesso/acesso.module.js';
+import { CABECALHO_IP_DO_CLIENTE } from './acesso/auth.js';
+import { GuardaDoGateway } from './acesso/guarda-do-gateway.js';
+import { AMBIENTE, type Ambiente } from './ambiente.js';
+import * as esquema from './banco/esquema.js';
+
+@Global()
+@Module({})
+class AmbienteModule {}
+
+@Module({})
+export class AppModule {
+  static registrar(ambiente: Ambiente): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        {
+          module: AmbienteModule,
+          providers: [{ provide: AMBIENTE, useValue: Object.freeze({ ...ambiente }) }],
+          exports: [AMBIENTE],
+        },
+        // Todas as requisições chegam do gateway: o IP que interessa é o do CLIENTE, que o gateway
+        // informa no cabeçalho interno (só aceito junto com a chave do gateway).
+        ThrottlerModule.forRoot({
+          throttlers: [{ ttl: 60_000, limit: 300 }],
+          getTracker: (requisicao: Record<string, unknown>) => {
+            const cabecalhos = requisicao['headers'] as Record<string, string | undefined>;
+            return cabecalhos[CABECALHO_IP_DO_CLIENTE] ?? String(requisicao['ip']);
+          },
+        }),
+        BancoModule.registrar({
+          url: ambiente.BANCO_URL,
+          maximo: ambiente.BANCO_POOL_MAXIMO,
+          nomeDaAplicacao: 'identidade',
+          esquema,
+        }),
+        AcessoModule,
+        SaudeModule.registrar({
+          inject: [POOL],
+          verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],
+        }),
+      ],
+      providers: provedoresGlobaisDoServico(GuardaDoGateway),
+    };
+  }
+}

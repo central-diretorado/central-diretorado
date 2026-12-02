@@ -1,0 +1,100 @@
+/**
+ * Mapa ÚNICO de papéis e permissões da Central do Diretorado.
+ *
+ * Por que fica no pacote de contratos (e não só na API):
+ * - a API usa este mapa para AUTORIZAR (guarda de acesso + plugin de organização do Better Auth);
+ * - a web e o app usam o MESMO mapa só para decidir o que MOSTRAR (esconder botões sem permissão).
+ *   A decisão de segurança é sempre da API; o cliente apenas evita mostrar ações que falhariam.
+ *
+ * Ter uma única fonte evita a divergência clássica "o botão aparece mas a API recusa" (ou o contrário).
+ * Decisão registrada em docs/adr/0008-papeis-e-permissoes.md.
+ */
+import { type AccessControl, createAccessControl } from 'better-auth/plugins/access';
+import { adminAc, defaultStatements, memberAc, ownerAc } from 'better-auth/plugins/organization/access';
+
+/**
+ * Recursos e ações. As chaves `organization`, `member`, `invitation`, `team` e `ac` vêm do
+ * Better Auth e controlam as rotas de unidade/membros/convites dele. As demais são do nosso domínio.
+ *
+ * Ao criar um módulo novo (ex.: potenciais), acrescente aqui o recurso e as ações, depois
+ * conceda as ações aos papéis abaixo. Rotas sem permissão declarada são negadas pela API.
+ */
+export const declaracoesDePermissao = {
+  ...defaultStatements,
+  consultora: ['ler', 'criar', 'editar', 'arquivar'],
+  auditoria: ['ler'],
+  equipe: ['ler'],
+} as const;
+
+// O tipo explícito faz o .d.ts gerado referenciar o tipo do Better Auth (em vez de expandi-lo),
+// o que mantém a compatibilidade com organization({ ac }) para quem importa este pacote compilado.
+export const controleDeAcesso: AccessControl<typeof declaracoesDePermissao> =
+  createAccessControl(declaracoesDePermissao);
+
+/**
+ * Papéis de um usuário DENTRO de uma unidade (um usuário pode ter papéis diferentes em unidades diferentes).
+ * - diretora: dona da unidade. Tudo que o administrador faz + atualizar dados da unidade.
+ * - administrador: gestão delegada da unidade (cadastros, equipe, convites).
+ * - consultora: acesso individual limitado. Por enquanto não enxerga dados da equipe;
+ *   as telas "minha trilha / meus cursos" virão com os módulos de desenvolvimento.
+ *
+ * Os papéis exatos ainda precisam de confirmação do negócio: docs/requisitos/pendencias.md.
+ */
+export const papeis = {
+  diretora: controleDeAcesso.newRole({
+    ...ownerAc.statements,
+    consultora: ['ler', 'criar', 'editar', 'arquivar'],
+    auditoria: ['ler'],
+    equipe: ['ler'],
+  }),
+  administrador: controleDeAcesso.newRole({
+    ...adminAc.statements,
+    consultora: ['ler', 'criar', 'editar', 'arquivar'],
+    auditoria: ['ler'],
+    equipe: ['ler'],
+  }),
+  consultora: controleDeAcesso.newRole({
+    ...memberAc.statements,
+  }),
+};
+
+export type Papel = keyof typeof papeis;
+
+export const PAPEIS: readonly Papel[] = ['diretora', 'administrador', 'consultora'];
+
+/** Papel atribuído automaticamente a quem cria a unidade (o script de criação de unidade). */
+export const PAPEL_CRIADOR: Papel = 'diretora';
+
+export const ROTULOS_DOS_PAPEIS: Readonly<Record<Papel, string>> = {
+  diretora: 'Diretora',
+  administrador: 'Administrador(a)',
+  consultora: 'Consultora',
+};
+
+type Declaracoes = typeof declaracoesDePermissao;
+
+/** Uma exigência de permissão: recurso -> ações necessárias (todas). Ex.: `{ consultora: ['editar'] }`. */
+export type Permissao = {
+  readonly [R in keyof Declaracoes]?: ReadonlyArray<Declaracoes[R][number]>;
+};
+
+export function ehPapel(valor: string): valor is Papel {
+  return Object.hasOwn(papeis, valor);
+}
+
+/**
+ * Diz se o papel (como gravado pelo Better Auth no membro da unidade) concede a permissão.
+ *
+ * O Better Auth grava vários papéis separados por vírgula (ex.: "administrador,consultora").
+ * Basta UM deles conceder. Papel desconhecido nunca concede nada (falha fechada).
+ */
+export function papelTemPermissao(papelGravado: string | null | undefined, permissao: Permissao): boolean {
+  if (!papelGravado) return false;
+  return papelGravado
+    .split(',')
+    .map((parte) => parte.trim())
+    .some((parte) => {
+      if (!ehPapel(parte)) return false;
+      return papeis[parte].authorize(permissao).success;
+    });
+}

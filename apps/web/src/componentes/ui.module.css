@@ -1,0 +1,357 @@
+/* Componentes visuais reutilizáveis: cartões, tabelas, chips, botões e formulários. */
+
+.cabecalhoDaPagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.titulo {
+  font-size: 28px;
+  font-weight: 800;
+  /* O título pode ser um nome digitado (perfil) e fica num cabeçalho flex: sem isto, um nome sem espaço
+     alargaria a página inteira no celular. */
+  overflow-wrap: anywhere;
+}
+
+.subtitulo {
+  margin: 4px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.cartao {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 16px 18px;
+}
+
+.cartao + .cartao {
+  margin-top: 16px;
+}
+
+/* Dentro da grade de indicadores o espaçamento é o gap da grade, não a margem entre cartões. */
+.grade > .cartao + .cartao {
+  margin-top: 0;
+}
+
+.indicadorRotulo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+}
+
+.indicadorValor {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--cor-rosa);
+  line-height: 1.15;
+  margin: 6px 0 2px;
+}
+
+.indicadorLegenda {
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+}
+
+.secaoTitulo {
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.texto {
+  color: var(--cor-texto-suave);
+  margin: 0;
+}
+
+/* ---------- tabela ---------- */
+.envoltorioTabela {
+  /* `position: relative` torna este o bloco de contenção dos textos `somente-leitor-de-tela` do cabeçalho
+     (position: absolute). Sem isso eles escapam da rolagem da tabela e alargam a página no celular. */
+  position: relative;
+  overflow-x: auto;
+  border-radius: var(--raio-pequeno);
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.tabela th {
+  background: var(--cor-rosa-claro);
+  color: var(--cor-rosa);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+
+.tabela td {
+  padding: 12px;
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: middle;
+}
+
+/* Texto livre digitado por pessoas (nomes, e-mails, descrições): sem espaço, quebra em qualquer ponto em
+   vez de alargar a tabela. Só nessas células: em todas, a tabela espremeria qualquer coluna e cortaria
+   rótulos curtos no meio da palavra ("Consult/ora"). Papel e status ficam sem esta classe. */
+.textoLivre {
+  overflow-wrap: anywhere;
+}
+
+.tabela tbody tr:nth-child(even) {
+  background: var(--cor-linha-alternada);
+}
+
+.vazio {
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* ---------- chips de status ---------- */
+.chip {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.chipNeutro {
+  background: var(--cor-neutro-fundo);
+  color: var(--cor-neutro-texto);
+}
+
+.chipSucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.chipAlerta {
+  background: var(--cor-alerta-fundo);
+  color: var(--cor-alerta-texto);
+}
+
+.chipDestaque {
+  background: var(--cor-rosa-claro);
+  color: var(--cor-rosa);
+}
+
+/* ---------- botões ---------- */
+.botao,
+.botaoSecundario,
+.botaoPerigo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  min-height: 40px;
+}
+
+.botao {
+  background: var(--cor-rosa);
+  color: #fff;
+}
+
+.botao:hover {
+  background: var(--cor-rosa-escuro);
+}
+
+.botaoSecundario {
+  background: var(--cor-rosa-claro);
+  color: var(--cor-rosa);
+}
+
+.botaoPerigo {
+  background: var(--cor-superficie);
+  color: var(--cor-erro-texto);
+  border-color: var(--cor-borda);
+}
+
+.botao:disabled,
+.botaoSecundario:disabled,
+.botaoPerigo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.linkDeAcao {
+  color: var(--cor-texto);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.linkDeAcao:hover {
+  color: var(--cor-rosa);
+  text-decoration: underline;
+}
+
+/* ---------- formulários ---------- */
+.formulario {
+  display: grid;
+  gap: 14px;
+}
+
+.linhaDoFormulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.campo {
+  display: grid;
+  gap: 4px;
+}
+
+.rotulo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cor-texto-suave);
+}
+
+.entrada {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pequeno);
+  background: var(--cor-linha-alternada);
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+.entrada:focus-visible {
+  border-color: var(--cor-rosa);
+}
+
+.entrada[aria-invalid='true'] {
+  border-color: var(--cor-erro-texto);
+}
+
+.erroDoCampo {
+  color: var(--cor-erro-texto);
+  font-size: 13px;
+}
+
+.ajuda {
+  color: var(--cor-texto-suave);
+  font-size: 12px;
+}
+
+.alertaErro,
+.alertaSucesso,
+.alertaInfo {
+  border-radius: var(--raio-pequeno);
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.alertaErro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro-texto);
+}
+
+.alertaSucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso-texto);
+}
+
+.alertaInfo {
+  background: var(--cor-rosa-claro);
+  color: var(--cor-texto);
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: minmax(200px, 2fr) repeat(2, minmax(140px, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 720px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .titulo {
+    font-size: 24px;
+  }
+
+  /* No celular, colunas secundárias somem; o dado continua no perfil. */
+  .colunaOpcional {
+    display: none;
+  }
+}
+
+.paginacao {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 14px;
+  color: var(--cor-texto-suave);
+}
+
+.definicoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+}
+
+.definicoes dt {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cor-texto-suave);
+  text-transform: uppercase;
+}
+
+.definicoes dd {
+  margin: 2px 0 0;
+  /* Valores digitados (e-mail, nome) dentro de grid: quebram em vez de vazar da coluna. */
+  overflow-wrap: anywhere;
+}
+
+.critico {
+  background: var(--cor-rosa-claro);
+  border-radius: var(--raio);
+  padding: 14px 16px;
+  font-size: 14px;
+}

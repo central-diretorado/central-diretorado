@@ -1,0 +1,63 @@
+# syntax=docker/dockerfile:1
+# Imagem de QUALQUER serviço NestJS do monorepo (gateway, identidade, equipe...).
+# Build a partir da RAIZ:  docker build -f servicos/Dockerfile --build-arg SERVICO=equipe -t central-equipe .
+# Decisões de segurança: docs/adr/0011-containers.md
+#
+# Imagem base fixada por digest: o mesmo build hoje e daqui a um mês usa exatamente o mesmo sistema.
+# O Dependabot abre PR quando sair atualização (inclusive de segurança) da imagem.
+ARG IMAGEM_NODE=node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+
+# ---- 1. Manifestos de todos os workspaces (o npm ci confere o lockfile contra todos eles) ---------
+FROM ${IMAGEM_NODE} AS manifestos
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY packages/contratos/package.json packages/contratos/
+COPY packages/nucleo/package.json packages/nucleo/
+COPY servicos/gateway/package.json servicos/gateway/
+COPY servicos/identidade/package.json servicos/identidade/
+COPY servicos/equipe/package.json servicos/equipe/
+COPY apps/web/package.json apps/web/
+COPY apps/mobile/package.json apps/mobile/
+COPY testes/ponta-a-ponta/package.json testes/ponta-a-ponta/
+
+# ---- 2. Compilação (com dependências de desenvolvimento) ------------------------------------------
+FROM manifestos AS compilacao
+ARG SERVICO
+RUN test -n "$SERVICO" || (echo "Informe --build-arg SERVICO=<gateway|identidade|equipe>" && exit 1)
+# --ignore-scripts: nenhum script de instalação de dependência roda dentro do build.
+# O cache do npm (--mount=type=cache) é compartilhado entre estágios e builds: menos download, menos falha de rede.
+RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --ignore-scripts --no-audit --no-fund
+COPY tsconfig.base.json ./
+COPY packages/contratos packages/contratos
+COPY packages/nucleo packages/nucleo
+COPY servicos/${SERVICO} servicos/${SERVICO}
+RUN npm run build -w @central/contratos && npm run build -w @central/nucleo && npm run build -w @central/${SERVICO} \
+    && mkdir -p servicos/${SERVICO}/drizzle
+
+# ---- 3. Só dependências de produção --------------------------------------------------------------
+FROM manifestos AS dependencias-de-producao
+ARG SERVICO
+RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --omit=dev --ignore-scripts --no-audit --no-fund
+
+# ---- 4. Imagem final: só o necessário para rodar --------------------------------------------------
+FROM ${IMAGEM_NODE} AS producao
+ARG SERVICO
+ENV NODE_ENV=production
+WORKDIR /app
+# Arquivos pertencem ao root e o processo roda como "node": o próprio serviço não consegue se alterar.
+COPY --from=dependencias-de-producao /app/node_modules ./node_modules
+COPY --from=dependencias-de-producao /app/package.json ./
+COPY --from=compilacao /app/packages/contratos/package.json packages/contratos/
+COPY --from=compilacao /app/packages/contratos/dist packages/contratos/dist
+COPY --from=compilacao /app/packages/nucleo/package.json packages/nucleo/
+COPY --from=compilacao /app/packages/nucleo/dist packages/nucleo/dist
+COPY --from=compilacao /app/servicos/${SERVICO}/package.json servicos/${SERVICO}/
+COPY --from=compilacao /app/servicos/${SERVICO}/dist servicos/${SERVICO}/dist
+# Migrações SQL (vazio nos serviços sem banco, como o gateway).
+COPY --from=compilacao /app/servicos/${SERVICO}/drizzle servicos/${SERVICO}/drizzle
+WORKDIR /app/servicos/${SERVICO}
+USER node
+EXPOSE 3333
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORTA:-3333}/api/saude" || exit 1
+CMD ["node", "dist/main.js"]

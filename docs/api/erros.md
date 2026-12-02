@@ -1,0 +1,47 @@
+# Erros da API (Problem Details)
+
+Todo erro sai como `application/problem+json` (RFC 9457):
+
+```json
+{
+  "type": "about:blank",
+  "title": "Requisição inválida",
+  "status": 400,
+  "detail": "Alguns campos estão inválidos.",
+  "codigo": "VALIDACAO",
+  "requisicaoId": "6f1c0d2e-...",
+  "erros": [{ "campo": "nome", "mensagem": "Informe o nome." }]
+}
+```
+
+- Decida pelo **`codigo`** (estável), não pelo texto.
+- **`requisicaoId`**: informe ao suporte; com ele achamos a requisição nos logs de todos os serviços.
+- Toda exceção do nosso código leva `codigo`. Exceção **sem** `codigo` veio do framework ou de uma biblioteca:
+  o texto original (em inglês, às vezes com detalhe interno) é trocado pelo texto padrão do status, em
+  português (`DETALHES_PADRAO` em `packages/nucleo/src/erros/filtro-de-erros.ts`).
+- Erros 5xx são sempre genéricos (nada de SQL, tabela ou stack trace). Rotas do Better Auth (`/api/auth/*`)
+  usam o formato de erro dele (`{ code, message }`).
+
+## Códigos
+
+| Código                                                            | Status  | Quando                                                                                    |
+| ----------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `VALIDACAO`                                                       | 400     | Corpo, consulta ou parâmetro inválido (inclui campo desconhecido)                         |
+| `REQUISICAO_INVALIDA` / `CAMINHO_INVALIDO`                        | 400     | Formato inválido, JSON malformado, caminho ambíguo                                        |
+| `NAO_AUTENTICADO`                                                 | 401     | Sem sessão (ou sessão encerrada)                                                          |
+| `UNIDADE_NAO_SELECIONADA`                                         | 403     | Logado, mas sem unidade ativa                                                             |
+| `SEM_ACESSO_A_UNIDADE`                                            | 403     | Não é (mais) membro da unidade ativa                                                      |
+| `SEM_PERMISSAO`                                                   | 403     | O papel não permite a ação                                                                |
+| `ORIGEM_RECUSADA`                                                 | 403     | CSRF: requisição de navegador vinda de outra origem (evento de segurança, vai para o log) |
+| `ROTA_SEM_PERMISSAO_DECLARADA`                                    | 403     | Rota sem `@ExigePermissao` nem `@Publico` (falha fechada)                                 |
+| `CHAMADA_NAO_AUTORIZADA`                                          | 403     | Chamada interna sem a chave do gateway                                                    |
+| `ACESSO_NEGADO`                                                   | 403     | Outra recusa vinda do framework ou de biblioteca                                          |
+| `NAO_ENCONTRADO`, `CONSULTORA_NAO_ENCONTRADA`, `CONVITE_INVALIDO` | 404     | Não existe (ou é de outra unidade)                                                        |
+| `METODO_NAO_PERMITIDO`                                            | 405     | Método fora da lista do gateway                                                           |
+| `CONFLITO`, `CODIGO_MK_DUPLICADO`, `CONTA_EXISTENTE`              | 409     | Duplicidade                                                                               |
+| `CONTEUDO_GRANDE_DEMAIS`                                          | 413     | Corpo acima de 100 KB                                                                     |
+| `TIPO_DE_CONTEUDO_NAO_SUPORTADO`                                  | 415     | Corpo que não é JSON                                                                      |
+| `NAO_PROCESSAVEL`, `INICIADORA_INVALIDA`                          | 422     | Referência inválida                                                                       |
+| `MUITAS_REQUISICOES`                                              | 429     | Limite de tentativas                                                                      |
+| `ERRO_INTERNO`                                                    | 500     | Erro inesperado (detalhe só no log)                                                       |
+| `SERVICO_INDISPONIVEL`, `INDISPONIVEL`                            | 503/504 | Serviço fora do ar ou lento                                                               |

@@ -1,0 +1,37 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+build/
+coverage/
+.next/
+out/
+*.tsbuildinfo
+.turbo/
+
+# Expo / React Native
+.expo/
+expo-env.d.ts
+apps/mobile/android/
+apps/mobile/ios/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.keystore
+
+# Segredos: NUNCA versionar. Use os arquivos .env.exemplo como modelo.
+.env
+.env.*
+!.env.exemplo
+*.pem
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

@@ -1,0 +1,59 @@
+# Configuração (variáveis de ambiente)
+
+Cada serviço **valida tudo na partida** e não sobe com configuração inválida ou insegura (a mensagem lista
+cada problema, sem mostrar valores). Modelos comentados: `.env.exemplo` de cada pasta. Em desenvolvimento,
+`npm run configurar` cria os `.env`. **Nunca versione `.env`**; em produção os segredos vêm do cofre da plataforma.
+
+Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PORTA`, `HOST` (padrão
+`0.0.0.0`, necessário em container), `LOG_NIVEL` (`debug`/`info`/`warn`/`error`).
+
+## Gateway
+
+| Variável                       | Obrigatória | Descrição                                                                       |
+| ------------------------------ | :---------: | ------------------------------------------------------------------------------- |
+| `IDENTIDADE_URL`               |     sim     | URL interna da identidade (ex.: `http://identidade:3333`)                       |
+| `EQUIPE_URL`                   |     sim     | URL interna da equipe                                                           |
+| `CHAVE_DO_GATEWAY`             |     sim     | Segredo (32+) compartilhado **só** com a identidade                             |
+| `ORIGENS_CONFIAVEIS`           |     sim     | Origem pública da web (CSRF). Produção: só `https://`                           |
+| `PROXIES_CONFIAVEIS`           |  produção   | IP/CIDR do proxy reverso e da web (únicos de quem o `X-Forwarded-For` é aceito) |
+| `TEMPO_LIMITE_DOS_SERVICOS_MS` |     não     | Padrão 10000                                                                    |
+
+## Identidade
+
+| Variável                   | Obrigatória | Descrição                                                                                     |
+| -------------------------- | :---------: | --------------------------------------------------------------------------------------------- |
+| `BANCO_URL`                |     sim     | Papel `identidade_app`                                                                        |
+| `BANCO_URL_MIGRACAO`       | só migração | Papel `identidade_migrador`                                                                   |
+| `BANCO_POOL_MAXIMO`        |     não     | Padrão 10                                                                                     |
+| `BETTER_AUTH_SECRET`       |     sim     | Assina os cookies de sessão (32+). Trocar encerra todas as sessões                            |
+| `BETTER_AUTH_URL`          |     sim     | URL pública por onde o navegador acessa a autenticação (domínio da web). Produção: `https://` |
+| `WEB_URL`                  |     sim     | URL pública da web (links de convite e de senha)                                              |
+| `ORIGENS_CONFIAVEIS`       |     não     | Extras: `centraldiretorado://` (app); `exp://**` só em desenvolvimento                        |
+| `EMAIL_TRANSPORTE`         |     não     | `desativado` (padrão) ou `console` (só desenvolvimento; proibido em produção)                 |
+| `VERIFICAR_SENHAS_VAZADAS` |     não     | Padrão: ligado em produção, desligado fora dela                                               |
+| `CHAVE_DO_GATEWAY`         |     sim     | Mesma do gateway                                                                              |
+| `CONTEXTO_CHAVE_PRIVADA`   |     sim     | JWK Ed25519 (com `kid`) que assina os tokens de contexto                                      |
+
+## Equipe
+
+| Variável              | Obrigatória | Descrição                                                                                       |
+| --------------------- | :---------: | ----------------------------------------------------------------------------------------------- |
+| `BANCO_URL`           |     sim     | Papel `equipe_app`                                                                              |
+| `BANCO_URL_MIGRACAO`  | só migração | Papel `equipe_migrador`                                                                         |
+| `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                |
+| `MENSAGERIA_URL`      |     sim     | `amqp(s)://equipe:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção) |
+| `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)                                          |
+
+## Web
+
+| Variável                  | Descrição                                                               |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `API_URL_INTERNA`         | URL do gateway vista pelo servidor do Next (ex.: `http://gateway:3333`) |
+| `NEXT_TELEMETRY_DISABLED` | `1`                                                                     |
+
+## App
+
+| Variável              | Descrição                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------ |
+| `EXPO_PUBLIC_API_URL` | URL **pública** do gateway. Vai dentro do app: nunca coloque segredo. Produção: `https://` |
+| `EXPO_NO_TELEMETRY`   | `1`                                                                                        |

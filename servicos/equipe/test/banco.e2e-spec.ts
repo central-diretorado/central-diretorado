@@ -1,0 +1,134 @@
+/**
+ * Garantias do BANCO da equipe, testadas direto com o papel da aplicação (equipe_app), sem a API.
+ * Provam que, mesmo com um erro no código, o PostgreSQL não mistura unidades nem apaga histórico.
+ */
+import { randomUUID } from 'node:crypto';
+import { verificarSegurancaDoBanco } from '@central/nucleo/banco';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+
+let app: pg.Pool;
+let migrador: pg.Pool;
+const unidadeA = randomUUID();
+const unidadeB = randomUUID();
+let consultoraDeA = '';
+
+/** Executa numa transação com a unidade definida, como o serviço faz (Banco.naUnidade). */
+async function naUnidade<T>(unidade: string | null, trabalho: (c: pg.PoolClient) => Promise<T>): Promise<T> {
+  const cliente = await app.connect();
+  try {
+    await cliente.query('begin');
+    if (unidade) await cliente.query(`select set_config('app.unidade_id', $1, true)`, [unidade]);
+    const resultado = await trabalho(cliente);
+    await cliente.query('commit');
+    return resultado;
+  } catch (erro) {
+    await cliente.query('rollback');
+    throw erro;
+  } finally {
+    cliente.release();
+  }
+}
+
+beforeAll(async () => {
+  app = new pg.Pool({ connectionString: inject('bancoUrl'), max: 2 });
+  migrador = new pg.Pool({ connectionString: inject('bancoUrlMigracao'), max: 1 });
+  consultoraDeA = await naUnidade(unidadeA, async (c) => {
+    const r = await c.query<{ id: string }>(
+      `insert into consultora (unidade_id, nome) values ($1, 'Consultora da A') returning id`,
+      [unidadeA],
+    );
+    return r.rows[0]!.id;
+  });
+});
+
+afterAll(async () => {
+  await app?.end();
+  await migrador?.end();
+});
+
+describe('Row-Level Security', () => {
+  it('sem unidade definida na transação, nenhuma linha aparece (falha fechada)', async () => {
+    const r = await naUnidade(null, (c) => c.query('select count(*)::int as n from consultora'));
+    expect(r.rows[0].n).toBe(0);
+  });
+
+  it('cada unidade só enxerga as próprias linhas', async () => {
+    expect(
+      (await naUnidade(unidadeA, (c) => c.query('select id from consultora where id = $1', [consultoraDeA]))).rowCount,
+    ).toBe(1);
+    expect(
+      (await naUnidade(unidadeB, (c) => c.query('select id from consultora where id = $1', [consultoraDeA]))).rowCount,
+    ).toBe(0);
+  });
+
+  it('não grava linha de outra unidade nem move uma linha para outra unidade', async () => {
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(`insert into consultora (unidade_id, nome) values ($1, 'Intrusa')`, [unidadeB]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query('update consultora set unidade_id = $1 where id = $2', [unidadeB, consultoraDeA]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('update vindo de outra unidade não afeta nada', async () => {
+    const r = await naUnidade(unidadeB, (c) =>
+      c.query(`update consultora set nome = 'Invadida' where id = $1`, [consultoraDeA]),
+    );
+    expect(r.rowCount).toBe(0);
+  });
+});
+
+describe('menor privilégio do papel da aplicação', () => {
+  it('não apaga consultoras (cadastro é arquivado, não excluído)', async () => {
+    await expect(
+      naUnidade(unidadeA, (c) => c.query('delete from consultora where id = $1', [consultoraDeA])),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('não altera nem apaga o histórico de auditoria', async () => {
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`update registro_auditoria set operacao = 'INSERT'`)),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(naUnidade(unidadeA, (c) => c.query('delete from registro_auditoria'))).rejects.toMatchObject({
+      code: '42501',
+    });
+  });
+
+  it('não cria nem altera estrutura (sem DDL), nem na caixa de saída', async () => {
+    await expect(app.query('create table invasora (id int)')).rejects.toMatchObject({ code: '42501' });
+    await expect(app.query('alter table consultora disable row level security')).rejects.toMatchObject({
+      code: '42501',
+    });
+    await expect(app.query('drop table nest_outbox.messages')).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('cada alteração gera registro de auditoria com usuário e nome, na mesma transação', async () => {
+    const r = await naUnidade(unidadeA, async (c) => {
+      await c.query(`select set_config('app.usuario_id', $1, true), set_config('app.usuario_nome', 'Fulana', true)`, [
+        randomUUID(),
+      ]);
+      await c.query(`update consultora set observacoes = 'nota' where id = $1`, [consultoraDeA]);
+      return c.query(
+        `select operacao, usuario_id, usuario_nome from registro_auditoria where registro_id = $1 order by ocorrido_em`,
+        [consultoraDeA],
+      );
+    });
+    expect(r.rows.map((linha) => linha.operacao)).toEqual(['INSERT', 'UPDATE']);
+    expect(r.rows[1].usuario_nome).toBe('Fulana');
+  });
+});
+
+describe('verificação de segurança na partida do serviço', () => {
+  it('aceita o papel da aplicação', async () => {
+    await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();
+  });
+
+  it('recusa subir conectado com o papel dono das tabelas', async () => {
+    await expect(verificarSegurancaDoBanco(migrador)).rejects.toThrow(/dono de tabelas/);
+  });
+});

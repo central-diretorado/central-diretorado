@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796146805297,
+      "tag": "0000_estrutura_inicial",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796146809041,
+      "tag": "0001_seguranca_auditoria_e_eventos",
+      "breakpoints": true
+    }
+  ]
+}

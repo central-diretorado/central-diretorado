@@ -1,0 +1,38 @@
+# Papéis do banco (dono x aplicação)
+
+Cada serviço tem **dois papéis** no PostgreSQL. Por quê: menor privilégio e para o RLS valer
+([ADR 0006](../adr/0006-isolamento-por-unidade-com-rls.md)).
+
+| Papel                | Quem usa                            | Pode                                                         | Não pode                                                            |
+| -------------------- | ----------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `<servico>_migrador` | Só o comando de migração (deploy)   | Ser dono do banco; criar/alterar tabelas, funções, políticas | Ser superusuário; ignorar RLS                                       |
+| `<servico>_app`      | O serviço em execução (`BANCO_URL`) | Ler/gravar dados conforme os `GRANT` de cada tabela          | DDL; ignorar RLS; ser dono de tabela; apagar histórico ou cadastros |
+
+O serviço **se recusa a subir** se o papel conectado for superusuário, tiver `BYPASSRLS`, for dono de alguma
+tabela, ou se existir tabela com `unidade_id` sem RLS ligado e forçado (`verificarSegurancaDoBanco`).
+
+## Criar os papéis (produção)
+
+A infraestrutura cria os papéis com senhas fortes guardadas no cofre de segredos, **antes** da primeira
+migração (a migração verifica e para com mensagem clara se o papel de aplicação não existir):
+
+```sql
+CREATE ROLE equipe_migrador LOGIN PASSWORD '<segredo>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE equipe_app      LOGIN PASSWORD '<segredo>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE DATABASE central_equipe OWNER equipe_migrador;
+REVOKE ALL ON DATABASE central_equipe FROM PUBLIC;
+GRANT CONNECT ON DATABASE central_equipe TO equipe_app;
+```
+
+Em desenvolvimento isso já vem pronto: `infra/postgres/init/01-papeis-e-bancos.sql` (senhas públicas, só local).
+
+## Permissões por tabela (hoje)
+
+| Serviço    | Tabela                 | `_app` pode                                                                                |
+| ---------- | ---------------------- | ------------------------------------------------------------------------------------------ |
+| identidade | tabelas do Better Auth | SELECT, INSERT, UPDATE, DELETE                                                             |
+| equipe     | `consultora`           | SELECT, INSERT, UPDATE (sem DELETE)                                                        |
+| equipe     | `registro_auditoria`   | SELECT, INSERT (somente acréscimo)                                                         |
+| equipe     | `nest_outbox.*`        | SELECT/INSERT/UPDATE/DELETE em `messages`, `dead_letters`, `inbox`; SELECT em `migrations` |
+
+Tabela nova sem `GRANT` fica **inacessível** para o serviço: o erro aparece nos testes (falha segura).

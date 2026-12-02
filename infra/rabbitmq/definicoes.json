@@ -1,0 +1,83 @@
+{
+  "_comentario": "SOMENTE DESENVOLVIMENTO. Topologia e usuários do RabbitMQ local (senhas públicas: admin-dev, equipe-dev). Produção: docs/guias/deploy.md#rabbitmq",
+  "rabbit_version": "4.0.0",
+  "vhosts": [
+    {
+      "name": "central"
+    }
+  ],
+  "users": [
+    {
+      "name": "admin",
+      "password_hash": "AQIDBOBesrOrHEToQhye4yQDwfOChf9ANUvU/xUO4H7oTENk",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": ["administrator"]
+    },
+    {
+      "name": "equipe",
+      "password_hash": "BQYHCDNxjZshJ0+9Lvol8qM9FOSGnH3oQQPC5pDqRFu3XnQt",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
+    }
+  ],
+  "permissions": [
+    {
+      "user": "admin",
+      "vhost": "central",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    },
+    {
+      "user": "equipe",
+      "vhost": "central",
+      "configure": "^$",
+      "write": "^central\\.eventos$",
+      "read": "^$"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "central.eventos",
+      "vhost": "central",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {
+        "alternate-exchange": "central.eventos.nao-roteados"
+      }
+    },
+    {
+      "name": "central.eventos.nao-roteados",
+      "vhost": "central",
+      "type": "fanout",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "central.eventos.nao-roteados",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-max-length": 10000,
+        "x-overflow": "drop-head"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "source": "central.eventos.nao-roteados",
+      "vhost": "central",
+      "destination": "central.eventos.nao-roteados",
+      "destination_type": "queue",
+      "routing_key": "",
+      "arguments": {}
+    }
+  ]
+}

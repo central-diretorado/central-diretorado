@@ -1,0 +1,32 @@
+# Regras de negócio
+
+Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o evento que as liga
+(consistência eventual, [ADR 0005](../adr/0005-microsservicos.md)).
+
+## Implementadas
+
+| Regra                                                      | Serviço      | Onde                                   |
+| ---------------------------------------------------------- | ------------ | -------------------------------------- |
+| Cada consultora tem ID interno único e estável             | equipe       | `consultora.id` (UUID v7)              |
+| Código MK é único dentro da unidade                        | equipe       | índice único `(unidade_id, codigo_mk)` |
+| Alterar nome não apaga o histórico                         | equipe       | gatilho `registrar_auditoria`          |
+| Consultora é arquivada, nunca apagada pela aplicação       | equipe       | sem `DELETE` para `equipe_app`         |
+| Iniciadora é da mesma unidade e não é a própria consultora | equipe       | FK composta + check                    |
+| Status oficial vazio = "A confirmar"                       | equipe / web | `status_oficial` nulo                  |
+| Só quem foi convidado cria conta                           | identidade   | cadastro por convite                   |
+| Unidade é criada pela administração do sistema             | identidade   | script `cli:criar-unidade`             |
+| Quem é removido da unidade perde o acesso imediatamente    | identidade   | troca de token relê o vínculo          |
+
+## Previstas (com o evento que liga os serviços)
+
+| Regra (PDF)                                                 | Dono                | Quem reage                      | Evento                                     |
+| ----------------------------------------------------------- | ------------------- | ------------------------------- | ------------------------------------------ |
+| Início confirmado entra no cadastro de consultoras          | equipe (potenciais) | equipe (consultoras)            | interno ao serviço (mesma transação)       |
+| Início confirmado entra nas metas do mês                    | equipe              | desenvolvimento                 | `consultora.criada` (com origem potencial) |
+| Toda consultora recebe os cursos da Universidade MK         | equipe              | desenvolvimento                 | `consultora.criada`                        |
+| Reativação confirmada por dados oficiais                    | equipe (reativação) | desenvolvimento (metas)         | `consultora.atualizada` (status oficial)   |
+| Tarefa concluída atualiza o painel                          | execução            | painel (composição)             | `tarefa.concluida`                         |
+| Venda atualiza indicadores sem confundir receita com pontos | execução            | painel                          | `venda.registrada`                         |
+| Abrir uma consultora mostra seus eventos                    | execução (agenda)   | web (consulta por consultoraId) | — (consulta)                               |
+
+Consumidores tratam duplicatas e eventos fora de ordem ([arquitetura/eventos.md](../arquitetura/eventos.md)).

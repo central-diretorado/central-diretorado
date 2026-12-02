@@ -1,0 +1,30 @@
+# Testes
+
+Decisão: [ADR 0019](../adr/0019-testes.md). Exigem Docker (Testcontainers).
+
+| Onde                   | O quê                                                                                      | Comando                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `packages/contratos`   | Schemas, permissões e o `z` configurado (português, sem compilação)                        | `npm test -w @central/contratos`            |
+| `packages/nucleo`      | Token de contexto, formato de erro (inclusive recusa de CSRF)                              | `npm test -w @central/nucleo`               |
+| `servicos/identidade`  | Login, convites, criação de unidade, troca por token, chave do gateway (PostgreSQL real)   | `npm test -w @central/identidade`           |
+| `servicos/equipe`      | Consultoras, RLS, histórico, eventos, permissões do RabbitMQ (PostgreSQL + RabbitMQ reais) | `npm test -w @central/equipe`               |
+| `servicos/gateway`     | Roteamento, cabeçalhos, proteções de borda, falhas (serviços simulados)                    | `npm test -w @central/gateway`              |
+| `apps/web`             | CSP, destino seguro pós-login                                                              | `npm test -w @central/web`                  |
+| `testes/ponta-a-ponta` | Sistema inteiro com serviços reais                                                         | `npm test -w @central/testes-ponta-a-ponta` |
+
+`npm test` na raiz compila pacotes e serviços e roda tudo.
+
+Nos pacotes, o Vitest procura testes só em `src` (`vitest run --dir src`), porque o Vitest atual não ignora
+`dist` por padrão. O build dos pacotes apaga o `dist` antes de compilar, como o `deleteOutDir` dos
+serviços: assim um arquivo apagado ou renomeado não sobra na saída, funcionando na sua máquina e
+quebrando na CI.
+
+## Regras
+
+- Teste a **recusa** tanto quanto o sucesso (401, 403, 404 de outra unidade, validação, limites).
+- Dados **fictícios** (`@exemplo.test`); cada teste cria a própria unidade/usuários (testes rodam em paralelo
+  e compartilham o banco do container).
+- Cada cliente de teste usa um IP próprio (`x-forwarded-for`/cabeçalho interno), para o limite de tentativas
+  (que fica no banco) não misturar testes.
+- Serviços testados pela mesma função de produção (`criarApp`), nunca por uma montagem paralela.
+- Mudou a lista de rotas públicas? O teste de invariantes falha de propósito: atualize-o conscientemente.

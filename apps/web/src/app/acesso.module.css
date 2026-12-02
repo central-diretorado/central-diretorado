@@ -1,0 +1,80 @@
+/* Telas públicas de acesso (entrar, definir senha, convite, escolher unidade). */
+.pagina {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(280px, 5fr) 7fr;
+}
+
+.marca {
+  background: var(--cor-ameixa);
+  color: #fff;
+  padding: 48px 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.marcaPequena {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--cor-ameixa-texto);
+}
+
+.marcaTitulo {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 12px 0;
+}
+
+.marcaTexto {
+  color: var(--cor-ameixa-texto);
+  font-size: 17px;
+  max-width: 34ch;
+}
+
+.conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.painel {
+  width: 100%;
+  max-width: 420px;
+}
+
+.painel h2 {
+  font-size: 24px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.painel p {
+  color: var(--cor-texto-suave);
+  margin: 0 0 20px;
+}
+
+.listaDeUnidades {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 820px) {
+  .pagina {
+    grid-template-columns: 1fr;
+  }
+
+  .marca {
+    padding: 28px 20px;
+  }
+
+  .marcaTitulo {
+    font-size: 32px;
+  }
+}

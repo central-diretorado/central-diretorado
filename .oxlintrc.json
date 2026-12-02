@@ -1,0 +1,98 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "vitest"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "node": true,
+    "es2024": true
+  },
+  "rules": {
+    "eqeqeq": "error",
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "no-new-func": "error",
+    "no-script-url": "error",
+    "no-proto": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-param-reassign": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-floating-promises": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/await-thenable": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/consistent-type-imports": "off",
+    "import/no-cycle": "error",
+    "promise/no-return-wrap": "error",
+    "unicorn/no-new-buffer": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "vitest/valid-expect": [
+      "error",
+      {
+        "maxArgs": 2
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "zod",
+            "message": "Importe o z de '@central/contratos': ele já vem configurado (português, sem compilação). Ver docs/adr/0020-zod-sem-compilacao.md.",
+            "allowTypeImports": true
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["zod/*"],
+            "message": "Importe o z de '@central/contratos'. Ver docs/adr/0020-zod-sem-compilacao.md.",
+            "allowTypeImports": true
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": ["apps/web/**", "apps/mobile/**"],
+      "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react", "jsx-a11y"],
+      "rules": {
+        "react/no-danger": "error",
+        "react/jsx-no-target-blank": "error",
+        "react/jsx-no-script-url": "error",
+        "react/rules-of-hooks": "error",
+        "jsx-a11y/alt-text": "error",
+        "jsx-a11y/anchor-is-valid": "error",
+        "jsx-a11y/label-has-associated-control": "off",
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
+    {
+      "files": ["apps/web/**"],
+      "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "react", "jsx-a11y", "nextjs"]
+    },
+    {
+      "files": ["**/*.spec.ts", "**/*.e2e-spec.ts", "**/test/**"],
+      "rules": {
+        "typescript/no-non-null-assertion": "off",
+        "no-script-url": "off"
+      }
+    },
+    {
+      "files": ["packages/contratos/src/zod.ts"],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "**/dist/**",
+    "**/.next/**",
+    "**/node_modules/**",
+    "**/*.d.ts",
+    "apps/mobile/.expo/**",
+    "**/drizzle/meta/**"
+  ]
+}

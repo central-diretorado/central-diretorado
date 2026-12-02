@@ -1,0 +1,16 @@
+# Cronograma
+
+Referência do PDF: seis semanas (o time estima prazo e custo reais). Ajustado à arquitetura de microsserviços.
+
+| Semana | Fase (PDF)            | Serviços                    | Entregas                                             | Situação                                                                |
+| ------ | --------------------- | --------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
+| 01     | Base e migração       | gateway, identidade, equipe | Login, bancos, cadastro único, segurança de base, CI | **Base entregue** (falta importação: depende do formato do Em Sintonia) |
+| 02     | Gestão da equipe      | equipe                      | Painel, potenciais, reativação                       | A fazer                                                                 |
+| 03     | Execução diária       | **execução** (novo)         | Clientes, vendas, passo a passo, tarefas, agenda     | A fazer                                                                 |
+| 04     | Universidade MK       | **desenvolvimento** (novo)  | Catálogo, vínculo individual, status, filtros        | A fazer                                                                 |
+| 05     | Trilhas e metas       | desenvolvimento             | Planos individuais, indicadores, histórico           | A fazer                                                                 |
+| 06     | Homologação e entrega | todos                       | Testes mobile, importação final, segurança, backup   | A fazer                                                                 |
+
+"Antes de começar" (PDF): confirmar acesso e exportação da Central atual; validar regras oficiais, os três
+grupos do 2+2+2 e a lista de consultoras; definir quem pode editar; combinar orçamento, prazo e suporte.
+Ver [pendencias.md](pendencias.md).

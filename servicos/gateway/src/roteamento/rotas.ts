@@ -1,0 +1,37 @@
+/**
+ * TABELA DE ROTAS do gateway: o único lugar que define o que é exposto à internet.
+ * Caminho que não está aqui recebe 404 no próprio gateway (nunca chega a um serviço).
+ *
+ * Modos:
+ * - "autenticacao": rotas do Better Auth (login, sessão, unidades, convites). Vão para a identidade COM o
+ *   cookie, a origem e a chave do gateway; a resposta pode trazer Set-Cookie.
+ * - "publica": não exige sessão (ex.: cadastro por convite). Vai para a identidade com a chave do gateway,
+ *   SEM cookie.
+ * - "protegida": exige sessão. O gateway troca o cookie por um TOKEN DE CONTEXTO na identidade e envia
+ *   só o token ao serviço (o cookie nunca sai do gateway para serviços de domínio).
+ *
+ * Ao criar um módulo novo: acrescente o prefixo aqui (e um teste em test/roteamento.e2e-spec.ts).
+ * Serviços futuros já previstos (docs/arquitetura/visao-geral.md):
+ *   equipe:          /api/potenciais, /api/reativacao
+ *   execucao:        /api/clientes, /api/vendas, /api/rotina, /api/tarefas, /api/agenda
+ *   desenvolvimento: /api/cursos, /api/trilhas, /api/metas
+ */
+export type Destino = 'identidade' | 'equipe';
+export type ModoDaRota = 'autenticacao' | 'publica' | 'protegida';
+
+export interface Rota {
+  prefixo: string;
+  destino: Destino;
+  modo: ModoDaRota;
+}
+
+export const ROTAS: readonly Rota[] = [
+  { prefixo: '/api/auth', destino: 'identidade', modo: 'autenticacao' },
+  { prefixo: '/api/convites', destino: 'identidade', modo: 'publica' },
+  { prefixo: '/api/consultoras', destino: 'equipe', modo: 'protegida' },
+];
+
+/** Casa o prefixo inteiro por segmento: "/api/consultoras" casa "/api/consultoras/1", não "/api/consultorasX". */
+export function encontrarRota(caminho: string): Rota | undefined {
+  return ROTAS.find((rota) => caminho === rota.prefixo || caminho.startsWith(`${rota.prefixo}/`));
+}

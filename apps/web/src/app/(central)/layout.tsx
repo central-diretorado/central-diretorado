@@ -1,0 +1,57 @@
+import { ROTULOS_DOS_PAPEIS } from '@central/contratos';
+import { BotaoSair } from '../../componentes/BotaoSair';
+import { Menu, type ItemDoMenu } from '../../componentes/Menu';
+import { exigirSessao } from '../../lib/sessao';
+import estilos from './layout.module.css';
+
+/** Área logada: confere sessão e unidade NA API a cada requisição (ver lib/sessao.ts). */
+export default async function LayoutDaCentral({ children }: LayoutProps<'/'>) {
+  const sessao = await exigirSessao();
+
+  const itens: ItemDoMenu[] = [
+    { rotulo: 'Painel', href: '/' },
+    ...(sessao.pode({ consultora: ['ler'] }) ? [{ rotulo: 'Consultoras', href: '/consultoras' }] : []),
+    { rotulo: 'Potenciais' },
+    { rotulo: 'Reativação' },
+    { rotulo: 'Clientes e vendas' },
+    { rotulo: 'Passo a passo' },
+    { rotulo: 'Tarefas' },
+    { rotulo: 'Agenda' },
+    { rotulo: 'Universidade MK' },
+    { rotulo: 'Trilhas individuais' },
+    { rotulo: 'Metas' },
+  ];
+  const itensDeGestao: ItemDoMenu[] = sessao.pode({ equipe: ['ler'] })
+    ? [{ rotulo: 'Equipe e acessos', href: '/equipe' }]
+    : [];
+
+  return (
+    <div className={estilos.estrutura}>
+      <aside className={estilos.lateral}>
+        <div className={estilos.logo}>
+          CENTRAL
+          <span>DO DIRETORADO</span>
+        </div>
+        <Menu itens={itens} itensDeGestao={itensDeGestao} />
+        <div className={estilos.rodape}>
+          <strong>{sessao.unidade.nome}</strong>
+          Gestão independente
+        </div>
+      </aside>
+      <div className={estilos.principal}>
+        <header className={estilos.topo}>
+          <span>{sessao.unidade.nome}</span>
+          <div className={estilos.usuario}>
+            <span>
+              {sessao.usuario.nome} · {sessao.papel ? ROTULOS_DOS_PAPEIS[sessao.papel] : 'Sem papel'}
+            </span>
+            <BotaoSair />
+          </div>
+        </header>
+        <main className={estilos.conteudo} id="conteudo">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

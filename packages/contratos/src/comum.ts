@@ -1,0 +1,62 @@
+/**
+ * Tipos e schemas transversais: formato de erro, paginação, identificadores e e-mail.
+ * A configuração do Zod (português, sem compilação) fica em `zod.ts`.
+ */
+import { z } from './zod.js';
+
+/** Identificadores gerados pelo banco (UUID). Validar o formato evita consultas inúteis e erros 500 do driver. */
+export const idSchema = z.uuid({ error: 'Identificador inválido.' });
+
+/** E-mail com até 254 caracteres (limite prático de endereço). O mesmo vale no cadastro e nos convites. */
+export const emailSchema = z.email('E-mail inválido.').max(254);
+
+/**
+ * Resposta de erro da API no formato "Problem Details" (RFC 9457), com campos próprios:
+ * - `codigo`: identificador estável para o cliente decidir o que fazer (não dependa do texto);
+ * - `requisicaoId`: informe ao suporte; com ele achamos a requisição nos logs;
+ * - `erros`: detalhes por campo quando a validação falha.
+ *
+ * Nunca contém stack trace nem mensagens internas (ver docs/api/erros.md).
+ */
+export const problemaSchema = z.object({
+  type: z.string(),
+  title: z.string(),
+  status: z.number().int(),
+  detail: z.string().optional(),
+  instance: z.string().optional(),
+  codigo: z.string().optional(),
+  requisicaoId: z.string().optional(),
+  erros: z
+    .array(
+      z.object({
+        campo: z.string(),
+        mensagem: z.string(),
+      }),
+    )
+    .optional(),
+});
+export type Problema = z.infer<typeof problemaSchema>;
+
+/** Limite máximo de itens por página. Evita respostas gigantes (abuso/DoS) e consultas sem limite. */
+export const TAMANHO_MAXIMO_DE_PAGINA = 100;
+
+export const paginacaoQuerySchema = z.object({
+  pagina: z.coerce.number().int().min(1).max(100_000).default(1),
+  tamanhoPagina: z.coerce.number().int().min(1).max(TAMANHO_MAXIMO_DE_PAGINA).default(20),
+});
+
+export function paginaSchema<T extends z.ZodType>(item: T) {
+  return z.object({
+    itens: z.array(item),
+    total: z.number().int(),
+    pagina: z.number().int(),
+    tamanhoPagina: z.number().int(),
+  });
+}
+
+export interface Pagina<T> {
+  itens: T[];
+  total: number;
+  pagina: number;
+  tamanhoPagina: number;
+}

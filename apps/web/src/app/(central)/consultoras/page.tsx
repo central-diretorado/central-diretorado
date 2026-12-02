@@ -1,0 +1,171 @@
+import type { Consultora, Pagina } from '@central/contratos';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { StatusOficial } from '../../../componentes/StatusOficial';
+import ui from '../../../componentes/ui.module.css';
+import { buscarNaApi } from '../../../lib/api-servidor';
+import { exigirSessao } from '../../../lib/sessao';
+
+export const metadata: Metadata = { title: 'Consultoras' };
+
+function texto(valor: string | string[] | undefined): string {
+  return typeof valor === 'string' ? valor : '';
+}
+
+/** Tela 02 — Consultoras. Os filtros são um formulário GET simples: funcionam até sem JavaScript. */
+export default async function PaginaConsultoras({ searchParams }: PageProps<'/consultoras'>) {
+  const sessao = await exigirSessao();
+  if (!sessao.pode({ consultora: ['ler'] })) notFound();
+
+  const parametros = await searchParams;
+  const busca = texto(parametros['busca']).slice(0, 100);
+  const status = texto(parametros['status']);
+  const situacao = ['ativas', 'arquivadas', 'todas'].includes(texto(parametros['situacao']))
+    ? texto(parametros['situacao'])
+    : 'ativas';
+  const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+
+  const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
+  if (busca) consulta.set('busca', busca);
+  if (status) consulta.set('status', status);
+  const resultado = await buscarNaApi<Pagina<Consultora>>(`/api/consultoras?${consulta.toString()}`);
+  const totalDePaginas = Math.max(1, Math.ceil(resultado.total / resultado.tamanhoPagina));
+  const linkDaPagina = (numero: number) => {
+    const proxima = new URLSearchParams(consulta);
+    proxima.set('pagina', String(numero));
+    proxima.delete('tamanhoPagina');
+    return `/consultoras?${proxima.toString()}`;
+  };
+
+  return (
+    <>
+      <div className={ui.cabecalhoDaPagina}>
+        <div>
+          <h1 className={ui.titulo}>Consultoras</h1>
+          <p className={ui.subtitulo}>Cadastro único que conecta todas as outras áreas.</p>
+        </div>
+        {sessao.pode({ consultora: ['criar'] }) ? (
+          <Link className={ui.botao} href="/consultoras/nova">
+            + Nova
+          </Link>
+        ) : null}
+      </div>
+
+      <form className={ui.filtros} method="get" role="search">
+        <div className={ui.campo}>
+          <label className={ui.rotulo} htmlFor="busca">
+            Buscar consultora
+          </label>
+          <input
+            className={ui.entrada}
+            id="busca"
+            name="busca"
+            placeholder="Nome ou código MK"
+            defaultValue={busca}
+            maxLength={100}
+          />
+        </div>
+        <div className={ui.campo}>
+          <label className={ui.rotulo} htmlFor="status">
+            Status
+          </label>
+          <select className={ui.entrada} id="status" name="status" defaultValue={status}>
+            <option value="">Todos</option>
+            <option value="A_CONFIRMAR">A confirmar</option>
+            <option value="A1">A1</option>
+            <option value="A2">A2</option>
+            <option value="A3">A3</option>
+          </select>
+        </div>
+        <div className={ui.campo}>
+          <label className={ui.rotulo} htmlFor="situacao">
+            Situação
+          </label>
+          <select className={ui.entrada} id="situacao" name="situacao" defaultValue={situacao}>
+            <option value="ativas">Ativas</option>
+            <option value="arquivadas">Arquivadas</option>
+            <option value="todas">Todas</option>
+          </select>
+        </div>
+        <button className={ui.botaoSecundario} type="submit">
+          Filtrar
+        </button>
+      </form>
+
+      <div className={`${ui.cartao} ${ui.envoltorioTabela}`}>
+        <table className={ui.tabela}>
+          <thead>
+            <tr>
+              <th scope="col">Consultora</th>
+              <th scope="col" className={ui.colunaOpcional}>
+                Código MK
+              </th>
+              <th scope="col">Status</th>
+              <th scope="col" className={ui.colunaOpcional}>
+                Iniciadora
+              </th>
+              <th scope="col">
+                <span className="somente-leitor-de-tela">Ação</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {resultado.itens.length === 0 ? (
+              <tr>
+                <td className={ui.vazio} colSpan={5}>
+                  {busca || status
+                    ? 'Nenhuma consultora encontrada com esses filtros.'
+                    : 'Nenhuma consultora cadastrada.'}
+                </td>
+              </tr>
+            ) : (
+              resultado.itens.map((consultora) => (
+                <tr key={consultora.id}>
+                  <td className={ui.textoLivre}>
+                    {consultora.nome}
+                    {consultora.arquivadaEm ? (
+                      <>
+                        {' '}
+                        <span className={`${ui.chip} ${ui.chipNeutro}`}>Arquivada</span>
+                      </>
+                    ) : null}
+                  </td>
+                  <td className={ui.colunaOpcional}>{consultora.codigoMk ?? '—'}</td>
+                  <td>
+                    <StatusOficial status={consultora.statusOficial} />
+                  </td>
+                  <td className={`${ui.colunaOpcional} ${ui.textoLivre}`}>{consultora.iniciadora?.nome ?? '—'}</td>
+                  <td>
+                    <Link className={ui.linkDeAcao} href={`/consultoras/${consultora.id}`}>
+                      Ver perfil
+                    </Link>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <nav className={ui.paginacao} aria-label="Paginação">
+        <span>
+          {resultado.total} {resultado.total === 1 ? 'consultora' : 'consultoras'} · página {resultado.pagina} de{' '}
+          {totalDePaginas}
+        </span>
+        <span className={ui.acoes}>
+          {pagina > 1 ? (
+            <Link className={ui.botaoSecundario} href={linkDaPagina(pagina - 1)}>
+              Anterior
+            </Link>
+          ) : null}
+          {pagina < totalDePaginas ? (
+            <Link className={ui.botaoSecundario} href={linkDaPagina(pagina + 1)}>
+              Próxima
+            </Link>
+          ) : null}
+        </span>
+      </nav>
+    </>
+  );
+}

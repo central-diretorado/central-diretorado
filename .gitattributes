@@ -1,0 +1,14 @@
+# Normaliza finais de linha para LF no repositório (o time usa Windows, macOS e Linux).
+* text=auto eol=lf
+
+# Scripts de shell precisam de LF mesmo quando editados no Windows (rodam dentro dos containers Linux).
+*.sh text eol=lf
+*.sql text eol=lf
+
+# Binários
+*.png binary
+*.jpg binary
+*.ico binary
+*.pdf binary
+*.ttf binary
+*.woff2 binary

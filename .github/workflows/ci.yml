@@ -1,0 +1,88 @@
+# Integração contínua: todo pull request e todo push na main passam por aqui.
+# Por que cada etapa existe: docs/guias/qualidade.md
+#
+# Segurança do próprio pipeline:
+# - ações de terceiros fixadas por SHA do commit (tag pode ser movida; SHA não);
+# - permissões mínimas (só leitura do código); nenhum segredo é usado;
+# - npm ci respeita o .npmrc: scripts de instalação só os aprovados em "allowScripts".
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  qualidade:
+    name: Formato, lint, tipos e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalar dependências (lockfile exato)
+        run: npm ci --no-audit --no-fund
+
+      - name: Auditoria de vulnerabilidades conhecidas (dependências de produção)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Formato (Prettier)
+        run: npm run format:check
+
+      - name: Lint (oxlint com regras de tipos)
+        run: npm run lint
+
+      - name: Tipos (TypeScript estrito em todos os pacotes)
+        run: npm run typecheck
+
+      # Testes de integração sobem PostgreSQL e RabbitMQ reais com Testcontainers (Docker do runner).
+      - name: Testes (unidade, integração e ponta a ponta)
+        run: npm test
+
+      - name: Build da web
+        run: npm run build -w @central/web
+
+  imagens:
+    name: Imagens Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: qualidade
+    strategy:
+      matrix:
+        servico: [gateway, identidade, equipe]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build da imagem do serviço
+        run: docker build -f servicos/Dockerfile --build-arg SERVICO=${{ matrix.servico }} -t central-${{ matrix.servico }}:ci .
+
+  imagem-web:
+    name: Imagem Docker da web
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build da imagem da web
+        run: docker build -f apps/web/Dockerfile -t central-web:ci .

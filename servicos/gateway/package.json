@@ -1,0 +1,42 @@
+{
+  "name": "@central/gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gateway: única porta pública da API. Cabeçalhos de segurança, CSRF, limites, troca da sessão por token de contexto e roteamento para os serviços.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./app": {
+      "types": "./dist/app.d.ts",
+      "default": "./dist/app.js"
+    }
+  },
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@central/contratos": "0.1.0",
+    "@nestjs/common": "12.6.0",
+    "@nestjs/core": "12.6.0",
+    "@nestjs/platform-fastify": "12.6.0",
+    "@nestjs/throttler": "6.8.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7",
+    "@central/nucleo": "0.1.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.15",
+    "@nestjs/schematics": "12.0.16",
+    "@nestjs/testing": "12.6.0",
+    "@standard-schema/spec": "1.1.0",
+    "@types/node": "26.6.6",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1"
+  }
+}

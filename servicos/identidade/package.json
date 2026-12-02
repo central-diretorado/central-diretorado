@@ -1,0 +1,65 @@
+{
+  "name": "@central/identidade",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serviço de identidade: login (Better Auth), sessões, unidades, membros, papéis, convites e emissão do token de contexto interno.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    "./app": {
+      "types": "./dist/app.d.ts",
+      "default": "./dist/app.js"
+    },
+    "./scripts/criar-unidade": {
+      "types": "./dist/scripts/criar-unidade.d.ts",
+      "default": "./dist/scripts/criar-unidade.js"
+    },
+    "./banco/migrar": {
+      "types": "./dist/banco/migrar.d.ts",
+      "default": "./dist/banco/migrar.js"
+    }
+  },
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --exec \"node --env-file-if-exists=.env\"",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "banco:gerar-migracao": "drizzle-kit generate",
+    "banco:migrar": "node --env-file-if-exists=.env dist/banco/migrar.js",
+    "auth:gerar-schema": "auth generate --adapter drizzle --dialect postgresql --config src/acesso/auth.cli.ts --output src/acesso/acesso.schema.gerado.ts --yes",
+    "cli:criar-unidade": "node --env-file-if-exists=.env dist/scripts/criar-unidade.js"
+  },
+  "dependencies": {
+    "@better-auth/expo": "1.7.27",
+    "@central/contratos": "0.1.0",
+    "@node-rs/argon2": "2.2.2",
+    "better-auth": "1.7.27",
+    "drizzle-orm": "0.45.4",
+    "pg": "8.23.1",
+    "@nestjs/common": "12.6.0",
+    "@nestjs/core": "12.6.0",
+    "@nestjs/platform-fastify": "12.6.0",
+    "@nestjs/throttler": "6.8.0",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "4.6.7",
+    "@central/nucleo": "0.1.0",
+    "jose": "6.2.18"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.15",
+    "@nestjs/schematics": "12.0.16",
+    "@nestjs/testing": "12.6.0",
+    "@standard-schema/spec": "1.1.0",
+    "@types/node": "26.6.6",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "@testcontainers/postgresql": "12.2.2",
+    "testcontainers": "12.2.2",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.27",
+    "drizzle-kit": "0.31.11"
+  }
+}

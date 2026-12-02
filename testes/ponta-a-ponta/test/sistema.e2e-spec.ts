@@ -1,0 +1,140 @@
+/**
+ * O sistema inteiro, pela porta da frente (gateway), como a web e o app usam.
+ */
+import type { Consultora, EnvelopeDeEvento, Pagina } from '@central/contratos';
+import amqp from 'amqplib';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { convidar, Navegador, type Sistema, subirSistema } from './sistema.js';
+
+let sistema: Sistema;
+
+beforeAll(async () => {
+  sistema = await subirSistema();
+});
+
+afterAll(async () => {
+  await sistema?.parar();
+});
+
+describe('primeiro acesso e uso básico', () => {
+  it('diretora criada pelo script define a senha, entra e gerencia consultoras pelo gateway', async () => {
+    const { diretora } = await sistema.criarUnidade();
+    const criada = await diretora.post('/api/consultoras', { nome: 'Luandra', codigoMk: 'pp001', statusOficial: 'a3' });
+    expect(criada.status).toBe(201);
+    expect(criada.json<Consultora>()).toMatchObject({ nome: 'Luandra', codigoMk: 'PP001', statusOficial: 'A3' });
+    const lista = await diretora.get('/api/consultoras');
+    expect(lista.json<Pagina<Consultora>>().itens.map((c) => c.nome)).toContain('Luandra');
+    const historico = await diretora.get(`/api/consultoras/${criada.json<Consultora>().id}/historico`);
+    expect(historico.json<{ usuario: { nome: string } }[]>()[0]?.usuario.nome).toBe('Diretora Ponta a Ponta');
+  });
+
+  it('cadastro aberto continua desligado pela porta da frente', async () => {
+    const r = await new Navegador(sistema.gateway).post('/api/auth/sign-up/email', {
+      name: 'Intrusa',
+      email: 'intrusa@exemplo.test',
+      password: 'senha-de-teste-bem-longa',
+    });
+    expect(r.status).toBe(404);
+  });
+
+  it('sem login, a API de consultoras responde 401; depois de sair, o cookie antigo não vale mais', async () => {
+    expect((await new Navegador(sistema.gateway).get('/api/consultoras')).status).toBe(401);
+    const { diretora } = await sistema.criarUnidade();
+    const cookieAntigo = diretora.cookie;
+    expect((await diretora.get('/api/consultoras')).status).toBe(200);
+    expect((await diretora.post('/api/auth/sign-out')).status).toBe(200);
+    const reaproveitado = new Navegador(sistema.gateway);
+    reaproveitado.cookie = cookieAntigo;
+    expect((await reaproveitado.get('/api/consultoras')).status).toBe(401);
+  });
+});
+
+describe('isolamento e papéis através dos serviços', () => {
+  it('uma unidade não enxerga a consultora da outra', async () => {
+    const a = await sistema.criarUnidade();
+    const b = await sistema.criarUnidade();
+    const segredo = (await a.diretora.post('/api/consultoras', { nome: 'Só da A' })).json<Consultora>();
+    expect((await b.diretora.get(`/api/consultoras/${segredo.id}`)).status).toBe(404);
+    expect((await b.diretora.patch(`/api/consultoras/${segredo.id}`, { nome: 'Invadida' })).status).toBe(404);
+  });
+
+  it('consultora não vê a equipe; administrador gerencia; removido perde o acesso na hora', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const { pessoa: consultora } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await consultora.get('/api/consultoras')).status).toBe(403);
+    expect((await consultora.get(`/api/auth/organization/list-members?organizationId=${unidadeId}`)).status).toBe(403);
+
+    const { pessoa: administrador, email } = await convidar(sistema.gateway, diretora, unidadeId, 'administrador');
+    expect((await administrador.post('/api/consultoras', { nome: 'Do admin' })).status).toBe(201);
+    const remover = await diretora.post('/api/auth/organization/remove-member', {
+      memberIdOrEmail: email,
+      organizationId: unidadeId,
+    });
+    expect(remover.status).toBe(200);
+    const depois = await administrador.get('/api/consultoras');
+    expect(depois.status).toBe(403);
+    expect(depois.json()).toMatchObject({ codigo: 'SEM_ACESSO_A_UNIDADE' });
+  });
+
+  it('trocar a unidade ativa para uma alheia não dá acesso a nada', async () => {
+    const a = await sistema.criarUnidade();
+    const b = await sistema.criarUnidade();
+    expect((await b.diretora.post('/api/auth/organization/set-active', { organizationId: a.unidadeId })).status).toBe(
+      403,
+    );
+    const r = await b.diretora.get('/api/consultoras');
+    expect(r.status).toBe(403);
+    expect(r.json()).toMatchObject({ codigo: 'UNIDADE_NAO_SELECIONADA' });
+  });
+});
+
+describe('eventos entre serviços', () => {
+  it('consultora criada pela web vira evento no RabbitMQ, com a unidade certa', async () => {
+    const conexao = await amqp.connect(inject('mensageriaUrlAdmin'));
+    try {
+      const canal = await conexao.createChannel();
+      const { queue } = await canal.assertQueue('', { exclusive: true });
+      await canal.bindQueue(queue, 'central.eventos', 'consultora.criada');
+      const recebidos: EnvelopeDeEvento[] = [];
+      await canal.consume(queue, (m) => {
+        if (m) {
+          recebidos.push(JSON.parse(m.content.toString()) as EnvelopeDeEvento);
+          canal.ack(m);
+        }
+      });
+      const { diretora, unidadeId } = await sistema.criarUnidade();
+      const criada = (await diretora.post('/api/consultoras', { nome: 'Evento Ponta a Ponta' })).json<Consultora>();
+      const inicio = Date.now();
+      while (
+        !recebidos.some((e) => (e.dados as { consultoraId: string }).consultoraId === criada.id) &&
+        Date.now() - inicio < 15_000
+      ) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      const evento = recebidos.find((e) => (e.dados as { consultoraId: string }).consultoraId === criada.id);
+      expect(evento).toMatchObject({ tipo: 'consultora.criada', origem: 'equipe', unidadeId });
+    } finally {
+      await conexao.close();
+    }
+  });
+});
+
+describe('app Expo pela porta da frente', () => {
+  it('aceita a origem do app e recusa esquemas desconhecidos', async () => {
+    const { email } = await sistema.criarUnidade();
+    const app = await new Navegador(sistema.gateway).requisitar(
+      'POST',
+      '/api/auth/sign-in/email',
+      { email, password: 'senha-de-teste-bem-longa' },
+      { origin: '', 'sec-fetch-site': '', 'expo-origin': 'centraldiretorado://' },
+    );
+    expect(app.status).toBe(200);
+    const pirata = await new Navegador(sistema.gateway).requisitar(
+      'POST',
+      '/api/auth/sign-in/email',
+      { email, password: 'senha-de-teste-bem-longa' },
+      { origin: 'app-pirata://', 'sec-fetch-site': '' },
+    );
+    expect(pirata.status).toBe(403);
+  });
+});

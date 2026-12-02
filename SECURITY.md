@@ -1,0 +1,53 @@
+# Política de segurança
+
+A Central do Diretorado guarda dados pessoais de consultoras, potenciais e clientes. Levamos qualquer
+relato de falha a sério.
+
+## Versões com suporte
+
+O sistema ainda não foi lançado. Só a branch `main` recebe correções de segurança.
+
+## Como reportar uma vulnerabilidade
+
+**Não descreva a falha em issue pública, PR, commit ou grupo de mensagens.** Isso entrega o caminho do
+ataque a qualquer pessoa antes de a correção existir.
+
+- **No GitHub** (quando o repositório remoto existir): aba **Security → Report a vulnerability**, que abre
+  um relato privado.
+- **Até lá**: fale em particular com a pessoa responsável técnica pelo projeto.
+
+O canal definitivo (e-mail de segurança) e os prazos de resposta ainda serão definidos
+([pendências](docs/requisitos/pendencias.md)).
+
+Inclua no relato:
+
+- o que é a falha e onde ela está (rota, tela, arquivo);
+- os passos para reproduzir;
+- o impacto que você enxerga (o que um atacante conseguiria);
+- se algum dado real foi visto ou acessado durante o teste.
+
+## O que acontece depois
+
+1. Confirmamos o recebimento e avaliamos a gravidade.
+2. A correção é feita de forma privada (GitHub Security Advisory) e entra com teste que reproduz a falha.
+3. Se houve exposição de segredo ou de dado, seguimos o roteiro de
+   [resposta a incidentes](docs/seguranca/resposta-a-incidentes.md): troca de segredos e avaliação de
+   comunicação à ANPD e aos titulares (LGPD, art. 48).
+4. Depois que a correção estiver em produção, registramos no [CHANGELOG.md](CHANGELOG.md), sem detalhes
+   que ajudem a explorar versões antigas, e damos crédito a quem reportou, se a pessoa quiser.
+
+## Regras para testar a segurança
+
+- Teste no **seu ambiente local** (`npm run dev` ou o compose completo). Produção só com autorização por
+  escrito.
+- Não acesse, altere ou guarde dados de outras pessoas. Se encontrar dado pessoal, pare e reporte.
+- Sem negação de serviço, engenharia social ou tentativas contra contas de outras pessoas.
+
+## Onde está a documentação de segurança
+
+- [Controles](docs/seguranca/controles.md): o que protege o sistema e onde está testado.
+- [Modelo de ameaças](docs/seguranca/modelo-de-ameacas.md): o que defendemos e o que ainda falta.
+- [Autenticação](docs/seguranca/autenticacao.md), [logs](docs/seguranca/logs.md),
+  [dependências](docs/seguranca/dependencias.md) e [LGPD](docs/seguranca/lgpd.md).
+- [Segurança entre serviços](docs/arquitetura/seguranca-entre-servicos.md): gateway, token de contexto e
+  chave do gateway.

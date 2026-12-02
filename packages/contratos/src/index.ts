@@ -1,0 +1,15 @@
+// O `z` configurado do projeto (português, sem compilação). Use este, nunca 'zod' direto: ver zod.ts.
+export { z } from './zod.js';
+export * from './comum.js';
+export * from './consultoras.js';
+export * from './convites.js';
+export * from './eventos.js';
+export {
+  PAPEIS,
+  PAPEL_CRIADOR,
+  ROTULOS_DOS_PAPEIS,
+  ehPapel,
+  papelTemPermissao,
+  type Papel,
+  type Permissao,
+} from './permissoes.js';

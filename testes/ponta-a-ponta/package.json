@@ -1,0 +1,32 @@
+{
+  "name": "@central/testes-ponta-a-ponta",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Testes do sistema inteiro: gateway + identidade + equipe reais, PostgreSQL (um banco por serviço) e RabbitMQ em containers.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@central/contratos": "0.1.0",
+    "@central/equipe": "0.1.0",
+    "@central/gateway": "0.1.0",
+    "@central/identidade": "0.1.0",
+    "@central/nucleo": "0.1.0",
+    "@nestjs/common": "12.6.0",
+    "@nestjs/platform-fastify": "12.6.0",
+    "@testcontainers/postgresql": "12.2.2",
+    "@testcontainers/rabbitmq": "12.2.2",
+    "@types/node": "26.6.6",
+    "@types/pg": "8.23.1",
+    "amqplib": "2.4.1",
+    "pg": "8.23.1",
+    "testcontainers": "12.2.2",
+    "typescript": "6.0.3",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "zod": "4.6.7"
+  }
+}

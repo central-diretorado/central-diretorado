@@ -1,0 +1,100 @@
+# Controles de segurança
+
+O que protege o sistema, onde está implementado e qual teste prova. Referências: OWASP Top 10 (2025) e
+ASVS 5.0. Mudou um controle? Atualize esta tabela no mesmo PR.
+
+## Acesso e isolamento (OWASP A01)
+
+| Controle                                                                   | Onde                                                | Teste                                                               |
+| -------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
+| Isolamento por unidade no banco (RLS forçado + filtro no código)           | `packages/nucleo/src/banco`, migrações dos serviços | `servicos/equipe/test/banco.e2e-spec.ts`, `consultoras.e2e-spec.ts` |
+| Serviço recusa subir com papel superusuário/dono ou tabela sem RLS         | `verificacao-de-seguranca.ts`                       | `banco.e2e-spec.ts`                                                 |
+| Toda rota declara `@ExigePermissao` ou `@Publico`; sem declaração = negada | `guarda-de-contexto.ts`                             | `equipe/test/acesso.e2e-spec.ts`                                    |
+| Papel do usuário relido a cada requisição (removido perde acesso na hora)  | `identidade/src/acesso/contexto.controller.ts`      | `identidade/test/contexto.e2e-spec.ts`, ponta a ponta               |
+| Recurso de outra unidade responde 404                                      | serviços de domínio                                 | `consultoras.e2e-spec.ts`                                           |
+| FKs compostas `(unidade_id, id)`                                           | `consultoras.schema.ts`                             | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)             |
+| Consultora não lista membros/convites da unidade                           | hook no `auth.ts`                                   | ponta a ponta                                                       |
+| Administrador não cria diretora                                            | Better Auth (creatorRole)                           | `identidade/test/convites.e2e-spec.ts`                              |
+
+## Autenticação e sessão (A07)
+
+| Controle                                                           | Onde                                  | Teste                                     |
+| ------------------------------------------------------------------ | ------------------------------------- | ----------------------------------------- |
+| Cadastro só por convite (sign-up HTTP desligado)                   | `auth.ts` (`disabledPaths`)           | `autenticacao.e2e-spec.ts`, ponta a ponta |
+| Unidade só criada pelo script de administração                     | `auth.ts`, `scripts/criar-unidade.ts` | `criar-unidade.e2e-spec.ts`               |
+| Argon2id (19 MiB, t=2)                                             | `senha.ts`                            | `senha.spec.ts`                           |
+| Senha 12–128, checagem anônima de vazamento em produção            | `auth.ts`, `contratos/convites.ts`    | `convites.e2e-spec.ts`                    |
+| Limite de tentativas no banco, por IP real (login 5/min)           | `auth.ts`, gateway                    | `autenticacao.e2e-spec.ts`                |
+| Mesma resposta para "usuário não existe" e "senha errada"          | Better Auth                           | `autenticacao.e2e-spec.ts`                |
+| Cookie HttpOnly, SameSite=Lax, Secure em produção; sessão no banco | `auth.ts`                             | `autenticacao.e2e-spec.ts`                |
+| Sair revoga a sessão no servidor                                   | Better Auth                           | `autenticacao.e2e-spec.ts`, ponta a ponta |
+| Link de definição de senha de uso único (1 h)                      | Better Auth                           | `criar-unidade.e2e-spec.ts`               |
+
+## Entre serviços (A01/A04)
+
+| Controle                                                                         | Onde                   | Teste                                                         |
+| -------------------------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------- |
+| Token de contexto Ed25519, 60 s, emissor/público/tipo/claims verificados         | `nucleo/src/acesso`    | `token-de-contexto.spec.ts`, `equipe/test/acesso.e2e-spec.ts` |
+| Só o gateway chama a identidade (chave interna, comparação em tempo constante)   | `guarda-do-gateway.ts` | `contexto.e2e-spec.ts`                                        |
+| Cookie não vai a serviços de domínio; cabeçalhos internos do cliente descartados | `encaminhador.ts`      | `gateway.e2e-spec.ts`                                         |
+| Tabela de rotas explícita; `/interno/*` nunca exposto                            | `rotas.ts`             | `gateway.e2e-spec.ts`                                         |
+| Caminho normalizado antes de rotear; `%2F` e `\` recusados                       | `encaminhador.ts`      | `gateway.e2e-spec.ts`                                         |
+| Redes borda/interna separadas                                                    | `docker-compose.yml`   | revisão                                                       |
+
+## Entrada de dados e injeção (A03/A05)
+
+| Controle                                                                                                                                                    | Onde                                        | Teste                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------ |
+| Validação Zod com objeto estrito (campo desconhecido recusado)                                                                                              | `contratos`, `StandardSchemaValidationPipe` | `consultoras.spec.ts`, `consultoras.e2e-spec.ts` |
+| Zod sem geração de código (`jitless`), configurado nos contratos; `import` direto de `zod` recusado no lint ([ADR 0020](../adr/0020-zod-sem-compilacao.md)) | `contratos/src/zod.ts`, `.oxlintrc.json`    | `zod.spec.ts`                                    |
+| SQL sempre parametrizado (Drizzle); `set_config` com parâmetros                                                                                             | repositórios, `banco.ts`                    | — (por construção)                               |
+| Busca com `%` e `_` escapados                                                                                                                               | `consultoras.repository.ts`                 | `consultoras.e2e-spec.ts`                        |
+| Só JSON; corpo até 100 KB; JSON com `__proto__` recusado                                                                                                    | `nucleo/src/http`                           | `gateway.e2e-spec.ts`                            |
+| XSS: React escapa saída; CSP com nonce; `dangerouslySetInnerHTML` proibido no lint                                                                          | web                                         | teste no navegador (XSS armazenado não executa)  |
+
+## Cabeçalhos, CSRF e CORS (A05)
+
+| Controle                                                        | Onde                                       | Teste                                |
+| --------------------------------------------------------------- | ------------------------------------------ | ------------------------------------ |
+| CSP `default-src 'none'` na API; CSP com nonce na web           | `nucleo/src/http`, `apps/web/src/proxy.ts` | `gateway.e2e-spec.ts`, `csp.spec.ts` |
+| HSTS, nosniff, X-Frame-Options DENY, Referrer-Policy, COOP/CORP | idem                                       | `gateway.e2e-spec.ts`                |
+| CSRF por Fetch Metadata/Origin + SameSite + só JSON             | `nucleo/src/http`, Better Auth             | `gateway.e2e-spec.ts`                |
+| CORS desligado (mesmo domínio)                                  | arquitetura                                | `gateway.e2e-spec.ts`                |
+| Open redirect bloqueado (`?voltar=`, `callbackURL`)             | `destino-seguro.ts`, Better Auth           | `destino-seguro.spec.ts`             |
+
+A recusa de CSRF sai com `codigo` `ORIGEM_RECUSADA` e vira aviso no log (evento de segurança). Uma requisição
+**sem** `Origin` e **sem** `Sec-Fetch-Site` passa nessa verificação de propósito. Navegadores atuais mandam
+ao menos um dos dois em todo POST; sem nenhum, a requisição veio de fora de um navegador (curl, outro
+servidor), e aí não existe vítima para o CSRF: quem a faz já precisaria ter o cookie. Navegadores antigos
+ficam cobertos pelas outras camadas: o cookie de sessão é `SameSite=Lax` (não vai em POST entre sites), e a
+API só aceita JSON. Um formulário HTML de outro site não consegue enviar JSON sem CORS, que está desligado,
+e `text/plain` recebe 415.
+
+## Dados, erros e logs (A09/A10)
+
+| Controle                                                        | Onde                                 | Teste                                            |
+| --------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------ |
+| 5xx genérico; erro do banco sem SQL/parâmetros                  | `nucleo/src/erros`                   | `filtro-de-erros.spec.ts`, `gateway.e2e-spec.ts` |
+| Histórico de alterações por gatilho, somente acréscimo          | migração 0001 da equipe              | `banco.e2e-spec.ts`                              |
+| Consultora arquivada, não apagada (sem DELETE para a aplicação) | migração 0001                        | `banco.e2e-spec.ts`                              |
+| Logs com redact e sem URL/IDs                                   | `nucleo/src/logs`, `nucleo/src/http` | revisão                                          |
+| Evento sem contato pessoal                                      | `eventos-de-consultora.ts`           | `eventos.e2e-spec.ts`                            |
+
+## Configuração, cadeia de suprimentos e infraestrutura (A02/A06/A08)
+
+| Controle                                                                     | Onde                          | Teste                                      |
+| ---------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------ |
+| Ambiente validado na partida; configuração insegura em produção impede subir | `ambiente.ts` de cada serviço | `nucleo`/serviços (unidade)                |
+| Idade mínima de versões, scripts de instalação aprovados, sem git/URL        | `.npmrc`, `package.json`      | CI (`npm ci`)                              |
+| `npm audit` alto/crítico, revisão de dependências em PR, CodeQL              | `.github/workflows`           | CI                                         |
+| Ações por SHA, imagens por digest, Dependabot com espera                     | `.github`, Dockerfiles        | revisão                                    |
+| Containers sem root, só leitura, sem capacidades                             | Dockerfiles, compose          | revisão                                    |
+| Papel de banco sem DDL; RabbitMQ: serviço só publica                         | migrações, `infra/rabbitmq`   | `banco.e2e-spec.ts`, `eventos.e2e-spec.ts` |
+| Segredos fora do git; gerados por dev (`npm run configurar`)                 | `.gitignore`, `scripts/`      | revisão                                    |
+
+## Lacunas conhecidas (planejadas)
+
+- MFA para diretora/administração; provedor de e-mail (redefinição de senha self-service).
+- mTLS entre serviços (depende da plataforma); rastreamento distribuído (OpenTelemetry).
+- Varredura de vulnerabilidades das imagens na CI; backup/restauração testados por banco.
+- Política de retenção de dados e do histórico (LGPD) — ver [lgpd.md](lgpd.md).
