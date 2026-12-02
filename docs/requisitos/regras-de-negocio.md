@@ -5,20 +5,22 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 
 ## Implementadas
 
-| Regra                                                                       | Serviço      | Onde                                    |
-| --------------------------------------------------------------------------- | ------------ | --------------------------------------- |
-| Cada consultora tem ID interno único e estável                              | equipe       | `consultora.id` (UUID v7)               |
-| Código MK é único dentro da unidade                                         | equipe       | índice único `(unidade_id, codigo_mk)`  |
-| Alterar nome não apaga o histórico                                          | equipe       | gatilho `registrar_auditoria`           |
-| Consultora é arquivada, nunca apagada pela aplicação                        | equipe       | sem `DELETE` para `equipe_app`          |
-| Iniciadora é da mesma unidade e não é a própria consultora                  | equipe       | FK composta + check                     |
-| Status oficial vazio = "A confirmar"                                        | equipe / web | `status_oficial` nulo                   |
-| Só quem foi convidado cria conta                                            | identidade   | cadastro por convite                    |
-| Unidade é criada pela administração do sistema                              | identidade   | script `cli:criar-unidade`              |
-| Quem é removido da unidade perde o acesso imediatamente                     | identidade   | troca de token relê o vínculo           |
-| Início confirmado entra no cadastro de consultoras, sem repetir o cadastro  | equipe       | conversão de potencial (uma transação)  |
-| Potencial convertido não muda mais; uma consultora = no máximo um potencial | equipe       | CHECK + índice único                    |
-| Contatos do funil não são reescritos                                        | equipe       | `interacao_potencial` somente acréscimo |
+| Regra                                                                                                             | Serviço      | Onde                                    |
+| ----------------------------------------------------------------------------------------------------------------- | ------------ | --------------------------------------- |
+| Cada consultora tem ID interno único e estável                                                                    | equipe       | `consultora.id` (UUID v7)               |
+| Código MK é único dentro da unidade                                                                               | equipe       | índice único `(unidade_id, codigo_mk)`  |
+| Alterar nome não apaga o histórico                                                                                | equipe       | gatilho `registrar_auditoria`           |
+| Consultora é arquivada, nunca apagada pela aplicação                                                              | equipe       | sem `DELETE` para `equipe_app`          |
+| Iniciadora é da mesma unidade e não é a própria consultora                                                        | equipe       | FK composta + check                     |
+| Status oficial vazio = "A confirmar"                                                                              | equipe / web | `status_oficial` nulo                   |
+| Só quem foi convidado cria conta                                                                                  | identidade   | cadastro por convite                    |
+| Unidade é criada pela administração do sistema                                                                    | identidade   | script `cli:criar-unidade`              |
+| Diretora e administradora alteram os dados da unidade e o papel das pessoas; papel de diretora só a diretora mexe | identidade   | Better Auth + `papeis.e2e-spec.ts`      |
+| A unidade nunca fica sem diretora                                                                                 | identidade   | Better Auth + `papeis.e2e-spec.ts`      |
+| Quem é removido da unidade perde o acesso imediatamente                                                           | identidade   | troca de token relê o vínculo           |
+| Início confirmado entra no cadastro de consultoras, sem repetir o cadastro                                        | equipe       | conversão de potencial (uma transação)  |
+| Potencial convertido não muda mais; uma consultora = no máximo um potencial                                       | equipe       | CHECK + índice único                    |
+| Contatos do funil não são reescritos                                                                              | equipe       | `interacao_potencial` somente acréscimo |
 
 ## Previstas (com o evento que liga os serviços)
 

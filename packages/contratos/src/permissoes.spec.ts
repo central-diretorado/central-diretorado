@@ -22,10 +22,17 @@ describe('papelTemPermissao', () => {
     expect(papelTemPermissao('consultora', { auditoria: ['ler'] })).toBe(false);
   });
 
-  it('só a diretora pode atualizar a unidade e ninguém além dela pode excluí-la', () => {
-    expect(papelTemPermissao('diretora', { organization: ['update'] })).toBe(true);
-    expect(papelTemPermissao('administrador', { organization: ['delete'] })).toBe(false);
+  it('diretora e administradora alteram a unidade e o papel das pessoas; a consultora não', () => {
+    for (const papel of ['diretora', 'administrador']) {
+      expect(papelTemPermissao(papel, { organization: ['update'] })).toBe(true);
+      expect(papelTemPermissao(papel, { member: ['update', 'delete'] })).toBe(true);
+    }
     expect(papelTemPermissao('consultora', { organization: ['update'] })).toBe(false);
+    expect(papelTemPermissao('consultora', { member: ['update'] })).toBe(false);
+  });
+
+  it('administradora não exclui a unidade (e a rota de exclusão é desligada para todos)', () => {
+    expect(papelTemPermissao('administrador', { organization: ['delete'] })).toBe(false);
   });
 
   it('aceita vários papéis separados por vírgula (formato do Better Auth)', () => {

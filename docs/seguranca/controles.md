@@ -5,16 +5,16 @@ ASVS 5.0. Mudou um controle? Atualize esta tabela no mesmo PR.
 
 ## Acesso e isolamento (OWASP A01)
 
-| Controle                                                                   | Onde                                                | Teste                                                               |
-| -------------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------- |
-| Isolamento por unidade no banco (RLS forçado + filtro no código)           | `packages/nucleo/src/banco`, migrações dos serviços | `servicos/equipe/test/banco.e2e-spec.ts`, `consultoras.e2e-spec.ts` |
-| Serviço recusa subir com papel superusuário/dono ou tabela sem RLS         | `verificacao-de-seguranca.ts`                       | `banco.e2e-spec.ts`                                                 |
-| Toda rota declara `@ExigePermissao` ou `@Publico`; sem declaração = negada | `guarda-de-contexto.ts`                             | `equipe/test/acesso.e2e-spec.ts`                                    |
-| Papel do usuário relido a cada requisição (removido perde acesso na hora)  | `identidade/src/acesso/contexto.controller.ts`      | `identidade/test/contexto.e2e-spec.ts`, ponta a ponta               |
-| Recurso de outra unidade responde 404                                      | serviços de domínio                                 | `consultoras.e2e-spec.ts`, `potenciais.e2e-spec.ts`                 |
-| FKs compostas `(unidade_id, id)`                                           | `consultoras.schema.ts`, `potenciais.schema.ts`     | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)             |
-| Consultora não lista membros/convites da unidade                           | hook no `auth.ts`                                   | ponta a ponta                                                       |
-| Administrador não cria diretora                                            | Better Auth (creatorRole)                           | `identidade/test/convites.e2e-spec.ts`                              |
+| Controle                                                                             | Onde                                                | Teste                                                               |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------------------------------- |
+| Isolamento por unidade no banco (RLS forçado + filtro no código)                     | `packages/nucleo/src/banco`, migrações dos serviços | `servicos/equipe/test/banco.e2e-spec.ts`, `consultoras.e2e-spec.ts` |
+| Serviço recusa subir com papel superusuário/dono ou tabela sem RLS                   | `verificacao-de-seguranca.ts`                       | `banco.e2e-spec.ts`                                                 |
+| Toda rota declara `@ExigePermissao` ou `@Publico`; sem declaração = negada           | `guarda-de-contexto.ts`                             | `equipe/test/acesso.e2e-spec.ts`                                    |
+| Papel do usuário relido a cada requisição (removido perde acesso na hora)            | `identidade/src/acesso/contexto.controller.ts`      | `identidade/test/contexto.e2e-spec.ts`, ponta a ponta               |
+| Recurso de outra unidade responde 404                                                | serviços de domínio                                 | `consultoras.e2e-spec.ts`, `potenciais.e2e-spec.ts`                 |
+| FKs compostas `(unidade_id, id)`                                                     | `consultoras.schema.ts`, `potenciais.schema.ts`     | `consultoras.e2e-spec.ts` (iniciadora de outra unidade)             |
+| Consultora não lista membros/convites da unidade                                     | hook no `auth.ts`                                   | ponta a ponta                                                       |
+| Administrador não cria, não promove nem rebaixa diretora; unidade nunca sem diretora | Better Auth (creatorRole)                           | `convites.e2e-spec.ts`, `papeis.e2e-spec.ts`                        |
 
 ## Autenticação e sessão (A07)
 
