@@ -1,11 +1,10 @@
-import { ESTADOS_ABERTOS, type Tarefa } from '@central/contratos';
+import { ESTADOS_ABERTOS, formatarDia, type Tarefa } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChipDaPrioridade, ChipDoEstado, SeloVencida } from '../../../../componentes/Tarefa';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApiOuNulo } from '../../../../lib/api-servidor';
-import { formatarDia } from '../../../../lib/datas';
 import { exigirSessao } from '../../../../lib/sessao';
 import {
   enderecoDoVinculo,

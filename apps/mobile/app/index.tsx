@@ -15,5 +15,5 @@ export default function Inicio() {
   }
   if (!sessao) return <Redirect href="/entrar" />;
   if (!sessao.session.activeOrganizationId) return <Redirect href="/selecionar-unidade" />;
-  return <Redirect href="/consultoras" />;
+  return <Redirect href="/inicio" />;
 }

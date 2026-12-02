@@ -4,7 +4,7 @@ Decisão: [ADR 0019](../adr/0019-testes.md). Exigem Docker (Testcontainers).
 
 | Onde                   | O quê                                                                                                                         | Comando                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `packages/contratos`   | Schemas, permissões e o `z` configurado (português, sem compilação)                                                           | `npm test -w @central/contratos`            |
+| `packages/contratos`   | Schemas, permissões, formatos compartilhados (datas, links de contato) e o `z` configurado                                    | `npm test -w @central/contratos`            |
 | `packages/nucleo`      | Token de contexto, formato de erro (inclusive recusa de CSRF)                                                                 | `npm test -w @central/nucleo`               |
 | `servicos/identidade`  | Login, convites, quem pode editar (unidade e papéis), criação de unidade, troca por token, chave do gateway (PostgreSQL real) | `npm test -w @central/identidade`           |
 | `servicos/equipe`      | Consultoras, potenciais, RLS, histórico, eventos, permissões do RabbitMQ (PostgreSQL + RabbitMQ reais)                        | `npm test -w @central/equipe`               |

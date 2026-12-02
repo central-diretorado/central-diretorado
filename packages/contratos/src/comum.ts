@@ -14,16 +14,26 @@ export const idSchema = z.uuid({ error: 'Identificador inválido.' });
  */
 export const FUSO_HORARIO_DA_UNIDADE = 'America/Sao_Paulo';
 
-/** A data de hoje (AAAA-MM-DD) no fuso da unidade, independente do fuso do servidor ou do aparelho. */
+/**
+ * A data de hoje (AAAA-MM-DD) no fuso da unidade, independente do fuso do servidor ou do aparelho.
+ * Alguns aparelhos (motor Hermes do React Native) não têm o Intl completo; nesse caso usa o UTC-3 de
+ * São Paulo, que não tem horário de verão desde 2019. Se o fuso da unidade mudar, revise esta alternativa.
+ */
 export function hojeNoFuso(agora: Date = new Date()): string {
-  const partes = new Intl.DateTimeFormat('en-CA', {
-    timeZone: FUSO_HORARIO_DA_UNIDADE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(agora);
-  const parte = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? '';
-  return `${parte('year')}-${parte('month')}-${parte('day')}`;
+  try {
+    const partes = new Intl.DateTimeFormat('en-CA', {
+      timeZone: FUSO_HORARIO_DA_UNIDADE,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(agora);
+    const parte = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? '';
+    const dia = `${parte('year')}-${parte('month')}-${parte('day')}`;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dia)) return dia;
+  } catch {
+    // Motor sem suporte a fuso no Intl: segue para a alternativa abaixo.
+  }
+  return new Date(agora.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 /** E-mail com até 254 caracteres (limite prático de endereço). O mesmo vale no cadastro e nos convites. */
