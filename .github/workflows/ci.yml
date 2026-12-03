@@ -41,8 +41,10 @@ jobs:
       - name: Instalar dependências (lockfile exato)
         run: npm ci --no-audit --no-fund
 
-      - name: Auditoria de vulnerabilidades conhecidas (dependências de produção)
-        run: npm audit --omit=dev --audit-level=high
+      # Todas as dependências, inclusive as de desenvolvimento: ferramentas de build, de teste e de migração
+      # rodam aqui e na máquina de quem desenvolve, com acesso ao código (ADR 0022).
+      - name: Auditoria de vulnerabilidades conhecidas (todas as dependências)
+        run: npm audit --audit-level=high
 
       - name: Formato (Prettier)
         run: npm run format:check

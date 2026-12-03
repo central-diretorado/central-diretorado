@@ -22,7 +22,10 @@ Configurado no `.npmrc` da raiz (comentado linha a linha):
 - `allow-git=none` e `allow-remote=none`: nada de dependência apontando para git ou URL solta.
 - `save-exact=true`: versões exatas no `package.json`; atualização só por PR do Dependabot (com espera
   de 7 dias, `cooldown`).
-- CI: `npm ci` (lockfile exato), `npm audit --audit-level=high` e "Revisão de dependências" em PR.
+- CI: `npm ci` (lockfile exato) e `npm audit --audit-level=high` em todas as dependências. A "Revisão de
+  dependências" em PR saiu em 2026-12-03, porque exige licença paga em repositório privado. O papel dela
+  ficou com a auditoria, e os alertas e as correções de segurança do Dependabot avisam do que for descoberto
+  depois ([ADR 0022](0022-seguranca-da-ci.md)).
 - Ações do GitHub fixadas por **SHA do commit**; imagens Docker fixadas por **digest**.
 - Builds Docker com `--ignore-scripts`.
 

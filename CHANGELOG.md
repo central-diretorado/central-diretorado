@@ -34,9 +34,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - Docker Compose com PostgreSQL e RabbitMQ;
   - perfil `completo` com todos os serviços em containers endurecidos e proxy Caddy;
   - segredos gerados por `npm run configurar`.
-- **CI**: formato, lint com tipos, TypeScript estrito, testes com containers reais, auditoria de
-  dependências, CodeQL, revisão de dependências e build das imagens. Dependabot com espera de 7 dias.
-- **Documentação**: arquitetura, 19 ADRs, segurança, dados, API, guias e requisitos.
+- **CI**: formato, lint com tipos, TypeScript estrito, testes com containers reais, auditoria de todas as
+  dependências e build das imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e
+  correções de segurança ligados.
+- **Documentação**: arquitetura, 21 ADRs, segurança, dados, API, guias e requisitos.
 
 ### Mudou
 
@@ -52,6 +53,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   serviços ficavam em loop de reinício sem o banco.
 - Na web, textos longos sem espaço (nomes, e-mails) quebram em vez de alargar a página no celular, e as
   tabelas rolam dentro do próprio cartão.
+- A CI deixou de rodar o CodeQL e a revisão de dependências. Em repositório privado, os dois exigem licença
+  paga do GitHub, e os termos do CodeQL não permitem usá-lo em CI sem ela
+  ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)). No lugar, a auditoria passou a cobrir também as dependências
+  de desenvolvimento, e os alertas e as correções de segurança do Dependabot foram ligados. A análise estática
+  de segurança fica como lacuna registrada.
+- `npm run lint`, `npm run typecheck` e `npm test` compilam antes os pacotes e os serviços
+  (`npm run compilar`). Num checkout limpo, como o da CI, o lint e o typecheck falhavam sem o `dist`.
 
 ### Segurança
 

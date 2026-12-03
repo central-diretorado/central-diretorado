@@ -1,6 +1,9 @@
 # Atualizações automáticas por pull request (nunca direto na main). Cada PR passa pela CI inteira.
 # "cooldown": espera a versão ter alguns dias de publicada, como o min-release-age do .npmrc
 # (pacotes sequestrados costumam ser retirados do registro em horas ou dias).
+# O cooldown vale só para estas atualizações de versão. As correções de segurança (ligadas nas configurações
+# do repositório, não aqui) chegam sem espera: confira a idade da versão antes de aprovar
+# (docs/seguranca/dependencias.md, seção "Correções de segurança do Dependabot").
 # "ignore": versões MAIORES que exigem avaliação antes (motivos e como reavaliar:
 # docs/seguranca/dependencias.md, seção "Versões maiores que exigem avaliação"). Para atualizar, tire a regra
 # no mesmo PR da atualização.
