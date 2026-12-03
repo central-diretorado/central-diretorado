@@ -24,9 +24,23 @@ e versões menores continuam chegando normalmente. Decidido em 02/12/2026, ao fe
 
 Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
 
+## Correções de segurança do Dependabot
+
+Os alertas e as correções de segurança do Dependabot estão ligados nas configurações do repositório
+([ADR 0022](../adr/0022-seguranca-da-ci.md)). Quando sai a correção de uma vulnerabilidade num pacote do
+projeto, o Dependabot abre um PR sozinho. Esse PR **não espera** os 7 dias do `cooldown`, que vale só para
+atualização de versão. E a CI não confere a idade das versões do lockfile: o `npm ci` instala o que está
+travado, e só o `npm install` aplica a idade mínima, quando escolhe a versão. Antes de aprovar:
+
+1. Veja quando a versão nova foi publicada: `npm view pacote time --json`.
+2. Com 7 dias ou mais, revise como qualquer atualização.
+3. Com menos de 7 dias, espere completar a semana. Se a vulnerabilidade for alta ou crítica e não puder
+   esperar, faça a verificação da exceção (seção abaixo) e registre a exceção no mesmo PR.
+
 ## Correção de segurança urgente (exceção à idade mínima)
 
-Quando `npm audit` aponta vulnerabilidade alta/crítica e a correção tem menos de 7 dias:
+Quando `npm audit` ou um alerta do Dependabot aponta vulnerabilidade alta/crítica e a correção tem menos de 7
+dias:
 
 1. Leia o alerta (GHSA) e confirme a versão corrigida.
 2. Verifique a versão nova: mesmo(s) mantenedor(es) de antes? Dependências ou scripts novos?
@@ -48,6 +62,7 @@ Exceções vigentes:
 | ----------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------ | -------------------------- |
 | esbuild 0.18 (drizzle-kit → @esbuild-kit) | moderada   | Só ferramenta de geração de migração em desenvolvimento; não sobe servidor do esbuild; não vai para produção | drizzle-kit 1.x estável    |
 | minimatch (expo → @expo/fingerprint)      | moderada   | Ferramenta de build do app; não roda em produção nem no aparelho                                             | próxima versão do Expo SDK |
+| glob, minimatch (testcontainers)          | moderada   | Só nos testes (dependência do Testcontainers); não vai para produção                                         | próximo Testcontainers     |
 
 ## Scripts de instalação revisados
 
