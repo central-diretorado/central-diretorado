@@ -81,8 +81,8 @@
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "typescript": "6.0.3",
-    "vite": "8.3.8",
-    "vitest": "5.1.1",
+    "vite": "8.4.0",
+    "vitest": "5.1.2",
     "@nestjs/outbox": "0.1.4"
   }
 }
