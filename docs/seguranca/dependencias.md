@@ -24,18 +24,30 @@ e versões menores continuam chegando normalmente. Decidido em 02/12/2026, ao fe
 
 Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
 
+## Verificação do lockfile na CI
+
+O npm só aplica a idade mínima quando **escolhe** uma versão (`npm install`). O `npm ci` instala o que o lockfile
+manda, sem conferir a data (testado em 2026-12-03 com o npm 11.20). Por isso a CI roda
+`scripts/verificar-lockfile.mjs` antes de instalar. Ele compara o lockfile com o da base e recusa:
+
+- versão que entrou no lockfile com menos de 7 dias de publicada (a data vem do registro do npm). As exceções do
+  `.npmrc` passam;
+- pacote cujo endereço não é o do registro do npm para aquele nome e versão: um lockfile adulterado pode apontar
+  um pacote para o arquivo de outro.
+
+Se o registro não responder, a verificação falha em vez de deixar passar. Para rodar na sua máquina, contra a
+main: `npm run dependencias:verificar` (ou `npm run dependencias:verificar -- <commit-base>`).
+
 ## Correções de segurança do Dependabot
 
 Os alertas e as correções de segurança do Dependabot estão ligados nas configurações do repositório
 ([ADR 0022](../adr/0022-seguranca-da-ci.md)). Quando sai a correção de uma vulnerabilidade num pacote do
 projeto, o Dependabot abre um PR sozinho. Esse PR **não espera** os 7 dias do `cooldown`, que vale só para
-atualização de versão. E a CI não confere a idade das versões do lockfile: o `npm ci` instala o que está
-travado, e só o `npm install` aplica a idade mínima, quando escolhe a versão. Antes de aprovar:
+atualização de versão, então a verificação do lockfile pode recusá-lo. Nesse caso:
 
-1. Veja quando a versão nova foi publicada: `npm view pacote time --json`.
-2. Com 7 dias ou mais, revise como qualquer atualização.
-3. Com menos de 7 dias, espere completar a semana. Se a vulnerabilidade for alta ou crítica e não puder
-   esperar, faça a verificação da exceção (seção abaixo) e registre a exceção no mesmo PR.
+1. Sem urgência: espere a versão completar 7 dias e rode a CI do PR de novo ("Re-run all jobs" na execução).
+2. Vulnerabilidade alta ou crítica que não pode esperar: faça a verificação da exceção (seção abaixo) e
+   registre a exceção no `.npmrc` no mesmo PR.
 
 ## Correção de segurança urgente (exceção à idade mínima)
 
