@@ -36,7 +36,7 @@ Além disso, a auditoria da CI rodava `npm audit --omit=dev`, que ignora as depe
   licença paga). Eles cobrem o que a CI não vê: vulnerabilidade descoberta depois que o pacote entrou. A
   correção abre um PR sozinha, e ele passa pela CI como qualquer outro.
 - **A análise estática de segurança (SAST) fica como lacuna registrada** até a escolha de um substituto, num PR
-  próprio.
+  próprio. Escolhido depois: o Semgrep CE ([ADR 0023](0023-semgrep.md)).
 
 ## Alternativas consideradas
 
@@ -49,7 +49,7 @@ Além disso, a auditoria da CI rodava `npm audit --omit=dev`, que ignora as depe
   Descartada.
 - **Outra ferramenta de SAST de código aberto**, como o Semgrep CE (permitido em código privado): pode ocupar o
   lugar do CodeQL, com análise de fluxo mais limitada. Falta avaliar as regras, os falsos positivos e como fixar
-  a versão, num PR próprio.
+  a versão, num PR próprio. Avaliado e adotado no [ADR 0023](0023-semgrep.md).
 - **Manter `--omit=dev` na auditoria**: deixaria de fora justamente as ferramentas que rodam na máquina de quem
   desenvolve.
 

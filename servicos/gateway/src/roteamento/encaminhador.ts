@@ -108,5 +108,9 @@ export async function encaminhar(
     if (cookies.length > 0) void resposta.header('set-cookie', cookies);
   }
   const corpo = Buffer.from(await respostaDoServico.arrayBuffer());
+  // Exceção do Semgrep (regra de XSS do Express): o corpo é a resposta do serviço interno, não texto do usuário, e
+  // vai com o content-type dele. Mesmo um HTML não executaria script: a API responde com CSP default-src 'none'
+  // (criarAplicacaoHttp, no núcleo).
+  // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
   await resposta.send(corpo.length > 0 ? corpo : undefined);
 }

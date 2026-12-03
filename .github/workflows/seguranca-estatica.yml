@@ -1,0 +1,45 @@
+# Análise estática de segurança com o Semgrep CE (ADR 0023): injeção, XSS, SSRF, segredos no código,
+# criptografia fraca, workflows do GitHub e Dockerfiles. Roda em PR, na main e toda semana (regra nova encontra
+# problema antigo). Qualquer achado barra. Exceção só com comentário `nosemgrep` e o motivo, revisada no PR.
+#
+# Licenças: o motor é LGPL-2.1 (uso livre); as regras do registro do Semgrep podem ser usadas "só para fins
+# internos do próprio negócio", como aqui (não podem ser redistribuídas nem oferecidas como serviço).
+# A imagem é fixada por digest, numa versão com 7+ dias. O Dependabot não atualiza imagem usada em workflow:
+# atualize à mão (docs/guias/qualidade.md, seção "Semgrep").
+name: Segurança estática
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: semgrep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Código montado só para leitura. O container roda com o usuário do runner (não root), que também é o dono
+      # dos arquivos, e o git aceita listar o repositório. Sem telemetria (--metrics=off).
+      - name: Semgrep (qualquer achado barra)
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/src:ro" -w /src
+          semgrep/semgrep:1.187.0@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062
+          semgrep scan --metrics=off --disable-version-check --error
+          --config p/default --config p/typescript --config p/javascript --config p/nodejs
+          --config p/react --config p/nextjs --config p/jwt --config p/secrets
+          --config p/github-actions --config p/dockerfile --config p/docker-compose
+          --config p/owasp-top-ten --config p/security-audit

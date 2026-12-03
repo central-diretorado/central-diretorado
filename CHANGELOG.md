@@ -35,9 +35,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - perfil `completo` com todos os serviços em containers endurecidos e proxy Caddy;
   - segredos gerados por `npm run configurar`.
 - **CI**: formato, lint com tipos, TypeScript estrito, testes com containers reais, auditoria de todas as
-  dependências e build das imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e
-  correções de segurança ligados.
-- **Documentação**: arquitetura, 21 ADRs, segurança, dados, API, guias e requisitos.
+  dependências, análise estática de segurança com o Semgrep CE ([ADR 0023](docs/adr/0023-semgrep.md)) e build das
+  imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e correções de segurança ligados.
+- **Documentação**: arquitetura, 22 ADRs, segurança, dados, API, guias e requisitos.
 
 ### Mudou
 
@@ -57,7 +57,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   paga do GitHub, e os termos do CodeQL não permitem usá-lo em CI sem ela
   ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)). No lugar, a auditoria passou a cobrir também as dependências
   de desenvolvimento, e os alertas e as correções de segurança do Dependabot foram ligados. A análise estática
-  de segurança fica como lacuna registrada.
+  de segurança passou para o Semgrep CE ([ADR 0023](docs/adr/0023-semgrep.md)).
+- O `npm run dev` roda o npm pelo próprio Node, sem shell (apontado pelo Semgrep). Rodar `node scripts/dev.mjs`
+  direto agora avisa para usar o `npm run dev`.
 - `npm run lint`, `npm run typecheck` e `npm test` compilam antes os pacotes e os serviços
   (`npm run compilar`). Num checkout limpo, como o da CI, o lint e o typecheck falhavam sem o `dist`.
 

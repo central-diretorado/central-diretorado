@@ -91,6 +91,7 @@ e `text/plain` recebe 415.
 | Lockfile: versão nova com 7+ dias e cada pacote no endereço do registro      | `verificar-lockfile.mjs`      | `verificar-lockfile.spec.mjs`, CI          |
 | `npm audit` alto/crítico em todas as dependências                            | `.github/workflows/ci.yml`    | CI                                         |
 | Alertas e correções de segurança do Dependabot                               | GitHub (configurações)        | CI (verificação do lockfile)               |
+| Análise estática de segurança (Semgrep CE); achado barra o PR                | `seguranca-estatica.yml`      | CI (PR, main e semanal)                    |
 | Ações por SHA, imagens por digest, Dependabot com espera                     | `.github`, Dockerfiles        | revisão                                    |
 | Containers sem root, só leitura, sem capacidades                             | Dockerfiles, compose          | revisão                                    |
 | Papel de banco sem DDL; RabbitMQ: serviço só publica                         | migrações, `infra/rabbitmq`   | `banco.e2e-spec.ts`, `eventos.e2e-spec.ts` |
@@ -101,6 +102,7 @@ e `text/plain` recebe 415.
 - MFA para diretora/administração; provedor de e-mail (redefinição de senha self-service).
 - mTLS entre serviços (depende da plataforma); rastreamento distribuído (OpenTelemetry).
 - Varredura de vulnerabilidades das imagens na CI; backup/restauração testados por banco.
-- Análise estática de segurança (SAST) com fluxo de dados na CI: o CodeQL exige licença paga em repositório
-  privado ([ADR 0022](../adr/0022-seguranca-da-ci.md)).
+- Análise estática com fluxo de dados entre arquivos: o CodeQL exige licença paga em repositório privado
+  ([ADR 0022](../adr/0022-seguranca-da-ci.md)). O Semgrep CE analisa um arquivo de cada vez, e parte das regras de
+  Node não reconhece o prefixo `node:` ([ADR 0023](../adr/0023-semgrep.md)).
 - Política de retenção de dados e do histórico (LGPD) — ver [lgpd.md](lgpd.md).

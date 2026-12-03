@@ -10,7 +10,7 @@
 | Testes             | Vitest + Testcontainers; `node --test`        | [ADR 0019](../adr/0019-testes.md). Os scripts de `scripts/` são testados sem dependências          |
 | Lockfile           | `scripts/verificar-lockfile.mjs`              | Versão nova com menos de 7 dias ou pacote fora do registro bloqueia; o `npm ci` não confere        |
 | Auditoria          | `npm audit --audit-level=high`                | Vulnerabilidade alta/crítica conhecida bloqueia, inclusive em dependência de desenvolvimento       |
-| Segurança estática | Nenhuma por ora (lacuna)                      | O CodeQL exige licença paga em repositório privado ([ADR 0022](../adr/0022-seguranca-da-ci.md))    |
+| Segurança estática | Semgrep CE (PR, main, semanal)                | Injeção, XSS, segredos no código, workflows e Dockerfiles ([ADR 0023](../adr/0023-semgrep.md))     |
 | Imagens            | Build Docker de cada serviço e da web         | O Dockerfile não quebra sem ninguém ver                                                            |
 
 `lint`, `typecheck` e `test` compilam antes os pacotes e os serviços (`npm run compilar`). Eles exportam o
@@ -29,6 +29,23 @@ maiores de TypeScript e PostgreSQL ficam de fora até avaliação
 ([dependências](../seguranca/dependencias.md#versões-maiores-que-exigem-avaliação)). Os alertas e as correções de
 segurança do Dependabot estão ligados no repositório. Os PRs de correção não esperam os 7 dias, e a verificação
 do lockfile pode recusá-los ([o que fazer](../seguranca/dependencias.md#correções-de-segurança-do-dependabot)).
+
+## Semgrep
+
+Decisão e limites: [ADR 0023](../adr/0023-semgrep.md). Qualquer achado barra o PR.
+
+- **Achado de verdade**: corrija.
+- **Falso positivo**: `// nosemgrep: <id-da-regra>` na linha de cima do código apontado, com o motivo num
+  comentário logo acima. A exceção é revisada no PR. Não tire regra nem conjunto de regras sem ADR.
+- **Rodar na sua máquina** (Docker), na raiz do repositório: copie o `docker run` do passo do workflow
+  (`.github/workflows/seguranca-estatica.yml`). No Git Bash do Windows, ponha `MSYS_NO_PATHCONV=1` na frente.
+- **Atualizar a versão** (o Dependabot não atualiza imagem de workflow):
+  1. escolha uma versão com 7+ dias de publicada nas
+     [versões do Semgrep](https://github.com/semgrep/semgrep/releases);
+  2. pegue o digest da imagem `semgrep/semgrep` dessa versão no Docker Hub;
+  3. troque versão e digest no workflow e deixe a CI rodar.
+- **Limite conhecido**: parte das regras de Node não reconhece o módulo importado com o prefixo `node:`, que é
+  a forma que o projeto usa. Por isso, comando de sistema só com argumentos em lista e sem shell.
 
 ## Ao abrir um PR
 

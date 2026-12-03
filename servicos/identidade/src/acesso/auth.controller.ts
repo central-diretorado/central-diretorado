@@ -66,6 +66,9 @@ export class AuthController {
     void resposta.header('cache-control', 'no-store');
 
     const corpo = respostaDoAuth.body ? Buffer.from(await respostaDoAuth.arrayBuffer()) : undefined;
+    // Exceção do Semgrep (regra de XSS do Express): o corpo é a resposta do Better Auth (JSON), não texto do
+    // usuário, e vai com o content-type dele. A API responde com CSP default-src 'none' (criarAplicacaoHttp).
+    // nosemgrep: javascript.express.security.audit.xss.direct-response-write.direct-response-write
     await resposta.send(corpo);
   }
 }
