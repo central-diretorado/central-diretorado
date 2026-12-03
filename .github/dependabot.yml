@@ -6,8 +6,9 @@
 # (scripts/verificar-lockfile.mjs). O que fazer: docs/seguranca/dependencias.md, seção
 # "Correções de segurança do Dependabot".
 # "ignore": versões MAIORES que exigem avaliação antes (motivos e como reavaliar:
-# docs/seguranca/dependencias.md, seção "Versões maiores que exigem avaliação"). Para atualizar, tire a regra
-# no mesmo PR da atualização.
+# docs/seguranca/dependencias.md, seção "Versões maiores que exigem avaliação"; para atualizar, tire a regra no
+# mesmo PR da atualização) e os pacotes cuja versão exata o Expo SDK fixa, que sobem junto com ele (mesmo
+# arquivo, seção "Pacotes que seguem o Expo SDK").
 version: 2
 updates:
   - package-ecosystem: npm
@@ -24,9 +25,9 @@ updates:
       better-auth:
         patterns: ['better-auth', '@better-auth/*', 'auth']
       expo:
-        patterns: ['expo', 'expo-*', '@expo/*', 'react-native', 'react-native-*']
+        patterns: ['expo', 'expo-*', '@expo/*', 'react-native-*']
       next-e-react:
-        patterns: ['next', 'react', 'react-dom', '@types/react', '@types/react-dom']
+        patterns: ['next', '@types/react', '@types/react-dom']
       drizzle:
         patterns: ['drizzle-orm', 'drizzle-kit']
       ferramentas-de-teste:
@@ -35,6 +36,11 @@ updates:
       # O 7 é a reescrita nativa do compilador; o NestJS (schematics e CLI) ainda exige o 6.
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
+      # Versão exata fixada pelo Expo SDK: o React Native traz o renderizador do React compilado com ela.
+      # Sobem com o SDK, pelo `npx expo install --fix`. Na web, o App Router roda o React embutido no Next.
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-native
 
   - package-ecosystem: github-actions
     directory: /

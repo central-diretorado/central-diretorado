@@ -24,6 +24,23 @@ e versões menores continuam chegando normalmente. Decidido em 02/12/2026, ao fe
 
 Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
 
+## Pacotes que seguem o Expo SDK
+
+O Expo SDK fixa a versão exata do React, do React DOM e do React Native (no SDK 58: `react` e `react-dom` 19.3.0,
+`react-native` 0.88.1; a lista está em `node_modules/expo/bundledNativeModules.json`). O React Native traz o
+renderizador do React já compilado com essa versão. Por isso o Dependabot ignora **todas** as atualizações desses
+três pacotes (regras `ignore` em `.github/dependabot.yml`), e eles sobem junto com o Expo SDK. Decidido em
+03/12/2026, ao fechar o PR #6, que levava o `react` do app para 19.3.1 sem o Expo.
+
+A web também declara `react` e `react-dom`, mas o App Router roda o React que vem dentro do Next
+(`next/dist/compiled`). Correções do React na web chegam pela atualização do `next`, que o Dependabot continua
+abrindo. O `@types/react` também continua, porque o Expo não fixa a versão dele.
+
+Como atualizar: no PR que sobe o Expo SDK, rode `npx expo install --fix` em `apps/mobile` para alinhar os pacotes à
+versão do SDK, ponha a mesma versão de `react` e `react-dom` na web e rode `npm run verificar`. Um alerta de
+segurança nesses pacotes continua aparecendo, porque vem do grafo de dependências, não desta regra. Nesse caso, veja
+se a falha atinge o app ou a web e se a correção chega por uma versão do Expo ou do Next.
+
 ## Verificação do lockfile na CI
 
 O npm só aplica a idade mínima quando **escolhe** uma versão (`npm install`). O `npm ci` instala o que o lockfile
