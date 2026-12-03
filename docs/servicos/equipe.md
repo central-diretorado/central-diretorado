@@ -6,6 +6,10 @@ Código: `servicos/equipe`. Porta padrão: 3335. Banco: `central_equipe`. Área 
 Só atende requisições com **token de contexto** válido; cada rota exige uma permissão
 (`@ExigePermissao`). Publica eventos no RabbitMQ ([arquitetura/eventos.md](../arquitetura/eventos.md)).
 
+O painel da web lê os resumos de consultoras e de potenciais a cada visita. Se a equipe cair, ele abre com um
+aviso no lugar desses indicadores, e o resto do painel continua
+([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+
 ## Consultoras
 
 Tela 02 do PDF: "cadastro único que conecta todas as outras áreas".
