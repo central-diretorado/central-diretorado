@@ -31,10 +31,10 @@
     "cli:criar-unidade": "node --env-file-if-exists=.env dist/scripts/criar-unidade.js"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.27",
+    "@better-auth/expo": "1.7.28",
     "@central/contratos": "0.1.0",
     "@node-rs/argon2": "2.2.2",
-    "better-auth": "1.7.27",
+    "better-auth": "1.7.28",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1",
     "@nestjs/common": "12.6.0",
@@ -59,7 +59,7 @@
     "@testcontainers/postgresql": "12.2.2",
     "testcontainers": "12.2.2",
     "@types/pg": "8.23.1",
-    "auth": "1.7.27",
+    "auth": "1.7.28",
     "drizzle-kit": "0.31.11"
   }
 }

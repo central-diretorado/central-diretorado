@@ -13,10 +13,10 @@
     "doctor": "expo install --check"
   },
   "dependencies": {
-    "@better-auth/expo": "1.7.27",
+    "@better-auth/expo": "1.7.28",
     "@central/contratos": "0.1.0",
     "@expo/metro-runtime": "58.0.17",
-    "better-auth": "1.7.27",
+    "better-auth": "1.7.28",
     "expo": "58.0.26",
     "expo-constants": "58.0.16",
     "expo-linking": "58.0.17",
