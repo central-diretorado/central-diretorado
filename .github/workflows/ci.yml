@@ -82,8 +82,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # Valor do workflow vai por variável de ambiente, nunca colado no script (evita injeção no shell).
       - name: Build da imagem do serviço
-        run: docker build -f servicos/Dockerfile --build-arg SERVICO=${{ matrix.servico }} -t central-${{ matrix.servico }}:ci .
+        env:
+          SERVICO: ${{ matrix.servico }}
+        run: docker build -f servicos/Dockerfile --build-arg "SERVICO=$SERVICO" -t "central-$SERVICO:ci" .
 
   imagem-web:
     name: Imagem Docker da web

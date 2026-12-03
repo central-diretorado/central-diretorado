@@ -17,8 +17,17 @@ const processos = [
   { nome: 'web       ', cor: 32, args: ['run', 'dev', '-w', '@central/web'] },
 ];
 
+// Roda o npm pelo próprio Node, sem shell. No Windows, o `npm` é um `npm.cmd`, que o Node só executa com shell
+// (correção da CVE-2024-27980), e com shell a linha de comando passa a ser interpretada. O `npm run` informa onde
+// está o npm em `npm_execpath`.
+const npm = process.env.npm_execpath;
+if (!npm) {
+  console.error('Rode com "npm run dev": o script usa o npm que o chamou.');
+  process.exit(1);
+}
+
 const filhos = processos.map(({ nome, cor, args }) => {
-  const filho = spawn('npm', args, { shell: process.platform === 'win32', env: { ...process.env, FORCE_COLOR: '1' } });
+  const filho = spawn(process.execPath, [npm, ...args], { env: { ...process.env, FORCE_COLOR: '1' } });
   const prefixo = `\x1b[${cor}m[${nome}]\x1b[0m `;
   const escrever = (fluxo) => (dados) => {
     for (const linha of dados.toString().split(/\r?\n/)) if (linha.trim()) fluxo.write(`${prefixo}${linha}\n`);

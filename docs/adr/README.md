@@ -26,6 +26,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0019](0019-testes.md)                         | Testes com banco e mensageria reais                         | Aceita   |
 | [0020](0020-zod-sem-compilacao.md)             | Zod sem compilação, configurado no pacote de contratos      | Aceita   |
 | [0022](0022-seguranca-da-ci.md)                | Segurança da CI sem licença paga do GitHub                  | Aceita   |
+| [0023](0023-semgrep.md)                        | Análise estática de segurança com o Semgrep CE              | Aceita   |
 
 ## Como propor uma decisão
 
