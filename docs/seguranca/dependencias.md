@@ -49,6 +49,13 @@ atualização de versão, então a verificação do lockfile pode recusá-lo. Ne
 2. Vulnerabilidade alta ou crítica que não pode esperar: faça a verificação da exceção (seção abaixo) e
    registre a exceção no `.npmrc` no mesmo PR.
 
+**Alertas fechados sozinhos.** Uma regra pronta do GitHub fecha, sem ninguém agir, alerta de baixo impacto
+(consumo de recurso, lógica, exposição de informação) em dependência de desenvolvimento do npm. Ela passou a agir
+aqui depois da ida para a organização: em 2026-12-03 fechou o alerta do glob (CWE-400, só nos testes). O alerta
+fechado assim fica entre os fechados, com o motivo de dispensa automática, pode reabrir sozinho se a dependência
+passar a ir para produção e continua no `npm audit`. Ao revisar os [riscos aceitos](#riscos-aceitos), olhe também
+esses alertas. A regra fica em Settings → Advanced Security → Dependabot rules (GitHub presets).
+
 ## Correção de segurança urgente (exceção à idade mínima)
 
 Quando `npm audit` ou um alerta do Dependabot aponta vulnerabilidade alta/crítica e a correção tem menos de 7

@@ -89,6 +89,8 @@ Além disso, a auditoria da CI rodava `npm audit --omit=dev`, que ignora as depe
   instalar e recusa versão com menos de 7 dias
   ([verificação do lockfile](../seguranca/dependencias.md#verificação-do-lockfile-na-ci)).
 - As vulnerabilidades moderadas das ferramentas de desenvolvimento aparecem na auditoria e nos alertas. Não
-  bloqueiam e estão registradas como riscos aceitos.
+  bloqueiam e estão registradas como riscos aceitos. Nos alertas, as de baixo impacto em dependência de
+  desenvolvimento do npm podem ser fechadas sozinhas por uma regra pronta do GitHub, que passou a agir aqui depois
+  da ida para a organização ([dependências](../seguranca/dependencias.md#correções-de-segurança-do-dependabot)).
 - Para voltar ao CodeQL (com a licença, ou se o código for aberto), recupere o `codeql.yml` do histórico do git.
   Em repositório privado, o job precisa de `security-events: write` e `actions: read`.
