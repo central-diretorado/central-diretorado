@@ -21,7 +21,7 @@ explicação de algo que existe no código, isso é um defeito de documentação
 - [Gateway](servicos/gateway.md)
 - [Identidade](servicos/identidade.md) — login, unidades, papéis, convites
 - [Equipe](servicos/equipe.md) — consultoras, potenciais, histórico de alterações
-- [Execução](servicos/execucao.md) — tarefas
+- [Execução](servicos/execucao.md) — tarefas e agenda
 
 ## API
 

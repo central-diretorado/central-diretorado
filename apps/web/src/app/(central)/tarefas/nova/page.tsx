@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ui from '../../../../componentes/ui.module.css';
 import { exigirSessao } from '../../../../lib/sessao';
-import { chaveDoVinculo, lerChaveDoVinculo, opcoesDeVinculo, pessoasDaUnidade } from '../../../../lib/tarefas';
+import { chaveDoVinculo, lerChaveDoVinculo, opcoesDeVinculo, pessoasDaUnidade } from '../../../../lib/referencias';
 import { FormularioTarefa } from '../FormularioTarefa';
 
 export const metadata: Metadata = { title: 'Nova tarefa' };

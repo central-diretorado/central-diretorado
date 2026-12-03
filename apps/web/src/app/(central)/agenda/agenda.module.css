@@ -1,0 +1,221 @@
+/* Agenda (tela 08): navegação do período, lista de dias (visões de dia e semana) e grade do mês. */
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.periodo {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* ---------- dia e semana: um bloco por dia, um compromisso por linha ---------- */
+.dia + .dia {
+  border-top: 1px solid var(--cor-borda);
+  margin-top: 12px;
+  padding-top: 12px;
+}
+
+.cabecalhoDoDia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tituloDoDia {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.semCompromisso {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 14px;
+}
+
+.compromissos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.compromisso {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 2px 12px;
+}
+
+.horario {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.detalhes {
+  display: grid;
+  gap: 2px;
+}
+
+/* Título digitado dentro de grid: quebra em qualquer ponto em vez de vazar (ver docs/web/estilo.md). */
+.tituloDoCompromisso {
+  color: var(--cor-texto);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tituloDoCompromisso:hover {
+  color: var(--cor-rosa);
+}
+
+.meta {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* Cancelado só aparece com o filtro "Cancelados" ou "Todos"; o selo diz o estado, o risco é reforço visual. */
+.cancelado {
+  color: var(--cor-texto-suave);
+  text-decoration: line-through;
+}
+
+/* ---------- mês: grade de domingo a sábado ---------- */
+.mes {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 13px;
+}
+
+.mes th {
+  background: var(--cor-rosa-claro);
+  color: var(--cor-rosa);
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 8px;
+}
+
+.mes td {
+  vertical-align: top;
+  height: 112px;
+  padding: 6px;
+  border: 1px solid var(--cor-borda);
+}
+
+.foraDoMes {
+  background: var(--cor-linha-alternada);
+}
+
+.numero {
+  display: inline-block;
+  min-width: 26px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: var(--cor-texto);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.numero:hover {
+  background: var(--cor-rosa-claro);
+}
+
+.foraDoMes .numero {
+  color: var(--cor-texto-suave);
+  font-weight: 700;
+}
+
+.numeroDeHoje,
+.numeroDeHoje:hover {
+  background: var(--cor-rosa);
+  color: #fff;
+}
+
+.itensDoDia {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  /* Coluna que pode encolher: sem isso, a linha sem quebra (nowrap) alarga a grade além da célula e as
+     reticências nunca aparecem. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+/* Um compromisso por linha, cortado com reticências: o título inteiro está na visão do dia. */
+.itemDoDia {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--cor-texto);
+  text-decoration: none;
+}
+
+.itemDoDia:hover {
+  color: var(--cor-rosa);
+  text-decoration: underline;
+}
+
+.mais {
+  display: inline-block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* No celular a grade só mostra quantos compromissos o dia tem; tocar no dia abre a visão do dia. */
+.contagem {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .compromisso {
+    grid-template-columns: 1fr;
+  }
+
+  .mes td {
+    height: 60px;
+    padding: 4px 2px;
+  }
+
+  .mes th {
+    padding: 6px 2px;
+    text-align: center;
+  }
+
+  .numero {
+    min-width: 0;
+    padding: 1px 4px;
+  }
+
+  .itensDoDia,
+  .mais {
+    display: none;
+  }
+
+  .contagem {
+    display: block;
+    margin: 4px auto 0;
+    width: fit-content;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--cor-rosa-claro);
+    color: var(--cor-rosa);
+    font-size: 12px;
+    font-weight: 800;
+  }
+}

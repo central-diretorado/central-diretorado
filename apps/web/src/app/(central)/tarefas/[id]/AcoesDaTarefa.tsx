@@ -8,9 +8,10 @@
 import { concluirTarefaSchema, hojeNoFuso, type Tarefa } from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { BotaoDeAcao } from '../../../../componentes/BotaoDeAcao';
 import { Campo } from '../../../../componentes/Campo';
 import ui from '../../../../componentes/ui.module.css';
-import { enviarParaApi, type ResultadoDaApi } from '../../../../lib/api-cliente';
+import { enviarParaApi } from '../../../../lib/api-cliente';
 import { aoEvento, camposDoFormulario } from '../../../../lib/formulario';
 
 /** "Marcar tarefa, registrar resultado e data" (PDF, tela 07). */
@@ -84,61 +85,26 @@ export function ConcluirTarefa({ tarefaId }: { tarefaId: string }) {
   );
 }
 
-/** Botão de uma ação só: confirma (se pedido), chama a API e recarrega a página com o novo estado. */
-function useAcaoSimples(executar: () => Promise<ResultadoDaApi<unknown>>, confirmacao?: string) {
-  const roteador = useRouter();
-  const [erro, setErro] = useState<string | null>(null);
-  const [enviando, setEnviando] = useState(false);
-  const acionar = aoEvento(async () => {
-    if (confirmacao && !window.confirm(confirmacao)) return;
-    setErro(null);
-    setEnviando(true);
-    const resultado = await executar();
-    setEnviando(false);
-    if (!resultado.ok) {
-      setErro(resultado.mensagem);
-      return;
-    }
-    roteador.refresh();
-  });
-  return { erro, enviando, acionar };
-}
-
 /** Cancelar tira a tarefa das pendentes sem apagá-la; dá para reabrir depois. */
 export function CancelarTarefa({ tarefaId }: { tarefaId: string }) {
-  const { erro, enviando, acionar } = useAcaoSimples(
-    () => enviarParaApi<Tarefa>('PATCH', `/api/tarefas/${tarefaId}`, { estado: 'cancelada' }),
-    'Cancelar esta tarefa? Ela sai das pendentes e pode ser reaberta depois.',
-  );
   return (
-    <div className={ui.acoes}>
-      <button className={ui.botaoPerigo} type="button" onClick={acionar} disabled={enviando}>
-        {enviando ? 'Cancelando…' : 'Cancelar tarefa'}
-      </button>
-      {erro ? (
-        <span className={ui.erroDoCampo} role="alert">
-          {erro}
-        </span>
-      ) : null}
-    </div>
+    <BotaoDeAcao
+      perigo
+      rotulo="Cancelar tarefa"
+      rotuloEnviando="Cancelando…"
+      confirmacao="Cancelar esta tarefa? Ela sai das pendentes e pode ser reaberta depois."
+      executar={() => enviarParaApi<Tarefa>('PATCH', `/api/tarefas/${tarefaId}`, { estado: 'cancelada' })}
+    />
   );
 }
 
 /** Reabrir volta a tarefa para "pendente" e limpa resultado e data (o histórico guarda os anteriores). */
 export function ReabrirTarefa({ tarefaId }: { tarefaId: string }) {
-  const { erro, enviando, acionar } = useAcaoSimples(() =>
-    enviarParaApi<Tarefa>('POST', `/api/tarefas/${tarefaId}/reabertura`),
-  );
   return (
-    <div className={ui.acoes}>
-      <button className={ui.botaoSecundario} type="button" onClick={acionar} disabled={enviando}>
-        {enviando ? 'Reabrindo…' : 'Reabrir tarefa'}
-      </button>
-      {erro ? (
-        <span className={ui.erroDoCampo} role="alert">
-          {erro}
-        </span>
-      ) : null}
-    </div>
+    <BotaoDeAcao
+      rotulo="Reabrir tarefa"
+      rotuloEnviando="Reabrindo…"
+      executar={() => enviarParaApi<Tarefa>('POST', `/api/tarefas/${tarefaId}/reabertura`)}
+    />
   );
 }

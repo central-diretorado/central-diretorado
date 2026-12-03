@@ -1,7 +1,7 @@
 /**
- * Nomes e opções das telas de tarefas (ADR 0021), com a API simulada no `fetch`. Confere a busca em lote,
- * o "não encontrada", o aviso quando a equipe cai, que erro de verdade não é escondido e que o vínculo atual
- * nunca some do formulário (senão salvar apagaria o vínculo sem ninguém pedir).
+ * Nomes e opções das telas de tarefas e da agenda (ADR 0021), com a API simulada no `fetch`. Confere a busca
+ * em lote, o "não encontrada", o aviso quando a equipe cai, que erro de verdade não é escondido e que o
+ * vínculo atual nunca some do formulário (senão salvar apagaria o vínculo sem ninguém pedir).
  */
 import { papelTemPermissao, type Papel } from '@central/contratos';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,7 +13,7 @@ import {
   nomeDoVinculo,
   nomesDosVinculos,
   opcoesDeVinculo,
-} from './tarefas';
+} from './referencias';
 
 // Fora do Next: `server-only` recusaria a importação, e cookies()/headers() só existem dentro de uma requisição.
 vi.mock('server-only', () => ({}));
@@ -122,6 +122,20 @@ describe('nomesDosVinculos', () => {
       [`consultora:${ANA}`, 'Ana'],
       [`potencial:${CAIO}`, 'Caio'],
     ]);
+  });
+
+  it('mais de 100 IDs de um tipo: pede os 100 primeiros, e os outros ganham o aviso (não "não encontrada")', async () => {
+    const ids = Array.from({ length: 101 }, (_, i) => `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`);
+    responder = (url) => pagina((url.searchParams.get('ids') ?? '').split(',').map((id) => ({ id, nome: 'Ana' })));
+    const nomes = await nomesDosVinculos(
+      diretora,
+      ids.map((id) => ({ tipo: 'consultora', id })),
+    );
+
+    expect(chamadas).toHaveLength(1);
+    expect(chamadas[0]?.searchParams.get('ids')?.split(',')).toEqual(ids.slice(0, 100));
+    expect(nomeDoVinculo({ tipo: 'consultora', id: ids[0] ?? '' }, nomes)).toBe('Ana');
+    expect(nomeDoVinculo({ tipo: 'consultora', id: ids[100] ?? '' }, nomes)).toBe(NOME_INDISPONIVEL);
   });
 
   it('com a equipe fora do ar, a tela abre e os nomes viram aviso', async () => {

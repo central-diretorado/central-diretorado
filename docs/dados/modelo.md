@@ -103,6 +103,7 @@ Banco `central_execucao`.
 ```mermaid
 erDiagram
   tarefa ||--o{ registro_auditoria : "histórico (gatilho)"
+  compromisso ||--o{ registro_auditoria : "histórico (gatilho)"
   tarefa {
     uuid id PK "uuidv7()"
     uuid unidade_id "RLS"
@@ -116,6 +117,21 @@ erDiagram
     uuid vinculo_id "registro da equipe (sem FK)"
     text resultado "só em concluída"
     date concluida_em "se e somente se concluída"
+  }
+  compromisso {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text titulo "2 a 200"
+    text tipo "entrevista_de_inicio, apresentacao, treinamento, retorno, reuniao"
+    text estado "agendado, cancelado"
+    date data "dia no relógio da unidade"
+    time hora_inicio "sem fuso; vazio = sem horário"
+    time hora_fim "só com início, depois dele"
+    text local "até 200"
+    text descricao "até 2000"
+    uuid responsavel_id "pessoa da identidade (sem FK)"
+    text vinculo_tipo "consultora ou potencial"
+    uuid vinculo_id "registro da equipe (sem FK)"
   }
   registro_auditoria {
     uuid id PK
@@ -136,6 +152,13 @@ erDiagram
 - `tarefa` não tem DELETE para a aplicação: quem desiste cancela. Migrações 0000 e 0001 da execução.
 - Índices pensados nas consultas da tela: `(unidade_id, estado, prazo)` para a lista e as vencidas,
   `(unidade_id, responsavel_id)` para "minhas" e `(unidade_id, vinculo_tipo, vinculo_id)` para o perfil.
+- `compromisso` (agenda) guarda dia e hora do relógio da unidade, sem fuso: `date` e `time(0)`
+  ([ADR 0024](../adr/0024-dia-e-hora-no-relogio-da-unidade.md)). O banco garante:
+  - término só com início e depois dele (o compromisso não atravessa a meia-noite);
+  - tipo e estado de listas fechadas, vínculo completo e tamanho dos textos.
+- `compromisso` também não tem DELETE para a aplicação: quem desiste cancela. Índices por período
+  `(unidade_id, data, hora_inicio)`, por responsável e por vínculo, cada um com o dia. Migrações 0002 e 0003 da
+  execução.
 
 ## Convenções
 

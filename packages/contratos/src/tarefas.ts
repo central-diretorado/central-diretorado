@@ -10,6 +10,7 @@
 import { z } from './zod.js';
 import { idSchema, paginacaoQuerySchema } from './comum.js';
 import { dataOpcionalSchema, textoOpcional } from './consultoras.js';
+import { TIPOS_DE_VINCULO, vinculoSchema } from './vinculos.js';
 
 export const PRIORIDADES_DA_TAREFA = ['alta', 'media', 'baixa'] as const;
 export type PrioridadeDaTarefa = (typeof PRIORIDADES_DA_TAREFA)[number];
@@ -35,20 +36,6 @@ export const ESTADOS_ABERTOS = ['pendente', 'em_andamento', 'em_espera'] as cons
 
 /** Estados que a pessoa escolhe ao editar. Concluir tem rota própria, com resultado e data. */
 export const ESTADOS_EDITAVEIS = [...ESTADOS_ABERTOS, 'cancelada'] as const;
-
-/** Com o que a tarefa se relaciona. "cliente" entra quando o módulo de clientes existir. */
-export const TIPOS_DE_VINCULO = ['consultora', 'potencial'] as const;
-export type TipoDeVinculo = (typeof TIPOS_DE_VINCULO)[number];
-export const ROTULOS_DOS_VINCULOS: Readonly<Record<TipoDeVinculo, string>> = {
-  consultora: 'Consultora',
-  potencial: 'Potencial',
-};
-
-export const vinculoSchema = z.strictObject({
-  tipo: z.enum(TIPOS_DE_VINCULO, { error: 'Tipo de vínculo inválido.' }),
-  id: idSchema,
-});
-export type Vinculo = z.infer<typeof vinculoSchema>;
 
 const campos = {
   titulo: z.string().trim().min(2, 'Informe o título.').max(200),

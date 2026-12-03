@@ -71,7 +71,15 @@ const json = (corpo: string) => JSON.parse(corpo) as Record<string, unknown>;
 
 describe('roteamento', () => {
   it('caminho fora da tabela recebe 404 no próprio gateway; rotas internas nunca são expostas', async () => {
-    for (const url of ['/api/nao-existe', '/interno/contexto', '/interno/jwks', '/api/consultorasX', '/api/tarefasX']) {
+    const foraDaTabela = [
+      '/api/nao-existe',
+      '/interno/contexto',
+      '/interno/jwks',
+      '/api/consultorasX',
+      '/api/tarefasX',
+      '/api/agendaX',
+    ];
+    for (const url of foraDaTabela) {
       const r = await gateway.inject({ method: 'GET', url });
       expect(r.statusCode, url).toBe(404);
     }
@@ -213,6 +221,21 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
     expect(recebida.cabecalhos['x-central-chave-gateway']).toBeUndefined();
+    expect(equipe.recebidas).toHaveLength(0);
+  });
+
+  it('a agenda também vai para o serviço de execução, como rota protegida', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/agenda' })).statusCode).toBe(401);
+    const r = await gateway.inject({
+      method: 'GET',
+      url: '/api/agenda?de=2026-12-01&ate=2026-12-31',
+      headers: { cookie: 'central.session_token=abc' },
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = execucao.recebidas.at(-1)!;
+    expect(recebida.url).toBe('/api/agenda?de=2026-12-01&ate=2026-12-31');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
     expect(equipe.recebidas).toHaveLength(0);
   });
 

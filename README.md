@@ -21,7 +21,7 @@ flowchart LR
   subgraph interna[Rede interna]
     gateway[Gateway<br/>NestJS] -->|sessão -> token de contexto| identidade[Identidade<br/>Better Auth]
     gateway -->|token de contexto| equipe[Equipe<br/>consultoras e potenciais]
-    gateway -->|token de contexto| execucao[Execução<br/>tarefas]
+    gateway -->|token de contexto| execucao[Execução<br/>tarefas e agenda]
     identidade --> bdI[(PostgreSQL<br/>central_identidade)]
     equipe --> bdE[(PostgreSQL<br/>central_equipe)]
     execucao --> bdX[(PostgreSQL<br/>central_execucao)]

@@ -1,7 +1,7 @@
 /**
  * O sistema inteiro, pela porta da frente (gateway), como a web e o app usam.
  */
-import type { Consultora, EnvelopeDeEvento, Pagina, ResumoTarefas, Tarefa } from '@central/contratos';
+import type { Compromisso, Consultora, EnvelopeDeEvento, Pagina, ResumoTarefas, Tarefa } from '@central/contratos';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { convidar, Navegador, type Sistema, subirSistema } from './sistema.js';
@@ -106,6 +106,35 @@ describe('tarefas (serviço de execução) pela porta da frente', () => {
     const outra = await sistema.criarUnidade();
     expect((await outra.diretora.get(`/api/tarefas/${tarefa.id}`)).status).toBe(404);
     expect((await new Navegador(sistema.gateway).get('/api/tarefas')).status).toBe(401);
+  });
+});
+
+describe('agenda (serviço de execução) pela porta da frente', () => {
+  it('o compromisso é da pessoa da sessão e aparece no período e na consultora; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const sessao = (await diretora.get('/api/auth/get-session')).json<{ user: { id: string } }>();
+    const consultora = (await diretora.post('/api/consultoras', { nome: 'Luandra' })).json<Consultora>();
+    const criado = await diretora.post('/api/agenda', {
+      titulo: 'Entrevista de início da Luandra',
+      tipo: 'entrevista_de_inicio',
+      data: '2026-12-10',
+      horaInicio: '14:00',
+      vinculo: { tipo: 'consultora', id: consultora.id },
+    });
+    expect(criado.status).toBe(201);
+    const compromisso = criado.json<Compromisso>();
+    expect(compromisso).toMatchObject({ estado: 'agendado', horaInicio: '14:00', responsavelId: sessao.user.id });
+
+    // Critério da tela 08: "abrir uma consultora mostra seus eventos".
+    const daConsultora = await diretora.get(`/api/agenda?vinculoTipo=consultora&vinculoId=${consultora.id}`);
+    expect(daConsultora.json<Pagina<Compromisso>>().itens.map((c) => c.id)).toEqual([compromisso.id]);
+    expect((await diretora.get('/api/agenda?de=2026-12-01&ate=2026-12-31')).json<Pagina<Compromisso>>().total).toBe(1);
+
+    const { pessoa } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await pessoa.get('/api/agenda')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/agenda/${compromisso.id}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/agenda')).status).toBe(401);
   });
 });
 
