@@ -32,14 +32,21 @@ renderizador do React já compilado com essa versão. Por isso o Dependabot igno
 três pacotes (regras `ignore` em `.github/dependabot.yml`), e eles sobem junto com o Expo SDK. Decidido em
 03/12/2026, ao fechar o PR #6, que levava o `react` do app para 19.3.1 sem o Expo.
 
+Os demais pacotes do Expo (`expo`, `expo-*`, `@expo/*` e `react-native-*`) recebem do Dependabot só **correções**.
+Para eles, o SDK aceita só correções dentro da versão (faixas `~` no mesmo arquivo, como `~58.0.33` e `~4.30.1`), e
+uma versão nova do próprio `expo` pode mudar essas faixas, o que o Dependabot não enxerga. Por isso versão menor ou
+maior desses pacotes, inclusive do `expo`, vem na atualização do Expo feita à mão. Decidido em 03/12/2026, depois do
+PR #27: o `expo` 58.1.0 mudou as faixas de dois módulos, e foi preciso conferir à mão que o PR as acompanhava.
+
 A web também declara `react` e `react-dom`, mas o App Router roda o React que vem dentro do Next
 (`next/dist/compiled`). Correções do React na web chegam pela atualização do `next`, que o Dependabot continua
 abrindo. O `@types/react` também continua, porque o Expo não fixa a versão dele.
 
-Como atualizar: no PR que sobe o Expo SDK, rode `npx expo install --fix` em `apps/mobile` para alinhar os pacotes à
-versão do SDK, ponha a mesma versão de `react` e `react-dom` na web e rode `npm run verificar`. Um alerta de
-segurança nesses pacotes continua aparecendo, porque vem do grafo de dependências, não desta regra. Nesse caso, veja
-se a falha atinge o app ou a web e se a correção chega por uma versão do Expo ou do Next.
+Como atualizar (SDK novo, ou versão menor do `expo` dentro do mesmo SDK): em `apps/mobile`, rode
+`npx expo install expo@<versão>` e depois `npx expo install --fix`, que alinha os pacotes à versão do Expo. Ponha a
+mesma versão de `react` e `react-dom` na web e rode `npm run verificar`. Um alerta de segurança nesses pacotes continua
+aparecendo, porque vem do grafo de dependências, não destas regras. Nesse caso, veja se a falha atinge o app ou a web
+e se a correção chega por uma versão do Expo ou do Next.
 
 ## Verificação do lockfile na CI
 

@@ -7,8 +7,8 @@
 # "Correções de segurança do Dependabot".
 # "ignore": versões MAIORES que exigem avaliação antes (motivos e como reavaliar:
 # docs/seguranca/dependencias.md, seção "Versões maiores que exigem avaliação"; para atualizar, tire a regra no
-# mesmo PR da atualização) e os pacotes cuja versão exata o Expo SDK fixa, que sobem junto com ele (mesmo
-# arquivo, seção "Pacotes que seguem o Expo SDK").
+# mesmo PR da atualização) e os pacotes do Expo, que sobem junto com o SDK: React, React DOM e React Native
+# nunca vêm por aqui, e os demais só em correções (mesmo arquivo, seção "Pacotes que seguem o Expo SDK").
 version: 2
 updates:
   - package-ecosystem: npm
@@ -41,6 +41,17 @@ updates:
       - dependency-name: react
       - dependency-name: react-dom
       - dependency-name: react-native
+      # Demais pacotes do Expo: só correções. O SDK aceita só correções deles dentro da versão (faixas "~" no
+      # bundledNativeModules.json), e uma versão nova do expo pode mudar essas faixas, o que o Dependabot não vê.
+      # Versão menor ou maior vem na atualização do Expo feita à mão, com o `npx expo install`.
+      - dependency-name: expo
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'expo-*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: '@expo/*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
+      - dependency-name: 'react-native-*'
+        update-types: ['version-update:semver-minor', 'version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /

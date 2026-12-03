@@ -110,6 +110,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   fixa a versão exata dos três (o React Native traz o renderizador do React compilado com ela). Na web, o App Router
   roda o React que vem dentro do Next
   ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)).
+- O Dependabot passou a propor só correções para os pacotes do Expo (`expo`, `expo-*`, `@expo/*` e
+  `react-native-*`). O SDK aceita só correções deles dentro da versão, e uma versão nova do `expo` pode mudar essas
+  faixas. Versão menor ou maior vem na atualização do Expo feita à mão
+  ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)).
 
 ### Segurança
 
