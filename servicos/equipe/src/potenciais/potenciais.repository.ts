@@ -284,25 +284,27 @@ export class PotenciaisRepository {
       .where(and(eq(potencial.unidadeId, contexto.unidadeId), eq(potencial.id, id)));
   }
 
+  /**
+   * Indicadores do funil. As consultas vão uma depois da outra, nunca com Promise.all: a transação tem uma
+   * conexão só, e o driver pg não aceita consultas simultâneas na mesma conexão (avisa no 8 e recusa no 9).
+   */
   async resumo(tx: Transacao, contexto: ContextoDaUnidade): Promise<ResumoPotenciais> {
     const daUnidade = eq(potencial.unidadeId, contexto.unidadeId);
-    const [porEtapa, [contatos], [inicios], [atrasados]] = await Promise.all([
-      tx
-        .select({ etapa: potencial.etapa, quantidade: count() })
-        .from(potencial)
-        .where(daUnidade)
-        .groupBy(potencial.etapa)
-        .orderBy(asc(potencial.etapa)),
-      tx
-        .select({ quantidade: count() })
-        .from(interacaoPotencial)
-        .where(and(eq(interacaoPotencial.unidadeId, contexto.unidadeId), eq(interacaoPotencial.ocorridoEm, HOJE))),
-      tx
-        .select({ quantidade: count() })
-        .from(potencial)
-        .where(and(daUnidade, gte(potencial.convertidoEm, INICIO_DO_MES))),
-      tx.select({ quantidade: count() }).from(potencial).where(and(daUnidade, atrasado)),
-    ]);
+    const porEtapa = await tx
+      .select({ etapa: potencial.etapa, quantidade: count() })
+      .from(potencial)
+      .where(daUnidade)
+      .groupBy(potencial.etapa)
+      .orderBy(asc(potencial.etapa));
+    const [contatos] = await tx
+      .select({ quantidade: count() })
+      .from(interacaoPotencial)
+      .where(and(eq(interacaoPotencial.unidadeId, contexto.unidadeId), eq(interacaoPotencial.ocorridoEm, HOJE)));
+    const [inicios] = await tx
+      .select({ quantidade: count() })
+      .from(potencial)
+      .where(and(daUnidade, gte(potencial.convertidoEm, INICIO_DO_MES)));
+    const [atrasados] = await tx.select({ quantidade: count() }).from(potencial).where(and(daUnidade, atrasado));
     const etapas = porEtapa.map((linha) => ({ etapa: linha.etapa as EtapaDoPotencial, quantidade: linha.quantidade }));
     return {
       contatosHoje: contatos?.quantidade ?? 0,

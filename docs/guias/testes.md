@@ -28,4 +28,8 @@ quebrando na CI.
 - Cada cliente de teste usa um IP próprio (`x-forwarded-for`/cabeçalho interno), para o limite de tentativas
   (que fica no banco) não misturar testes.
 - Serviços testados pela mesma função de produção (`criarApp`), nunca por uma montagem paralela.
+- Nos serviços com banco, o teste falha se o serviço mandar uma consulta enquanto a mesma conexão ainda
+  executa outra (ex.: `Promise.all` dentro de uma transação). O driver pg 8 só avisa, uma vez por processo e no
+  meio da saída dos testes, e o 9 recusa a consulta. Quem faz isso é `test/recusar-consultas-simultaneas.ts`,
+  no `setupFiles` do `vitest.config.ts`, igual em cada serviço. Serviço novo copia os dois.
 - Mudou a lista de rotas públicas? O teste de invariantes falha de propósito: atualize-o conscientemente.

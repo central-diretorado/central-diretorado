@@ -14,7 +14,10 @@
    ([dados/migracoes.md](../dados/migracoes.md)). O serviço não sobe se faltar o RLS.
 5. **Repositório** com operações que recebem `tx` (dentro de `naUnidade`), **filtrando também por
    `unidade_id`**; **serviço** com as regras; **controlador** com `@ExigePermissao` em toda rota e
-   `@Contexto()` para unidade/usuário (nunca do corpo).
+   `@Contexto()` para unidade/usuário (nunca do corpo). As consultas de uma transação vão **uma depois da
+   outra**, nunca com `Promise.all`: a transação tem uma conexão só, e o driver pg não aceita consultas
+   simultâneas na mesma conexão (avisa no 8 e recusa no 9). Os testes de integração falham se isso acontecer
+   ([testes.md](testes.md#regras)).
 6. **Eventos** (se outra área precisar): tipo em `contratos/src/eventos.ts`, `outbox.add(tx, ...)` na mesma
    transação, dados mínimos.
 7. **Gateway**: prefixo em `servicos/gateway/src/roteamento/rotas.ts`.
@@ -27,7 +30,8 @@ O exemplo mais recente e mais enxuto é `servicos/execucao` (sem mensageria).
 
 1. Copie a estrutura de `servicos/execucao` (sem as tarefas): `ambiente.ts`, `app.ts`, `app.module.ts`
    (com `provedoresGlobaisDoServico(GuardaDeContexto)`), `main.ts`, `banco/`, configs (`tsconfig*`, `nest-cli.json`,
-   `vitest.config.ts`, `drizzle.config.ts`) e `package.json` (`@central/<servico>`).
+   `vitest.config.ts`, `drizzle.config.ts`), `test/recusar-consultas-simultaneas.ts` e `package.json`
+   (`@central/<servico>`).
 2. Banco e papéis próprios: acrescente o nome na lista de `infra/postgres/init/01-papeis-e-bancos.sql` e nos
    testes (`test/preparar-ambiente.ts` do serviço e `testes/ponta-a-ponta`). Quem já tem o ambiente roda
    `npm run infra:atualizar-bancos`, que cria só o que falta.

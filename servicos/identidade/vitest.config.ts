@@ -21,6 +21,7 @@ export default defineConfig({
           name: 'integracao',
           include: ['test/**/*.e2e-spec.ts'],
           globalSetup: ['test/preparar-banco.ts'],
+          setupFiles: ['test/recusar-consultas-simultaneas.ts'],
           testTimeout: 60_000,
           hookTimeout: 240_000,
         },
