@@ -72,12 +72,6 @@ export class TransporteRabbitMq extends OutboxTransport {
     );
   }
 
-  /** Espera a conexão abrir (útil na partida e nos testes). */
-  async aguardarConexao(tempoLimiteMs = 10_000): Promise<void> {
-    await this.canal.waitForConnect();
-    void tempoLimiteMs;
-  }
-
   async fechar(): Promise<void> {
     await this.canal.close();
     await this.conexao.close();

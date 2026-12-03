@@ -88,6 +88,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   (ex.: `EXECUCAO_URL` no gateway), sem mudar nenhum valor. Antes, quem já tinha o ambiente ficava com o
   serviço recusando a partida até editar o `.env` à mão. Segredo novo não é gerado assim: o script avisa e
   pede `--forcar`.
+- O transporte do RabbitMQ (`packages/nucleo`) perdeu o método `aguardarConexao`, que nenhum código chamava. Ele
+  aceitava um tempo-limite, mas não o aplicava: com o RabbitMQ fora do ar, quem chamasse ficaria parado até a
+  conexão voltar. A versão nova do oxlint-tsgolint recusou o `void` que escondia o parâmetro sem uso.
 
 ### Segurança
 
