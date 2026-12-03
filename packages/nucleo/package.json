@@ -78,7 +78,7 @@
     "zod": "4.6.7",
     "@nestjs/testing": "12.6.3",
     "@standard-schema/spec": "1.1.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "typescript": "6.0.3",
     "vite": "8.3.8",
