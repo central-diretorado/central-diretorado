@@ -105,4 +105,7 @@ e `text/plain` recebe 415.
 - Análise estática com fluxo de dados entre arquivos: o CodeQL exige licença paga em repositório privado
   ([ADR 0022](../adr/0022-seguranca-da-ci.md)). O Semgrep CE analisa um arquivo de cada vez, e parte das regras de
   Node não reconhece o prefixo `node:` ([ADR 0023](../adr/0023-semgrep.md)).
+- Merge na `main` sem exigência técnica de CI verde e revisão: no plano Free, repositório privado não tem proteção
+  de branch ([ADR 0022](../adr/0022-seguranca-da-ci.md)). Vale a regra do [CONTRIBUTING](../../CONTRIBUTING.md), e
+  hoje só quem administra a organização tem escrita no repositório.
 - Política de retenção de dados e do histórico (LGPD) — ver [lgpd.md](lgpd.md).

@@ -12,9 +12,9 @@ O sistema ainda não foi lançado. Só a branch `main` recebe correções de seg
 **Não descreva a falha em issue pública, PR, commit ou grupo de mensagens.** Isso entrega o caminho do
 ataque a qualquer pessoa antes de a correção existir.
 
-- **No GitHub** (quando o repositório remoto existir): aba **Security → Report a vulnerability**, que abre
-  um relato privado.
-- **Até lá**: fale em particular com a pessoa responsável técnica pelo projeto.
+Fale em particular com a pessoa responsável técnica pelo projeto. O relato privado pelo GitHub (aba
+**Security → Report a vulnerability**) só existe em repositório público, e este é privado: só a equipe tem
+acesso a ele.
 
 O canal definitivo (e-mail de segurança) e os prazos de resposta ainda serão definidos
 ([pendências](docs/requisitos/pendencias.md)).
@@ -29,7 +29,8 @@ Inclua no relato:
 ## O que acontece depois
 
 1. Confirmamos o recebimento e avaliamos a gravidade.
-2. A correção é feita de forma privada (GitHub Security Advisory) e entra com teste que reproduz a falha.
+2. A correção é feita no próprio repositório, que é privado, e entra com teste que reproduz a falha. O GitHub
+   Security Advisory, como o relato privado, só existe em repositório público.
 3. Se houve exposição de segredo ou de dado, seguimos o roteiro de
    [resposta a incidentes](docs/seguranca/resposta-a-incidentes.md): troca de segredos e avaliação de
    comunicação à ANPD e aos titulares (LGPD, art. 48).
