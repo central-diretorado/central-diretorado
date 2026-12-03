@@ -12,23 +12,23 @@ import {
   PRIORIDADES_DA_TAREFA,
   ROTULOS_DAS_PRIORIDADES,
   ROTULOS_DOS_ESTADOS,
-  TIPOS_DE_VINCULO,
   atualizarTarefaSchema,
   criarTarefaSchema,
   type Tarefa,
-  type TipoDeVinculo,
 } from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Campo } from '../../../componentes/Campo';
+import {
+  CampoDoResponsavel,
+  CampoDoVinculo,
+  valorDoVinculo,
+  vinculoDoCampo,
+  type Opcao,
+} from '../../../componentes/CamposDeReferencia';
 import ui from '../../../componentes/ui.module.css';
 import { enviarParaApi } from '../../../lib/api-cliente';
 import { aoEvento, camposDoFormulario } from '../../../lib/formulario';
-
-interface Opcao {
-  id: string;
-  nome: string;
-}
 
 interface Propriedades {
   tarefa?: Tarefa;
@@ -41,14 +41,6 @@ interface Propriedades {
   vinculoInicial?: string;
 }
 
-/** "consultora:<id>" do campo vira o vínculo do contrato; vazio vira "sem vínculo". */
-function lerVinculo(valor: string | undefined): { tipo: TipoDeVinculo; id: string } | null {
-  if (!valor) return null;
-  const [tipo = '', id = ''] = valor.split(':');
-  // Tipo desconhecido segue como está: o schema recusa com mensagem.
-  return { tipo: tipo as TipoDeVinculo, id };
-}
-
 export function FormularioTarefa({ tarefa, pessoas, usuarioId, vinculos, vinculoInicial }: Propriedades) {
   const roteador = useRouter();
   const [erros, setErros] = useState<Record<string, string>>({});
@@ -57,9 +49,7 @@ export function FormularioTarefa({ tarefa, pessoas, usuarioId, vinculos, vinculo
   const [enviando, setEnviando] = useState(false);
   const editando = Boolean(tarefa);
   const responsavelAtual = tarefa ? (tarefa.responsavelId ?? '') : usuarioId;
-  const vinculoAtual = tarefa?.vinculo ? `${tarefa.vinculo.tipo}:${tarefa.vinculo.id}` : (vinculoInicial ?? '');
-  // Responsável que não está mais na unidade continua visível (e mantido) até alguém trocar.
-  const responsavelForaDaLista = responsavelAtual !== '' && !pessoas.some((p) => p.id === responsavelAtual);
+  const vinculoAtual = tarefa ? valorDoVinculo(tarefa.vinculo) : (vinculoInicial ?? '');
 
   async function salvar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -71,7 +61,7 @@ export function FormularioTarefa({ tarefa, pessoas, usuarioId, vinculos, vinculo
       estado: bruto['estado'] || undefined,
       prazo: bruto['prazo'] || null,
       responsavelId: bruto['responsavelId'] || null,
-      vinculo: lerVinculo(bruto['vinculo']),
+      vinculo: vinculoDoCampo(bruto['vinculo']),
     };
     const validacao = (editando ? atualizarTarefaSchema : criarTarefaSchema).safeParse(dados);
     if (!validacao.success) {
@@ -150,63 +140,18 @@ export function FormularioTarefa({ tarefa, pessoas, usuarioId, vinculos, vinculo
         <Campo nome="prazo" rotulo="Prazo" type="date" defaultValue={tarefa?.prazo ?? ''} erro={erros['prazo']} />
       </div>
       <div className={ui.linhaDoFormulario}>
-        <div className={ui.campo}>
-          <label className={ui.rotulo} htmlFor="responsavelId">
-            Responsável
-          </label>
-          <select
-            className={ui.entrada}
-            id="responsavelId"
-            name="responsavelId"
-            defaultValue={responsavelAtual}
-            aria-invalid={erros['responsavelId'] ? true : undefined}
-          >
-            <option value="">Sem responsável</option>
-            {pessoas.map((pessoa) => (
-              <option key={pessoa.id} value={pessoa.id}>
-                {pessoa.id === usuarioId ? `${pessoa.nome} (você)` : pessoa.nome}
-              </option>
-            ))}
-            {responsavelForaDaLista ? <option value={responsavelAtual}>Pessoa sem acesso à unidade</option> : null}
-          </select>
-          {erros['responsavelId'] ? <span className={ui.erroDoCampo}>{erros['responsavelId']}</span> : null}
-        </div>
-        <div className={ui.campo}>
-          <label className={ui.rotulo} htmlFor="vinculo">
-            Vínculo
-          </label>
-          <select
-            className={ui.entrada}
-            id="vinculo"
-            name="vinculo"
-            defaultValue={vinculoAtual}
-            aria-invalid={erros['vinculo'] ? true : undefined}
-            aria-describedby={erros['vinculo'] ? 'vinculo-erro' : 'vinculo-ajuda'}
-          >
-            <option value="">Sem vínculo</option>
-            {TIPOS_DE_VINCULO.map((tipo) => {
-              const opcoes = tipo === 'consultora' ? vinculos.consultoras : vinculos.potenciais;
-              return opcoes.length > 0 ? (
-                <optgroup key={tipo} label={tipo === 'consultora' ? 'Consultoras' : 'Potenciais'}>
-                  {opcoes.map((opcao) => (
-                    <option key={opcao.id} value={`${tipo}:${opcao.id}`}>
-                      {opcao.nome}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null;
-            })}
-          </select>
-          {erros['vinculo'] ? (
-            <span className={ui.erroDoCampo} id="vinculo-erro">
-              {erros['vinculo']}
-            </span>
-          ) : (
-            <span className={ui.ajuda} id="vinculo-ajuda">
-              A tarefa aparece também no perfil da consultora ou do potencial.
-            </span>
-          )}
-        </div>
+        <CampoDoResponsavel
+          pessoas={pessoas}
+          usuarioId={usuarioId}
+          valorInicial={responsavelAtual}
+          erro={erros['responsavelId']}
+        />
+        <CampoDoVinculo
+          vinculos={vinculos}
+          valorInicial={vinculoAtual}
+          erro={erros['vinculo']}
+          ajuda="A tarefa aparece também no perfil da consultora ou do potencial."
+        />
       </div>
       <div className={ui.campo}>
         <label className={ui.rotulo} htmlFor="descricao">

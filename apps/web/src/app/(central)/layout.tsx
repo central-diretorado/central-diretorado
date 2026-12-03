@@ -16,7 +16,7 @@ export default async function LayoutDaCentral({ children }: LayoutProps<'/'>) {
     { rotulo: 'Clientes e vendas' },
     { rotulo: 'Passo a passo' },
     ...(sessao.pode({ tarefa: ['ler'] }) ? [{ rotulo: 'Tarefas', href: '/tarefas' }] : []),
-    { rotulo: 'Agenda' },
+    ...(sessao.pode({ compromisso: ['ler'] }) ? [{ rotulo: 'Agenda', href: '/agenda' }] : []),
     { rotulo: 'Universidade MK' },
     { rotulo: 'Trilhas individuais' },
     { rotulo: 'Metas' },

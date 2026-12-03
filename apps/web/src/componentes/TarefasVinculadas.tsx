@@ -7,7 +7,7 @@ import { formatarDia, type Pagina, type Tarefa, type Vinculo } from '@central/co
 import Link from 'next/link';
 import { buscarNaApiSeDisponivel } from '../lib/api-servidor';
 import type { SessaoDaCentral } from '../lib/sessao';
-import { chaveDoVinculo, nomeDoResponsavel, pessoasDaUnidade } from '../lib/tarefas';
+import { chaveDoVinculo, nomeDoResponsavel, pessoasDaUnidade } from '../lib/referencias';
 import { ChipDoEstado, SeloVencida } from './Tarefa';
 import ui from './ui.module.css';
 

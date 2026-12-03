@@ -1,12 +1,12 @@
 /**
- * Dados auxiliares das telas de tarefas, lidos no SERVIDOR do Next.
+ * Referências a outros serviços nas telas da execução (tarefas e agenda), lidas no SERVIDOR do Next.
  *
- * A tarefa guarda o responsável e o vínculo só pelo ID (ADR 0021). O nome vem do serviço dono do dado e
- * sempre com a sessão de quem está vendo: a identidade dá as pessoas da unidade; a equipe, as consultoras e
- * os potenciais. Um ID que não é da unidade simplesmente não ganha nome (RLS na equipe; na identidade, só
- * os membros da unidade ativa).
+ * A tarefa e o compromisso guardam o responsável e o vínculo só pelo ID (ADR 0021). O nome vem do serviço
+ * dono do dado e sempre com a sessão de quem está vendo: a identidade dá as pessoas da unidade; a equipe, as
+ * consultoras e os potenciais. Um ID que não é da unidade simplesmente não ganha nome (RLS na equipe; na
+ * identidade, só os membros da unidade ativa).
  *
- * Se a equipe estiver fora do ar, as telas de tarefas abrem mesmo assim, com um aviso no lugar dos nomes
+ * Se a equipe estiver fora do ar, essas telas abrem mesmo assim, com um aviso no lugar dos nomes
  * (ADR 0021): a execução não depende dela, e a web também não deve depender.
  */
 import 'server-only';
@@ -16,7 +16,6 @@ import {
   type Consultora,
   type Pagina,
   type Potencial,
-  type Tarefa,
   type TipoDeVinculo,
   type Vinculo,
 } from '@central/contratos';
@@ -86,47 +85,51 @@ export async function pessoasDaUnidade(sessao: SessaoDaCentral): Promise<Opcao[]
 }
 
 /**
- * Nomes dos vínculos (chave "tipo:id" → nome), com no máximo uma chamada por tipo. ID que a equipe não
- * devolveu fica sem nome (a tela mostra "não encontrada"); se a equipe falhou, todos daquele tipo ganham
- * o aviso de nome indisponível.
+ * Nomes dos vínculos (chave "tipo:id" → nome), com no máximo uma chamada por tipo, de até 100 IDs. ID que a
+ * equipe não devolveu fica sem nome (a tela mostra "não encontrada"). Ganham o aviso de nome indisponível os
+ * IDs de um tipo cuja busca falhou e os que passaram dos 100 (ex.: uma semana cheia da agenda): estes não
+ * foram pedidos, e "não encontrada" seria falso.
  */
 export async function nomesDosVinculos(
   sessao: SessaoDaCentral,
   vinculos: readonly Vinculo[],
 ): Promise<Map<string, string>> {
-  const ids = (tipo: TipoDeVinculo) =>
-    [...new Set(vinculos.filter((v) => v.tipo === tipo).map((v) => v.id))].slice(0, TAMANHO_MAXIMO_DE_PAGINA);
+  const ids = (tipo: TipoDeVinculo) => [...new Set(vinculos.filter((v) => v.tipo === tipo).map((v) => v.id))];
+  const lote = (todos: readonly string[]) => todos.slice(0, TAMANHO_MAXIMO_DE_PAGINA).join(',');
   const consultoras = ids('consultora');
   const potenciais = ids('potencial');
   // `undefined`: não buscou (sem IDs ou sem permissão); `null`: a equipe falhou.
   const [deConsultoras, dePotenciais] = await Promise.all([
     consultoras.length > 0 && sessao.pode({ consultora: ['ler'] })
       ? buscarNaApiSeDisponivel<Pagina<Consultora>>(
-          `/api/consultoras?situacao=todas&tamanhoPagina=${TAMANHO_MAXIMO_DE_PAGINA}&ids=${consultoras.join(',')}`,
+          `/api/consultoras?situacao=todas&tamanhoPagina=${TAMANHO_MAXIMO_DE_PAGINA}&ids=${lote(consultoras)}`,
         )
       : undefined,
     potenciais.length > 0 && sessao.pode({ potencial: ['ler'] })
       ? buscarNaApiSeDisponivel<Pagina<Potencial>>(
-          `/api/potenciais?etapa=todas&tamanhoPagina=${TAMANHO_MAXIMO_DE_PAGINA}&ids=${potenciais.join(',')}`,
+          `/api/potenciais?etapa=todas&tamanhoPagina=${TAMANHO_MAXIMO_DE_PAGINA}&ids=${lote(potenciais)}`,
         )
       : undefined,
   ]);
   const nomes = new Map<string, string>();
-  const anotar = (tipo: TipoDeVinculo, pedidos: readonly string[], pagina: Pagina<Opcao> | null | undefined) => {
+  const anotar = (tipo: TipoDeVinculo, todos: readonly string[], pagina: Pagina<Opcao> | null | undefined) => {
     if (pagina === undefined) return;
-    for (const id of pedidos) {
-      const nome = pagina === null ? NOME_INDISPONIVEL : pagina.itens.find((item) => item.id === id)?.nome;
+    todos.forEach((id, posicao) => {
+      const nome =
+        pagina === null || posicao >= TAMANHO_MAXIMO_DE_PAGINA
+          ? NOME_INDISPONIVEL
+          : pagina.itens.find((item) => item.id === id)?.nome;
       if (nome !== undefined) nomes.set(chaveDoVinculo({ tipo, id }), nome);
-    }
+    });
   };
   anotar('consultora', consultoras, deConsultoras);
   anotar('potencial', potenciais, dePotenciais);
   return nomes;
 }
 
-/** Vínculos das tarefas de uma lista (para buscar os nomes de uma vez). */
-export function vinculosDas(tarefas: readonly Tarefa[]): Vinculo[] {
-  return tarefas.flatMap((tarefa) => (tarefa.vinculo ? [tarefa.vinculo] : []));
+/** Vínculos dos itens de uma lista (tarefas, compromissos), para buscar os nomes de uma vez. */
+export function vinculosDas(itens: readonly { vinculo: Vinculo | null }[]): Vinculo[] {
+  return itens.flatMap((item) => (item.vinculo ? [item.vinculo] : []));
 }
 
 /**

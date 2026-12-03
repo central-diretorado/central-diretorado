@@ -1,7 +1,7 @@
 /**
  * Garantias do BANCO da execução, testadas direto com o papel da aplicação (execucao_app), sem a API.
  * Provam que, mesmo com um erro no código, o PostgreSQL não mistura unidades, não apaga tarefas nem
- * histórico e não aceita uma tarefa em estado incoerente.
+ * histórico e não aceita uma tarefa ou um compromisso em estado incoerente.
  */
 import { randomUUID } from 'node:crypto';
 import { verificarSegurancaDoBanco } from '@central/nucleo/banco';
@@ -155,6 +155,64 @@ describe('coerência da tarefa garantida pelo banco', () => {
     for (const incoerente of incoerentes) {
       await expect(atualizar(tarefa, incoerente), incoerente).rejects.toMatchObject({ code: '23514' });
     }
+  });
+});
+
+describe('agenda (tabela compromisso)', () => {
+  async function novoCompromisso(unidade: string): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(
+        `insert into compromisso (unidade_id, titulo, tipo, data) values ($1, 'Reunião de teste', 'reuniao', '2026-12-10')
+         returning id`,
+        [unidade],
+      );
+      return r.rows[0]!.id;
+    });
+  }
+  const atualizar = (compromisso: string, sql: string) =>
+    naUnidade(unidadeA, (c) => c.query(`update compromisso set ${sql} where id = $1`, [compromisso]));
+
+  it('isola por unidade, não apaga e registra o histórico na mesma transação', async () => {
+    const compromisso = await novoCompromisso(unidadeA);
+    expect(
+      (await naUnidade(unidadeB, (c) => c.query('select id from compromisso where id = $1', [compromisso]))).rowCount,
+    ).toBe(0);
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into compromisso (unidade_id, titulo, tipo, data) values ($1, 'Intruso', 'reuniao', current_date)`,
+          [unidadeB],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      naUnidade(unidadeA, (c) => c.query('delete from compromisso where id = $1', [compromisso])),
+    ).rejects.toMatchObject({ code: '42501' });
+    const historico = await naUnidade(unidadeA, (c) =>
+      c.query(`select operacao from registro_auditoria where tabela = 'compromisso' and registro_id = $1`, [
+        compromisso,
+      ]),
+    );
+    expect(historico.rows).toEqual([{ operacao: 'INSERT' }]);
+  });
+
+  it('horário coerente, tipo e estado conhecidos, vínculo completo: o CHECK recusa o resto', async () => {
+    const compromisso = await novoCompromisso(unidadeA);
+    const incoerentes = [
+      `hora_fim = '10:00'`,
+      `hora_inicio = '10:00', hora_fim = '10:00'`,
+      `hora_inicio = '10:00', hora_fim = '09:00'`,
+      `tipo = 'festa'`,
+      `estado = 'adiado'`,
+      `vinculo_tipo = 'consultora'`,
+      `vinculo_tipo = 'cliente', vinculo_id = gen_random_uuid()`,
+      `titulo = 'x'`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(atualizar(compromisso, incoerente), incoerente).rejects.toMatchObject({ code: '23514' });
+    }
+    const coerente = await atualizar(compromisso, `hora_inicio = '09:00', hora_fim = '10:30', estado = 'cancelado'`);
+    expect(coerente.rowCount).toBe(1);
   });
 });
 

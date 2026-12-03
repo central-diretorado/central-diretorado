@@ -5,7 +5,9 @@ export * from './consultoras.js';
 export * from './convites.js';
 export * from './formatos.js';
 export * from './potenciais.js';
+export * from './vinculos.js';
 export * from './tarefas.js';
+export * from './compromissos.js';
 export * from './eventos.js';
 export {
   PAPEIS,

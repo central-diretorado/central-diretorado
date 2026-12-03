@@ -58,7 +58,7 @@ problema. A forma de resolver vira padrão.
   vínculo" e salvar apagaria o vínculo sem ninguém pedir.
 - Remover uma consultora (hoje ela só é arquivada) ou tirar uma pessoa da unidade não quebra a tarefa: a
   tela mostra "Pessoa sem acesso à unidade" e o formulário mantém o valor até alguém trocar.
-- Toda tela que mostra referências precisa buscar os nomes. `apps/web/src/lib/tarefas.ts` concentra isso
-  para as tarefas e serve de modelo para as próximas telas.
+- Toda tela que mostra referências precisa buscar os nomes. `apps/web/src/lib/referencias.ts` (antes
+  `lib/tarefas.ts`) concentra isso para as tarefas e a agenda, e serve de modelo para as próximas telas.
 - O filtro `ids` nas listas da equipe vira parte do contrato público da API e precisa continuar limitado
   (100 IDs, só da unidade da sessão).

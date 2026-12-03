@@ -6,7 +6,7 @@ Referência do PDF: seis semanas (o time estima prazo e custo reais). Ajustado �
 | ------ | --------------------- | --------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------- |
 | 01     | Base e migração       | gateway, identidade, equipe | Login, bancos, cadastro único, segurança de base, CI | **Base entregue** (falta importação: depende do formato do Em Sintonia) |
 | 02     | Gestão da equipe      | equipe                      | Painel, potenciais, reativação                       | Em andamento: potenciais feito; reativação depende da diretora          |
-| 03     | Execução diária       | **execução** (novo)         | Clientes, vendas, passo a passo, tarefas, agenda     | Em andamento: serviço criado e tarefas feitas (falta importar as 77)    |
+| 03     | Execução diária       | **execução** (novo)         | Clientes, vendas, passo a passo, tarefas, agenda     | Em andamento: tarefas e agenda feitas (falta importar as 77 tarefas)    |
 | 04     | Universidade MK       | **desenvolvimento** (novo)  | Catálogo, vínculo individual, status, filtros        | A fazer                                                                 |
 | 05     | Trilhas e metas       | desenvolvimento             | Planos individuais, indicadores, histórico           | A fazer                                                                 |
 | 06     | Homologação e entrega | todos                       | Testes mobile, importação final, segurança, backup   | A fazer                                                                 |

@@ -1,5 +1,5 @@
 /**
- * Serviço de EXECUÇÃO: tarefas e, em seguida, agenda, passo a passo e clientes e vendas (ADR 0005).
+ * Serviço de EXECUÇÃO: tarefas e agenda; em seguida, passo a passo e clientes e vendas (ADR 0005).
  * Só atende requisições com TOKEN DE CONTEXTO válido (GuardaDeContexto), que o gateway obtém da identidade.
  * Arquitetura: docs/arquitetura/visao-geral.md. Serviço: docs/servicos/execucao.md.
  */
@@ -11,6 +11,7 @@ import { SaudeModule } from '@central/nucleo/saude';
 import { ThrottlerModule } from '@nestjs/throttler';
 import type pg from 'pg';
 import { AMBIENTE, type Ambiente } from './ambiente.js';
+import { AgendaModule } from './agenda/agenda.module.js';
 import * as esquema from './banco/esquema.js';
 import { TarefasModule } from './tarefas/tarefas.module.js';
 
@@ -54,6 +55,7 @@ export class AppModule {
             : { urlDoJwks: ambiente.IDENTIDADE_JWKS_URL },
         ),
         TarefasModule,
+        AgendaModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

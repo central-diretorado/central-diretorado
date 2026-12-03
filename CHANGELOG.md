@@ -34,6 +34,15 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - se a equipe ou a execução cair, essas telas abrem com um aviso no lugar dos dados do serviço fora do ar.
     Responsável e vínculo ficam guardados só pelo ID, com o nome montado na tela
     ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)). Falta importar as 77 tarefas históricas.
+- **Agenda** (tela 08), no serviço de execução:
+  - compromissos com os tipos do PDF (entrevista de início, apresentação, treinamento, retorno, reunião),
+    responsável e vínculo com consultora ou potencial;
+  - visões de dia, semana e mês, com filtros por tipo, "Só os meus" e situação;
+  - dia e hora ficam como no relógio da unidade, sem fuso no valor: uma mudança futura no horário de verão não
+    mexe em nenhum compromisso ([ADR 0024](docs/adr/0024-dia-e-hora-no-relogio-da-unidade.md));
+  - cancelado fica somente leitura até ser reativado, e nada é apagado;
+  - o perfil da consultora e o do potencial mostram os próximos compromissos dela, com o link para todos
+    (critério de aceite do PDF). Lembretes e integração com calendário externo ficam para depois.
 - Listas de consultoras e de potenciais aceitam `ids=` (até 100) para outra tela buscar vários nomes de uma
   vez.
 - `npm run infra:atualizar-bancos`: cria no PostgreSQL local os papéis e bancos que faltam (serviço novo) sem
@@ -53,7 +62,7 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **CI**: formato, lint com tipos, TypeScript estrito, testes com containers reais, auditoria de todas as
   dependências, análise estática de segurança com o Semgrep CE ([ADR 0023](docs/adr/0023-semgrep.md)) e build das
   imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e correções de segurança ligados.
-- **Documentação**: arquitetura, 23 ADRs, segurança, dados, API, guias e requisitos.
+- **Documentação**: arquitetura, 24 ADRs, segurança, dados, API, guias e requisitos.
 
 ### Mudou
 

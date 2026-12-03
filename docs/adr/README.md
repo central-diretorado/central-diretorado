@@ -28,6 +28,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0021](0021-referencias-entre-servicos-por-id.md) | Referências entre serviços só pelo ID, nomes montados na tela | Aceita   |
 | [0022](0022-seguranca-da-ci.md)                   | Segurança da CI sem licença paga do GitHub                    | Aceita   |
 | [0023](0023-semgrep.md)                           | Análise estática de segurança com o Semgrep CE                | Aceita   |
+| [0024](0024-dia-e-hora-no-relogio-da-unidade.md)  | Dia e hora da agenda no relógio da unidade, sem fuso no valor | Aceita   |
 
 ## Como propor uma decisão
 

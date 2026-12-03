@@ -24,7 +24,7 @@ import {
   nomesDosVinculos,
   pessoasDaUnidade,
   vinculosDas,
-} from '../../../lib/tarefas';
+} from '../../../lib/referencias';
 
 export const metadata: Metadata = { title: 'Tarefas' };
 

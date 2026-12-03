@@ -13,7 +13,7 @@ import {
   nomesDosVinculos,
   opcoesDeVinculo,
   pessoasDaUnidade,
-} from '../../../../lib/tarefas';
+} from '../../../../lib/referencias';
 import { FormularioTarefa } from '../FormularioTarefa';
 import { CancelarTarefa, ConcluirTarefa, ReabrirTarefa } from './AcoesDaTarefa';
 

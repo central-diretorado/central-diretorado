@@ -26,6 +26,8 @@ export const declaracoesDePermissao = {
   potencial: ['ler', 'criar', 'editar', 'converter'],
   /** Central de prioridades (tela 07). Concluir, cancelar e reabrir fazem parte de "editar". */
   tarefa: ['ler', 'criar', 'editar'],
+  /** Agenda (tela 08). Cancelar e reativar fazem parte de "editar". */
+  compromisso: ['ler', 'criar', 'editar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -53,6 +55,7 @@ export const papeis = {
     consultora: ['ler', 'criar', 'editar', 'arquivar'],
     potencial: ['ler', 'criar', 'editar', 'converter'],
     tarefa: ['ler', 'criar', 'editar'],
+    compromisso: ['ler', 'criar', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -61,6 +64,7 @@ export const papeis = {
     consultora: ['ler', 'criar', 'editar', 'arquivar'],
     potencial: ['ler', 'criar', 'editar', 'converter'],
     tarefa: ['ler', 'criar', 'editar'],
+    compromisso: ['ler', 'criar', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

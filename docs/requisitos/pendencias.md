@@ -26,7 +26,8 @@ antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até 
   - Proposta: o pós-venda clássico da Mary Kay, com contato 2 dias, 2 semanas e 2 meses depois da compra. O
     sistema montaria as listas do dia a partir das vendas registradas.
   - Enquanto isso: os grupos serão configuráveis (nome e regra).
-- [ ] **Papéis**: o que a consultora verá no acesso individual (trilha, cursos, agenda próprios?).
+- [ ] **Papéis**: o que a consultora verá no acesso individual (trilha, cursos, agenda próprios?). Hoje ela não
+      vê tarefas nem a agenda da unidade.
       Decidido em 02/12/2026: a administradora altera os dados da unidade e muda o papel das pessoas, exceto o
       de diretora ([servicos/identidade.md](../servicos/identidade.md#quem-pode-editar)).
 - [ ] **Critérios de carreira** no regulamento vigente. Valores do PDF, todos marcados como "a validar":
@@ -59,7 +60,12 @@ Fontes do levantamento (material não oficial):
 - [ ] **Fuso horário por unidade**: hoje todas usam `America/Sao_Paulo` para "hoje" e "mês" (contatos do dia,
       inícios do mês, retornos atrasados). Unidade em outro fuso precisaria do próprio.
 - [ ] **Plataforma de produção** (Kubernetes, PaaS ou servidor próprio) — decidida "para depois".
-- [ ] **Provedor de e-mail** (convites e "esqueci minha senha" self-service).
+- [ ] **Provedor de e-mail** (convites, "esqueci minha senha" self-service e lembretes da agenda).
+- [ ] **Lembretes e integração de calendário da agenda** (Google, Outlook). O PDF pede a integração "opcional e
+      autorizada": falta escolher o canal (e-mail, notificação do app), quem autoriza e o consentimento (LGPD). A
+      decisão de guardar dia e hora sem fuso já prevê o cálculo do instante na hora do aviso
+      ([ADR 0024](../adr/0024-dia-e-hora-no-relogio-da-unidade.md)).
+- [ ] **Agenda e tarefas no app** (Expo): hoje só na web.
 - [ ] **MFA** (TOTP) para diretora e administração.
 - [ ] mTLS entre serviços (substituir a chave do gateway) — junto com a plataforma.
 - [ ] Rastreamento distribuído (OpenTelemetry) e painel de métricas/alertas.

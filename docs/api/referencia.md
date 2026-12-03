@@ -105,6 +105,42 @@ os mesmos campos (ao menos um) e `estado: "cancelada"`, mas não `concluida`: co
 
 Erros específicos: `TAREFA_NAO_ENCONTRADA` (404), `TAREFA_ENCERRADA` (409), `DATA_NO_FUTURO` (422).
 
+## Agenda
+
+Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#agenda)). Todas exigem sessão e unidade ativa.
+
+| Método e rota                                                                                               | Permissão            | Resposta                                                     |
+| ----------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------ |
+| `GET /api/agenda?de=&ate=&estado=&tipo=&responsavel=&vinculoTipo=&vinculoId=&ordem=&pagina=&tamanhoPagina=` | `compromisso:ler`    | `Pagina<Compromisso>` (máx. 100 por página)                  |
+| `GET /api/agenda/{id}`                                                                                      | `compromisso:ler`    | `Compromisso` (404 se de outra unidade)                      |
+| `POST /api/agenda`                                                                                          | `compromisso:criar`  | `201 Compromisso`                                            |
+| `PATCH /api/agenda/{id}`                                                                                    | `compromisso:editar` | `Compromisso` (409 se cancelado)                             |
+| `POST /api/agenda/{id}/reativacao`                                                                          | `compromisso:editar` | `Compromisso` (volta a agendado; idempotente se já agendado) |
+
+Dia e hora são os do relógio da unidade, sem fuso no valor: `data` é `"AAAA-MM-DD"` (de 2000 a 2099) e
+`horaInicio` e `horaFim` são `"HH:MM"` ([ADR 0024](../adr/0024-dia-e-hora-no-relogio-da-unidade.md)).
+
+Filtros da lista:
+
+- `de` e `ate`: período, com os dois dias incluídos;
+- `estado`: `agendado` (padrão), `cancelado` ou `todos`;
+- `tipo`: `entrevista_de_inicio`, `apresentacao`, `treinamento`, `retorno` ou `reuniao`;
+- `responsavel`: `eu` (a pessoa da sessão) ou o ID de uma pessoa;
+- `vinculoTipo` (`consultora` ou `potencial`) e `vinculoId`, sempre juntos;
+- `ordem`: `crescente` (padrão: dia e horário, com os sem horário primeiro no dia) ou `decrescente` (o
+  histórico, do mais recente para trás).
+
+Corpo da criação: `{ titulo, tipo, data, horaInicio?, horaFim?, local?, descricao?, responsavelId?, vinculo? }`.
+
+- O término só vale com início e precisa ser depois dele.
+- Sem `responsavelId`, o responsável é quem cria; `null` deixa sem responsável.
+- `vinculo` é `{ "tipo": "consultora" | "potencial", "id" }` ou `null`.
+
+O `PATCH` aceita os mesmos campos (ao menos um) e `estado: "cancelado"`, para cancelar. `horaInicio` e
+`horaFim` vão sempre juntos (`null` para tirar), senão o término poderia ficar antes de um início já guardado.
+
+Erros específicos: `COMPROMISSO_NAO_ENCONTRADO` (404), `COMPROMISSO_CANCELADO` (409).
+
 ## Saúde
 
 `GET /api/saude` e `GET /api/saude/pronto` (sem login; para o orquestrador).
