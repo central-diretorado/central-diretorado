@@ -62,6 +62,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   direto agora avisa para usar o `npm run dev`.
 - `npm run lint`, `npm run typecheck` e `npm test` compilam antes os pacotes e os serviços
   (`npm run compilar`). Num checkout limpo, como o da CI, o lint e o typecheck falhavam sem o `dist`.
+- O repositório passou da conta pessoal para a organização `central-diretorado` no GitHub, no plano Free e sem
+  licença paga ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)). Repositório privado nesse plano não tem proteção
+  de branch, então a CI verde antes do merge vale por regra do projeto. O [SECURITY.md](SECURITY.md) deixou de
+  indicar o relato privado do GitHub, que só existe em repositório público.
 
 ### Segurança
 

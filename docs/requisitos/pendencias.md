@@ -65,7 +65,10 @@ Fontes do levantamento (material não oficial):
 - [ ] Varredura de vulnerabilidades das imagens na CI (Trivy ou equivalente).
 - [ ] Backup por banco e **teste de restauração** periódico.
 - [ ] Domínio definitivo e identificadores do app (hoje `br.com.centraldodiretorado.app`, provisório); publicação nas lojas.
-- [x] Repositório remoto no GitHub (privado), criado em 02/12/2026.
-- [ ] Proteção da branch `main` (PR obrigatório + CI verde).
+- [x] Repositório remoto no GitHub (privado), criado em 02/12/2026. Desde 03/12/2026 fica na organização
+      `central-diretorado`, no plano Free ([ADR 0022](../adr/0022-seguranca-da-ci.md)).
+- [ ] Proteção da branch `main` (PR obrigatório + CI verde). No plano Free, repositório privado não tem proteção
+      de branch nem rulesets; na organização, exige o plano Team. Decidir antes de dar escrita no repositório a
+      outra pessoa.
 - [ ] Canal privado para reporte de vulnerabilidades (e-mail de segurança) e prazos de resposta
       ([SECURITY.md](../../SECURITY.md)).
