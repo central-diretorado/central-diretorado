@@ -88,6 +88,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   (ex.: `EXECUCAO_URL` no gateway), sem mudar nenhum valor. Antes, quem já tinha o ambiente ficava com o
   serviço recusando a partida até editar o `.env` à mão. Segredo novo não é gerado assim: o script avisa e
   pede `--forcar`.
+- O painel abre com um aviso no lugar dos indicadores de consultoras e do funil quando a equipe está fora do
+  ar, como já fazia com as tarefas. Antes, a página inteira dava erro
+  ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)).
 - O resumo do funil de potenciais faz as consultas uma depois da outra. Elas iam juntas pela conexão única da
   transação: o driver pg 8 só avisa, e o 9 recusaria. Os testes de integração dos serviços com banco agora
   falham quando isso acontece ([docs/guias/testes.md](docs/guias/testes.md#regras)).

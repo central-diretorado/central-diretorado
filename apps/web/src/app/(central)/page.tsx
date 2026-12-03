@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { StatusOficial } from '../../componentes/StatusOficial';
 import ui from '../../componentes/ui.module.css';
-import { buscarNaApi, buscarNaApiSeDisponivel } from '../../lib/api-servidor';
+import { buscarNaApiSeDisponivel } from '../../lib/api-servidor';
 import { exigirSessao } from '../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Painel' };
@@ -17,12 +17,15 @@ export const metadata: Metadata = { title: 'Painel' };
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
+  // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução. Se um deles cair, o
+  // painel abre com um aviso no lugar dos cartões dele (`null`), e o resto continua (ADR 0021). `undefined`
+  // quer dizer sem permissão, e aí não aparece nada. Lidos na hora: concluir uma tarefa já muda o painel na
+  // próxima visita (critério da tela 07).
   const [resumo, funil, tarefas] = await Promise.all([
-    podeVerEquipe ? buscarNaApi<ResumoConsultoras>('/api/consultoras/resumo') : null,
-    sessao.pode({ potencial: ['ler'] }) ? buscarNaApi<ResumoPotenciais>('/api/potenciais/resumo') : null,
-    // Lido na hora: concluir uma tarefa já muda o painel na próxima visita (critério da tela 07). As tarefas
-    // são de outro serviço (execução): se ele cair, o painel abre com um aviso no lugar dos cartões
-    // (`null`). `undefined` quer dizer sem permissão, e aí não aparece nada.
+    podeVerEquipe ? buscarNaApiSeDisponivel<ResumoConsultoras>('/api/consultoras/resumo') : undefined,
+    sessao.pode({ potencial: ['ler'] })
+      ? buscarNaApiSeDisponivel<ResumoPotenciais>('/api/potenciais/resumo')
+      : undefined,
     sessao.pode({ tarefa: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoTarefas>('/api/tarefas/resumo') : undefined,
   ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
@@ -57,6 +60,10 @@ export default async function PaginaPainel() {
             <div className={ui.indicadorValor}>{funil.retornosAtrasados}</div>
             <div className={ui.indicadorLegenda}>Potenciais com contato vencido</div>
           </Link>
+        </div>
+      ) : funil === null ? (
+        <div className={ui.alertaInfo} role="status">
+          Os indicadores do funil de potenciais estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
@@ -138,6 +145,10 @@ export default async function PaginaPainel() {
             </div>
           </section>
         </>
+      ) : resumo === null ? (
+        <div className={ui.alertaInfo} role="status">
+          Os indicadores de consultoras estão indisponíveis no momento. Tente de novo em instantes.
+        </div>
       ) : (
         <div className={ui.alertaInfo}>
           Boas-vindas! Seu acesso individual (trilha, cursos e agenda) chega com os próximos módulos.
