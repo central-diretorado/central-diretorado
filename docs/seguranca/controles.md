@@ -88,8 +88,9 @@ e `text/plain` recebe 415.
 | ---------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------ |
 | Ambiente validado na partida; configuração insegura em produção impede subir | `ambiente.ts` de cada serviço | `nucleo`/serviços (unidade)                |
 | Idade mínima de versões, scripts de instalação aprovados, sem git/URL        | `.npmrc`, `package.json`      | CI (`npm ci`)                              |
+| Lockfile: versão nova com 7+ dias e cada pacote no endereço do registro      | `verificar-lockfile.mjs`      | `verificar-lockfile.spec.mjs`, CI          |
 | `npm audit` alto/crítico em todas as dependências                            | `.github/workflows/ci.yml`    | CI                                         |
-| Alertas e correções de segurança do Dependabot                               | GitHub (configurações)        | revisão do PR (idade da versão)            |
+| Alertas e correções de segurança do Dependabot                               | GitHub (configurações)        | CI (verificação do lockfile)               |
 | Ações por SHA, imagens por digest, Dependabot com espera                     | `.github`, Dockerfiles        | revisão                                    |
 | Containers sem root, só leitura, sem capacidades                             | Dockerfiles, compose          | revisão                                    |
 | Papel de banco sem DDL; RabbitMQ: serviço só publica                         | migrações, `infra/rabbitmq`   | `banco.e2e-spec.ts`, `eventos.e2e-spec.ts` |
@@ -102,6 +103,4 @@ e `text/plain` recebe 415.
 - Varredura de vulnerabilidades das imagens na CI; backup/restauração testados por banco.
 - Análise estática de segurança (SAST) com fluxo de dados na CI: o CodeQL exige licença paga em repositório
   privado ([ADR 0022](../adr/0022-seguranca-da-ci.md)).
-- Verificação automática, na CI, da idade mínima das versões do lockfile: o `npm ci` não confere
-  ([dependências](dependencias.md#correções-de-segurança-do-dependabot)).
 - Política de retenção de dados e do histórico (LGPD) — ver [lgpd.md](lgpd.md).

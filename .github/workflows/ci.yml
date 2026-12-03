@@ -4,7 +4,8 @@
 # Segurança do próprio pipeline:
 # - ações de terceiros fixadas por SHA do commit (tag pode ser movida; SHA não);
 # - permissões mínimas (só leitura do código); nenhum segredo é usado;
-# - npm ci respeita o .npmrc: scripts de instalação só os aprovados em "allowScripts".
+# - npm ci respeita o .npmrc: scripts de instalação só os aprovados em "allowScripts";
+# - antes do npm ci, o lockfile é conferido: idade mínima das versões novas e origem de cada pacote.
 name: CI
 
 on:
@@ -32,11 +33,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Traz também o commit anterior (HEAD^1), de onde sai o lockfile da base para a verificação abaixo.
+          fetch-depth: 2
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: npm
+
+      # ANTES de instalar: o npm ci não confere a idade mínima nem o endereço dos pacotes do lockfile.
+      # No PR, HEAD^1 é a base do merge de teste; na main, o commit anterior (docs/seguranca/dependencias.md).
+      - name: Lockfile (idade mínima das versões novas e origem dos pacotes)
+        run: node scripts/verificar-lockfile.mjs HEAD^1
 
       - name: Instalar dependências (lockfile exato)
         run: npm ci --no-audit --no-fund

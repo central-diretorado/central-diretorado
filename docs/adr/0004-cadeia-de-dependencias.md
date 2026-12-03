@@ -26,6 +26,9 @@ Configurado no `.npmrc` da raiz (comentado linha a linha):
   dependências" em PR saiu em 2026-12-03, porque exige licença paga em repositório privado. O papel dela
   ficou com a auditoria, e os alertas e as correções de segurança do Dependabot avisam do que for descoberto
   depois ([ADR 0022](0022-seguranca-da-ci.md)).
+- Antes do `npm ci`, a CI confere o lockfile (`scripts/verificar-lockfile.mjs`): versão nova com 7+ dias e cada
+  pacote no endereço do registro. O `npm ci` não aplica o `min-release-age`; só o `npm install` aplica, quando
+  escolhe a versão.
 - Ações do GitHub fixadas por **SHA do commit**; imagens Docker fixadas por **digest**.
 - Builds Docker com `--ignore-scripts`.
 

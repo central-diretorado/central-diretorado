@@ -66,9 +66,9 @@ Além disso, a auditoria da CI rodava `npm audit --omit=dev`, que ignora as depe
   - revisão.
 - As correções de segurança do Dependabot **não esperam** os 7 dias do `cooldown`, que vale só para atualização
   de versão. E o `npm ci` da CI não confere a idade das versões do lockfile: só o `npm install` confere, ao
-  escolher a versão (testado em 2026-12-03 com o npm 11.20). Quem aprova o PR confere a idade da versão nova
-  ([processo](../seguranca/dependencias.md#correções-de-segurança-do-dependabot)). Uma verificação automática
-  da idade no lockfile fica como melhoria.
+  escolher a versão (testado em 2026-12-03 com o npm 11.20). Por isso a CI confere o lockfile antes de
+  instalar e recusa versão com menos de 7 dias
+  ([verificação do lockfile](../seguranca/dependencias.md#verificação-do-lockfile-na-ci)).
 - As vulnerabilidades moderadas das ferramentas de desenvolvimento aparecem na auditoria e nos alertas. Não
   bloqueiam e estão registradas como riscos aceitos.
 - Para voltar ao CodeQL (com a licença, ou se o código for aberto), recupere o `codeql.yml` do histórico do git.
