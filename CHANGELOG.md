@@ -91,6 +91,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - O transporte do RabbitMQ (`packages/nucleo`) perdeu o método `aguardarConexao`, que nenhum código chamava. Ele
   aceitava um tempo-limite, mas não o aplicava: com o RabbitMQ fora do ar, quem chamasse ficaria parado até a
   conexão voltar. A versão nova do oxlint-tsgolint recusou o `void` que escondia o parâmetro sem uso.
+- O Dependabot deixou de abrir PR de `react`, `react-dom` e `react-native`: eles sobem junto com o Expo SDK, que
+  fixa a versão exata dos três (o React Native traz o renderizador do React compilado com ela). Na web, o App Router
+  roda o React que vem dentro do Next
+  ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)).
 
 ### Segurança
 
