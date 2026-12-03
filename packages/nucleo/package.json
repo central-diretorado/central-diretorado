@@ -52,7 +52,7 @@
   "dependencies": {
     "jose": "6.2.18",
     "amqp-connection-manager": "5.0.1",
-    "amqplib": "2.4.1"
+    "amqplib": "2.4.2"
   },
   "peerDependencies": {
     "@central/contratos": "0.1.0",

@@ -38,7 +38,7 @@
     "@central/nucleo": "0.1.0",
     "@nestjs/outbox": "0.1.4",
     "amqp-connection-manager": "5.0.1",
-    "amqplib": "2.4.1"
+    "amqplib": "2.4.2"
   },
   "devDependencies": {
     "@nestjs/cli": "12.0.15",
