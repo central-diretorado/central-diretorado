@@ -16,6 +16,7 @@ import {
 } from '@central/contratos';
 import type { ContextoDaUnidade } from '@central/nucleo/banco';
 import { extrairErroDoBanco, SQLSTATE } from '@central/nucleo/erros';
+import { ConfirmacaoDeReativacao } from '../reativacao/confirmacao-de-reativacao.js';
 import { ConsultorasRepository, type FiltrosDeConsultoras } from './consultoras.repository.js';
 import { EventosDeConsultora } from './eventos-de-consultora.js';
 
@@ -48,6 +49,7 @@ export class ConsultorasService {
   constructor(
     private readonly repositorio: ConsultorasRepository,
     private readonly eventos: EventosDeConsultora,
+    private readonly reativacao: ConfirmacaoDeReativacao,
   ) {}
 
   listar(contexto: ContextoDaUnidade, filtros: FiltrosDeConsultoras): Promise<Pagina<Consultora>> {
@@ -88,12 +90,16 @@ export class ConsultorasService {
     const atualizada = await this.repositorio
       .naUnidade(contexto, async (tx) => {
         const consultora = await this.repositorio.atualizar(tx, contexto, id, dados);
-        if (consultora)
-          await this.eventos.registrar(tx, EVENTOS_DE_CONSULTORA.atualizada, contexto.unidadeId, consultora);
+        if (!consultora) return undefined;
+        await this.eventos.registrar(tx, EVENTOS_DE_CONSULTORA.atualizada, contexto.unidadeId, consultora);
+        // Status oficial gravado: se passou a ser um dos "ativos" da unidade e há acompanhamento de reativação em
+        // andamento, a reativação é confirmada AQUI, na mesma transação (critério de aceite da tela 04, ADR 0025).
+        if (dados.statusOficial !== undefined) await this.reativacao.aoMudarStatusOficial(tx, contexto, consultora);
         return consultora;
       })
       .catch(traduzirErroDeGravacao);
     if (!atualizada) throw naoEncontrada();
+    // Acorda o relay uma vez para todos os eventos da transação (o da consultora e o da reativação, se houve).
     this.eventos.avisar();
     return atualizada;
   }

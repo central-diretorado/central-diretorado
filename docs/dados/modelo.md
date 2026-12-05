@@ -37,6 +37,8 @@ erDiagram
   consultora ||--o{ potencial : "trouxe (iniciadora)"
   consultora ||--o| potencial : "virou (conversão)"
   potencial ||--o{ interacao_potencial : "contatos (só acréscimo)"
+  consultora ||--o{ acompanhamento_reativacao : "reativação (um em andamento)"
+  acompanhamento_reativacao ||--o{ interacao_reativacao : "contatos (só acréscimo)"
   consultora {
     uuid id PK "uuidv7()"
     uuid unidade_id "RLS"
@@ -75,6 +77,38 @@ erDiagram
     uuid registrada_por
     text registrada_por_nome
   }
+  configuracao_reativacao {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS; uma por unidade"
+    text[] status_elegiveis "entram na base"
+    text[] status_ativos "confirmam; sem status em comum com a outra"
+  }
+  acompanhamento_reativacao {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid consultora_id "FK composta; um em andamento"
+    text etapa "plano de ação"
+    text situacao "em_andamento, reativada ou encerrada"
+    text proxima_acao
+    date proximo_contato_em
+    date ultimo_contato_em
+    timestamptz reativada_em "só pelo status oficial"
+    text status_confirmado
+    timestamptz encerrada_em
+    text motivo_do_encerramento
+  }
+  interacao_reativacao {
+    uuid id PK
+    uuid unidade_id "RLS"
+    uuid acompanhamento_id "FK composta"
+    date ocorrido_em
+    text canal
+    text resultado
+    text resposta
+    text etapa_nova
+    uuid registrada_por
+    text registrada_por_nome
+  }
   registro_auditoria {
     uuid id PK
     uuid unidade_id "RLS"
@@ -94,6 +128,12 @@ erDiagram
   lista fechada, e "início" se e somente se houver consultora e data de conversão.
 - `potencial` não tem DELETE para a aplicação (é arquivado); `interacao_potencial` é somente acréscimo
   (sem UPDATE nem DELETE). Migrações 0002 e 0003 da equipe.
+- Na reativação: as duas listas da configuração não têm status em comum e têm até 20 códigos cada; "reativada" só
+  existe com data e status oficial, e "encerrada" só com data e motivo; no máximo um acompanhamento em andamento por
+  consultora (índice único parcial); acompanhamento finalizado não muda mais (gatilho
+  `acompanhamento_reativacao_finalizado_imutavel`). Configuração e acompanhamentos não têm DELETE e passam pelo gatilho
+  de auditoria; `interacao_reativacao` é somente acréscimo. Migrações 0004 e 0005 da equipe
+  ([ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
 - Schema `nest_outbox` (caixa de saída de eventos): `messages`, `dead_letters`, `inbox`, `migrations`.
 
 ## Execução

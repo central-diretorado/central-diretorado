@@ -29,6 +29,20 @@
       "when": 1796234351886,
       "tag": "0003_seguranca_dos_potenciais",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796435895974,
+      "tag": "0004_reativacao",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796435925649,
+      "tag": "0005_seguranca_da_reativacao",
+      "breakpoints": true
     }
   ]
 }

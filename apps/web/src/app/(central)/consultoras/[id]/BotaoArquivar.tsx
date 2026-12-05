@@ -6,7 +6,11 @@ import ui from '../../../../componentes/ui.module.css';
 import { enviarParaApi } from '../../../../lib/api-cliente';
 import { aoEvento } from '../../../../lib/formulario';
 
-/** Arquivar não apaga nada: a consultora sai das listas de ativas e o histórico continua. */
+/**
+ * Arquivar não apaga nada: a consultora sai das listas de ativas e o histórico continua.
+ * O botão de volta se chama "Desarquivar" (não "Reativar"): reativação, na tela 04, é trazer uma consultora
+ * inativa de volta à atividade. A rota continua `/reativar` para não quebrar o contrato (glossário).
+ */
 export function BotaoArquivar({ consultoraId, arquivada }: { consultoraId: string; arquivada: boolean }) {
   const roteador = useRouter();
   const [enviando, setEnviando] = useState(false);
@@ -35,7 +39,7 @@ export function BotaoArquivar({ consultoraId, arquivada }: { consultoraId: strin
         onClick={aoEvento(alternar)}
         disabled={enviando}
       >
-        {arquivada ? 'Reativar' : 'Arquivar'}
+        {arquivada ? 'Desarquivar' : 'Arquivar'}
       </button>
     </div>
   );
