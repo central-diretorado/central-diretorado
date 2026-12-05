@@ -146,6 +146,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   faixas. Versão menor ou maior vem na atualização do Expo feita à mão
   ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)).
 
+### Corrigido
+
+- `npm run banco:migrar` funciona num clone novo. Ele compilava só os serviços, mas eles importam
+  `@central/contratos` e `@central/nucleo`, que exportam a pasta `dist/`, inexistente antes da primeira compilação
+  ("Cannot find module '@central/nucleo/http'"). Agora compila os pacotes antes, como o `npm test` já fazia.
+
 ### Segurança
 
 - `cross-spawn` forçado na versão 7.1.2, que corrige duas falhas de injeção de comando no Windows
