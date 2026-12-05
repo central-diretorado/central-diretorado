@@ -12,7 +12,7 @@
 npm ci                # instala exatamente o lockfile
 npm run configurar    # cria os .env com segredos aleatórios SEUS (nunca copie de colega)
 npm run infra:subir   # PostgreSQL 18 (5432) e RabbitMQ 4 (5672, painel 15672) só em 127.0.0.1
-npm run banco:migrar  # compila os serviços e aplica as migrações (papel dono de cada banco)
+npm run banco:migrar  # compila pacotes e serviços e aplica as migrações (papel dono de cada banco)
 ```
 
 Crie uma unidade e a diretora (dados fictícios):

@@ -25,7 +25,7 @@
     "servicos:compilar": "npm run build -w @central/identidade -w @central/equipe -w @central/execucao -w @central/gateway",
     "compilar": "npm run pacotes:compilar && npm run servicos:compilar",
     "build": "npm run pacotes:compilar && npm run servicos:compilar && npm run build -w @central/web",
-    "banco:migrar": "npm run servicos:compilar && npm run banco:migrar -w @central/identidade && npm run banco:migrar -w @central/equipe && npm run banco:migrar -w @central/execucao",
+    "banco:migrar": "npm run compilar && npm run banco:migrar -w @central/identidade && npm run banco:migrar -w @central/equipe && npm run banco:migrar -w @central/execucao",
     "dev": "npm run pacotes:compilar && node scripts/dev.mjs",
     "dev:mobile": "npm run start -w @central/mobile",
     "typecheck": "npm run compilar && npm run typecheck --workspaces --if-present",
