@@ -34,6 +34,15 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - se a equipe ou a execução cair, essas telas abrem com um aviso no lugar dos dados do serviço fora do ar.
     Responsável e vínculo ficam guardados só pelo ID, com o nome montado na tela
     ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)). Falta importar as 77 tarefas históricas.
+- **Reativação** (tela 04), no serviço de equipe
+  ([ADR 0025](docs/adr/0025-reativacao-confirmada-pelo-status-oficial.md)):
+  - base elegível pelos status oficiais que a unidade configura. Começa vazia, porque a regra de "APN" ainda depende
+    da diretora. Tem filtros, retornos atrasados e os indicadores do PDF (base, em contato, reativadas no mês);
+  - acompanhamento (plano de ação) com as etapas do PDF, contatos somente acréscimo e encerramento com motivo;
+  - a reativação só é confirmada quando o status oficial no cadastro passa a um status ativo, na mesma transação, e
+    publica `reativacao.confirmada`. "Pedido confirmado" num contato não reativa;
+  - na web: tela de reativação, acompanhamento com as tarefas da consultora, configuração e uma seção no perfil da
+    consultora. O app vem depois.
 - Listas de consultoras e de potenciais aceitam `ids=` (até 100) para outra tela buscar vários nomes de uma
   vez.
 - `npm run infra:atualizar-bancos`: cria no PostgreSQL local os papéis e bancos que faltam (serviço novo) sem
@@ -53,10 +62,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **CI**: formato, lint com tipos, TypeScript estrito, testes com containers reais, auditoria de todas as
   dependências, análise estática de segurança com o Semgrep CE ([ADR 0023](docs/adr/0023-semgrep.md)) e build das
   imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e correções de segurança ligados.
-- **Documentação**: arquitetura, 23 ADRs, segurança, dados, API, guias e requisitos.
+- **Documentação**: arquitetura, 24 ADRs, segurança, dados, API, guias e requisitos.
 
 ### Mudou
 
+- No perfil da consultora, o botão que tira o cadastro do arquivo passou de "Reativar" para "Desarquivar", para não
+  confundir com a reativação da tela 04. A rota (`/reativar`) e o evento (`consultora.reativada`) ficam como estão.
 - A API, inicialmente planejada como monólito modular, passou a ser um conjunto de microsserviços antes
   do primeiro lançamento ([ADR 0005](docs/adr/0005-microsservicos.md)).
 - O Zod agora vem configurado do pacote de contratos (português e sem compilação em tempo de execução), em

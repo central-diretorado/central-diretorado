@@ -10,7 +10,7 @@ export type ResultadoDaApi<T> =
   { ok: true; dados: T } | { ok: false; status: number; mensagem: string; erros: Record<string, string> };
 
 export async function enviarParaApi<T>(
-  metodo: 'POST' | 'PATCH',
+  metodo: 'POST' | 'PATCH' | 'PUT',
   caminho: string,
   corpo?: unknown,
 ): Promise<ResultadoDaApi<T>> {

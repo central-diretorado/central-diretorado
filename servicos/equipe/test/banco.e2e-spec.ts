@@ -190,6 +190,131 @@ describe('funil de potenciais', () => {
   });
 });
 
+describe('reativação', () => {
+  /** Consultora + acompanhamento em andamento, direto no banco (sem a API). */
+  async function novoAcompanhamento(unidade: string): Promise<{ consultora: string; acompanhamento: string }> {
+    return naUnidade(unidade, async (c) => {
+      const consultora = await c.query<{ id: string }>(
+        `insert into consultora (unidade_id, nome, status_oficial) values ($1, 'Inativa', 'P1') returning id`,
+        [unidade],
+      );
+      const acompanhamento = await c.query<{ id: string }>(
+        `insert into acompanhamento_reativacao (unidade_id, consultora_id) values ($1, $2) returning id`,
+        [unidade, consultora.rows[0]!.id],
+      );
+      return { consultora: consultora.rows[0]!.id, acompanhamento: acompanhamento.rows[0]!.id };
+    });
+  }
+
+  it('RLS na configuração, nos acompanhamentos e nos contatos', async () => {
+    const unidade = randomUUID();
+    const { acompanhamento } = await novoAcompanhamento(unidade);
+    await naUnidade(unidade, async (c) => {
+      await c.query(`insert into configuracao_reativacao (unidade_id, status_elegiveis) values ($1, '{P1}')`, [
+        unidade,
+      ]);
+      await c.query(
+        `insert into interacao_reativacao (unidade_id, acompanhamento_id, ocorrido_em, canal) values ($1, $2, current_date, 'telefone')`,
+        [unidade, acompanhamento],
+      );
+    });
+    const daOutra = await naUnidade(unidadeB, async (c) => ({
+      configuracoes: (await c.query('select id from configuracao_reativacao where unidade_id = $1', [unidade]))
+        .rowCount,
+      acompanhamentos: (await c.query('select id from acompanhamento_reativacao where id = $1', [acompanhamento]))
+        .rowCount,
+      contatos: (await c.query('select id from interacao_reativacao where acompanhamento_id = $1', [acompanhamento]))
+        .rowCount,
+    }));
+    expect(daOutra).toEqual({ configuracoes: 0, acompanhamentos: 0, contatos: 0 });
+  });
+
+  it('acompanhamento não aponta para consultora de outra unidade (FK composta)', async () => {
+    await expect(
+      naUnidade(unidadeB, (c) =>
+        c.query(`insert into acompanhamento_reativacao (unidade_id, consultora_id) values ($1, $2)`, [
+          unidadeB,
+          consultoraDeA,
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: '23503' });
+  });
+
+  it('contatos são somente acréscimo; acompanhamentos e configuração não são apagados', async () => {
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`update interacao_reativacao set canal = 'outro'`)),
+    ).rejects.toMatchObject({ code: '42501' });
+    for (const tabela of ['interacao_reativacao', 'acompanhamento_reativacao', 'configuracao_reativacao']) {
+      await expect(naUnidade(unidadeA, (c) => c.query(`delete from ${tabela}`))).rejects.toMatchObject({
+        code: '42501',
+      });
+    }
+  });
+
+  it('só um acompanhamento em andamento por consultora', async () => {
+    const unidade = randomUUID();
+    const { consultora } = await novoAcompanhamento(unidade);
+    await expect(
+      naUnidade(unidade, (c) =>
+        c.query(`insert into acompanhamento_reativacao (unidade_id, consultora_id) values ($1, $2)`, [
+          unidade,
+          consultora,
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: '23505', constraint: 'acompanhamento_reativacao_em_andamento_un' });
+  });
+
+  it('"reativada" exige data e status oficial, e acompanhamento finalizado não muda mais (gatilho)', async () => {
+    const unidade = randomUUID();
+    const { acompanhamento } = await novoAcompanhamento(unidade);
+    await expect(
+      naUnidade(unidade, (c) =>
+        c.query(`update acompanhamento_reativacao set situacao = 'reativada' where id = $1`, [acompanhamento]),
+      ),
+    ).rejects.toMatchObject({ code: '23514' });
+    await naUnidade(unidade, (c) =>
+      c.query(
+        `update acompanhamento_reativacao set situacao = 'reativada', reativada_em = now(), status_confirmado = 'A1' where id = $1`,
+        [acompanhamento],
+      ),
+    );
+    await expect(
+      naUnidade(unidade, (c) =>
+        c.query(`update acompanhamento_reativacao set etapa = 'treinamento' where id = $1`, [acompanhamento]),
+      ),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'acompanhamento_reativacao_finalizado_imutavel' });
+  });
+
+  it('um status não pode estar nas duas listas da configuração', async () => {
+    const unidade = randomUUID();
+    await expect(
+      naUnidade(unidade, (c) =>
+        c.query(
+          `insert into configuracao_reativacao (unidade_id, status_elegiveis, status_ativos) values ($1, '{P1,A1}', '{A1}')`,
+          [unidade],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23514', constraint: 'configuracao_reativacao_listas_disjuntas' });
+  });
+
+  it('mudanças na configuração vão para o histórico de alterações', async () => {
+    const unidade = randomUUID();
+    const r = await naUnidade(unidade, async (c) => {
+      await c.query(`select set_config('app.usuario_nome', 'Fulana', true)`);
+      await c.query(`insert into configuracao_reativacao (unidade_id, status_elegiveis) values ($1, '{P1}')`, [
+        unidade,
+      ]);
+      await c.query(`update configuracao_reativacao set status_ativos = '{A1}' where unidade_id = $1`, [unidade]);
+      return c.query<{ operacao: string; usuario_nome: string }>(
+        `select operacao, usuario_nome from registro_auditoria where tabela = 'configuracao_reativacao' and unidade_id = $1 order by ocorrido_em, operacao`,
+        [unidade],
+      );
+    });
+    expect(r.rows.map((linha) => linha.operacao)).toEqual(['INSERT', 'UPDATE']);
+    expect(r.rows[1]?.usuario_nome).toBe('Fulana');
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();

@@ -73,7 +73,7 @@ export class Cliente {
   ) {}
 
   async requisitar(
-    metodo: 'GET' | 'POST' | 'PATCH',
+    metodo: 'GET' | 'POST' | 'PATCH' | 'PUT',
     url: string,
     corpo?: unknown,
     extras: Record<string, string> = {},
@@ -101,6 +101,7 @@ export class Cliente {
   get = (url: string) => this.requisitar('GET', url);
   post = (url: string, corpo: unknown = {}) => this.requisitar('POST', url, corpo);
   patch = (url: string, corpo: unknown) => this.requisitar('PATCH', url, corpo);
+  put = (url: string, corpo: unknown) => this.requisitar('PUT', url, corpo);
 }
 
 /** Ouve a troca de eventos com uma fila temporária (como faria um serviço consumidor). */

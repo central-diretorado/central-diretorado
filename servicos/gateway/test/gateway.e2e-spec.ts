@@ -71,7 +71,14 @@ const json = (corpo: string) => JSON.parse(corpo) as Record<string, unknown>;
 
 describe('roteamento', () => {
   it('caminho fora da tabela recebe 404 no próprio gateway; rotas internas nunca são expostas', async () => {
-    for (const url of ['/api/nao-existe', '/interno/contexto', '/interno/jwks', '/api/consultorasX', '/api/tarefasX']) {
+    for (const url of [
+      '/api/nao-existe',
+      '/interno/contexto',
+      '/interno/jwks',
+      '/api/consultorasX',
+      '/api/tarefasX',
+      '/api/reativacaoX',
+    ]) {
       const r = await gateway.inject({ method: 'GET', url });
       expect(r.statusCode, url).toBe(404);
     }
@@ -192,6 +199,42 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(recebida.url).toBe('/api/potenciais/1/conversao');
     expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
+  });
+
+  it('reativação também é da equipe, como rota protegida, inclusive o PUT da configuração', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/reativacao/base' })).statusCode).toBe(401);
+    const r = await gateway.inject({
+      method: 'PUT',
+      url: '/api/reativacao/configuracao',
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'http://localhost:3000',
+      },
+      payload: '{"statusElegiveis":["P1"],"statusAtivos":["A1"]}',
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = equipe.recebidas.at(-1)!;
+    expect(recebida.metodo).toBe('PUT');
+    expect(recebida.url).toBe('/api/reativacao/configuracao');
+    expect(recebida.corpo).toBe('{"statusElegiveis":["P1"],"statusAtivos":["A1"]}');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+
+    // PUT também é escrita: vindo de outro site, a proteção contra CSRF recusa antes de chegar à equipe.
+    const recebidasAntes = equipe.recebidas.length;
+    const deOutroSite = await gateway.inject({
+      method: 'PUT',
+      url: '/api/reativacao/configuracao',
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'https://site-malicioso.example',
+      },
+      payload: '{"statusElegiveis":[],"statusAtivos":[]}',
+    });
+    expect(deOutroSite.statusCode).toBe(403);
+    expect(equipe.recebidas).toHaveLength(recebidasAntes);
   });
 
   it('tarefas vão para o serviço de execução (e só para ele), como rota protegida', async () => {

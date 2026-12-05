@@ -12,7 +12,7 @@ export default async function LayoutDaCentral({ children }: LayoutProps<'/'>) {
     { rotulo: 'Painel', href: '/' },
     ...(sessao.pode({ consultora: ['ler'] }) ? [{ rotulo: 'Consultoras', href: '/consultoras' }] : []),
     ...(sessao.pode({ potencial: ['ler'] }) ? [{ rotulo: 'Potenciais', href: '/potenciais' }] : []),
-    { rotulo: 'Reativação' },
+    ...(sessao.pode({ reativacao: ['ler'] }) ? [{ rotulo: 'Reativação', href: '/reativacao' }] : []),
     { rotulo: 'Clientes e vendas' },
     { rotulo: 'Passo a passo' },
     ...(sessao.pode({ tarefa: ['ler'] }) ? [{ rotulo: 'Tarefas', href: '/tarefas' }] : []),

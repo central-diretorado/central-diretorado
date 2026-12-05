@@ -37,6 +37,7 @@ export const EVENTOS_DE_CONSULTORA = {
   criada: 'consultora.criada',
   atualizada: 'consultora.atualizada',
   arquivada: 'consultora.arquivada',
+  /** Cadastro DESARQUIVADO (nome antigo, mantido para não quebrar consumidores). A reativação da tela 04 é `reativacao.confirmada`. */
   reativada: 'consultora.reativada',
 } as const;
 export type TipoDeEventoDeConsultora = (typeof EVENTOS_DE_CONSULTORA)[keyof typeof EVENTOS_DE_CONSULTORA];
@@ -71,3 +72,22 @@ export const dadosDePotencialConvertidoSchema = z.object({
   convertidoEm: z.iso.datetime(),
 });
 export type DadosDePotencialConvertido = z.infer<typeof dadosDePotencialConvertidoSchema>;
+
+/**
+ * Reativação confirmada: o status oficial de uma consultora em acompanhamento mudou para um dos status ativos
+ * da unidade (tela 04; docs/adr/0025-reativacao-confirmada-pelo-status-oficial.md). É o sinal para as metas e o
+ * painel. Não confundir com `consultora.reativada`, que é o DESARQUIVAMENTO do cadastro. Só ids, status e data.
+ */
+export const EVENTOS_DE_REATIVACAO = {
+  confirmada: 'reativacao.confirmada',
+} as const;
+export type TipoDeEventoDeReativacao = (typeof EVENTOS_DE_REATIVACAO)[keyof typeof EVENTOS_DE_REATIVACAO];
+
+export const dadosDeReativacaoConfirmadaSchema = z.object({
+  acompanhamentoId: z.uuid(),
+  consultoraId: z.uuid(),
+  /** O status oficial que confirmou (ex.: "A1"). */
+  statusOficial: z.string(),
+  reativadaEm: z.iso.datetime(),
+});
+export type DadosDeReativacaoConfirmada = z.infer<typeof dadosDeReativacaoConfirmadaSchema>;

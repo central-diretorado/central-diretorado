@@ -6,3 +6,4 @@
 export * from '../auditoria/auditoria.schema.js';
 export * from '../consultoras/consultoras.schema.js';
 export * from '../potenciais/potenciais.schema.js';
+export * from '../reativacao/reativacao.schema.js';

@@ -3,31 +3,32 @@
 Cada arquivo registra UMA decisão: o contexto, o que foi decidido, as alternativas consideradas e as
 consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar-decisoes.md).
 
-| Nº                                                | Decisão                                                       | Situação |
-| ------------------------------------------------- | ------------------------------------------------------------- | -------- |
-| [0001](0001-registrar-decisoes.md)                | Registrar decisões em ADRs                                    | Aceita   |
-| [0002](0002-monorepo-typescript.md)               | Monorepo TypeScript com npm workspaces                        | Aceita   |
-| [0003](0003-typescript-estrito.md)                | TypeScript estrito em todo o código                           | Aceita   |
-| [0004](0004-cadeia-de-dependencias.md)            | Defesas da cadeia de dependências                             | Aceita   |
-| [0005](0005-microsservicos.md)                    | Microsserviços (substitui o monólito modular)                 | Aceita   |
-| [0006](0006-isolamento-por-unidade-com-rls.md)    | Isolamento por unidade com RLS do PostgreSQL                  | Aceita   |
-| [0007](0007-autenticacao-better-auth.md)          | Autenticação com Better Auth no serviço de identidade         | Aceita   |
-| [0008](0008-papeis-e-permissoes.md)               | Papéis e permissões por unidade                               | Aceita   |
-| [0009](0009-hash-de-senha-argon2id.md)            | Hash de senha com Argon2id                                    | Aceita   |
-| [0010](0010-web-nextjs-mesmo-dominio.md)          | Web Next.js no mesmo domínio da API, CSP com nonce            | Aceita   |
-| [0011](0011-containers.md)                        | Containers endurecidos                                        | Aceita   |
-| [0012](0012-app-expo.md)                          | App Expo sem segredos, sessão no armazenamento seguro         | Aceita   |
-| [0013](0013-gateway-e-token-de-contexto.md)       | Gateway único e token de contexto entre serviços              | Aceita   |
-| [0014](0014-banco-por-servico.md)                 | Um banco por serviço                                          | Aceita   |
-| [0015](0015-mensageria-rabbitmq-outbox.md)        | RabbitMQ com caixa de saída transacional                      | Aceita   |
-| [0016](0016-nucleo-compartilhado.md)              | Pacote de infraestrutura compartilhada sem regra de negócio   | Aceita   |
-| [0017](0017-contratos-zod.md)                     | Contratos compartilhados com Zod                              | Aceita   |
-| [0018](0018-erros-e-logs.md)                      | Erros em Problem Details e logs sem dados pessoais            | Aceita   |
-| [0019](0019-testes.md)                            | Testes com banco e mensageria reais                           | Aceita   |
-| [0020](0020-zod-sem-compilacao.md)                | Zod sem compilação, configurado no pacote de contratos        | Aceita   |
-| [0021](0021-referencias-entre-servicos-por-id.md) | Referências entre serviços só pelo ID, nomes montados na tela | Aceita   |
-| [0022](0022-seguranca-da-ci.md)                   | Segurança da CI sem licença paga do GitHub                    | Aceita   |
-| [0023](0023-semgrep.md)                           | Análise estática de segurança com o Semgrep CE                | Aceita   |
+| Nº                                                        | Decisão                                                                  | Situação |
+| --------------------------------------------------------- | ------------------------------------------------------------------------ | -------- |
+| [0001](0001-registrar-decisoes.md)                        | Registrar decisões em ADRs                                               | Aceita   |
+| [0002](0002-monorepo-typescript.md)                       | Monorepo TypeScript com npm workspaces                                   | Aceita   |
+| [0003](0003-typescript-estrito.md)                        | TypeScript estrito em todo o código                                      | Aceita   |
+| [0004](0004-cadeia-de-dependencias.md)                    | Defesas da cadeia de dependências                                        | Aceita   |
+| [0005](0005-microsservicos.md)                            | Microsserviços (substitui o monólito modular)                            | Aceita   |
+| [0006](0006-isolamento-por-unidade-com-rls.md)            | Isolamento por unidade com RLS do PostgreSQL                             | Aceita   |
+| [0007](0007-autenticacao-better-auth.md)                  | Autenticação com Better Auth no serviço de identidade                    | Aceita   |
+| [0008](0008-papeis-e-permissoes.md)                       | Papéis e permissões por unidade                                          | Aceita   |
+| [0009](0009-hash-de-senha-argon2id.md)                    | Hash de senha com Argon2id                                               | Aceita   |
+| [0010](0010-web-nextjs-mesmo-dominio.md)                  | Web Next.js no mesmo domínio da API, CSP com nonce                       | Aceita   |
+| [0011](0011-containers.md)                                | Containers endurecidos                                                   | Aceita   |
+| [0012](0012-app-expo.md)                                  | App Expo sem segredos, sessão no armazenamento seguro                    | Aceita   |
+| [0013](0013-gateway-e-token-de-contexto.md)               | Gateway único e token de contexto entre serviços                         | Aceita   |
+| [0014](0014-banco-por-servico.md)                         | Um banco por serviço                                                     | Aceita   |
+| [0015](0015-mensageria-rabbitmq-outbox.md)                | RabbitMQ com caixa de saída transacional                                 | Aceita   |
+| [0016](0016-nucleo-compartilhado.md)                      | Pacote de infraestrutura compartilhada sem regra de negócio              | Aceita   |
+| [0017](0017-contratos-zod.md)                             | Contratos compartilhados com Zod                                         | Aceita   |
+| [0018](0018-erros-e-logs.md)                              | Erros em Problem Details e logs sem dados pessoais                       | Aceita   |
+| [0019](0019-testes.md)                                    | Testes com banco e mensageria reais                                      | Aceita   |
+| [0020](0020-zod-sem-compilacao.md)                        | Zod sem compilação, configurado no pacote de contratos                   | Aceita   |
+| [0021](0021-referencias-entre-servicos-por-id.md)         | Referências entre serviços só pelo ID, nomes montados na tela            | Aceita   |
+| [0022](0022-seguranca-da-ci.md)                           | Segurança da CI sem licença paga do GitHub                               | Aceita   |
+| [0023](0023-semgrep.md)                                   | Análise estática de segurança com o Semgrep CE                           | Aceita   |
+| [0025](0025-reativacao-confirmada-pelo-status-oficial.md) | Reativação confirmada pelo status oficial, base configurada pela unidade | Aceita   |
 
 ## Como propor uma decisão
 

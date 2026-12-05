@@ -1,5 +1,5 @@
 /**
- * Serviço de EQUIPE: consultoras (cadastro único), funil de potenciais e, em seguida, reativação.
+ * Serviço de EQUIPE: consultoras (cadastro único), funil de potenciais e reativação.
  * Só atende requisições com TOKEN DE CONTEXTO válido (GuardaDeContexto), que o gateway obtém da identidade.
  * Publica eventos no RabbitMQ pela caixa de saída. Arquitetura: docs/arquitetura/visao-geral.md.
  */
@@ -15,6 +15,7 @@ import * as esquema from './banco/esquema.js';
 import { ConsultorasModule } from './consultoras/consultoras.module.js';
 import { MensageriaModule } from './mensageria/mensageria.module.js';
 import { PotenciaisModule } from './potenciais/potenciais.module.js';
+import { ReativacaoModule } from './reativacao/reativacao.module.js';
 
 @Global()
 @Module({})
@@ -59,6 +60,7 @@ export class AppModule {
         MensageriaModule,
         ConsultorasModule,
         PotenciaisModule,
+        ReativacaoModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

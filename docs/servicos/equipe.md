@@ -1,7 +1,7 @@
 # Serviço: equipe
 
 Código: `servicos/equipe`. Porta padrão: 3335. Banco: `central_equipe`. Área do PDF: **gestão da equipe**
-(consultoras e potenciais; em seguida, reativação).
+(consultoras, potenciais e reativação).
 
 Só atende requisições com **token de contexto** válido; cada rota exige uma permissão
 (`@ExigePermissao`). Publica eventos no RabbitMQ ([arquitetura/eventos.md](../arquitetura/eventos.md)).
@@ -76,6 +76,47 @@ A consultora ainda não usa o funil: o escopo do acesso individual depende da de
 
 Rotas: [api/referencia.md](../api/referencia.md#potenciais).
 
+## Reativação
+
+Tela 04 do PDF: "recuperação da base de consultoras com foco em APN". Decisão e motivos:
+[ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md).
+
+### Regras
+
+- **Base configurada pela unidade** (`configuracao_reativacao`): os status oficiais que colocam a consultora na base e
+  os que confirmam a reativação. Começa vazia: sem configuração, a base é vazia e nada é confirmado, porque a regra
+  oficial de "APN" ainda depende da diretora ([pendências](../requisitos/pendencias.md)). Um status não pode estar nas
+  duas listas, e cada uma tem até 20 códigos.
+- **Base elegível**: consultoras não arquivadas com status oficial entre os da base. Quem está "A confirmar" (sem
+  status) nunca entra: o PDF pede para priorizar situações verificadas.
+- **Acompanhamento** (o plano de ação): só para quem está na base. Etapas do PDF: contato, retorno, orientação de
+  pedido, treinamento e acompanhamento. No máximo um em andamento por consultora; os anteriores ficam como histórico.
+- **Contatos** (`interacao_reativacao`): dia, canal, resultado (sem retorno, retornou, pedido confirmado, sem
+  interesse), resposta e quem registrou, vindo do token. Somente acréscimo, como no funil; dia no futuro é recusado.
+- **A reativação só é confirmada pelo status oficial**: quando o status oficial da consultora é gravado com um dos
+  status ativos, o acompanhamento em andamento vira "reativada" na mesma transação, com a data e o status que
+  confirmou, e o evento `reativacao.confirmada` vai para a caixa de saída. "Pedido confirmado" num contato não
+  reativa. Salvar a configuração também confirma quem já estava com um status que passou a contar como ativo.
+- **Encerrar sem reativação** exige motivo. Reativado ou encerrado não muda mais: o serviço responde 409, e o banco
+  recusa com um gatilho. Uma nova tentativa abre outro acompanhamento.
+- **Indicadores**: base elegível, em contato (acompanhamentos em andamento de consultoras não arquivadas), retornos
+  atrasados e reativadas no mês, no fuso da unidade.
+- **Tarefas sem novo cadastro**: a tela do acompanhamento mostra as tarefas da consultora e cria tarefa já vinculada a
+  ela (serviço de execução). A agenda entra quando a tela 08 for integrada.
+- **Desarquivar não é reativar**: `POST /api/consultoras/{id}/reativar` e o evento `consultora.reativada` continuam
+  sendo o desarquivamento do cadastro (nome antigo, mantido para não quebrar contratos). Na tela, o botão se chama
+  "Desarquivar".
+
+### Permissões
+
+| Ação                                                              | Permissão               | Diretora | Administrador | Consultora |
+| ----------------------------------------------------------------- | ----------------------- | :------: | :-----------: | :--------: |
+| Ver base, acompanhamentos, contatos, resumo e configuração        | `reativacao:ler`        |    ✓     |       ✓       |     —      |
+| Abrir acompanhamento, editar o plano, registrar contato, encerrar | `reativacao:editar`     |    ✓     |       ✓       |     —      |
+| Alterar a configuração (status da base e de confirmação)          | `reativacao:configurar` |    ✓     |       ✓       |     —      |
+
+Rotas: [api/referencia.md](../api/referencia.md#reativação).
+
 ## Histórico de alterações
 
 Requisito do PDF: "alterar um nome não pode apagar o histórico".
@@ -85,13 +126,15 @@ Requisito do PDF: "alterar um nome não pode apagar o histórico".
   (vindos do token de contexto via variáveis da transação). Nenhuma alteração escapa por esquecimento.
 - **Somente acréscimo**: a aplicação pode inserir e ler, nunca alterar nem apagar.
 - `GET /api/consultoras/:id/historico` devolve as alterações com os campos que mudaram.
-- O cadastro de potenciais tem o mesmo gatilho. Os contatos não precisam: a tabela deles já é o histórico.
+- O cadastro de potenciais, a configuração da reativação e os acompanhamentos de reativação têm o mesmo gatilho. Os
+  contatos (do funil e da reativação) não precisam: a tabela deles já é o histórico.
 - Retenção: pendente de definição (LGPD), pois o histórico guarda cópias dos dados.
 
 ## Eventos publicados
 
-`consultora.criada`, `consultora.atualizada`, `consultora.arquivada`, `consultora.reativada` — sem telefone,
-e-mail ou observações. `potencial.convertido` (início confirmado) leva só ids e datas. Contrato em
+`consultora.criada`, `consultora.atualizada`, `consultora.arquivada`, `consultora.reativada` (desarquivamento) — sem
+telefone, e-mail ou observações. `potencial.convertido` (início confirmado) leva só ids e datas.
+`reativacao.confirmada` leva ids, o status oficial que confirmou e a data. Contrato em
 `packages/contratos/src/eventos.ts`.
 
 ## Variáveis de ambiente

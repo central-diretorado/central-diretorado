@@ -5,6 +5,7 @@ export * from './consultoras.js';
 export * from './convites.js';
 export * from './formatos.js';
 export * from './potenciais.js';
+export * from './reativacao.js';
 export * from './tarefas.js';
 export * from './eventos.js';
 export {

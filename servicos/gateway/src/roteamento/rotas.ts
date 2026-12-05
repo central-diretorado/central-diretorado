@@ -30,6 +30,7 @@ export const ROTAS: readonly Rota[] = [
   { prefixo: '/api/convites', destino: 'identidade', modo: 'publica' },
   { prefixo: '/api/consultoras', destino: 'equipe', modo: 'protegida' },
   { prefixo: '/api/potenciais', destino: 'equipe', modo: 'protegida' },
+  { prefixo: '/api/reativacao', destino: 'equipe', modo: 'protegida' },
   { prefixo: '/api/tarefas', destino: 'execucao', modo: 'protegida' },
 ];
 

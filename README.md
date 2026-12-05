@@ -20,7 +20,7 @@ flowchart LR
   end
   subgraph interna[Rede interna]
     gateway[Gateway<br/>NestJS] -->|sessão -> token de contexto| identidade[Identidade<br/>Better Auth]
-    gateway -->|token de contexto| equipe[Equipe<br/>consultoras e potenciais]
+    gateway -->|token de contexto| equipe[Equipe<br/>consultoras, potenciais e reativação]
     gateway -->|token de contexto| execucao[Execução<br/>tarefas]
     identidade --> bdI[(PostgreSQL<br/>central_identidade)]
     equipe --> bdE[(PostgreSQL<br/>central_equipe)]
@@ -47,7 +47,7 @@ Detalhes: [docs/arquitetura/visao-geral.md](docs/arquitetura/visao-geral.md).
 | ---------------------- | ----------------------------------------------------------------------------------------- |
 | `servicos/gateway`     | Porta pública da API: proteções de borda, troca de sessão por token, roteamento.          |
 | `servicos/identidade`  | Login (Better Auth), sessões, unidades, membros, papéis, convites e emissão de tokens.    |
-| `servicos/equipe`      | Consultoras (cadastro único) e, em seguida, potenciais e reativação. Publica eventos.     |
+| `servicos/equipe`      | Consultoras (cadastro único), potenciais e reativação. Publica eventos.                   |
 | `packages/contratos`   | Schemas Zod, tipos, papéis/permissões e contratos de eventos compartilhados por todos.    |
 | `packages/nucleo`      | Infraestrutura comum dos serviços (HTTP seguro, token de contexto, banco com RLS, erros). |
 | `apps/web`             | Aplicação web (Next.js 16, em container).                                                 |
