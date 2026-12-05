@@ -98,8 +98,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
-- `cross-spawn` forçado na versão 7.1.0 (GHSA-ghv9-86vm-4v8m), com exceção temporária à idade mínima de
-  pacotes ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md)).
+- `cross-spawn` forçado na versão 7.1.2, que corrige duas falhas de injeção de comando no Windows
+  (GHSA-ghv9-86vm-4v8m, crítica; GHSA-w3gc-668g-rf8f, alta). A 7.1.0, forçada antes, só corrigia a primeira.
+  Exceção temporária à idade mínima de pacotes ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md)).
 - A CI confere o lockfile antes de instalar. Barra a versão que entra com menos de 7 dias de publicada e o pacote
   fora do endereço do registro. O `npm ci` não aplicava a idade mínima a versões que já vinham no lockfile
   ([docs/seguranca/dependencias.md](docs/seguranca/dependencias.md#verificação-do-lockfile-na-ci)).
