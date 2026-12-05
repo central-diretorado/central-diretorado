@@ -73,3 +73,22 @@ Fontes do levantamento (material não oficial):
       outra pessoa.
 - [ ] Canal privado para reporte de vulnerabilidades (e-mail de segurança) e prazos de resposta
       ([SECURITY.md](../../SECURITY.md)).
+- [ ] **Fuso escrito direto em telas da web.** O `formatoDeMomento` de `consultoras/[id]`, `equipe`,
+      `potenciais/[id]` e `tarefas/[id]` (e o de `agenda/[id]`, que chega com o PR #30) fixa `'America/Sao_Paulo'`
+      em vez de usar `FUSO_HORARIO_DA_UNIDADE`, de `@central/contratos`. Trocar todos de uma vez, para o fuso por
+      unidade (primeiro item desta seção) mudar num lugar só. Apontado na revisão de 04/12/2026.
+- [ ] **Guarda de consultas simultâneas também no `afterAll`.** O `test/recusar-consultas-simultaneas.ts` dos
+      serviços com banco (PR #29) só confere o aviso do pg no `afterEach`. Um aviso disparado na limpeza
+      (`afterAll`) passa sem falhar e, como o pg avisa uma vez por processo, esconde uma segunda ocorrência no mesmo
+      arquivo. Conferir também no `afterAll`, nas três cópias. Apontado na revisão de 04/12/2026.
+- [ ] **Teste do painel com um serviço fora do ar.** O aviso no lugar dos cartões (PR #29) não tem teste
+      automatizado, porque a web ainda não testa páginas. Extrair a decisão de cada resumo (`null` = serviço fora do
+      ar, `undefined` = sem permissão) para uma função pura em `apps/web/src/lib/` e testá-la. Apontado na revisão
+      de 04/12/2026.
+- [ ] **Guia do Dependabot e os PRs de segurança**, na seção
+      [Pacotes que seguem o Expo SDK](../seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk). Apontado na
+      revisão de 04/12/2026 (PR #28):
+  - o PR de segurança de um pacote do Expo vai direto para a primeira versão corrigida, que pode ser uma versão
+    menor fora da faixa `~` do SDK. Antes do merge, rodar `npx expo install --check` em `apps/mobile`;
+  - `react`, `react-dom` e `react-native` são ignorados só pelo nome, e regra só por nome também barra o PR de
+    segurança deles (o alerta continua aparecendo). Dizer isso no guia, para ninguém esperar um PR que não vem.
