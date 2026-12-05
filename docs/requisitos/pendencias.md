@@ -64,6 +64,12 @@ Fontes do levantamento (material não oficial):
 - [ ] mTLS entre serviços (substituir a chave do gateway) — junto com a plataforma.
 - [ ] Rastreamento distribuído (OpenTelemetry) e painel de métricas/alertas.
 - [ ] Varredura de vulnerabilidades das imagens na CI (Trivy ou equivalente).
+- [ ] **Tirar o drizzle-kit das imagens de produção dos serviços.** Ele entra como `devOptional` (dependência
+      opcional do better-auth, que vem pelo `@central/contratos`), e o `npm ci --omit=dev` mantém esse tipo. Com ele
+      vem o esbuild 0.18 do [risco aceito](../seguranca/dependencias.md#riscos-aceitos). Nada o executa em produção,
+      mas é código vulnerável na imagem. Avaliar: apagar a pasta no estágio `dependencias-de-producao` do
+      `servicos/Dockerfile` (o `--omit=optional` também tiraria dependências opcionais que podem ser necessárias,
+      como binários por plataforma) e validar com `docker compose --profile completo up --build`.
 - [ ] Backup por banco e **teste de restauração** periódico.
 - [ ] Domínio definitivo e identificadores do app (hoje `br.com.centraldodiretorado.app`, provisório); publicação nas lojas.
 - [x] Repositório remoto no GitHub (privado), criado em 02/12/2026. Desde 03/12/2026 fica na organização
