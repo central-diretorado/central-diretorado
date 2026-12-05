@@ -2,6 +2,7 @@ import type { Alteracao, Consultora, Pagina } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ReativacaoDaConsultora } from '../../../../componentes/ReativacaoDaConsultora';
 import { StatusOficial } from '../../../../componentes/StatusOficial';
 import { CompromissosVinculados } from '../../../../componentes/CompromissosVinculados';
 import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
@@ -107,6 +108,15 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
 
       <TarefasVinculadas sessao={sessao} vinculo={{ tipo: 'consultora', id: consultora.id }} />
       <CompromissosVinculados sessao={sessao} vinculo={{ tipo: 'consultora', id: consultora.id }} />
+
+      <ReativacaoDaConsultora
+        sessao={sessao}
+        consultora={{
+          id: consultora.id,
+          statusOficial: consultora.statusOficial,
+          arquivada: Boolean(consultora.arquivadaEm),
+        }}
+      />
 
       <section className={ui.cartao} aria-labelledby="titulo-perfil">
         <h2 className={ui.secaoTitulo} id="titulo-perfil">

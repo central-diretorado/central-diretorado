@@ -78,6 +78,37 @@ hoje; iniciadora padrão: a do potencial) ou `{ "modo": "vincular", "consultoraI
 Erros específicos: `POTENCIAL_NAO_ENCONTRADO` (404), `POTENCIAL_JA_CONVERTIDO` (409), `CONSULTORA_JA_VINCULADA`
 (409), `CODIGO_MK_DUPLICADO` (409), `CONSULTORA_INVALIDA` (422), `INICIADORA_INVALIDA` (422), `DATA_NO_FUTURO` (422).
 
+## Reativação
+
+Todas exigem sessão e unidade ativa. Não existe rota para marcar "reativada": quem confirma é a gravação do status
+oficial no cadastro da consultora (`PATCH /api/consultoras/{id}`), na mesma transação
+([ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
+
+| Método e rota                                                                                                            | Permissão               | Resposta                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------ |
+| `GET /api/reativacao/configuracao`                                                                                       | `reativacao:ler`        | `{ statusElegiveis[], statusAtivos[], configurada, atualizadoEm }`             |
+| `PUT /api/reativacao/configuracao`                                                                                       | `reativacao:configurar` | a configuração salva; confirma quem já está com status ativo                   |
+| `GET /api/reativacao/resumo`                                                                                             | `reativacao:ler`        | `{ configurada, baseElegivel, emContato, retornosAtrasados, reativadasNoMes }` |
+| `GET /api/reativacao/base?busca=&status=&acompanhamento=&atrasados=true&pagina=&tamanhoPagina=`                          | `reativacao:ler`        | `Pagina<ItemDaBaseDaReativacao>` (máx. 100 por página)                         |
+| `GET /api/reativacao/acompanhamentos?situacao=&consultoraId=&atrasados=true&reativadasNoMes=true&pagina=&tamanhoPagina=` | `reativacao:ler`        | `Pagina<AcompanhamentoDeReativacao>`                                           |
+| `POST /api/reativacao/acompanhamentos`                                                                                   | `reativacao:editar`     | `201 AcompanhamentoDeReativacao`                                               |
+| `GET /api/reativacao/acompanhamentos/{id}`                                                                               | `reativacao:ler`        | `AcompanhamentoDeReativacao` (404 se de outra unidade)                         |
+| `PATCH /api/reativacao/acompanhamentos/{id}`                                                                             | `reativacao:editar`     | `AcompanhamentoDeReativacao` (409 se finalizado)                               |
+| `GET /api/reativacao/acompanhamentos/{id}/interacoes`                                                                    | `reativacao:ler`        | `InteracaoDeReativacao[]` (até 200, mais recentes primeiro)                    |
+| `POST /api/reativacao/acompanhamentos/{id}/interacoes`                                                                   | `reativacao:editar`     | `201 InteracaoDeReativacao`                                                    |
+| `POST /api/reativacao/acompanhamentos/{id}/encerramento`                                                                 | `reativacao:editar`     | `AcompanhamentoDeReativacao`                                                   |
+
+Corpo da configuração: `{ "statusElegiveis": ["P1", ...], "statusAtivos": ["A1", ...] }`, com até 20 códigos oficiais
+em cada lista, normalizados em maiúsculas, sem repetição e em ordem; o mesmo status nas duas listas é recusado. Na
+base, `acompanhamento` é `todas` (padrão), `em_andamento` ou `sem_acompanhamento`, e `status` filtra por um dos status
+da base. Nos acompanhamentos, `situacao` é `em_andamento` (padrão), `reativada`, `encerrada` ou `todas`;
+`reativadasNoMes=true` traz só as reativadas no mês corrente. Abrir: `{ "consultoraId", "etapa"?, "proximaAcao"?,
+"proximoContatoEm"?, "observacoes"? }`. Encerrar: `{ "motivo" }`.
+
+Erros específicos: `ACOMPANHAMENTO_NAO_ENCONTRADO` (404), `ACOMPANHAMENTO_JA_ABERTO` (409), `ACOMPANHAMENTO_FINALIZADO`
+(409), `CONSULTORA_INVALIDA` (422), `CONSULTORA_ARQUIVADA` (422), `CONSULTORA_FORA_DA_BASE` (422), `DATA_NO_FUTURO`
+(422).
+
 ## Tarefas
 
 Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#tarefas)). Todas exigem sessão e unidade ativa.

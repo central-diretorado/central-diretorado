@@ -28,6 +28,11 @@ export const declaracoesDePermissao = {
   tarefa: ['ler', 'criar', 'editar'],
   /** Agenda (tela 08). Cancelar e reativar fazem parte de "editar". */
   compromisso: ['ler', 'criar', 'editar'],
+  /**
+   * Reativação (tela 04). "editar" abre, conduz e encerra acompanhamentos; "configurar" define quais status
+   * oficiais entram na base e quais confirmam a reativação (muda o que conta nos indicadores).
+   */
+  reativacao: ['ler', 'editar', 'configurar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -56,6 +61,7 @@ export const papeis = {
     potencial: ['ler', 'criar', 'editar', 'converter'],
     tarefa: ['ler', 'criar', 'editar'],
     compromisso: ['ler', 'criar', 'editar'],
+    reativacao: ['ler', 'editar', 'configurar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -65,6 +71,7 @@ export const papeis = {
     potencial: ['ler', 'criar', 'editar', 'converter'],
     tarefa: ['ler', 'criar', 'editar'],
     compromisso: ['ler', 'criar', 'editar'],
+    reativacao: ['ler', 'editar', 'configurar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

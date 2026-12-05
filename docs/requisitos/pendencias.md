@@ -16,7 +16,8 @@ antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até 
     quando vazio.
 - [ ] **APN e quem entra na base de reativação.** O PDF fala em "base elegível: APN / status oficial". Não há
       definição pública de APN; um material de 2025 só cita consultoras "em Status A, P ou N".
-  - Enquanto isso: o filtro da reativação será configurável por status.
+  - Enquanto isso: na tela de reativação, a unidade configura quais status entram na base e quais confirmam a volta.
+    A configuração começa vazia ([ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
 - [ ] **Formato do código MK.**
   - Proposta: exatamente 6 letras ou números, em maiúsculas; código só com números é completado com zeros à
     esquerda.

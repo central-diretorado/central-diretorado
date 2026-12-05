@@ -31,14 +31,18 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Término do compromisso só com início, depois dele e no mesmo dia                                                  | execução     | contrato + CHECK `compromisso_horario_coerente`        |
 | Compromisso cancelado só muda depois de reativado                                                                 | execução     | 409 `COMPROMISSO_CANCELADO`                            |
 | Compromisso é cancelado, nunca apagado pela aplicação                                                             | execução     | sem `DELETE` para `execucao_app`                       |
+| Reativação só é confirmada pelo status oficial; conversa (mesmo com "pedido confirmado") não reativa              | equipe       | `ConfirmacaoDeReativacao`, `reativacao.e2e-spec.ts`    |
+| A base de reativação é configurada pela unidade e começa vazia (nenhuma regra presumida)                          | equipe       | `configuracao_reativacao`                              |
+| No máximo um acompanhamento de reativação em andamento por consultora; finalizado não muda mais                   | equipe       | índice único parcial + gatilho                         |
+| Contatos de reativação não são reescritos                                                                         | equipe       | `interacao_reativacao` somente acréscimo               |
 
 ## Previstas (com o evento que liga os serviços)
 
-| Regra (PDF)                                                 | Dono                | Quem reage              | Evento                                   |
-| ----------------------------------------------------------- | ------------------- | ----------------------- | ---------------------------------------- |
-| Início confirmado entra nas metas do mês                    | equipe              | desenvolvimento         | `potencial.convertido`                   |
-| Toda consultora recebe os cursos da Universidade MK         | equipe              | desenvolvimento         | `consultora.criada`                      |
-| Reativação confirmada por dados oficiais                    | equipe (reativação) | desenvolvimento (metas) | `consultora.atualizada` (status oficial) |
-| Venda atualiza indicadores sem confundir receita com pontos | execução            | painel                  | `venda.registrada`                       |
+| Regra (PDF)                                                 | Dono                | Quem reage              | Evento                  |
+| ----------------------------------------------------------- | ------------------- | ----------------------- | ----------------------- |
+| Início confirmado entra nas metas do mês                    | equipe              | desenvolvimento         | `potencial.convertido`  |
+| Toda consultora recebe os cursos da Universidade MK         | equipe              | desenvolvimento         | `consultora.criada`     |
+| Reativação confirmada entra nas metas                       | equipe (reativação) | desenvolvimento (metas) | `reativacao.confirmada` |
+| Venda atualiza indicadores sem confundir receita com pontos | execução            | painel                  | `venda.registrada`      |
 
 Consumidores tratam duplicatas e eventos fora de ordem ([arquitetura/eventos.md](../arquitetura/eventos.md)).
