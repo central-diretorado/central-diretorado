@@ -64,6 +64,18 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - na web: catálogo com filtros por categoria e situação, página do curso com as consultoras e o status de cada
     uma, seção no perfil da consultora com o progresso dela e o cartão "Cursos concluídos no mês" no painel;
   - até 100 cursos por unidade, para as listas virem inteiras numa resposta. O app vem depois.
+- **Metas** (tela 11), no serviço de desenvolvimento ([ADR 0027](docs/adr/0027-metas-com-fechamento-mensal.md)):
+  - meta mensal editável de pontos, inícios, ativas e A3, inclusive para meses futuros;
+  - pontos realizados digitados a partir do relatório oficial, até a importação do Em Sintonia;
+  - no mês atual, inícios, ativas e A3 lidos na hora da equipe (os mesmos números do painel);
+  - fechamento do mês com os números confirmados por quem fecha. Mês fechado fica somente leitura até ser
+    reaberto, e os meses fechados formam o histórico mensal;
+  - marcos de carreira (qualificação, Diretoria, Carro Rosa...) com critério em texto, data-alvo e dia em que foram
+    alcançados. O sistema não calcula elegibilidade oficial, porque os critérios ainda não foram confirmados no
+    regulamento;
+  - na web: tela de Metas com navegação por mês, últimos 12 meses e marcos. No painel, o cartão "Pontos do mês", e
+    o cartão de inícios passa a usar a meta do mês quando gravada. Nada é apagado, e o histórico de alterações
+    guarda cada mudança. O app vem depois.
 - **Painel** (tela 01): cartões de ativas (A1 + A2 + A3, regra confirmada pela diretora em 05/12/2026) e de
   consultoras em A3. Os cartões de consultoras e cada linha da tabela de status abrem a lista já filtrada, como
   pede o critério da tela.

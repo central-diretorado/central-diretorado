@@ -53,7 +53,7 @@ flowchart TB
 | Identidade      | Better Auth: login, sessões, unidades, membros, papéis, convites. Emite o token de contexto. | `central_identidade`      |
 | Equipe          | Consultoras (cadastro único), histórico e potenciais; depois reativação. Publica eventos.    | `central_equipe`          |
 | Execução        | Tarefas e agenda; depois passo a passo e clientes e vendas. Ainda sem eventos.               | `central_execucao`        |
-| Desenvolvimento | Universidade MK; depois trilhas individuais e metas. Ainda sem eventos.                      | `central_desenvolvimento` |
+| Desenvolvimento | Universidade MK e metas; depois trilhas individuais. Ainda sem eventos.                      | `central_desenvolvimento` |
 
 A divisão segue as três áreas do PDF (gestão da equipe, execução diária, desenvolvimento) mais a
 identidade. Serviços novos nascem quando o módulo deles for construído (cronograma em

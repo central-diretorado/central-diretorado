@@ -43,6 +43,8 @@ sem apagar dados. Serviço novo com banco: acrescente o nome na lista do arquivo
 | execução        | `registro_auditoria`   | SELECT, INSERT (somente acréscimo)                                                         |
 | desenvolvimento | `curso`                | SELECT, INSERT, UPDATE (sem DELETE: o curso é arquivado)                                   |
 | desenvolvimento | `registro_de_curso`    | SELECT, INSERT, UPDATE (sem DELETE: volta a "sem registro")                                |
+| desenvolvimento | `mes_de_metas`         | SELECT, INSERT, UPDATE (sem DELETE: o mês é reaberto)                                      |
+| desenvolvimento | `marco`                | SELECT, INSERT, UPDATE (sem DELETE: o marco é arquivado)                                   |
 | desenvolvimento | `registro_auditoria`   | SELECT, INSERT (somente acréscimo)                                                         |
 
 Tabela nova sem `GRANT` fica **inacessível** para o serviço: o erro aparece nos testes (falha segura).
