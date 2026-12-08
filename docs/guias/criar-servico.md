@@ -24,11 +24,11 @@
 8. **Testes**: caminho feliz, validação, 401/403, 404 de outra unidade, RLS direto no banco, evento publicado.
 9. **Documentação**: serviço, API, dados, controles de segurança, CHANGELOG; ADR se houve decisão.
 
-## Serviço novo (ex.: desenvolvimento)
+## Serviço novo
 
-O exemplo mais recente e mais enxuto é `servicos/execucao` (sem mensageria).
+O exemplo mais recente e mais enxuto é `servicos/desenvolvimento` (sem mensageria), criado a partir da execução.
 
-1. Copie a estrutura de `servicos/execucao` (sem as tarefas): `ambiente.ts`, `app.ts`, `app.module.ts`
+1. Copie a estrutura de `servicos/desenvolvimento` (sem os cursos): `ambiente.ts`, `app.ts`, `app.module.ts`
    (com `provedoresGlobaisDoServico(GuardaDeContexto)`), `main.ts`, `banco/`, configs (`tsconfig*`, `nest-cli.json`,
    `vitest.config.ts`, `drizzle.config.ts`), `test/recusar-consultas-simultaneas.ts` e `package.json`
    (`@central/<servico>`).

@@ -6,6 +6,7 @@
  */
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { RabbitMQContainer, type StartedRabbitMQContainer } from '@testcontainers/rabbitmq';
+import { migrarDesenvolvimento } from '@central/desenvolvimento/banco/migrar';
 import { migrarEquipe } from '@central/equipe/banco/migrar';
 import { migrarExecucao } from '@central/execucao/banco/migrar';
 import { migrarIdentidade } from '@central/identidade/banco/migrar';
@@ -18,6 +19,7 @@ declare module 'vitest' {
     identidadeBancoUrl: string;
     equipeBancoUrl: string;
     execucaoBancoUrl: string;
+    desenvolvimentoBancoUrl: string;
     mensageriaUrlEquipe: string;
     mensageriaUrlAdmin: string;
   }
@@ -35,7 +37,7 @@ export default async function preparar(projeto: TestProject) {
   const admin = new pg.Client({ connectionString: banco.getConnectionUri() });
   await admin.connect();
   try {
-    for (const servico of ['identidade', 'equipe', 'execucao']) {
+    for (const servico of ['identidade', 'equipe', 'execucao', 'desenvolvimento']) {
       await admin.query(
         `create role ${servico}_migrador login password 'migrador-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
       );
@@ -52,9 +54,11 @@ export default async function preparar(projeto: TestProject) {
   await migrarIdentidade(url('identidade', 'migrador', 'migrador-teste'));
   await migrarEquipe(url('equipe', 'migrador', 'migrador-teste'));
   await migrarExecucao(url('execucao', 'migrador', 'migrador-teste'));
+  await migrarDesenvolvimento(url('desenvolvimento', 'migrador', 'migrador-teste'));
   projeto.provide('identidadeBancoUrl', url('identidade', 'app', 'app-teste'));
   projeto.provide('equipeBancoUrl', url('equipe', 'app', 'app-teste'));
   projeto.provide('execucaoBancoUrl', url('execucao', 'app', 'app-teste'));
+  projeto.provide('desenvolvimentoBancoUrl', url('desenvolvimento', 'app', 'app-teste'));
 
   const executar = async (comando: string[]) => {
     const resultado = await mensageria!.exec(comando);

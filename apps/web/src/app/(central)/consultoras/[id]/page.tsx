@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ReativacaoDaConsultora } from '../../../../componentes/ReativacaoDaConsultora';
 import { StatusOficial } from '../../../../componentes/StatusOficial';
 import { CompromissosVinculados } from '../../../../componentes/CompromissosVinculados';
+import { CursosDaConsultora } from '../../../../componentes/CursosDaConsultora';
 import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
@@ -118,13 +119,15 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
         }}
       />
 
+      <CursosDaConsultora sessao={sessao} consultoraId={consultora.id} arquivada={Boolean(consultora.arquivadaEm)} />
+
       <section className={ui.cartao} aria-labelledby="titulo-perfil">
         <h2 className={ui.secaoTitulo} id="titulo-perfil">
           Perfil vinculado
         </h2>
         <p className={ui.texto}>
-          Produção, treinamentos e trilha desta consultora aparecerão aqui, ligados a este mesmo cadastro, conforme os
-          módulos forem entregues.
+          Produção e trilha desta consultora aparecerão aqui, ligadas a este mesmo cadastro, conforme os módulos forem
+          entregues.
         </p>
       </section>
 

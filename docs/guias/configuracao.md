@@ -20,6 +20,7 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | `IDENTIDADE_URL`               |     sim     | URL interna da identidade (ex.: `http://identidade:3333`)                       |
 | `EQUIPE_URL`                   |     sim     | URL interna da equipe                                                           |
 | `EXECUCAO_URL`                 |     sim     | URL interna da execução (tarefas)                                               |
+| `DESENVOLVIMENTO_URL`          |     sim     | URL interna do desenvolvimento (Universidade MK)                                |
 | `CHAVE_DO_GATEWAY`             |     sim     | Segredo (32+) compartilhado **só** com a identidade                             |
 | `ORIGENS_CONFIAVEIS`           |     sim     | Origem pública da web (CSRF). Produção: só `https://`                           |
 | `PROXIES_CONFIAVEIS`           |  produção   | IP/CIDR do proxy reverso e da web (únicos de quem o `X-Forwarded-For` é aceito) |
@@ -62,6 +63,19 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)           |
 
 Sem `MENSAGERIA_URL`: o serviço ainda não publica nem consome eventos ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+
+## Desenvolvimento
+
+| Variável              | Obrigatória | Descrição                                                        |
+| --------------------- | :---------: | ---------------------------------------------------------------- |
+| `BANCO_URL`           |     sim     | Papel `desenvolvimento_app`                                      |
+| `BANCO_URL_MIGRACAO`  | só migração | Papel `desenvolvimento_migrador`                                 |
+| `BANCO_POOL_MAXIMO`   |     não     | Padrão 10                                                        |
+| `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens) |
+| `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)           |
+
+Porta padrão 3337. Sem `MENSAGERIA_URL`: a Universidade MK não publica nem consome eventos
+([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)).
 
 ## Web
 

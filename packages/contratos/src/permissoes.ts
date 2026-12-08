@@ -33,6 +33,11 @@ export const declaracoesDePermissao = {
    * oficiais entram na base e quais confirmam a reativação (muda o que conta nos indicadores).
    */
   reativacao: ['ler', 'editar', 'configurar'],
+  /**
+   * Universidade MK (tela 09). "criar" e "editar" cuidam do catálogo (editar inclui arquivar e desarquivar);
+   * "registrar" marca o status de um curso para uma consultora.
+   */
+  curso: ['ler', 'criar', 'editar', 'registrar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -62,6 +67,7 @@ export const papeis = {
     tarefa: ['ler', 'criar', 'editar'],
     compromisso: ['ler', 'criar', 'editar'],
     reativacao: ['ler', 'editar', 'configurar'],
+    curso: ['ler', 'criar', 'editar', 'registrar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -72,6 +78,7 @@ export const papeis = {
     tarefa: ['ler', 'criar', 'editar'],
     compromisso: ['ler', 'criar', 'editar'],
     reativacao: ['ler', 'editar', 'configurar'],
+    curso: ['ler', 'criar', 'editar', 'registrar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

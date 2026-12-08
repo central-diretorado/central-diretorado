@@ -62,6 +62,9 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
 - [x] **Cursos da Universidade MK**: os 7 títulos estão no PDF. Categorias decididas em 05/12/2026 pela diretora:
       Negócio, Produtos (dois cursos), Carreira, Digital, Liderança e Início. A lista com a categoria de cada curso
       está em [telas.md](telas.md).
+  - Implementado em 08/12/2026 ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)): os 7
+    cursos entram pelo botão do catálogo. Um curso novo usa uma das seis categorias; categoria nova é decisão da
+    diretora e muda o contrato.
 - [ ] **Trilha de 30 dias**: os temas estão no PDF; faltam o conteúdo, os links oficiais e a tarefa de cada dia.
   - Resposta de 05/12/2026: a Central atual só tem os 8 primeiros dias (tema e tarefa), sem link oficial. A
     diretora precisa mandar o conteúdo e os links de cada dia, inclusive dos dias 9 a 30, ou confirmar se vêm da

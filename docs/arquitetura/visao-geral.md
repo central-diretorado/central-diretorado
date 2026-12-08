@@ -23,7 +23,7 @@ flowchart TB
     identidade[Identidade]
     equipe[Equipe]
     execucao[Execução]
-    desenvolvimento[Desenvolvimento - futuro]
+    desenvolvimento[Desenvolvimento]
     bd[(PostgreSQL<br/>um banco por serviço)]
     rabbit[[RabbitMQ<br/>central.eventos]]
   end
@@ -35,24 +35,25 @@ flowchart TB
   gateway --> identidade
   gateway --> equipe
   gateway --> execucao
-  gateway -.-> desenvolvimento
+  gateway --> desenvolvimento
   identidade --> bd
   equipe --> bd
   execucao --> bd
+  desenvolvimento --> bd
   equipe --> rabbit
   rabbit -.-> desenvolvimento
   rabbit -.-> execucao
 ```
 
-| Componente               | Responsabilidade                                                                             | Dados                     |
-| ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------- |
-| Proxy reverso            | HTTPS, um único domínio público, IP real do cliente.                                         | —                         |
-| Web                      | Telas; lê dados no servidor (SSR) e envia formulários pelo mesmo domínio.                    | —                         |
-| Gateway                  | Única porta pública da API. Cabeçalhos, CSRF, limites, troca sessão→token, roteamento.       | —                         |
-| Identidade               | Better Auth: login, sessões, unidades, membros, papéis, convites. Emite o token de contexto. | `central_identidade`      |
-| Equipe                   | Consultoras (cadastro único), histórico e potenciais; depois reativação. Publica eventos.    | `central_equipe`          |
-| Execução                 | Tarefas e agenda; depois passo a passo e clientes e vendas. Ainda sem eventos.               | `central_execucao`        |
-| Desenvolvimento (futuro) | Universidade MK, trilhas individuais, metas.                                                 | `central_desenvolvimento` |
+| Componente      | Responsabilidade                                                                             | Dados                     |
+| --------------- | -------------------------------------------------------------------------------------------- | ------------------------- |
+| Proxy reverso   | HTTPS, um único domínio público, IP real do cliente.                                         | —                         |
+| Web             | Telas; lê dados no servidor (SSR) e envia formulários pelo mesmo domínio.                    | —                         |
+| Gateway         | Única porta pública da API. Cabeçalhos, CSRF, limites, troca sessão→token, roteamento.       | —                         |
+| Identidade      | Better Auth: login, sessões, unidades, membros, papéis, convites. Emite o token de contexto. | `central_identidade`      |
+| Equipe          | Consultoras (cadastro único), histórico e potenciais; depois reativação. Publica eventos.    | `central_equipe`          |
+| Execução        | Tarefas e agenda; depois passo a passo e clientes e vendas. Ainda sem eventos.               | `central_execucao`        |
+| Desenvolvimento | Universidade MK; depois trilhas individuais e metas. Ainda sem eventos.                      | `central_desenvolvimento` |
 
 A divisão segue as três áreas do PDF (gestão da equipe, execução diária, desenvolvimento) mais a
 identidade. Serviços novos nascem quando o módulo deles for construído (cronograma em

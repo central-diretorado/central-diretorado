@@ -42,6 +42,7 @@ const destinos = [
   { exemplo: 'servicos/identidade/.env.exemplo', destino: 'servicos/identidade/.env' },
   { exemplo: 'servicos/equipe/.env.exemplo', destino: 'servicos/equipe/.env' },
   { exemplo: 'servicos/execucao/.env.exemplo', destino: 'servicos/execucao/.env' },
+  { exemplo: 'servicos/desenvolvimento/.env.exemplo', destino: 'servicos/desenvolvimento/.env' },
   { exemplo: 'servicos/gateway/.env.exemplo', destino: 'servicos/gateway/.env' },
   { exemplo: 'apps/web/.env.exemplo', destino: 'apps/web/.env' },
   { exemplo: '.env.exemplo', destino: '.env' },

@@ -28,12 +28,12 @@ terminal da identidade.
 ## Dia a dia
 
 ```bash
-npm run dev    # contratos e núcleo em modo watch + identidade (3334), equipe (3335), execução (3336), gateway (3333) e web (3000)
+npm run dev    # contratos e núcleo em modo watch + identidade (3334), equipe (3335), execução (3336), desenvolvimento (3337), gateway (3333) e web (3000)
 ```
 
 Abra http://localhost:3000. Em desenvolvimento, o Next encaminha `/api/*` para o gateway.
 
-### Quando entra um serviço novo (ex.: execução)
+### Quando entra um serviço novo (ex.: desenvolvimento)
 
 O PostgreSQL local só cria os bancos na primeira vez que o volume nasce. Num ambiente que já existe:
 
@@ -76,5 +76,5 @@ continua parado.
 | Serviço não sobe: "papel ... é dono de tabelas"                  | `BANCO_URL` aponta para o papel de migração; use o `_app`                                                 |
 | 403 `UNIDADE_NAO_SELECIONADA`                                    | Usuário com várias unidades: escolha uma em `/selecionar-unidade`                                         |
 | Porta ocupada depois de parar o `npm run dev` no Windows         | Processo `node` órfão: `taskkill /PID <pid> /T /F` (PID via `netstat -ano`)                               |
-| `database "central_execucao" does not exist`                     | O volume do banco é anterior ao serviço: `npm run infra:atualizar-bancos` (não apaga dados)               |
+| `database "central_desenvolvimento" does not exist`              | O volume do banco é anterior ao serviço: `npm run infra:atualizar-bancos` (não apaga dados)               |
 | Recriar o banco local do zero                                    | `docker compose down -v && npm run infra:subir && npm run banco:migrar` (apaga os dados locais)           |

@@ -9,6 +9,7 @@ export * from './vinculos.js';
 export * from './reativacao.js';
 export * from './tarefas.js';
 export * from './compromissos.js';
+export * from './cursos.js';
 export * from './eventos.js';
 export {
   PAPEIS,
