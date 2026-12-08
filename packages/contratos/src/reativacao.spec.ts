@@ -4,11 +4,11 @@ import {
   encerrarAcompanhamentoSchema,
   iniciarAcompanhamentoSchema,
   listarBaseDaReativacaoQuerySchema,
-  MAXIMO_DE_STATUS_POR_LISTA,
   registrarContatoDeReativacaoSchema,
   REGRA_CONFIRMADA_DA_REATIVACAO,
   salvarConfiguracaoDaReativacaoSchema,
 } from './reativacao.js';
+import { MAXIMO_DE_STATUS_POR_LISTA } from './consultoras.js';
 
 describe('salvarConfiguracaoDaReativacaoSchema', () => {
   it('normaliza os códigos: maiúsculas, sem repetição e em ordem', () => {

@@ -6,7 +6,7 @@ oficiais. Situação em 05/12/2026.
 
 | #   | Tela                | Área / serviço           | Situação                                                                                             | Critério de aceite (PDF)                                                 |
 | --- | ------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 01  | Painel              | composição (gateway/web) | Parcial: consultoras, funil e tarefas                                                                | Totais refletem cadastros reais, sem duplicidade                         |
+| 01  | Painel              | composição (gateway/web) | Parcial: consultoras (com ativas e A3), funil e tarefas                                              | Totais refletem cadastros reais, sem duplicidade                         |
 | 02  | Consultoras         | equipe                   | **Feito** (cadastro, busca, arquivar, histórico)                                                     | ID único; alterar nome não apaga histórico                               |
 | 03  | Potenciais          | equipe                   | **Feito** na web e no app (funil, contatos, atrasados, conversão)                                    | Início confirmado entra no cadastro e nas metas do mês                   |
 | 04  | Reativação          | equipe                   | **Feito** na web (base configurável, plano, contatos, confirmação pelo status oficial); app a seguir | Reativação confirmada por dados oficiais                                 |

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { atualizarConsultoraSchema, criarConsultoraSchema, listarConsultorasQuerySchema } from './consultoras.js';
+import {
+  atualizarConsultoraSchema,
+  criarConsultoraSchema,
+  listarConsultorasQuerySchema,
+  MAXIMO_DE_STATUS_POR_LISTA,
+} from './consultoras.js';
 
 describe('criarConsultoraSchema', () => {
   it('normaliza os campos (código e status em maiúsculas, telefone só com dígitos, e-mail em minúsculas)', () => {
@@ -54,5 +59,19 @@ describe('listarConsultorasQuerySchema', () => {
       situacao: 'ativas',
     });
     expect(listarConsultorasQuerySchema.safeParse({ tamanhoPagina: '500' }).success).toBe(false);
+  });
+
+  it('filtra por um ou mais status separados por vírgula (as ativas: A1,A2,A3)', () => {
+    expect(listarConsultorasQuerySchema.parse({ status: 'a3' }).status).toEqual(['A3']);
+    expect(listarConsultorasQuerySchema.parse({ status: 'a1, A2,a3' }).status).toEqual(['A1', 'A2', 'A3']);
+    expect(listarConsultorasQuerySchema.parse({ status: 'A_CONFIRMAR,P1' }).status).toEqual(['A_CONFIRMAR', 'P1']);
+  });
+
+  it('recusa status vazio, código inválido e lista longa demais', () => {
+    expect(listarConsultorasQuerySchema.safeParse({ status: '' }).success).toBe(false);
+    expect(listarConsultorasQuerySchema.safeParse({ status: 'A1,' }).success).toBe(false);
+    expect(listarConsultorasQuerySchema.safeParse({ status: 'A-1' }).success).toBe(false);
+    const muitos = Array.from({ length: MAXIMO_DE_STATUS_POR_LISTA + 1 }, (_, i) => `P${i}`).join(',');
+    expect(listarConsultorasQuerySchema.safeParse({ status: muitos }).success).toBe(false);
   });
 });

@@ -6,6 +6,7 @@ import { StatusOficial } from '../../../componentes/StatusOficial';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
 import { exigirSessao } from '../../../lib/sessao';
+import { normalizarFiltroDeStatus, opcoesDoFiltroDeStatus } from '../../../lib/status-oficial';
 
 export const metadata: Metadata = { title: 'Consultoras' };
 
@@ -20,7 +21,7 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
 
   const parametros = await searchParams;
   const busca = texto(parametros['busca']).slice(0, 100);
-  const status = texto(parametros['status']);
+  const status = normalizarFiltroDeStatus(texto(parametros['status']));
   const situacao = ['ativas', 'arquivadas', 'todas'].includes(texto(parametros['situacao']))
     ? texto(parametros['situacao'])
     : 'ativas';
@@ -71,11 +72,11 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
             Status
           </label>
           <select className={ui.entrada} id="status" name="status" defaultValue={status}>
-            <option value="">Todos</option>
-            <option value="A_CONFIRMAR">A confirmar</option>
-            <option value="A1">A1</option>
-            <option value="A2">A2</option>
-            <option value="A3">A3</option>
+            {opcoesDoFiltroDeStatus(status).map((opcao) => (
+              <option key={opcao.valor} value={opcao.valor}>
+                {opcao.rotulo}
+              </option>
+            ))}
           </select>
         </div>
         <div className={ui.campo}>
@@ -83,7 +84,8 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
             Situação
           </label>
           <select className={ui.entrada} id="situacao" name="situacao" defaultValue={situacao}>
-            <option value="ativas">Ativas</option>
+            {/* "ativas" na API é o cadastro não arquivado; na tela, "Ativas" é o status oficial (A1 a A3). */}
+            <option value="ativas">Não arquivadas</option>
             <option value="arquivadas">Arquivadas</option>
             <option value="todas">Todas</option>
           </select>

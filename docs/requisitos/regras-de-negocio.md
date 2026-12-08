@@ -35,6 +35,7 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | A base de reativação é configurada pela unidade e começa vazia (nenhuma regra presumida)                          | equipe       | `configuracao_reativacao`                              |
 | No máximo um acompanhamento de reativação em andamento por consultora; finalizado não muda mais                   | equipe       | índice único parcial + gatilho                         |
 | Contatos de reativação não são reescritos                                                                         | equipe       | `interacao_reativacao` somente acréscimo               |
+| Ativas = A1 + A2 + A3 pelo status oficial do cadastro; o cartão do painel abre a lista filtrada                   | equipe / web | `STATUS_ATIVOS` + filtro `status=A1,A2,A3`             |
 
 ## Previstas (com o evento que liga os serviços)
 
@@ -53,7 +54,6 @@ Respostas de 05/12/2026. O que ainda falta confirmar em cada uma está nas [pend
 
 | Regra                                                                                                                                 | Onde vai entrar      |
 | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| "Ativas" é a soma de A1, A2 e A3; A3 é o segundo mês depois do mês do pedido                                                          | painel e metas       |
 | Fica ativa (A1) quem faz pedido de pelo menos 225 pontos no mês. O status continua vindo do cadastro oficial: o sistema não o calcula | referência nas metas |
 | O 2 + 2 + 2 é o pós-venda: contato com a cliente 2 dias, 2 semanas e 2 meses depois da compra                                         | clientes e vendas    |
 | A consultora vê só os próprios dados (trilha, cursos, agenda, tarefas, passo a passo e metas)                                         | todos os serviços    |

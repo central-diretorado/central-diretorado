@@ -31,15 +31,30 @@ export const codigoMkSchema = z
   .regex(/^[A-Z0-9]{3,20}$/, 'Use de 3 a 20 letras ou números.');
 
 /**
- * Status oficial como vem do sistema da Mary Kay (ex.: "A3", "APN").
- * A lista oficial ainda será confirmada; até lá guardamos o código curto e mostramos
- * "A confirmar" quando estiver vazio. Ver docs/requisitos/pendencias.md.
+ * Status oficial como vem do sistema da Mary Kay (ex.: "A3"). A diretora confirmou a lista em 05/12/2026
+ * (`STATUS_OFICIAIS`), mas falta saber se a terminada vem com número ("T2"), então o campo continua aceitando
+ * qualquer código curto. Vazio aparece como "A confirmar". Ver docs/requisitos/pendencias.md.
  */
 export const statusOficialSchema = z
   .string()
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9]{1,10}$/, 'Use o código oficial (ex.: A3), com até 10 letras ou números.');
+
+/**
+ * Status confirmados pela diretora em 05/12/2026: A1 a A3 = ativa (A1 é o mês do pedido; A2 e A3, os dois meses
+ * seguintes), P1 a P3 = inativa, T = terminada, N = nova.
+ */
+export const STATUS_OFICIAIS = ['A1', 'A2', 'A3', 'P1', 'P2', 'P3', 'T', 'N'] as const;
+
+/** Os status que contam como "ativa" no painel e na lista: ativas = A1 + A2 + A3 (confirmado em 05/12/2026). */
+export const STATUS_ATIVOS = ['A1', 'A2', 'A3'] as const;
+
+/**
+ * A lista oficial de status é curta; o limite barra listas gigantes (abuso) sem atrapalhar o uso. Vale para o
+ * filtro da lista de consultoras e para as listas da configuração da reativação.
+ */
+export const MAXIMO_DE_STATUS_POR_LISTA = 20;
 
 /** Telefone: aceita máscara na digitação, guarda só dígitos (e "+" opcional no início). */
 export const telefoneSchema = z
@@ -94,10 +109,18 @@ export type AtualizarConsultoraValidada = z.output<typeof atualizarConsultoraSch
 export const listarConsultorasQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
   busca: z.string().trim().max(100).optional(),
+  /** Um ou mais códigos separados por vírgula (`A1,A2,A3` traz as ativas); A_CONFIRMAR traz quem não tem status. */
   status: z
-    .union([z.literal('A_CONFIRMAR'), statusOficialSchema])
+    .string()
+    .transform((texto) => texto.split(','))
+    .pipe(
+      z
+        .array(z.union([z.literal('A_CONFIRMAR'), statusOficialSchema]))
+        .min(1)
+        .max(MAXIMO_DE_STATUS_POR_LISTA, `Informe no máximo ${MAXIMO_DE_STATUS_POR_LISTA} status.`),
+    )
     .optional()
-    .describe('Código oficial ou A_CONFIRMAR (sem status)'),
+    .describe('Códigos oficiais separados por vírgula, ou A_CONFIRMAR (sem status)'),
   situacao: z.enum(['ativas', 'arquivadas', 'todas']).default('ativas'),
   /** Só estas consultoras (até 100). Para achar também as arquivadas, use junto situacao=todas. */
   ids: idsQuerySchema.optional(),

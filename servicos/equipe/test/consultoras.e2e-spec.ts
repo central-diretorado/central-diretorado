@@ -130,6 +130,26 @@ describe('cadastro', () => {
     expect((await cliente.get(`/api/consultoras?ids=${demais}`)).status).toBe(400);
   });
 
+  it('filtra por um ou mais status (ativas = A1, A2 e A3) e por "A confirmar"', async () => {
+    const cliente = new Cliente(app, novoContexto('diretora'));
+    for (const [nome, statusOficial] of [
+      ['Em A1', 'A1'],
+      ['Em A3', 'A3'],
+      ['Em P1', 'P1'],
+      ['Terminada', 'T'],
+    ] as const) {
+      await criarConsultora(cliente, { nome, statusOficial });
+    }
+    await criarConsultora(cliente, { nome: 'Sem status' });
+    const nomes = async (status: string) =>
+      (await cliente.get(`/api/consultoras?status=${status}`)).json<Pagina<Consultora>>().itens.map((c) => c.nome);
+
+    expect(await nomes('A3')).toEqual(['Em A3']);
+    expect(await nomes('A1,A2,A3')).toEqual(['Em A1', 'Em A3']);
+    expect(await nomes('A_CONFIRMAR,t')).toEqual(['Sem status', 'Terminada']);
+    expect((await cliente.get('/api/consultoras?status=A1,')).status).toBe(400);
+  });
+
   it('resumo conta por status oficial ("A confirmar" = sem status)', async () => {
     const cliente = new Cliente(app, novoContexto('diretora'));
     await criarConsultora(cliente, { nome: 'Com status', statusOficial: 'A3' });

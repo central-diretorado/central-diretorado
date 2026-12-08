@@ -23,7 +23,8 @@ export interface FiltrosDeConsultoras {
   pagina: number;
   tamanhoPagina: number;
   busca?: string | undefined;
-  status?: string | undefined;
+  /** Códigos oficiais; `A_CONFIRMAR` traz quem não tem status. Vários = qualquer um deles (ex.: as ativas). */
+  status?: string[] | undefined;
   situacao: 'ativas' | 'arquivadas' | 'todas';
   ids?: string[] | undefined;
 }
@@ -106,8 +107,14 @@ export class ConsultorasRepository {
     const condicoes: SQL[] = [eq(consultora.unidadeId, contexto.unidadeId)];
     if (filtros.situacao === 'ativas') condicoes.push(isNull(consultora.arquivadaEm));
     if (filtros.situacao === 'arquivadas') condicoes.push(isNotNull(consultora.arquivadaEm));
-    if (filtros.status === 'A_CONFIRMAR') condicoes.push(isNull(consultora.statusOficial));
-    else if (filtros.status) condicoes.push(eq(consultora.statusOficial, filtros.status));
+    if (filtros.status) {
+      const codigos = filtros.status.filter((status) => status !== 'A_CONFIRMAR');
+      const porStatus = or(
+        filtros.status.includes('A_CONFIRMAR') ? isNull(consultora.statusOficial) : undefined,
+        codigos.length > 0 ? inArray(consultora.statusOficial, codigos) : undefined,
+      );
+      if (porStatus) condicoes.push(porStatus);
+    }
     if (filtros.ids) condicoes.push(inArray(consultora.id, filtros.ids));
     if (filtros.busca) {
       const padrao = `%${escaparLike(filtros.busca)}%`;

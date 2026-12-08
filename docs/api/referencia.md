@@ -47,7 +47,9 @@ Todas exigem sessão e unidade ativa (o gateway troca por token de contexto).
 | `POST /api/consultoras/{id}/reativar`                                                           | `consultora:arquivar` | `Consultora` (idempotente)                      |
 | `GET /api/consultoras/{id}/historico`                                                           | `auditoria:ler`       | `Alteracao[]` (até 200, mais recentes primeiro) |
 
-`status=A_CONFIRMAR` filtra quem não tem status oficial. `ids=<id>,<id>` (até 100) traz só essas consultoras,
+`status` aceita um ou mais códigos separados por vírgula (até 20): `status=A1,A2,A3` traz as ativas, e `A_CONFIRMAR`
+traz quem não tem status oficial, sozinho ou junto com outros códigos. `situacao=ativas`, o padrão, é o cadastro não
+arquivado, não o status. `ids=<id>,<id>` (até 100) traz só essas consultoras,
 para outra tela mostrar nomes de uma vez ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)); use
 junto `situacao=todas` para incluir as arquivadas.
 
