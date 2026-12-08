@@ -6,11 +6,11 @@ Referência do PDF: seis semanas (o time estima prazo e custo reais). Ajustado �
 | ------ | --------------------- | --------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 01     | Base e migração       | gateway, identidade, equipe | Login, bancos, cadastro único, segurança de base, CI | **Base entregue** (falta importação: depende do formato do Em Sintonia)                                                  |
 | 02     | Gestão da equipe      | equipe                      | Painel, potenciais, reativação                       | Em andamento: potenciais e reativação feitos (base da reativação confirmada pela diretora em 05/12/2026); painel parcial |
-| 03     | Execução diária       | **execução** (novo)         | Clientes, vendas, passo a passo, tarefas, agenda     | Em andamento: tarefas e agenda feitas (falta importar as 77 tarefas)                                                     |
+| 03     | Execução diária       | **execução** (novo)         | Clientes, vendas, passo a passo, tarefas, agenda     | Em andamento: tarefas e agenda feitas (falta importar as 51 tarefas)                                                     |
 | 04     | Universidade MK       | **desenvolvimento** (novo)  | Catálogo, vínculo individual, status, filtros        | A fazer                                                                                                                  |
 | 05     | Trilhas e metas       | desenvolvimento             | Planos individuais, indicadores, histórico           | A fazer                                                                                                                  |
 | 06     | Homologação e entrega | todos                       | Testes mobile, importação final, segurança, backup   | A fazer                                                                                                                  |
 
 "Antes de começar" (PDF): confirmar acesso e exportação da Central atual; validar regras oficiais, os três
-grupos do 2+2+2 e a lista de consultoras; definir quem pode editar; combinar orçamento, prazo e suporte.
-Ver [pendencias.md](pendencias.md).
+grupos de vendas do passo a passo e a lista de consultoras; definir quem pode editar; combinar orçamento, prazo e
+suporte. Ver [pendencias.md](pendencias.md), que já tem as respostas da diretora de 05/12/2026.

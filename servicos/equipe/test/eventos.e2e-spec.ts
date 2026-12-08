@@ -26,10 +26,10 @@ describe('eventos de consultora', () => {
     const diretora = new Cliente(app, novoContexto('diretora'));
     const criada = (
       await diretora.post('/api/consultoras', {
-        nome: 'Luandra',
+        nome: 'Beltrana',
         codigoMk: 'EV001',
         telefone: '11988887777',
-        email: 'luandra@exemplo.test',
+        email: 'beltrana@exemplo.test',
         observacoes: 'anotação interna',
       })
     ).json<Consultora>();
@@ -44,12 +44,12 @@ describe('eventos de consultora', () => {
       unidadeId: diretora.contexto.unidadeId,
     });
     expect(dadosDeConsultoraNoEventoSchema.parse(doCriado.envelope.dados)).toMatchObject({
-      nome: 'Luandra',
+      nome: 'Beltrana',
       codigoMk: 'EV001',
       arquivada: false,
     });
     // Minimização de dados: contato e observações NÃO trafegam no barramento.
-    expect(JSON.stringify(doCriado.envelope)).not.toMatch(/988887777|luandra@exemplo|anotação/);
+    expect(JSON.stringify(doCriado.envelope)).not.toMatch(/988887777|beltrana@exemplo|anotação/);
     // Propriedades AMQP: persistente, com id (para o consumidor descartar repetição) e tipo.
     expect(doCriado.propriedades.deliveryMode).toBe(2);
     expect(doCriado.propriedades.messageId).toBe(doCriado.envelope.id);

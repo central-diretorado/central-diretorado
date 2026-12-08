@@ -8,12 +8,15 @@ Em 02/12/2026 ficou decidido confirmar cada item com a diretora. As propostas ab
 público da Mary Kay, que não é oficial e pode estar desatualizado. **Nenhuma proposta vira regra no código
 antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até lá.
 
-- [ ] **Status oficiais das consultoras.**
-  - Proposta: A1, A2 e A3 = ativa (A1 é o mês do pedido mínimo, de cerca de 300 pontos num pedido só; A2 e
-    A3 são os dois meses seguintes); P1, P2 e P3 = inativa (materiais antigos usam I1 a I3); T = terminada;
-    N = nova. O painel contaria A1 a A3 como "ativas".
-  - Enquanto isso: o campo aceita o código curto oficial (até 10 letras ou números) e mostra "A confirmar"
-    quando vazio.
+As respostas da diretora de 05/12/2026 estão em cada item. Só as regras vêm para cá: nomes, contatos, códigos e
+números de desempenho da unidade que vieram junto ficam fora do repositório.
+
+- [x] **Status oficiais das consultoras.** Decidido em 05/12/2026 pela diretora: A1, A2 e A3 = ativa; P1, P2 e
+      P3 = inativa; T = terminada; N = nova. A1 é o mês do pedido, e A2 e A3 são os dois meses seguintes. O pedido
+      mínimo para ficar ativa é de 225 pontos no mês. "Ativas" é a soma de A1, A2 e A3.
+  - Como fica: o campo continua aceitando o código curto oficial (até 10 letras ou números) e mostra "A confirmar"
+    quando vazio. Os cartões de ativas e de A3 no painel vêm num PR próprio.
+  - A confirmar: se a terminada vem só como "T" ou com número (item seguinte).
 - [x] **APN e quem entra na base de reativação.** Decidido em 05/12/2026 pela diretora: entram na base as inativas
       (P1, P2 e P3) e as terminadas (T), que também podem voltar; as ativas (A1, A2 e A3) confirmam a reativação.
       "APN" fica só como rótulo interno dessa base, porque a sigla não tem definição oficial confirmada.
@@ -24,27 +27,55 @@ antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até 
 - [ ] **Formato do código MK.**
   - Proposta: exatamente 6 letras ou números, em maiúsculas; código só com números é completado com zeros à
     esquerda.
+  - Resposta de 05/12/2026: os códigos oficiais têm 6 caracteres, no formato "2 letras + 4 números", e zeros à
+    esquerda completam os códigos antigos. Mas um dos exemplos dela tem 1 letra e 5 números. Falta confirmar se
+    vale esse formato ou só os 6 caracteres, como na proposta.
   - Enquanto isso: aceita de 3 a 20 letras ou números.
-- [ ] **Os três grupos do 2 + 2 + 2** (passo a passo: meta de 2 por grupo, por dia). O PDF pede para definir
-      antes da implantação.
-  - Proposta: o pós-venda clássico da Mary Kay, com contato 2 dias, 2 semanas e 2 meses depois da compra. O
-    sistema montaria as listas do dia a partir das vendas registradas.
+- [ ] **Os três grupos de vendas do passo a passo** (meta de 2 por grupo, por dia). O PDF pede para definir antes
+      da implantação.
+  - Resposta de 05/12/2026: esses grupos não são o 2 + 2 + 2, que é o pós-venda (item seguinte). Continuam sem
+    definição: falta a diretora dar nome a eles.
   - Enquanto isso: os grupos serão configuráveis (nome e regra).
-- [ ] **Papéis**: o que a consultora verá no acesso individual (trilha, cursos, agenda próprios?). Hoje ela não
-      vê tarefas nem a agenda da unidade.
-      Decidido em 02/12/2026: a administradora altera os dados da unidade e muda o papel das pessoas, exceto o
-      de diretora ([servicos/identidade.md](../servicos/identidade.md#quem-pode-editar)).
+- [x] **O que é o 2 + 2 + 2.** Decidido em 05/12/2026 pela diretora: é o pós-venda, com contato com a cliente 2
+      dias, 2 semanas e 2 meses depois da compra. Não são os grupos de vendas do item anterior.
+  - Como fica: entra com clientes e vendas (tela 05), que pode montar as listas do dia a partir das vendas
+    registradas.
+- [x] **Papéis.** Decidido em 05/12/2026 pela diretora: só ela usa a área principal, e a unidade não tem
+      administradora. A consultora entra na área individual e vê só os próprios dados (trilha, cursos, agenda,
+      tarefas, passo a passo e metas), nunca os das outras.
+  - Como fica: o papel de administradora continua no sistema, decidido em 02/12/2026: altera os dados da unidade e
+    muda o papel das pessoas, exceto o de diretora
+    ([servicos/identidade.md](../servicos/identidade.md#quem-pode-editar)). Hoje a consultora não vê tarefas nem a
+    agenda da unidade; a área dela cresce com cada módulo.
+- [ ] **Login da consultora.** Pedido da diretora em 05/12/2026: nome, código MK e senha própria, nunca a do Em
+      Sintonia. Hoje o login é por e-mail e senha.
+  - A confirmar: como entram as consultoras sem código MK (hoje 7 das 30 da unidade).
+  - Antes de mudar: o nome não identifica ninguém, porque se repete e não é segredo. Quem identifica é o código
+    MK, único na unidade. A mudança vai em ADR, junto com a recuperação de senha e o limite de tentativas.
 - [ ] **Critérios de carreira** no regulamento vigente. Valores do PDF, todos marcados como "a validar":
       Qualificação = 10 ativas; Diretoria = 40 ativas e 40.000 pontos; Carro Rosa = 60.000 pontos por 6 meses,
       com data-alvo em 20/06/2027. Metas internas do PDF: 10.000 pontos e 10 inícios por mês; base-alvo de 50
       consultoras (preferência de 40 em A3).
+  - Resposta de 05/12/2026: não confirmados. O dado oficial que a diretora tem é o da qualificação para diretora
+    (DIQ): 30.000 pontos e 40 elegíveis. Falta ela mandar o regulamento mais recente (caderno de carreira).
   - Enquanto isso: metas editáveis; o sistema não calcula elegibilidade oficial (critério de aceite do PDF).
-- [ ] **Cursos da Universidade MK**: os 7 títulos estão no PDF ([telas.md](telas.md)); faltam as categorias.
+- [x] **Cursos da Universidade MK**: os 7 títulos estão no PDF. Categorias decididas em 05/12/2026 pela diretora:
+      Negócio, Produtos (dois cursos), Carreira, Digital, Liderança e Início. A lista com a categoria de cada curso
+      está em [telas.md](telas.md).
 - [ ] **Trilha de 30 dias**: os temas estão no PDF; faltam o conteúdo, os links oficiais e a tarefa de cada dia.
+  - Resposta de 05/12/2026: a Central atual só tem os 8 primeiros dias (tema e tarefa), sem link oficial. A
+    diretora precisa mandar o conteúdo e os links de cada dia, inclusive dos dias 9 a 30, ou confirmar se vêm da
+    Universidade MK.
 - [ ] **Importação do "Em Sintonia"** (portal oficial da Mary Kay para consultoras e diretoras): qual relatório
       exportar, formato do arquivo (planilha, CSV ou PDF) e colunas. Peça um arquivo de exemplo só com o
       cabeçalho, ou com linhas fictícias: dado pessoal real não deve circular para isso.
-- [ ] Migração das **77 tarefas históricas** e dos cadastros da Central atual: acesso e exportação.
+  - Resposta de 05/12/2026: o formato só se confirma com a exportação do portal. Falta a diretora mandar a
+    primeira linha do arquivo, com os nomes das colunas.
+- [ ] **Migração da Central atual**: são 51 tarefas (não 77, como dizia o PDF) e 30 consultoras, segundo a
+      diretora em 05/12/2026. A Central atual não exporta; a diretora gera o arquivo com consultoras e tarefas
+      (com histórico e prioridade).
+  - Antes de receber: combinar o formato com um exemplo só com o cabeçalho, ou com linhas fictícias. O arquivo
+    real tem dado pessoal: não entra no repositório, em issue nem em PR, e o canal de envio precisa ser seguro.
 
 Fontes do levantamento (material não oficial):
 [caderno de carreira 2025](https://pt.scribd.com/document/879734060/Caderno-Carreira-2025),
@@ -56,7 +87,13 @@ Fontes do levantamento (material não oficial):
 ## LGPD
 
 - [ ] Base legal e consentimentos (consultoras, potenciais, clientes); encarregado (DPO) e canal de contato.
+  - Resposta de 05/12/2026: na Central atual, a ficha da cliente tem campo de consentimento, e das consultoras não
+    há consentimento registrado. A base legal dos dados das consultoras precisa estar definida antes de importar o
+    cadastro.
 - [ ] Prazo de retenção de arquivados, do histórico de alterações e dos logs.
+  - Resposta de 05/12/2026: ainda não definido. A sugestão é guardar os dados de quem saiu por 12 meses depois da
+    saída e então apagar. Hoje a aplicação só arquiva, e o histórico de alterações guarda os valores anteriores
+    (`dados_anteriores`). Para apagar no prazo, falta uma rotina que limpe também esse histórico.
 - [ ] Procedimento de atendimento a titulares (inclusive eliminação definitiva).
 
 ## Técnicas / operação

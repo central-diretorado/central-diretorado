@@ -29,29 +29,29 @@ async function criarConsultora(cliente: Cliente, dados: Record<string, unknown>)
 describe('cadastro', () => {
   it('cria, normaliza, busca, edita, arquiva e reativa', async () => {
     const criada = await criarConsultora(diretoraA, {
-      nome: '  Luandra  ',
+      nome: '  Beltrana  ',
       codigoMk: 'lu001',
       telefone: '(11) 98888-7777',
-      email: 'Luandra@Exemplo.test',
+      email: 'Beltrana@Exemplo.test',
       statusOficial: 'a3',
     });
     expect(criada).toMatchObject({
-      nome: 'Luandra',
+      nome: 'Beltrana',
       codigoMk: 'LU001',
       telefone: '11988887777',
-      email: 'luandra@exemplo.test',
+      email: 'beltrana@exemplo.test',
       statusOficial: 'A3',
       arquivadaEm: null,
     });
     expect((await diretoraA.get(`/api/consultoras/${criada.id}`)).json<Consultora>().id).toBe(criada.id);
-    const editada = await diretoraA.patch(`/api/consultoras/${criada.id}`, { nome: 'Luandra Souza' });
-    expect(editada.json<Consultora>().nome).toBe('Luandra Souza');
+    const editada = await diretoraA.patch(`/api/consultoras/${criada.id}`, { nome: 'Beltrana de Tal' });
+    expect(editada.json<Consultora>().nome).toBe('Beltrana de Tal');
 
     const arquivada = await diretoraA.post(`/api/consultoras/${criada.id}/arquivar`);
     expect(arquivada.json<Consultora>().arquivadaEm).not.toBeNull();
-    const ativas = await diretoraA.get('/api/consultoras?busca=Luandra');
+    const ativas = await diretoraA.get('/api/consultoras?busca=Beltrana');
     expect(ativas.json<Pagina<Consultora>>().itens.map((c) => c.id)).not.toContain(criada.id);
-    const arquivadas = await diretoraA.get('/api/consultoras?situacao=arquivadas&busca=Luandra');
+    const arquivadas = await diretoraA.get('/api/consultoras?situacao=arquivadas&busca=Beltrana');
     expect(arquivadas.json<Pagina<Consultora>>().itens.map((c) => c.id)).toContain(criada.id);
     expect((await diretoraA.post(`/api/consultoras/${criada.id}/reativar`)).json<Consultora>().arquivadaEm).toBeNull();
   });
