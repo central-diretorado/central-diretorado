@@ -174,6 +174,41 @@ O `PATCH` aceita os mesmos campos (ao menos um) e `estado: "cancelado"`, para ca
 
 Erros específicos: `COMPROMISSO_NAO_ENCONTRADO` (404), `COMPROMISSO_CANCELADO` (409).
 
+## Universidade MK
+
+Serviço de desenvolvimento ([servicos/desenvolvimento.md](../servicos/desenvolvimento.md#universidade-mk)). Todas
+exigem sessão e unidade ativa.
+
+| Método e rota                                   | Permissão         | Resposta                                                             |
+| ----------------------------------------------- | ----------------- | -------------------------------------------------------------------- |
+| `GET /api/cursos?situacao=&categoria=&busca=`   | `curso:ler`       | `Curso[]` (no máximo 100: o limite por unidade)                      |
+| `GET /api/cursos/resumo`                        | `curso:ler`       | `{ cursosAtivos, concluidosNoMes }`                                  |
+| `GET /api/cursos/registros?consultoraId=`       | `curso:ler`       | `RegistroDeCurso[]` (os da consultora, um por curso)                 |
+| `GET /api/cursos/{id}`                          | `curso:ler`       | `Curso` (404 se de outra unidade)                                    |
+| `GET /api/cursos/{id}/registros?consultoraIds=` | `curso:ler`       | `RegistroDeCurso[]` (só das consultoras informadas, até 100)         |
+| `POST /api/cursos`                              | `curso:criar`     | `201 Curso`                                                          |
+| `POST /api/cursos/oficiais`                     | `curso:criar`     | `{ incluidos: Curso[] }` (só os oficiais que faltavam; idempotente)  |
+| `PATCH /api/cursos/{id}`                        | `curso:editar`    | `Curso` (409 se arquivado)                                           |
+| `POST /api/cursos/{id}/arquivar`                | `curso:editar`    | `Curso` (idempotente)                                                |
+| `POST /api/cursos/{id}/desarquivar`             | `curso:editar`    | `Curso` (idempotente)                                                |
+| `PUT /api/cursos/{id}/registros/{consultoraId}` | `curso:registrar` | `RegistroDeCurso` (cria ou substitui; 409 se o curso está arquivado) |
+
+`Curso` traz `titulo`, `categoria` (`negocio`, `produtos`, `carreira`, `digital`, `lideranca` ou `inicio`),
+`arquivadoEm` e as contagens `concluidos` e `naoRealizados` (registros de todas as consultoras, arquivadas
+inclusive). Na lista, `situacao` é `ativos` (padrão), `arquivados` ou `todos`, e a ordem é a de inclusão (os
+oficiais na ordem do PDF).
+
+Corpo da criação: `{ titulo, categoria }`. O `PATCH` aceita os mesmos campos (ao menos um). O título é único na
+unidade, sem diferença de maiúsculas e contando os arquivados.
+
+Corpo do registro: `{ status, concluidoEm?, observacoes? }`. `status` é `sem_registro`, `nao_realizado` ou
+`concluido`. `concluidoEm` só vale com `concluido` (padrão: hoje; no futuro, recusado). O `PUT` substitui o
+registro inteiro: sem `observacoes`, as anteriores somem. Consultora sem registro está `sem_registro` e não aparece
+nas listas de registros.
+
+Erros específicos: `CURSO_NAO_ENCONTRADO` (404), `CURSO_DUPLICADO` (409), `CURSO_ARQUIVADO` (409),
+`LIMITE_DE_CURSOS` (409), `DATA_NO_FUTURO` (422).
+
 ## Saúde
 
 `GET /api/saude` e `GET /api/saude/pronto` (sem login; para o orquestrador).

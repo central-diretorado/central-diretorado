@@ -33,6 +33,7 @@ export class GatewayController {
       identidade: ambiente.IDENTIDADE_URL,
       equipe: ambiente.EQUIPE_URL,
       execucao: ambiente.EXECUCAO_URL,
+      desenvolvimento: ambiente.DESENVOLVIMENTO_URL,
     };
   }
 

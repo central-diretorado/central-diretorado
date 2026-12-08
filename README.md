@@ -22,9 +22,11 @@ flowchart LR
     gateway[Gateway<br/>NestJS] -->|sessão -> token de contexto| identidade[Identidade<br/>Better Auth]
     gateway -->|token de contexto| equipe[Equipe<br/>consultoras, potenciais e reativação]
     gateway -->|token de contexto| execucao[Execução<br/>tarefas e agenda]
+    gateway -->|token de contexto| desenvolvimento[Desenvolvimento<br/>Universidade MK]
     identidade --> bdI[(PostgreSQL<br/>central_identidade)]
     equipe --> bdE[(PostgreSQL<br/>central_equipe)]
     execucao --> bdX[(PostgreSQL<br/>central_execucao)]
+    desenvolvimento --> bdD[(PostgreSQL<br/>central_desenvolvimento)]
     equipe -->|eventos| rabbit[[RabbitMQ]]
   end
 ```
@@ -43,18 +45,20 @@ Detalhes: [docs/arquitetura/visao-geral.md](docs/arquitetura/visao-geral.md).
 
 ## Mapa do repositório
 
-| Pasta                  | O que é                                                                                   |
-| ---------------------- | ----------------------------------------------------------------------------------------- |
-| `servicos/gateway`     | Porta pública da API: proteções de borda, troca de sessão por token, roteamento.          |
-| `servicos/identidade`  | Login (Better Auth), sessões, unidades, membros, papéis, convites e emissão de tokens.    |
-| `servicos/equipe`      | Consultoras (cadastro único), potenciais e reativação. Publica eventos.                   |
-| `packages/contratos`   | Schemas Zod, tipos, papéis/permissões e contratos de eventos compartilhados por todos.    |
-| `packages/nucleo`      | Infraestrutura comum dos serviços (HTTP seguro, token de contexto, banco com RLS, erros). |
-| `apps/web`             | Aplicação web (Next.js 16, em container).                                                 |
-| `apps/mobile`          | App Android/iOS (Expo / React Native).                                                    |
-| `testes/ponta-a-ponta` | Testes do sistema inteiro com PostgreSQL e RabbitMQ reais.                                |
-| `infra`                | PostgreSQL (papéis e bancos), RabbitMQ (definições) e Caddy (proxy de referência).        |
-| `docs`                 | Toda a documentação: arquitetura, ADRs, segurança, dados, guias e requisitos.             |
+| Pasta                      | O que é                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `servicos/gateway`         | Porta pública da API: proteções de borda, troca de sessão por token, roteamento.          |
+| `servicos/identidade`      | Login (Better Auth), sessões, unidades, membros, papéis, convites e emissão de tokens.    |
+| `servicos/equipe`          | Consultoras (cadastro único), potenciais e reativação. Publica eventos.                   |
+| `servicos/execucao`        | Tarefas e agenda.                                                                         |
+| `servicos/desenvolvimento` | Universidade MK (cursos e o status de cada consultora).                                   |
+| `packages/contratos`       | Schemas Zod, tipos, papéis/permissões e contratos de eventos compartilhados por todos.    |
+| `packages/nucleo`          | Infraestrutura comum dos serviços (HTTP seguro, token de contexto, banco com RLS, erros). |
+| `apps/web`                 | Aplicação web (Next.js 16, em container).                                                 |
+| `apps/mobile`              | App Android/iOS (Expo / React Native).                                                    |
+| `testes/ponta-a-ponta`     | Testes do sistema inteiro com PostgreSQL e RabbitMQ reais.                                |
+| `infra`                    | PostgreSQL (papéis e bancos), RabbitMQ (definições) e Caddy (proxy de referência).        |
+| `docs`                     | Toda a documentação: arquitetura, ADRs, segurança, dados, guias e requisitos.             |
 
 ## Começando (desenvolvimento)
 
@@ -65,7 +69,7 @@ npm ci                 # instala exatamente o lockfile (scripts de instalação 
 npm run configurar     # cria os .env com segredos aleatórios (cada dev tem os seus)
 npm run infra:subir    # PostgreSQL + RabbitMQ locais
 npm run banco:migrar   # aplica as migrações de cada serviço
-npm run dev            # sobe contratos, núcleo, identidade, equipe, execução, gateway e web juntos
+npm run dev            # sobe contratos, núcleo, identidade, equipe, execução, desenvolvimento, gateway e web juntos
 ```
 
 Crie a primeira unidade e a diretora (o link impresso serve para ela definir a senha):

@@ -2,6 +2,7 @@ import {
   METAS_PROVISORIAS_DO_FUNIL,
   STATUS_ATIVOS,
   type ResumoConsultoras,
+  type ResumoDosCursos,
   type ResumoPotenciais,
   type ResumoTarefas,
 } from '@central/contratos';
@@ -16,22 +17,23 @@ import { contarComStatus, FILTRO_DAS_ATIVAS } from '../../lib/status-oficial';
 export const metadata: Metadata = { title: 'Painel' };
 
 /**
- * Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras (com ativas e A3), funil de potenciais e
- * tarefas. Cada cartão abre a lista já filtrada (critério do PDF).
+ * Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras (com ativas e A3), funil de potenciais,
+ * tarefas e cursos concluídos. Cada cartão abre a lista já filtrada (critério do PDF).
  */
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
-  // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução. Se um deles cair, o
+  // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução, cursos do desenvolvimento. Se um deles cair, o
   // painel abre com um aviso no lugar dos cartões dele (`null`), e o resto continua (ADR 0021). `undefined`
   // quer dizer sem permissão, e aí não aparece nada. Lidos na hora: concluir uma tarefa já muda o painel na
   // próxima visita (critério da tela 07).
-  const [resumo, funil, tarefas] = await Promise.all([
+  const [resumo, funil, tarefas, cursos] = await Promise.all([
     podeVerEquipe ? buscarNaApiSeDisponivel<ResumoConsultoras>('/api/consultoras/resumo') : undefined,
     sessao.pode({ potencial: ['ler'] })
       ? buscarNaApiSeDisponivel<ResumoPotenciais>('/api/potenciais/resumo')
       : undefined,
     sessao.pode({ tarefa: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoTarefas>('/api/tarefas/resumo') : undefined,
+    sessao.pode({ curso: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoDosCursos>('/api/cursos/resumo') : undefined,
   ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
   // Ativas = A1 + A2 + A3, pelo status oficial do cadastro (regra confirmada pela diretora em 05/12/2026).
@@ -96,6 +98,20 @@ export default async function PaginaPainel() {
       ) : tarefas === null ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores de tarefas estão indisponíveis no momento. Tente de novo em instantes.
+        </div>
+      ) : null}
+
+      {cursos ? (
+        <div className={ui.grade}>
+          <Link className={ui.cartao} href="/universidade">
+            <div className={ui.indicadorRotulo}>Cursos concluídos no mês</div>
+            <div className={ui.indicadorValor}>{cursos.concluidosNoMes}</div>
+            <div className={ui.indicadorLegenda}>Universidade MK, pela data de conclusão</div>
+          </Link>
+        </div>
+      ) : cursos === null ? (
+        <div className={ui.alertaInfo} role="status">
+          Os indicadores da Universidade MK estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 

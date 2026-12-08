@@ -14,6 +14,7 @@ const processos = [
   { nome: 'identidade', cor: 35, args: ['run', 'dev', '-w', '@central/identidade'] },
   { nome: 'equipe    ', cor: 36, args: ['run', 'dev', '-w', '@central/equipe'] },
   { nome: 'execucao  ', cor: 34, args: ['run', 'dev', '-w', '@central/execucao'] },
+  { nome: 'desenvolv.', cor: 94, args: ['run', 'dev', '-w', '@central/desenvolvimento'] },
   { nome: 'gateway   ', cor: 33, args: ['run', 'dev', '-w', '@central/gateway'] },
   { nome: 'web       ', cor: 32, args: ['run', 'dev', '-w', '@central/web'] },
 ];

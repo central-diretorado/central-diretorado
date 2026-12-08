@@ -36,6 +36,13 @@ describe('papelTemPermissao', () => {
     expect(papelTemPermissao('consultora', { reativacao: ['ler'] })).toBe(false);
   });
 
+  it('concede à diretora e ao administrador a Universidade MK; a consultora ainda não a vê', () => {
+    for (const papel of ['diretora', 'administrador']) {
+      expect(papelTemPermissao(papel, { curso: ['ler', 'criar', 'editar', 'registrar'] })).toBe(true);
+    }
+    expect(papelTemPermissao('consultora', { curso: ['ler'] })).toBe(false);
+  });
+
   it('não concede à consultora acesso aos dados da equipe', () => {
     expect(papelTemPermissao('consultora', { consultora: ['ler'] })).toBe(false);
     expect(papelTemPermissao('consultora', { potencial: ['ler'] })).toBe(false);

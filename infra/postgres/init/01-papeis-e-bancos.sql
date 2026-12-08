@@ -14,7 +14,7 @@
 -- Serviço novo com banco: acrescente o nome na lista abaixo.
 -- =============================================================================================
 
-\set servicos '{identidade,equipe,execucao}'
+\set servicos '{identidade,equipe,execucao,desenvolvimento}'
 
 -- 1) Papéis que ainda não existem. O \gexec executa cada comando gerado pela consulta.
 SELECT format('CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS', papel, senha)

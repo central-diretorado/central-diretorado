@@ -5,7 +5,8 @@ Vale para qualquer assistente de IA que edite este repositório. Também serve d
 ## O projeto
 
 A Central do Diretorado é um monorepo TypeScript com npm workspaces. Tem microsserviços NestJS 12 com
-Fastify (`servicos/gateway`, `servicos/identidade`, `servicos/equipe` e `servicos/execucao`), web em
+Fastify (`servicos/gateway`, `servicos/identidade`, `servicos/equipe`, `servicos/execucao` e
+`servicos/desenvolvimento`), web em
 Next.js 16 (`apps/web`) e app Expo (`apps/mobile`). Usa PostgreSQL 18 (um banco por serviço) e RabbitMQ 4.
 O código compartilhado fica em `packages/contratos` (schemas Zod, permissões, eventos) e `packages/nucleo`
 (infraestrutura dos serviços). Comece por `README.md` e `docs/README.md`.

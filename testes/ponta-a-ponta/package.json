@@ -2,7 +2,7 @@
   "name": "@central/testes-ponta-a-ponta",
   "version": "0.1.0",
   "private": true,
-  "description": "Testes do sistema inteiro: gateway + identidade + equipe + execução reais, PostgreSQL (um banco por serviço) e RabbitMQ em containers.",
+  "description": "Testes do sistema inteiro: gateway + identidade + equipe + execução + desenvolvimento reais, PostgreSQL (um banco por serviço) e RabbitMQ em containers.",
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
@@ -11,6 +11,7 @@
   },
   "devDependencies": {
     "@central/contratos": "0.1.0",
+    "@central/desenvolvimento": "0.1.0",
     "@central/equipe": "0.1.0",
     "@central/execucao": "0.1.0",
     "@central/gateway": "0.1.0",

@@ -23,6 +23,7 @@ let gateway: NestFastifyApplication;
 let identidade: ServicoSimulado;
 let equipe: ServicoSimulado;
 let execucao: ServicoSimulado;
+let desenvolvimento: ServicoSimulado;
 
 const RESPOSTA_DO_CONTEXTO = responderJson(200, {
   token: 'token-de-contexto-simulado',
@@ -35,12 +36,14 @@ beforeAll(async () => {
     responderJson(200, { itens: [] }, { 'x-powered-by': 'Express', server: 'interno/1.0' }),
   );
   execucao = await subirServicoSimulado(responderJson(200, { id: 'tarefa-simulada' }));
+  desenvolvimento = await subirServicoSimulado(responderJson(200, { id: 'registro-simulado' }));
   gateway = await criarApp(
     lerAmbiente({
       NODE_ENV: 'test',
       IDENTIDADE_URL: identidade.url,
       EQUIPE_URL: equipe.url,
       EXECUCAO_URL: execucao.url,
+      DESENVOLVIMENTO_URL: desenvolvimento.url,
       CHAVE_DO_GATEWAY,
       ORIGENS_CONFIAVEIS: 'http://localhost:3000',
       PROXIES_CONFIAVEIS: '127.0.0.1',
@@ -58,12 +61,14 @@ afterAll(async () => {
   await identidade?.fechar();
   await equipe?.fechar();
   await execucao?.fechar();
+  await desenvolvimento?.fechar();
 });
 
 beforeEach(() => {
   identidade.recebidas.length = 0;
   equipe.recebidas.length = 0;
   execucao.recebidas.length = 0;
+  desenvolvimento.recebidas.length = 0;
   identidade.responder = RESPOSTA_DO_CONTEXTO;
 });
 
@@ -79,6 +84,7 @@ describe('roteamento', () => {
       '/api/tarefasX',
       '/api/agendaX',
       '/api/reativacaoX',
+      '/api/cursosX',
     ];
     for (const url of foraDaTabela) {
       const r = await gateway.inject({ method: 'GET', url });
@@ -87,6 +93,7 @@ describe('roteamento', () => {
     expect(identidade.recebidas).toHaveLength(0);
     expect(equipe.recebidas).toHaveLength(0);
     expect(execucao.recebidas).toHaveLength(0);
+    expect(desenvolvimento.recebidas).toHaveLength(0);
   });
 
   it('caminho com barra codificada é recusado; ".." é normalizado ANTES de rotear (gateway e serviço veem o mesmo caminho)', async () => {
@@ -276,6 +283,29 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(equipe.recebidas).toHaveLength(0);
   });
 
+  it('a Universidade MK vai para o serviço de desenvolvimento (e só para ele), como rota protegida', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/cursos' })).statusCode).toBe(401);
+    const r = await gateway.inject({
+      method: 'PUT',
+      url: '/api/cursos/1/registros/2',
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'http://localhost:3000',
+      },
+      payload: '{"status":"concluido"}',
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = desenvolvimento.recebidas.at(-1)!;
+    expect(recebida.url).toBe('/api/cursos/1/registros/2');
+    expect(recebida.corpo).toBe('{"status":"concluido"}');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+    expect(recebida.cabecalhos['x-central-chave-gateway']).toBeUndefined();
+    expect(equipe.recebidas).toHaveLength(0);
+    expect(execucao.recebidas).toHaveLength(0);
+  });
+
   it('decisão da identidade é repassada (ex.: unidade não selecionada) e o serviço não é chamado', async () => {
     identidade.responder = responderJson(403, {
       codigo: 'UNIDADE_NAO_SELECIONADA',
@@ -307,6 +337,7 @@ describe('falhas dos serviços', () => {
         IDENTIDADE_URL: identidade.url,
         EQUIPE_URL: fora.url,
         EXECUCAO_URL: execucao.url,
+        DESENVOLVIMENTO_URL: desenvolvimento.url,
         CHAVE_DO_GATEWAY,
         ORIGENS_CONFIAVEIS: 'http://localhost:3000',
         LOG_NIVEL: 'error',

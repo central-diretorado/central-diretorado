@@ -1,7 +1,18 @@
 /**
  * O sistema inteiro, pela porta da frente (gateway), como a web e o app usam.
  */
-import type { Compromisso, Consultora, EnvelopeDeEvento, Pagina, ResumoTarefas, Tarefa } from '@central/contratos';
+import type {
+  Compromisso,
+  Consultora,
+  Curso,
+  EnvelopeDeEvento,
+  InclusaoDosCursosOficiais,
+  Pagina,
+  RegistroDeCurso,
+  ResumoDosCursos,
+  ResumoTarefas,
+  Tarefa,
+} from '@central/contratos';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { convidar, Navegador, type Sistema, subirSistema } from './sistema.js';
@@ -139,6 +150,44 @@ describe('agenda (serviço de execução) pela porta da frente', () => {
     const outra = await sistema.criarUnidade();
     expect((await outra.diretora.get(`/api/agenda/${compromisso.id}`)).status).toBe(404);
     expect((await new Navegador(sistema.gateway).get('/api/agenda')).status).toBe(401);
+  });
+});
+
+describe('Universidade MK (serviço de desenvolvimento) pela porta da frente', () => {
+  it('a diretora inclui os oficiais e marca a conclusão de uma consultora; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const fulana = (await diretora.post('/api/consultoras', { nome: 'Fulana' })).json<Consultora>();
+    const beltrana = (await diretora.post('/api/consultoras', { nome: 'Beltrana' })).json<Consultora>();
+
+    const inclusao = await diretora.post('/api/cursos/oficiais');
+    expect(inclusao.status).toBe(200);
+    const oficiais = inclusao.json<InclusaoDosCursosOficiais>().incluidos;
+    expect(oficiais).toHaveLength(7);
+    const [curso] = oficiais as [Curso, ...Curso[]];
+
+    // Sem data, a conclusão vale hoje: entra no indicador do mês.
+    const registro = await diretora.put(`/api/cursos/${curso.id}/registros/${fulana.id}`, { status: 'concluido' });
+    expect(registro.status).toBe(200);
+    expect(registro.json<RegistroDeCurso>()).toMatchObject({ cursoId: curso.id, consultoraId: fulana.id });
+
+    // Sem registro é ausência de linha: a Beltrana não volta na lista.
+    const registros = await diretora.get(`/api/cursos/${curso.id}/registros?consultoraIds=${fulana.id},${beltrana.id}`);
+    expect(registros.json<RegistroDeCurso[]>().map((r) => [r.consultoraId, r.status])).toEqual([
+      [fulana.id, 'concluido'],
+    ]);
+    expect((await diretora.get('/api/cursos/resumo')).json<ResumoDosCursos>()).toEqual({
+      cursosAtivos: 7,
+      concluidosNoMes: 1,
+    });
+
+    const { pessoa: consultora } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await consultora.get('/api/cursos')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/cursos/${curso.id}`)).status).toBe(404);
+    expect(
+      (await outra.diretora.put(`/api/cursos/${curso.id}/registros/${fulana.id}`, { status: 'nao_realizado' })).status,
+    ).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/cursos')).status).toBe(401);
   });
 });
 

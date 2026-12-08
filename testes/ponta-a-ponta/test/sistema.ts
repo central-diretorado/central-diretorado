@@ -1,10 +1,14 @@
 /**
- * Sobe o SISTEMA INTEIRO para um arquivo de teste: identidade, equipe e execução ouvindo em portas reais
+ * Sobe o SISTEMA INTEIRO para um arquivo de teste: identidade, equipe, execução e desenvolvimento ouvindo em portas reais
  * (o gateway fala com eles por HTTP de verdade) e o gateway, que os testes chamam como o navegador.
  */
 import { randomBytes, randomInt, randomUUID } from 'node:crypto';
 import type { LoggerService } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import {
+  criarApp as criarDesenvolvimento,
+  lerAmbiente as lerAmbienteDoDesenvolvimento,
+} from '@central/desenvolvimento/app';
 import { criarApp as criarEquipe, lerAmbiente as lerAmbienteDaEquipe } from '@central/equipe/app';
 import { criarApp as criarExecucao, lerAmbiente as lerAmbienteDaExecucao } from '@central/execucao/app';
 import { criarApp as criarGateway, lerAmbiente as lerAmbienteDoGateway } from '@central/gateway/app';
@@ -30,6 +34,7 @@ export interface Sistema {
   identidade: NestFastifyApplication;
   equipe: NestFastifyApplication;
   execucao: NestFastifyApplication;
+  desenvolvimento: NestFastifyApplication;
   /** Cria unidade + diretora pelo script de administração e faz a diretora definir a senha e entrar. */
   criarUnidade(): Promise<{ unidadeId: string; diretora: Navegador; email: string }>;
   parar(): Promise<void>;
@@ -84,12 +89,26 @@ export async function subirSistema(): Promise<Sistema> {
   );
   await execucao.listen({ port: 0, host: '127.0.0.1' });
 
+  const desenvolvimento = await criarDesenvolvimento(
+    lerAmbienteDoDesenvolvimento({
+      NODE_ENV: 'test',
+      BANCO_URL: inject('desenvolvimentoBancoUrl'),
+      BANCO_POOL_MAXIMO: '4',
+      IDENTIDADE_JWKS_URL: `${urlDaIdentidade}/interno/jwks`,
+      ORIGENS_CONFIAVEIS: ORIGEM_DA_WEB,
+      LOG_NIVEL: 'error',
+    }),
+    { logger: silencioso },
+  );
+  await desenvolvimento.listen({ port: 0, host: '127.0.0.1' });
+
   const gateway = await criarGateway(
     lerAmbienteDoGateway({
       NODE_ENV: 'test',
       IDENTIDADE_URL: urlDaIdentidade,
       EQUIPE_URL: await equipe.getUrl(),
       EXECUCAO_URL: await execucao.getUrl(),
+      DESENVOLVIMENTO_URL: await desenvolvimento.getUrl(),
       CHAVE_DO_GATEWAY: chaveDoGateway,
       ORIGENS_CONFIAVEIS: ORIGEM_DA_WEB,
       PROXIES_CONFIAVEIS: '127.0.0.1',
@@ -105,6 +124,7 @@ export async function subirSistema(): Promise<Sistema> {
     identidade,
     equipe,
     execucao,
+    desenvolvimento,
     async criarUnidade() {
       const email = `diretora.${randomUUID().slice(0, 8)}@exemplo.test`;
       const resultado = await criarUnidadeComDiretora(ambienteDaIdentidade, identidade.get<BancoDrizzle>(DRIZZLE), {
@@ -123,6 +143,7 @@ export async function subirSistema(): Promise<Sistema> {
     async parar() {
       await gateway.close();
       await execucao.close();
+      await desenvolvimento.close();
       await equipe.close();
       await identidade.close();
     },
@@ -144,7 +165,7 @@ export class Navegador {
   constructor(private readonly gateway: NestFastifyApplication) {}
 
   async requisitar(
-    metodo: 'GET' | 'POST' | 'PATCH',
+    metodo: 'GET' | 'POST' | 'PATCH' | 'PUT',
     url: string,
     corpo?: unknown,
     extras: Record<string, string> = {},
@@ -192,6 +213,7 @@ export class Navegador {
   post = (url: string, corpo: unknown = {}, extras?: Record<string, string>) =>
     this.requisitar('POST', url, corpo, extras);
   patch = (url: string, corpo: unknown) => this.requisitar('PATCH', url, corpo);
+  put = (url: string, corpo: unknown) => this.requisitar('PUT', url, corpo);
   entrar = (email: string, senha = SENHA_PADRAO) => this.post('/api/auth/sign-in/email', { email, password: senha });
 }
 

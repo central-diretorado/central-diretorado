@@ -8,18 +8,19 @@ Código: `servicos/gateway`. Porta padrão: 3333. Sem banco. Decisão: [ADR 0013
 - Proteções de borda: cabeçalhos de segurança, CSRF, só JSON até 100 KB, limite de 300 requisições/min por IP real.
 - Roteamento pela tabela `src/roteamento/rotas.ts` (fora dela: 404).
 - Troca do cookie por token de contexto (rotas protegidas) e repasse com listas de cabeçalhos permitidos.
-- `GET /api/saude` (vivo) e `GET /api/saude/pronto` (identidade, equipe e execução respondem).
+- `GET /api/saude` (vivo) e `GET /api/saude/pronto` (identidade, equipe, execução e desenvolvimento respondem).
 
 ## Tabela de rotas
 
-| Prefixo            | Destino    | Modo                                                                |
-| ------------------ | ---------- | ------------------------------------------------------------------- |
-| `/api/auth`        | identidade | autenticação (cookie, origem, chave do gateway; devolve Set-Cookie) |
-| `/api/convites`    | identidade | pública (sem sessão; chave do gateway)                              |
-| `/api/consultoras` | equipe     | protegida (token de contexto, sem cookie)                           |
-| `/api/potenciais`  | equipe     | protegida (token de contexto, sem cookie)                           |
-| `/api/tarefas`     | execução   | protegida (token de contexto, sem cookie)                           |
-| `/api/agenda`      | execução   | protegida (token de contexto, sem cookie)                           |
+| Prefixo            | Destino         | Modo                                                                |
+| ------------------ | --------------- | ------------------------------------------------------------------- |
+| `/api/auth`        | identidade      | autenticação (cookie, origem, chave do gateway; devolve Set-Cookie) |
+| `/api/convites`    | identidade      | pública (sem sessão; chave do gateway)                              |
+| `/api/consultoras` | equipe          | protegida (token de contexto, sem cookie)                           |
+| `/api/potenciais`  | equipe          | protegida (token de contexto, sem cookie)                           |
+| `/api/tarefas`     | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/agenda`      | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/cursos`      | desenvolvimento | protegida (token de contexto, sem cookie)                           |
 
 ## Variáveis de ambiente
 

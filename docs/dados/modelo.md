@@ -200,6 +200,54 @@ erDiagram
   `(unidade_id, data, hora_inicio)`, por responsável e por vínculo, cada um com o dia. Migrações 0002 e 0003 da
   execução.
 
+## Desenvolvimento
+
+Banco `central_desenvolvimento` ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)).
+
+```mermaid
+erDiagram
+  curso ||--o{ registro_de_curso : "status por consultora"
+  curso ||--o{ registro_auditoria : "histórico (gatilho)"
+  registro_de_curso ||--o{ registro_auditoria : "histórico (gatilho)"
+  curso {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text titulo "2 a 200; único na unidade, sem diferença de maiúsculas"
+    text categoria "negocio, produtos, carreira, digital, lideranca, inicio"
+    timestamptz arquivado_em "arquivado sai do catálogo"
+  }
+  registro_de_curso {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid curso_id FK "mesmo curso e mesma unidade (FK composta)"
+    uuid consultora_id "consultora da equipe (sem FK)"
+    text status "sem_registro, nao_realizado, concluido"
+    date concluido_em "se e somente se concluído"
+    text observacoes "até 1000"
+  }
+  registro_auditoria {
+    uuid id PK
+    uuid unidade_id "RLS"
+    text tabela
+    uuid registro_id
+    text operacao "INSERT/UPDATE/DELETE"
+    jsonb dados_anteriores
+    jsonb dados_novos
+  }
+```
+
+- Consultora sem linha em `registro_de_curso` está "sem registro" naquele curso: nada é criado de antemão. Um
+  registro por curso e consultora (índice único `registro_de_curso_un`); marcar de novo atualiza a mesma linha.
+- A consultora é guardada só pelo ID, sem FK: o cadastro é da equipe
+  ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)). O curso tem FK composta `(unidade_id, curso_id)`:
+  um registro nunca aponta para curso de outra unidade.
+- Coerência garantida no banco: "concluído" se e somente se houver `concluido_em`; status e categoria de listas
+  fechadas; tamanho do título e das observações.
+- `curso` e `registro_de_curso` não têm DELETE para a aplicação: o curso é arquivado, e o registro volta a "sem
+  registro". Migrações 0000 e 0001 do desenvolvimento.
+- Índices: `(unidade_id, lower(titulo))` único, `(unidade_id, consultora_id)` para o perfil e
+  `(unidade_id, status, concluido_em)` para as conclusões do mês.
+
 ## Convenções
 
 - Tabelas e colunas em português, `snake_case`; tabelas do Better Auth em inglês.

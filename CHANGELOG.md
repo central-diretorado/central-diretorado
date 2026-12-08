@@ -54,6 +54,16 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
     publica `reativacao.confirmada`. "Pedido confirmado" num contato não reativa;
   - na web: tela de reativação, acompanhamento com as tarefas da consultora, configuração e uma seção no perfil da
     consultora. O app vem depois.
+- **Universidade MK** (tela 09), no novo serviço de **desenvolvimento** (banco `central_desenvolvimento`, porta
+  3337, [ADR 0026](docs/adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)):
+  - catálogo da unidade, que começa vazio. Os 7 cursos oficiais, com a categoria confirmada pela diretora, entram
+    por um botão, só os que faltam. Cursos novos usam as mesmas seis categorias;
+  - status de cada curso por consultora (sem registro, não realizado, concluído), com data de conclusão e
+    observações. Marcar uma consultora não altera as outras, e quem nunca foi marcada está "sem registro";
+  - curso arquivado sai do catálogo e fica somente leitura; nada é apagado, e o histórico guarda cada marcação;
+  - na web: catálogo com filtros por categoria e situação, página do curso com as consultoras e o status de cada
+    uma, seção no perfil da consultora com o progresso dela e o cartão "Cursos concluídos no mês" no painel;
+  - até 100 cursos por unidade, para as listas virem inteiras numa resposta. O app vem depois.
 - **Painel** (tela 01): cartões de ativas (A1 + A2 + A3, regra confirmada pela diretora em 05/12/2026) e de
   consultoras em A3. Os cartões de consultoras e cada linha da tabela de status abrem a lista já filtrada, como
   pede o critério da tela.
