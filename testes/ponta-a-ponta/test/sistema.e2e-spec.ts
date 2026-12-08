@@ -7,6 +7,8 @@ import type {
   Curso,
   EnvelopeDeEvento,
   InclusaoDosCursosOficiais,
+  Marco,
+  MesDeMetas,
   Pagina,
   RegistroDeCurso,
   ResumoDosCursos,
@@ -188,6 +190,42 @@ describe('Universidade MK (serviço de desenvolvimento) pela porta da frente', (
       (await outra.diretora.put(`/api/cursos/${curso.id}/registros/${fulana.id}`, { status: 'nao_realizado' })).status,
     ).toBe(404);
     expect((await new Navegador(sistema.gateway).get('/api/cursos')).status).toBe(401);
+  });
+});
+
+describe('Metas (serviço de desenvolvimento) pela porta da frente', () => {
+  it('a diretora grava as metas, fecha o mês e cadastra um marco; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    // Mês passado fixo: pontos e fechamento são recusados em mês futuro.
+    const mes = '2026-01';
+
+    const gravado = await diretora.put(`/api/metas/${mes}`, { metaPontos: 1000, metaInicios: 5, pontos: 800 });
+    expect(gravado.status).toBe(200);
+    expect(gravado.json<MesDeMetas>()).toMatchObject({ mes, metaPontos: 1000, metaInicios: 5, pontos: 800 });
+
+    const fechado = await diretora.post(`/api/metas/${mes}/fechamento`, { inicios: 3, ativas: 10, a3: 4 });
+    expect(fechado.status).toBe(200);
+    expect(fechado.json<MesDeMetas>()).toMatchObject({ inicios: 3, ativas: 10, a3: 4, pontos: 800 });
+    expect(fechado.json<MesDeMetas>().fechadoEm).not.toBeNull();
+    // Mês fechado não muda até ser reaberto.
+    expect((await diretora.put(`/api/metas/${mes}`, { metaPontos: 2000 })).status).toBe(409);
+    const historico = await diretora.get(`/api/metas?de=${mes}&ate=${mes}`);
+    expect(historico.json<MesDeMetas[]>().map((m) => [m.mes, m.inicios])).toEqual([[mes, 3]]);
+
+    const marco = await diretora.post('/api/metas/marcos', { nome: 'Unidade com 50 ativas' });
+    expect(marco.status).toBe(201);
+    const { id: marcoId } = marco.json<Marco>();
+
+    const { pessoa: consultora } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await consultora.get(`/api/metas/${mes}`)).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    // Cada unidade tem o próprio mês: a outra vê o mês vazio, não o desta.
+    expect((await outra.diretora.get(`/api/metas/${mes}`)).json<MesDeMetas>()).toMatchObject({
+      metaPontos: null,
+      fechadoEm: null,
+    });
+    expect((await outra.diretora.get(`/api/metas/marcos/${marcoId}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get(`/api/metas/${mes}`)).status).toBe(401);
   });
 });
 

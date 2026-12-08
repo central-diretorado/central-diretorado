@@ -4,19 +4,19 @@ Origem: "Central do Diretorado — Projeto Visual v1.0" (28/11/2026). As imagens
 interface**, não capturas do sistema antigo; a migração deve preservar os cadastros e confirmar as regras
 oficiais. Situação em 08/12/2026.
 
-| #   | Tela                | Área / serviço           | Situação                                                                                                    | Critério de aceite (PDF)                                                 |
-| --- | ------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 01  | Painel              | composição (gateway/web) | Parcial: consultoras (com ativas e A3), funil, tarefas e cursos concluídos                                  | Totais refletem cadastros reais, sem duplicidade                         |
-| 02  | Consultoras         | equipe                   | **Feito** (cadastro, busca, arquivar, histórico)                                                            | ID único; alterar nome não apaga histórico                               |
-| 03  | Potenciais          | equipe                   | **Feito** na web e no app (funil, contatos, atrasados, conversão)                                           | Início confirmado entra no cadastro e nas metas do mês                   |
-| 04  | Reativação          | equipe                   | **Feito** na web (base configurável, plano, contatos, confirmação pelo status oficial); app a seguir        | Reativação confirmada por dados oficiais                                 |
-| 05  | Clientes e vendas   | execução                 | A fazer                                                                                                     | Venda atualiza indicadores sem confundir receita com pontos              |
-| 06  | Passo a passo       | execução                 | A fazer                                                                                                     | Progresso calculado das ações registradas; definir os 3 grupos de vendas |
-| 07  | Tarefas             | execução                 | **Feito** (falta importar as 51 da Central atual)                                                           | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
-| 08  | Agenda              | execução                 | **Feito** (dia, semana e mês; lembretes e calendário externo pendentes)                                     | Abrir uma consultora mostra seus eventos                                 |
-| 09  | Universidade MK     | desenvolvimento          | **Feito** na web (catálogo com os 7 oficiais, cursos novos, status por consultora, progresso); app a seguir | Marcar curso de uma consultora não altera as outras                      |
-| 10  | Trilhas individuais | desenvolvimento          | A fazer                                                                                                     | Plano individual sem alterar a trilha padrão                             |
-| 11  | Metas               | desenvolvimento          | A fazer                                                                                                     | Não apresentar elegibilidade oficial com dados incompletos               |
+| #   | Tela                | Área / serviço           | Situação                                                                                                         | Critério de aceite (PDF)                                                 |
+| --- | ------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| 01  | Painel              | composição (gateway/web) | Parcial: consultoras (com ativas e A3), funil, tarefas, cursos concluídos e pontos do mês                        | Totais refletem cadastros reais, sem duplicidade                         |
+| 02  | Consultoras         | equipe                   | **Feito** (cadastro, busca, arquivar, histórico)                                                                 | ID único; alterar nome não apaga histórico                               |
+| 03  | Potenciais          | equipe                   | **Feito** na web e no app (funil, contatos, atrasados, conversão)                                                | Início confirmado entra no cadastro e nas metas do mês                   |
+| 04  | Reativação          | equipe                   | **Feito** na web (base configurável, plano, contatos, confirmação pelo status oficial); app a seguir             | Reativação confirmada por dados oficiais                                 |
+| 05  | Clientes e vendas   | execução                 | A fazer: espera a definição de LGPD (base legal e retenção dos dados de clientes)                                | Venda atualiza indicadores sem confundir receita com pontos              |
+| 06  | Passo a passo       | execução                 | A fazer                                                                                                          | Progresso calculado das ações registradas; definir os 3 grupos de vendas |
+| 07  | Tarefas             | execução                 | **Feito** (falta importar as 51 da Central atual)                                                                | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
+| 08  | Agenda              | execução                 | **Feito** (dia, semana e mês; lembretes e calendário externo pendentes)                                          | Abrir uma consultora mostra seus eventos                                 |
+| 09  | Universidade MK     | desenvolvimento          | **Feito** na web (catálogo com os 7 oficiais, cursos novos, status por consultora, progresso); app a seguir      | Marcar curso de uma consultora não altera as outras                      |
+| 10  | Trilhas individuais | desenvolvimento          | A fazer                                                                                                          | Plano individual sem alterar a trilha padrão                             |
+| 11  | Metas               | desenvolvimento          | **Feito** na web (metas do mês, pontos digitados, fechamento, histórico, marcos sem elegibilidade); app a seguir | Não apresentar elegibilidade oficial com dados incompletos               |
 
 Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite, escolher unidade e
 **Equipe e acessos** (convidar, listar e remover pessoas).
@@ -57,7 +57,9 @@ Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite,
   continuidade); conteúdo por etapa; assistiu x executou; plano individual de uma consultora (no exemplo do PDF,
   qualificação até dezembro). Hoje só existem os 8 primeiros dias, sem links ([pendências](pendencias.md)).
 - **11 Metas**: pontos, inícios, ativas, A3, qualificação, marcos; histórico mensal; Carro Rosa (data-alvo
-  20/06/2027); validar critérios no regulamento antes de automatizar.
+  20/06/2027); validar critérios no regulamento antes de automatizar. Em 08/12/2026 entraram as metas editáveis, os
+  pontos digitados, o fechamento mensal confirmado e os marcos com critério em texto, sem cálculo de elegibilidade
+  ([ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)).
 
 ## Requisitos transversais (PDF)
 

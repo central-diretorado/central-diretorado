@@ -1,6 +1,9 @@
 import {
+  hojeNoFuso,
+  mesDoDia,
   METAS_PROVISORIAS_DO_FUNIL,
   STATUS_ATIVOS,
+  type MesDeMetas,
   type ResumoConsultoras,
   type ResumoDosCursos,
   type ResumoPotenciais,
@@ -11,6 +14,7 @@ import Link from 'next/link';
 import { StatusOficial } from '../../componentes/StatusOficial';
 import ui from '../../componentes/ui.module.css';
 import { buscarNaApiSeDisponivel } from '../../lib/api-servidor';
+import { formatarNumero } from '../../lib/metas';
 import { exigirSessao } from '../../lib/sessao';
 import { contarComStatus, FILTRO_DAS_ATIVAS } from '../../lib/status-oficial';
 
@@ -18,27 +22,32 @@ export const metadata: Metadata = { title: 'Painel' };
 
 /**
  * Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras (com ativas e A3), funil de potenciais,
- * tarefas e cursos concluídos. Cada cartão abre a lista já filtrada (critério do PDF).
+ * tarefas, cursos concluídos e os pontos e metas do mês. Cada cartão abre a lista já filtrada (critério do PDF).
  */
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
-  // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução, cursos do desenvolvimento. Se um deles cair, o
-  // painel abre com um aviso no lugar dos cartões dele (`null`), e o resto continua (ADR 0021). `undefined`
-  // quer dizer sem permissão, e aí não aparece nada. Lidos na hora: concluir uma tarefa já muda o painel na
-  // próxima visita (critério da tela 07).
-  const [resumo, funil, tarefas, cursos] = await Promise.all([
+  // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução, cursos e metas do
+  // desenvolvimento. Se um deles cair, o painel abre com um aviso no lugar dos cartões dele (`null`), e o resto
+  // continua (ADR 0021). `undefined` quer dizer sem permissão, e aí não aparece nada. Lidos na hora: concluir uma
+  // tarefa já muda o painel na próxima visita (critério da tela 07).
+  const [resumo, funil, tarefas, cursos, metas] = await Promise.all([
     podeVerEquipe ? buscarNaApiSeDisponivel<ResumoConsultoras>('/api/consultoras/resumo') : undefined,
     sessao.pode({ potencial: ['ler'] })
       ? buscarNaApiSeDisponivel<ResumoPotenciais>('/api/potenciais/resumo')
       : undefined,
     sessao.pode({ tarefa: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoTarefas>('/api/tarefas/resumo') : undefined,
     sessao.pode({ curso: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoDosCursos>('/api/cursos/resumo') : undefined,
+    sessao.pode({ meta: ['ler'] })
+      ? buscarNaApiSeDisponivel<MesDeMetas>(`/api/metas/${mesDoDia(hojeNoFuso())}`)
+      : undefined,
   ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
   // Ativas = A1 + A2 + A3, pelo status oficial do cadastro (regra confirmada pela diretora em 05/12/2026).
   const ativas = resumo ? contarComStatus(resumo.porStatus, STATUS_ATIVOS) : 0;
   const emA3 = resumo ? contarComStatus(resumo.porStatus, ['A3']) : 0;
+  // A meta de inícios gravada nas Metas vale no lugar da meta interna provisória do PDF.
+  const metaDeInicios = metas?.metaInicios ?? null;
 
   return (
     <>
@@ -54,9 +63,11 @@ export default async function PaginaPainel() {
           <Link className={ui.cartao} href="/potenciais">
             <div className={ui.indicadorRotulo}>Inícios no mês</div>
             <div className={ui.indicadorValor}>
-              {funil.iniciosNoMes} / {METAS_PROVISORIAS_DO_FUNIL.iniciosPorMes}
+              {funil.iniciosNoMes} / {metaDeInicios ?? METAS_PROVISORIAS_DO_FUNIL.iniciosPorMes}
             </div>
-            <div className={ui.indicadorLegenda}>Meta interna do mês</div>
+            <div className={ui.indicadorLegenda}>
+              {metaDeInicios === null ? 'Meta interna do mês (provisória)' : 'Meta do mês, definida em Metas'}
+            </div>
           </Link>
           <Link className={ui.cartao} href="/potenciais">
             <div className={ui.indicadorRotulo}>Contatos hoje</div>
@@ -98,6 +109,25 @@ export default async function PaginaPainel() {
       ) : tarefas === null ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores de tarefas estão indisponíveis no momento. Tente de novo em instantes.
+        </div>
+      ) : null}
+
+      {metas ? (
+        <div className={ui.grade}>
+          <Link className={ui.cartao} href="/metas">
+            <div className={ui.indicadorRotulo}>Pontos do mês</div>
+            <div className={ui.indicadorValor}>
+              {formatarNumero(metas.pontos)}
+              {metas.metaPontos === null ? null : ` / ${formatarNumero(metas.metaPontos)}`}
+            </div>
+            <div className={ui.indicadorLegenda}>
+              {metas.pontos === null ? 'Ainda não informados' : 'Digitados do relatório oficial'}
+            </div>
+          </Link>
+        </div>
+      ) : metas === null ? (
+        <div className={ui.alertaInfo} role="status">
+          Os pontos e as metas do mês estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
@@ -198,8 +228,8 @@ export default async function PaginaPainel() {
           Próximos indicadores
         </h2>
         <p className={ui.texto}>
-          Pontos do mês e metas (Diretoria e Carro Rosa) entram no painel junto com os módulos de produção e metas, a
-          partir de dados reais e com a origem e a data de atualização de cada número.
+          A evolução para Diretoria e Carro Rosa entra no painel quando os critérios forem confirmados no regulamento.
+          Até lá, os marcos de carreira ficam em Metas, com o critério em texto e sem cálculo de elegibilidade.
         </p>
       </section>
     </>

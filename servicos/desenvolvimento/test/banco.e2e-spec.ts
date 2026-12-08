@@ -203,6 +203,116 @@ describe('coerência garantida pelo banco', () => {
   });
 });
 
+describe('metas e marcos (tela 11)', () => {
+  /** Mês de teste distinto a cada chamada (meses de 2001 a 2099): os testes não esbarram no índice único. */
+  let ultimoAno = 2000;
+  const novoMes = () => `${++ultimoAno}-06-01`;
+
+  async function novoMesDeMetas(unidade: string, colunas = 'meta_pontos', valores = '100'): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(
+        `insert into mes_de_metas (unidade_id, mes, ${colunas}) values ($1, $2, ${valores}) returning id`,
+        [unidade, novoMes()],
+      );
+      return r.rows[0]!.id;
+    });
+  }
+
+  async function novoMarco(unidade: string, nome = `Marco ${randomUUID().slice(0, 8)}`): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(`insert into marco (unidade_id, nome) values ($1, $2) returning id`, [
+        unidade,
+        nome,
+      ]);
+      return r.rows[0]!.id;
+    });
+  }
+
+  it('cada unidade só enxerga os próprios meses e marcos', async () => {
+    const mes = await novoMesDeMetas(unidadeA);
+    const marco = await novoMarco(unidadeA);
+    for (const [tabela, id] of [
+      ['mes_de_metas', mes],
+      ['marco', marco],
+    ] as const) {
+      expect((await naUnidade(unidadeA, (c) => c.query(`select id from ${tabela} where id = $1`, [id]))).rowCount).toBe(
+        1,
+      );
+      expect((await naUnidade(unidadeB, (c) => c.query(`select id from ${tabela} where id = $1`, [id]))).rowCount).toBe(
+        0,
+      );
+    }
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`insert into marco (unidade_id, nome) values ($1, 'Intruso')`, [unidadeB])),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('não apaga meses nem marcos (o mês é reaberto; o marco, arquivado)', async () => {
+    const mes = await novoMesDeMetas(unidadeA);
+    const marco = await novoMarco(unidadeA);
+    await expect(
+      naUnidade(unidadeA, (c) => c.query('delete from mes_de_metas where id = $1', [mes])),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(naUnidade(unidadeA, (c) => c.query('delete from marco where id = $1', [marco]))).rejects.toMatchObject(
+      { code: '42501' },
+    );
+  });
+
+  it('fechado se e somente se inícios, ativas e A3 estiverem gravados; números entre 0 e o teto; dia 1', async () => {
+    const mes = await novoMesDeMetas(unidadeA);
+    const incoerentes = [
+      `fechado_em = now()`,
+      `inicios = 3`,
+      `fechado_em = now(), inicios = 3, ativas = 20`,
+      `meta_pontos = -1`,
+      `pontos = 10000001`,
+      `mes = '2050-06-15'`,
+      `observacoes = repeat('x', 1001)`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(
+        naUnidade(unidadeA, (c) => c.query(`update mes_de_metas set ${incoerente} where id = $1`, [mes])),
+        incoerente,
+      ).rejects.toMatchObject({ code: '23514' });
+    }
+    const fechado = await naUnidade(unidadeA, (c) =>
+      c.query(`update mes_de_metas set fechado_em = now(), inicios = 3, ativas = 20, a3 = 4 where id = $1`, [mes]),
+    );
+    expect(fechado.rowCount).toBe(1);
+  });
+
+  it('um registro por mês na unidade; um nome de marco por unidade, sem diferença de maiúsculas', async () => {
+    const inserirMes = () =>
+      naUnidade(unidadeA, (c) =>
+        c.query(`insert into mes_de_metas (unidade_id, mes) values ($1, '2100-01-01')`, [unidadeA]),
+      );
+    await inserirMes();
+    await expect(inserirMes()).rejects.toMatchObject({ code: '23505', constraint: 'mes_de_metas_un' });
+    await novoMarco(unidadeA, 'Carro Rosa');
+    await expect(novoMarco(unidadeA, 'carro rosa')).rejects.toMatchObject({
+      code: '23505',
+      constraint: 'marco_nome_un',
+    });
+    await expect(novoMarco(unidadeB, 'Carro Rosa')).resolves.toBeTruthy();
+  });
+
+  it('cada alteração do mês gera histórico, na mesma transação', async () => {
+    const mes = await novoMesDeMetas(unidadeA);
+    const r = await naUnidade(unidadeA, async (c) => {
+      await c.query(`update mes_de_metas set meta_pontos = 200 where id = $1`, [mes]);
+      return c.query(
+        `select operacao, dados_anteriores->>'meta_pontos' as antes, dados_novos->>'meta_pontos' as depois
+           from registro_auditoria where registro_id = $1 order by ocorrido_em, id`,
+        [mes],
+      );
+    });
+    expect(r.rows).toEqual([
+      { operacao: 'INSERT', antes: null, depois: '100' },
+      { operacao: 'UPDATE', antes: '100', depois: '200' },
+    ]);
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();

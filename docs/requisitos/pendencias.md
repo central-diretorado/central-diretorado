@@ -59,6 +59,10 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
   - Resposta de 05/12/2026: não confirmados. O dado oficial que a diretora tem é o da qualificação para diretora
     (DIQ): 30.000 pontos e 40 elegíveis. Falta ela mandar o regulamento mais recente (caderno de carreira).
   - Enquanto isso: metas editáveis; o sistema não calcula elegibilidade oficial (critério de aceite do PDF).
+  - Implementado em 08/12/2026 ([ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)): metas mensais editáveis,
+    pontos digitados, fechamento do mês confirmado por quem fecha e marcos com o critério em texto. A lista de
+    marcos começa vazia. Quando o regulamento chegar, os critérios confirmados entram nos marcos, e o cálculo da
+    evolução (Diretoria, Carro Rosa) vira decisão nova.
 - [x] **Cursos da Universidade MK**: os 7 títulos estão no PDF. Categorias decididas em 05/12/2026 pela diretora:
       Negócio, Produtos (dois cursos), Carreira, Digital, Liderança e Início. A lista com a categoria de cada curso
       está em [telas.md](telas.md).

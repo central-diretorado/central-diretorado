@@ -31,6 +31,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0024](0024-dia-e-hora-no-relogio-da-unidade.md)              | Dia e hora da agenda no relógio da unidade, sem fuso no valor            | Aceita   |
 | [0025](0025-reativacao-confirmada-pelo-status-oficial.md)     | Reativação confirmada pelo status oficial, base configurada pela unidade | Aceita   |
 | [0026](0026-universidade-mk-no-servico-de-desenvolvimento.md) | Universidade MK no serviço de desenvolvimento, "sem registro" por padrão | Aceita   |
+| [0027](0027-metas-com-fechamento-mensal.md)                   | Metas lidas na hora, fechamento mensal confirmado, sem elegibilidade     | Aceita   |
 | [0029](0029-retencao-por-anonimizacao.md)                     | Retenção por anonimização, com registro de exclusões fora do banco       | Aceita   |
 
 ## Como propor uma decisão

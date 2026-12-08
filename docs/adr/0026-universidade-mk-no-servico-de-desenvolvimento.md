@@ -69,3 +69,5 @@ A visão geral já previa um serviço de **desenvolvimento** para a Universidade
 - A consultora ainda não vê os próprios cursos. Isso depende do acesso individual ([pendências](../requisitos/pendencias.md)).
 - Quando metas e trilhas chegarem, o serviço passa a consumir eventos (`potencial.convertido` e
   `reativacao.confirmada`), e esta ADR é revista.
+  - Revisto em 08/12/2026 pela [ADR 0027](0027-metas-com-fechamento-mensal.md): as metas leem os números na hora e
+    gravam o fechamento confirmado do mês, sem consumir eventos.

@@ -1,0 +1,803 @@
+{
+  "id": "de71cb4e-33d2-414e-84fa-c9dcc79316ae",
+  "prevId": "d5d1455c-1676-4d8f-8ffc-ad449abd5698",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.registro_auditoria": {
+      "name": "registro_auditoria",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "unidade_id": {
+          "name": "unidade_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tabela": {
+          "name": "tabela",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registro_id": {
+          "name": "registro_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operacao": {
+          "name": "operacao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "usuario_nome": {
+          "name": "usuario_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dados_anteriores": {
+          "name": "dados_anteriores",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "dados_novos": {
+          "name": "dados_novos",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ocorrido_em": {
+          "name": "ocorrido_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "registro_auditoria_busca_idx": {
+          "name": "registro_auditoria_busca_idx",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tabela",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "registro_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ocorrido_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "registro_auditoria_isolamento_por_unidade": {
+          "name": "registro_auditoria_isolamento_por_unidade",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid",
+          "withCheck": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "registro_auditoria_operacao": {
+          "name": "registro_auditoria_operacao",
+          "value": "\"registro_auditoria\".\"operacao\" in ('INSERT', 'UPDATE', 'DELETE')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.curso": {
+      "name": "curso",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "unidade_id": {
+          "name": "unidade_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "titulo": {
+          "name": "titulo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoria": {
+          "name": "categoria",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "arquivado_em": {
+          "name": "arquivado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "criado_por": {
+          "name": "criado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atualizado_por": {
+          "name": "atualizado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "curso_titulo_un": {
+          "name": "curso_titulo_un",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"titulo\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "curso_unidade_id_id_un": {
+          "name": "curso_unidade_id_id_un",
+          "nullsNotDistinct": false,
+          "columns": [
+            "unidade_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {
+        "curso_isolamento_por_unidade": {
+          "name": "curso_isolamento_por_unidade",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid",
+          "withCheck": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "curso_titulo_tamanho": {
+          "name": "curso_titulo_tamanho",
+          "value": "char_length(\"curso\".\"titulo\") between 2 and 200"
+        },
+        "curso_categoria_valida": {
+          "name": "curso_categoria_valida",
+          "value": "\"curso\".\"categoria\" in ('negocio', 'produtos', 'carreira', 'digital', 'lideranca', 'inicio')"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.registro_de_curso": {
+      "name": "registro_de_curso",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "unidade_id": {
+          "name": "unidade_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "curso_id": {
+          "name": "curso_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "consultora_id": {
+          "name": "consultora_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "concluido_em": {
+          "name": "concluido_em",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "criado_por": {
+          "name": "criado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atualizado_por": {
+          "name": "atualizado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "registro_de_curso_un": {
+          "name": "registro_de_curso_un",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "curso_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "consultora_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "registro_de_curso_consultora_idx": {
+          "name": "registro_de_curso_consultora_idx",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "consultora_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "registro_de_curso_conclusao_idx": {
+          "name": "registro_de_curso_conclusao_idx",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "concluido_em",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "registro_de_curso_curso_fk": {
+          "name": "registro_de_curso_curso_fk",
+          "tableFrom": "registro_de_curso",
+          "tableTo": "curso",
+          "columnsFrom": [
+            "unidade_id",
+            "curso_id"
+          ],
+          "columnsTo": [
+            "unidade_id",
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "registro_de_curso_isolamento_por_unidade": {
+          "name": "registro_de_curso_isolamento_por_unidade",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid",
+          "withCheck": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "registro_de_curso_status_valido": {
+          "name": "registro_de_curso_status_valido",
+          "value": "\"registro_de_curso\".\"status\" in ('sem_registro', 'nao_realizado', 'concluido')"
+        },
+        "registro_de_curso_conclusao_consistente": {
+          "name": "registro_de_curso_conclusao_consistente",
+          "value": "(\"registro_de_curso\".\"status\" = 'concluido') = (\"registro_de_curso\".\"concluido_em\" is not null)"
+        },
+        "registro_de_curso_observacoes_tamanho": {
+          "name": "registro_de_curso_observacoes_tamanho",
+          "value": "char_length(\"registro_de_curso\".\"observacoes\") <= 1000"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.marco": {
+      "name": "marco",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "unidade_id": {
+          "name": "unidade_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "criterio": {
+          "name": "criterio",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data_alvo": {
+          "name": "data_alvo",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alcancado_em": {
+          "name": "alcancado_em",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "arquivado_em": {
+          "name": "arquivado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "criado_por": {
+          "name": "criado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atualizado_por": {
+          "name": "atualizado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "marco_nome_un": {
+          "name": "marco_nome_un",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"nome\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "marco_isolamento_por_unidade": {
+          "name": "marco_isolamento_por_unidade",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid",
+          "withCheck": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "marco_nome_tamanho": {
+          "name": "marco_nome_tamanho",
+          "value": "char_length(\"marco\".\"nome\") between 2 and 100"
+        },
+        "marco_criterio_tamanho": {
+          "name": "marco_criterio_tamanho",
+          "value": "char_length(\"marco\".\"criterio\") <= 1000"
+        },
+        "marco_observacoes_tamanho": {
+          "name": "marco_observacoes_tamanho",
+          "value": "char_length(\"marco\".\"observacoes\") <= 1000"
+        }
+      },
+      "isRLSEnabled": true
+    },
+    "public.mes_de_metas": {
+      "name": "mes_de_metas",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuidv7()"
+        },
+        "unidade_id": {
+          "name": "unidade_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mes": {
+          "name": "mes",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "meta_pontos": {
+          "name": "meta_pontos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meta_inicios": {
+          "name": "meta_inicios",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meta_ativas": {
+          "name": "meta_ativas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meta_a3": {
+          "name": "meta_a3",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pontos": {
+          "name": "pontos",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "inicios": {
+          "name": "inicios",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ativas": {
+          "name": "ativas",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "a3": {
+          "name": "a3",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "observacoes": {
+          "name": "observacoes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fechado_em": {
+          "name": "fechado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fechado_por": {
+          "name": "fechado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "criado_em": {
+          "name": "criado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "atualizado_em": {
+          "name": "atualizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "criado_por": {
+          "name": "criado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "atualizado_por": {
+          "name": "atualizado_por",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "mes_de_metas_un": {
+          "name": "mes_de_metas_un",
+          "columns": [
+            {
+              "expression": "unidade_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "mes",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "mes_de_metas_isolamento_por_unidade": {
+          "name": "mes_de_metas_isolamento_por_unidade",
+          "as": "PERMISSIVE",
+          "for": "ALL",
+          "to": [
+            "public"
+          ],
+          "using": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid",
+          "withCheck": "unidade_id = nullif(current_setting('app.unidade_id', true), '')::uuid"
+        }
+      },
+      "checkConstraints": {
+        "mes_de_metas_dia_1": {
+          "name": "mes_de_metas_dia_1",
+          "value": "extract(day from \"mes_de_metas\".\"mes\") = 1"
+        },
+        "mes_de_metas_meta_pontos_valida": {
+          "name": "mes_de_metas_meta_pontos_valida",
+          "value": "\"mes_de_metas\".\"meta_pontos\" is null or \"mes_de_metas\".\"meta_pontos\" between 0 and 10000000"
+        },
+        "mes_de_metas_meta_inicios_valida": {
+          "name": "mes_de_metas_meta_inicios_valida",
+          "value": "\"mes_de_metas\".\"meta_inicios\" is null or \"mes_de_metas\".\"meta_inicios\" between 0 and 10000000"
+        },
+        "mes_de_metas_meta_ativas_valida": {
+          "name": "mes_de_metas_meta_ativas_valida",
+          "value": "\"mes_de_metas\".\"meta_ativas\" is null or \"mes_de_metas\".\"meta_ativas\" between 0 and 10000000"
+        },
+        "mes_de_metas_meta_a3_valida": {
+          "name": "mes_de_metas_meta_a3_valida",
+          "value": "\"mes_de_metas\".\"meta_a3\" is null or \"mes_de_metas\".\"meta_a3\" between 0 and 10000000"
+        },
+        "mes_de_metas_pontos_validos": {
+          "name": "mes_de_metas_pontos_validos",
+          "value": "\"mes_de_metas\".\"pontos\" is null or \"mes_de_metas\".\"pontos\" between 0 and 10000000"
+        },
+        "mes_de_metas_inicios_validos": {
+          "name": "mes_de_metas_inicios_validos",
+          "value": "\"mes_de_metas\".\"inicios\" is null or \"mes_de_metas\".\"inicios\" between 0 and 10000000"
+        },
+        "mes_de_metas_ativas_validas": {
+          "name": "mes_de_metas_ativas_validas",
+          "value": "\"mes_de_metas\".\"ativas\" is null or \"mes_de_metas\".\"ativas\" between 0 and 10000000"
+        },
+        "mes_de_metas_a3_valido": {
+          "name": "mes_de_metas_a3_valido",
+          "value": "\"mes_de_metas\".\"a3\" is null or \"mes_de_metas\".\"a3\" between 0 and 10000000"
+        },
+        "mes_de_metas_fechamento_consistente": {
+          "name": "mes_de_metas_fechamento_consistente",
+          "value": "(\"mes_de_metas\".\"fechado_em\" is not null) = (\"mes_de_metas\".\"inicios\" is not null and \"mes_de_metas\".\"ativas\" is not null and \"mes_de_metas\".\"a3\" is not null)"
+        },
+        "mes_de_metas_realizado_so_no_fechamento": {
+          "name": "mes_de_metas_realizado_so_no_fechamento",
+          "value": "\"mes_de_metas\".\"fechado_em\" is not null or (\"mes_de_metas\".\"inicios\" is null and \"mes_de_metas\".\"ativas\" is null and \"mes_de_metas\".\"a3\" is null)"
+        },
+        "mes_de_metas_observacoes_tamanho": {
+          "name": "mes_de_metas_observacoes_tamanho",
+          "value": "char_length(\"mes_de_metas\".\"observacoes\") <= 1000"
+        }
+      },
+      "isRLSEnabled": true
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

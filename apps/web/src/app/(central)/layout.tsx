@@ -19,7 +19,7 @@ export default async function LayoutDaCentral({ children }: LayoutProps<'/'>) {
     ...(sessao.pode({ compromisso: ['ler'] }) ? [{ rotulo: 'Agenda', href: '/agenda' }] : []),
     ...(sessao.pode({ curso: ['ler'] }) ? [{ rotulo: 'Universidade MK', href: '/universidade' }] : []),
     { rotulo: 'Trilhas individuais' },
-    { rotulo: 'Metas' },
+    ...(sessao.pode({ meta: ['ler'] }) ? [{ rotulo: 'Metas', href: '/metas' }] : []),
   ];
   const itensDeGestao: ItemDoMenu[] = sessao.pode({ equipe: ['ler'] })
     ? [{ rotulo: 'Equipe e acessos', href: '/equipe' }]

@@ -248,6 +248,50 @@ erDiagram
 - Índices: `(unidade_id, lower(titulo))` único, `(unidade_id, consultora_id)` para o perfil e
   `(unidade_id, status, concluido_em)` para as conclusões do mês.
 
+### Metas
+
+Mesmo banco ([ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)). As duas tabelas têm o histórico de alterações
+pelo mesmo gatilho (`registrar_auditoria`).
+
+```mermaid
+erDiagram
+  mes_de_metas ||--o{ registro_auditoria : "histórico (gatilho)"
+  marco ||--o{ registro_auditoria : "histórico (gatilho)"
+  mes_de_metas {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    date mes "sempre o dia 1; único na unidade"
+    int meta_pontos "nulo = sem meta"
+    int meta_inicios
+    int meta_ativas
+    int meta_a3
+    int pontos "realizado, digitado"
+    int inicios "só no mês fechado"
+    int ativas "só no mês fechado"
+    int a3 "só no mês fechado"
+    text observacoes "até 1000"
+    timestamptz fechado_em "nulo = aberto"
+    uuid fechado_por
+  }
+  marco {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text nome "2 a 100; único na unidade, sem diferença de maiúsculas"
+    text criterio "texto; o sistema não calcula elegibilidade"
+    date data_alvo
+    date alcancado_em
+    text observacoes "até 1000"
+    timestamptz arquivado_em "arquivado sai da lista"
+  }
+```
+
+- Mês sem linha está "sem meta": nada é criado de antemão. Um registro por mês na unidade (índice único
+  `mes_de_metas_un`); gravar de novo atualiza a mesma linha.
+- Coerência garantida no banco: fechado se e somente se `inicios`, `ativas` e `a3` estiverem gravados; números
+  entre 0 e 10.000.000; `mes` sempre no dia 1; tamanho dos textos.
+- `mes_de_metas` e `marco` não têm DELETE para a aplicação: o mês é reaberto, e o marco é arquivado. Migrações 0002
+  e 0003 do desenvolvimento.
+
 ## Convenções
 
 - Tabelas e colunas em português, `snake_case`; tabelas do Better Auth em inglês.

@@ -209,6 +209,48 @@ nas listas de registros.
 Erros específicos: `CURSO_NAO_ENCONTRADO` (404), `CURSO_DUPLICADO` (409), `CURSO_ARQUIVADO` (409),
 `LIMITE_DE_CURSOS` (409), `DATA_NO_FUTURO` (422).
 
+## Metas
+
+Serviço de desenvolvimento ([servicos/desenvolvimento.md](../servicos/desenvolvimento.md#metas)). Todas exigem
+sessão e unidade ativa. O mês vai na rota como `AAAA-MM` (de 2000 a 2099).
+
+| Método e rota                             | Permissão     | Resposta                                                                 |
+| ----------------------------------------- | ------------- | ------------------------------------------------------------------------ |
+| `GET /api/metas?de=&ate=`                 | `meta:ler`    | `MesDeMetas[]` (só os meses com algo gravado, do mais recente para trás) |
+| `GET /api/metas/{mes}`                    | `meta:ler`    | `MesDeMetas` (vazio, sem 404, se nada foi gravado)                       |
+| `PUT /api/metas/{mes}`                    | `meta:editar` | `MesDeMetas` (cria ou substitui; 409 se fechado)                         |
+| `POST /api/metas/{mes}/fechamento`        | `meta:editar` | `MesDeMetas` (409 se já fechado; 422 se mês futuro)                      |
+| `POST /api/metas/{mes}/reabertura`        | `meta:editar` | `MesDeMetas` (idempotente)                                               |
+| `GET /api/metas/marcos?situacao=`         | `meta:ler`    | `Marco[]` (no máximo 50: o limite por unidade)                           |
+| `GET /api/metas/marcos/{id}`              | `meta:ler`    | `Marco` (404 se de outra unidade)                                        |
+| `POST /api/metas/marcos`                  | `meta:editar` | `201 Marco`                                                              |
+| `PATCH /api/metas/marcos/{id}`            | `meta:editar` | `Marco` (409 se arquivado)                                               |
+| `POST /api/metas/marcos/{id}/arquivar`    | `meta:editar` | `Marco` (idempotente)                                                    |
+| `POST /api/metas/marcos/{id}/desarquivar` | `meta:editar` | `Marco` (idempotente)                                                    |
+
+`MesDeMetas` traz `mes`, as metas (`metaPontos`, `metaInicios`, `metaAtivas`, `metaA3`), os realizados (`pontos`,
+`inicios`, `ativas`, `a3`), `observacoes`, `fechadoEm` e `atualizadoEm`. Número nulo = sem meta ou sem dado.
+`inicios`, `ativas` e `a3` só existem com o mês fechado. Mês sem nada gravado tem tudo nulo, inclusive
+`atualizadoEm`.
+
+No histórico, sem `de` e `ate` vêm os 12 meses até o atual. Só com `de`, vêm 12 meses a partir dele; só com `ate`,
+os 12 até ele. O intervalo tem no máximo 36 meses.
+
+Corpo do `PUT`: `{ metaPontos?, metaInicios?, metaAtivas?, metaA3?, pontos?, observacoes? }`, números inteiros de 0
+a 10.000.000 ou nulos. O `PUT` substitui tudo: campo ausente fica vazio. `pontos` (realizado) só no mês atual ou num
+mês passado.
+
+Corpo do fechamento: `{ inicios, ativas, a3, pontos? }`. Inícios, ativas e A3 são obrigatórios. Sem `pontos`, os
+pontos já digitados ficam; `pontos: null` os apaga. A reabertura apaga `inicios`, `ativas`, `a3` e `fechadoEm`, e mantém metas e pontos.
+
+`Marco` traz `nome`, `criterio`, `dataAlvo`, `alcancadoEm`, `observacoes` e `arquivadoEm`. Corpo da criação:
+`{ nome, criterio?, dataAlvo?, alcancadoEm?, observacoes? }`. O `PATCH` aceita os mesmos campos (ao menos um). O
+nome é único na unidade, sem diferença de maiúsculas e contando os arquivados. Na lista, `situacao` é `ativos`
+(padrão), `arquivados` ou `todos`, e a ordem é pela data-alvo, com os sem data no fim.
+
+Erros específicos: `MES_FECHADO` (409), `MES_NO_FUTURO` (422), `MARCO_NAO_ENCONTRADO` (404), `MARCO_DUPLICADO`
+(409), `MARCO_ARQUIVADO` (409), `LIMITE_DE_MARCOS` (409), `DATA_NO_FUTURO` (422).
+
 ## Saúde
 
 `GET /api/saude` e `GET /api/saude/pronto` (sem login; para o orquestrador).

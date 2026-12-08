@@ -38,6 +38,11 @@ export const declaracoesDePermissao = {
    * "registrar" marca o status de um curso para uma consultora.
    */
   curso: ['ler', 'criar', 'editar', 'registrar'],
+  /**
+   * Metas (tela 11). "editar" grava as metas e os pontos do mês, fecha e reabre o mês e cuida dos marcos de carreira
+   * (criar, editar, arquivar e desarquivar).
+   */
+  meta: ['ler', 'editar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -68,6 +73,7 @@ export const papeis = {
     compromisso: ['ler', 'criar', 'editar'],
     reativacao: ['ler', 'editar', 'configurar'],
     curso: ['ler', 'criar', 'editar', 'registrar'],
+    meta: ['ler', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -79,6 +85,7 @@ export const papeis = {
     compromisso: ['ler', 'criar', 'editar'],
     reativacao: ['ler', 'editar', 'configurar'],
     curso: ['ler', 'criar', 'editar', 'registrar'],
+    meta: ['ler', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
