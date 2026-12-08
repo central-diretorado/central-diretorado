@@ -389,7 +389,14 @@ export class ReativacaoRepository {
     };
   }
 
-  /** O que a abertura de um acompanhamento precisa saber da consultora (só da unidade do contexto). */
+  /**
+   * O que a abertura de um acompanhamento precisa saber da consultora (só da unidade do contexto).
+   *
+   * Lê a consultora e TRAVA a linha em modo compartilhado (FOR SHARE) até o fim da transação. Sem a trava, o status
+   * podia virar ativo entre esta leitura e a gravação do acompanhamento: a confirmação não acharia o acompanhamento,
+   * que ainda não existia, e ele ficaria aberto para uma consultora já ativa. Com a trava, a gravação do status espera
+   * o acompanhamento ser gravado e então o confirma; se a gravação vier antes, esta leitura espera e vê o status novo.
+   */
   async consultoraDaUnidade(
     tx: Transacao,
     contexto: ContextoDaUnidade,
@@ -399,7 +406,8 @@ export class ReativacaoRepository {
       .select({ statusOficial: consultora.statusOficial, arquivadaEm: consultora.arquivadaEm })
       .from(consultora)
       .where(and(eq(consultora.unidadeId, contexto.unidadeId), eq(consultora.id, consultoraId)))
-      .limit(1);
+      .limit(1)
+      .for('share');
     return linha ? { statusOficial: linha.statusOficial, arquivada: linha.arquivadaEm !== null } : undefined;
   }
 

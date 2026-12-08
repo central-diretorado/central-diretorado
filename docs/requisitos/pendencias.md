@@ -14,10 +14,13 @@ antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até 
     N = nova. O painel contaria A1 a A3 como "ativas".
   - Enquanto isso: o campo aceita o código curto oficial (até 10 letras ou números) e mostra "A confirmar"
     quando vazio.
-- [ ] **APN e quem entra na base de reativação.** O PDF fala em "base elegível: APN / status oficial". Não há
-      definição pública de APN; um material de 2025 só cita consultoras "em Status A, P ou N".
-  - Enquanto isso: na tela de reativação, a unidade configura quais status entram na base e quais confirmam a volta.
-    A configuração começa vazia ([ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
+- [x] **APN e quem entra na base de reativação.** Decidido em 05/12/2026 pela diretora: entram na base as inativas
+      (P1, P2 e P3) e as terminadas (T), que também podem voltar; as ativas (A1, A2 e A3) confirmam a reativação.
+      "APN" fica só como rótulo interno dessa base, porque a sigla não tem definição oficial confirmada.
+  - Como fica: a regra vem preenchida na configuração da reativação e vale depois que a unidade salva
+    ([ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
+  - A confirmar: se o status das terminadas vem só como "T" ou com número (a resposta cita "T2" e "T7"). Com
+    número, a lista da base precisa de cada código.
 - [ ] **Formato do código MK.**
   - Proposta: exatamente 6 letras ou números, em maiúsculas; código só com números é completado com zeros à
     esquerda.

@@ -6,6 +6,7 @@ import {
   listarBaseDaReativacaoQuerySchema,
   MAXIMO_DE_STATUS_POR_LISTA,
   registrarContatoDeReativacaoSchema,
+  REGRA_CONFIRMADA_DA_REATIVACAO,
   salvarConfiguracaoDaReativacaoSchema,
 } from './reativacao.js';
 
@@ -16,7 +17,15 @@ describe('salvarConfiguracaoDaReativacaoSchema', () => {
     ).toEqual({ statusElegiveis: ['P1', 'P2'], statusAtivos: ['A1', 'A3'] });
   });
 
-  it('aceita listas vazias (a unidade ainda não decidiu a regra)', () => {
+  it('aceita a regra confirmada pela diretora como está (é ela que preenche o formulário)', () => {
+    const regra = {
+      statusElegiveis: [...REGRA_CONFIRMADA_DA_REATIVACAO.statusElegiveis],
+      statusAtivos: [...REGRA_CONFIRMADA_DA_REATIVACAO.statusAtivos],
+    };
+    expect(salvarConfiguracaoDaReativacaoSchema.parse(regra)).toEqual(regra);
+  });
+
+  it('aceita listas vazias (a unidade ainda não salvou a regra)', () => {
     expect(salvarConfiguracaoDaReativacaoSchema.parse({ statusElegiveis: [], statusAtivos: [] })).toEqual({
       statusElegiveis: [],
       statusAtivos: [],
