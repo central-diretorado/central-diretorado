@@ -1,5 +1,6 @@
 import {
   METAS_PROVISORIAS_DO_FUNIL,
+  STATUS_ATIVOS,
   type ResumoConsultoras,
   type ResumoPotenciais,
   type ResumoTarefas,
@@ -10,10 +11,14 @@ import { StatusOficial } from '../../componentes/StatusOficial';
 import ui from '../../componentes/ui.module.css';
 import { buscarNaApiSeDisponivel } from '../../lib/api-servidor';
 import { exigirSessao } from '../../lib/sessao';
+import { contarComStatus, FILTRO_DAS_ATIVAS } from '../../lib/status-oficial';
 
 export const metadata: Metadata = { title: 'Painel' };
 
-/** Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras, funil de potenciais e tarefas. */
+/**
+ * Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras (com ativas e A3), funil de potenciais e
+ * tarefas. Cada cartão abre a lista já filtrada (critério do PDF).
+ */
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
@@ -29,6 +34,9 @@ export default async function PaginaPainel() {
     sessao.pode({ tarefa: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoTarefas>('/api/tarefas/resumo') : undefined,
   ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
+  // Ativas = A1 + A2 + A3, pelo status oficial do cadastro (regra confirmada pela diretora em 05/12/2026).
+  const ativas = resumo ? contarComStatus(resumo.porStatus, STATUS_ATIVOS) : 0;
+  const emA3 = resumo ? contarComStatus(resumo.porStatus, ['A3']) : 0;
 
   return (
     <>
@@ -94,21 +102,31 @@ export default async function PaginaPainel() {
       {resumo ? (
         <>
           <div className={ui.grade}>
-            <div className={ui.cartao}>
+            <Link className={ui.cartao} href={`/consultoras?status=${FILTRO_DAS_ATIVAS}`}>
+              <div className={ui.indicadorRotulo}>Ativas</div>
+              <div className={ui.indicadorValor}>{ativas}</div>
+              <div className={ui.indicadorLegenda}>A1 + A2 + A3, pelo status oficial do cadastro</div>
+            </Link>
+            <Link className={ui.cartao} href="/consultoras?status=A3">
+              <div className={ui.indicadorRotulo}>Em A3</div>
+              <div className={ui.indicadorValor}>{emA3}</div>
+              <div className={ui.indicadorLegenda}>Dois meses depois do pedido</div>
+            </Link>
+            <Link className={ui.cartao} href="/consultoras">
               <div className={ui.indicadorRotulo}>Consultoras cadastradas</div>
               <div className={ui.indicadorValor}>{resumo.total}</div>
               <div className={ui.indicadorLegenda}>Sem contar arquivadas</div>
-            </div>
-            <div className={ui.cartao}>
+            </Link>
+            <Link className={ui.cartao} href="/consultoras?status=A_CONFIRMAR">
               <div className={ui.indicadorRotulo}>Status a confirmar</div>
               <div className={ui.indicadorValor}>{semStatus}</div>
               <div className={ui.indicadorLegenda}>Sem status oficial registrado</div>
-            </div>
-            <div className={ui.cartao}>
+            </Link>
+            <Link className={ui.cartao} href="/consultoras?situacao=arquivadas">
               <div className={ui.indicadorRotulo}>Arquivadas</div>
               <div className={ui.indicadorValor}>{resumo.arquivadas}</div>
               <div className={ui.indicadorLegenda}>Histórico preservado</div>
-            </div>
+            </Link>
           </div>
 
           <section className={ui.cartao} aria-labelledby="titulo-status">
@@ -134,7 +152,11 @@ export default async function PaginaPainel() {
                     resumo.porStatus.map((linha) => (
                       <tr key={linha.status ?? 'sem-status'}>
                         <td>
-                          <StatusOficial status={linha.status} />
+                          <Link
+                            href={`/consultoras?${new URLSearchParams({ status: linha.status ?? 'A_CONFIRMAR' }).toString()}`}
+                          >
+                            <StatusOficial status={linha.status} />
+                          </Link>
                         </td>
                         <td>{linha.quantidade}</td>
                       </tr>
@@ -160,8 +182,8 @@ export default async function PaginaPainel() {
           Próximos indicadores
         </h2>
         <p className={ui.texto}>
-          Pontos do mês, ativas e metas (Diretoria e Carro Rosa) entram no painel junto com os módulos de produção e
-          metas, a partir de dados reais e com a origem e a data de atualização de cada número.
+          Pontos do mês e metas (Diretoria e Carro Rosa) entram no painel junto com os módulos de produção e metas, a
+          partir de dados reais e com a origem e a data de atualização de cada número.
         </p>
       </section>
     </>

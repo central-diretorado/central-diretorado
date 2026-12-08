@@ -12,7 +12,13 @@
  */
 import { z } from './zod.js';
 import { idSchema, paginacaoQuerySchema } from './comum.js';
-import { dataOpcionalSchema, statusOficialSchema, textoOpcional } from './consultoras.js';
+import {
+  dataOpcionalSchema,
+  MAXIMO_DE_STATUS_POR_LISTA,
+  STATUS_ATIVOS,
+  statusOficialSchema,
+  textoOpcional,
+} from './consultoras.js';
 import { CANAIS_DE_CONTATO } from './potenciais.js';
 
 /** Etapas do plano de ação, na ordem do PDF: contato, retorno, orientação de pedido, treinamento e acompanhamento. */
@@ -71,11 +77,8 @@ export const ROTULOS_DOS_RESULTADOS_DA_REATIVACAO: Readonly<Record<ResultadoDoCo
  */
 export const REGRA_CONFIRMADA_DA_REATIVACAO = {
   statusElegiveis: ['P1', 'P2', 'P3', 'T'],
-  statusAtivos: ['A1', 'A2', 'A3'],
+  statusAtivos: STATUS_ATIVOS,
 } as const;
-
-/** A lista oficial de status é curta; o limite barra listas gigantes (abuso) sem atrapalhar o uso. */
-export const MAXIMO_DE_STATUS_POR_LISTA = 20;
 
 const listaDeStatusSchema = z
   .array(statusOficialSchema)

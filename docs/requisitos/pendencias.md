@@ -15,7 +15,7 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
       P3 = inativa; T = terminada; N = nova. A1 é o mês do pedido, e A2 e A3 são os dois meses seguintes. O pedido
       mínimo para ficar ativa é de 225 pontos no mês. "Ativas" é a soma de A1, A2 e A3.
   - Como fica: o campo continua aceitando o código curto oficial (até 10 letras ou números) e mostra "A confirmar"
-    quando vazio. Os cartões de ativas e de A3 no painel vêm num PR próprio.
+    quando vazio. O painel mostra ativas e A3, e a lista de consultoras filtra pelas ativas.
   - A confirmar: se a terminada vem só como "T" ou com número (item seguinte).
 - [x] **APN e quem entra na base de reativação.** Decidido em 05/12/2026 pela diretora: entram na base as inativas
       (P1, P2 e P3) e as terminadas (T), que também podem voltar; as ativas (A1, A2 e A3) confirmam a reativação.

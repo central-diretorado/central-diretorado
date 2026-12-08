@@ -19,11 +19,15 @@ Tela 02 do PDF: "cadastro único que conecta todas as outras áreas".
 - **ID interno estável** (UUID v7 gerado pelo banco): mudar nome ou código nunca muda o ID.
 - **Código MK** opcional, único **dentro da unidade** (pode repetir em outra unidade). Base da deduplicação
   na importação futura. Formato provisório: 3–20 letras/números, maiúsculas.
-- **Status oficial** opcional: código curto vindo do sistema da Mary Kay (ex.: `A3`, `APN`). Vazio = "A
-  confirmar". A lista oficial ainda será validada (pendência), por isso não é uma lista fechada.
+- **Status oficial** opcional: código curto vindo do sistema da Mary Kay (ex.: `A3`). Vazio = "A confirmar". A
+  diretora confirmou a lista em 05/12/2026 (A1 a A3 ativa, P1 a P3 inativa, T terminada, N nova), mas o campo
+  continua aberto: falta saber se a terminada vem com número ("T2").
+- **Ativas** = A1 + A2 + A3 (`STATUS_ATIVOS`, em `@central/contratos`). É o que o painel conta e o que a lista
+  traz com `status=A1,A2,A3`.
 - **Iniciadora**: outra consultora **da mesma unidade** (FK composta) e nunca ela mesma.
-- **Arquivar em vez de excluir**: a consultora sai das listas de ativas, mas cadastro, histórico e vínculos
-  permanecem. A aplicação nem tem permissão de DELETE nessa tabela.
+- **Arquivar em vez de excluir**: a consultora sai das listas (o padrão é `situacao=ativas`, o cadastro não
+  arquivado; não confundir com as ativas do status oficial), mas cadastro, histórico e vínculos permanecem. A
+  aplicação nem tem permissão de DELETE nessa tabela.
 - Telefone guardado só com dígitos; e-mail em minúsculas.
 
 ### Permissões

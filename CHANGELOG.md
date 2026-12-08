@@ -54,6 +54,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
     publica `reativacao.confirmada`. "Pedido confirmado" num contato não reativa;
   - na web: tela de reativação, acompanhamento com as tarefas da consultora, configuração e uma seção no perfil da
     consultora. O app vem depois.
+- **Painel** (tela 01): cartões de ativas (A1 + A2 + A3, regra confirmada pela diretora em 05/12/2026) e de
+  consultoras em A3. Os cartões de consultoras e cada linha da tabela de status abrem a lista já filtrada, como
+  pede o critério da tela.
 - Listas de consultoras e de potenciais aceitam `ids=` (até 100) para outra tela buscar vários nomes de uma
   vez.
 - `npm run infra:atualizar-bancos`: cria no PostgreSQL local os papéis e bancos que faltam (serviço novo) sem
@@ -77,6 +80,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- O filtro de status da lista de consultoras aceita vários códigos separados por vírgula (`status=A1,A2,A3` traz
+  as ativas) e oferece os status confirmados (A1 a A3, P1 a P3, T e N). Um código só funciona como antes.
+- Na lista de consultoras, a opção "Ativas" do filtro de situação, que mostrava o cadastro não arquivado, passou a
+  se chamar "Não arquivadas", para não confundir com as ativas do status oficial. Na API, `situacao=ativas` não
+  mudou.
 - No perfil da consultora, o botão que tira o cadastro do arquivo passou de "Reativar" para "Desarquivar", para não
   confundir com a reativação da tela 04. A rota (`/reativar`) e o evento (`consultora.reativada`) ficam como estão.
 - A API, inicialmente planejada como monólito modular, passou a ser um conjunto de microsserviços antes
