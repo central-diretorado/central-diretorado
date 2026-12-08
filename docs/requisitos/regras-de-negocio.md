@@ -46,3 +46,15 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Venda atualiza indicadores sem confundir receita com pontos | execução            | painel                  | `venda.registrada`      |
 
 Consumidores tratam duplicatas e eventos fora de ordem ([arquitetura/eventos.md](../arquitetura/eventos.md)).
+
+## Confirmadas pela diretora, ainda sem código
+
+Respostas de 05/12/2026. O que ainda falta confirmar em cada uma está nas [pendências](pendencias.md).
+
+| Regra                                                                                                                                 | Onde vai entrar      |
+| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| "Ativas" é a soma de A1, A2 e A3; A3 é o segundo mês depois do mês do pedido                                                          | painel e metas       |
+| Fica ativa (A1) quem faz pedido de pelo menos 225 pontos no mês. O status continua vindo do cadastro oficial: o sistema não o calcula | referência nas metas |
+| O 2 + 2 + 2 é o pós-venda: contato com a cliente 2 dias, 2 semanas e 2 meses depois da compra                                         | clientes e vendas    |
+| A consultora vê só os próprios dados (trilha, cursos, agenda, tarefas, passo a passo e metas)                                         | todos os serviços    |
+| Cada curso da Universidade MK tem uma categoria; a lista está em [telas.md](telas.md#o-que-cada-tela-precisa-do-pdf)                  | desenvolvimento      |

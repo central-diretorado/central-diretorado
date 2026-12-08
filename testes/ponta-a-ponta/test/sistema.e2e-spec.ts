@@ -19,11 +19,15 @@ afterAll(async () => {
 describe('primeiro acesso e uso básico', () => {
   it('diretora criada pelo script define a senha, entra e gerencia consultoras pelo gateway', async () => {
     const { diretora } = await sistema.criarUnidade();
-    const criada = await diretora.post('/api/consultoras', { nome: 'Luandra', codigoMk: 'pp001', statusOficial: 'a3' });
+    const criada = await diretora.post('/api/consultoras', {
+      nome: 'Beltrana',
+      codigoMk: 'pp001',
+      statusOficial: 'a3',
+    });
     expect(criada.status).toBe(201);
-    expect(criada.json<Consultora>()).toMatchObject({ nome: 'Luandra', codigoMk: 'PP001', statusOficial: 'A3' });
+    expect(criada.json<Consultora>()).toMatchObject({ nome: 'Beltrana', codigoMk: 'PP001', statusOficial: 'A3' });
     const lista = await diretora.get('/api/consultoras');
-    expect(lista.json<Pagina<Consultora>>().itens.map((c) => c.nome)).toContain('Luandra');
+    expect(lista.json<Pagina<Consultora>>().itens.map((c) => c.nome)).toContain('Beltrana');
     const historico = await diretora.get(`/api/consultoras/${criada.json<Consultora>().id}/historico`);
     expect(historico.json<{ usuario: { nome: string } }[]>()[0]?.usuario.nome).toBe('Diretora Ponta a Ponta');
   });
@@ -92,7 +96,7 @@ describe('tarefas (serviço de execução) pela porta da frente', () => {
   it('o responsável padrão é a pessoa da sessão; consultora e outra unidade não enxergam', async () => {
     const { diretora, unidadeId } = await sistema.criarUnidade();
     const sessao = (await diretora.get('/api/auth/get-session')).json<{ user: { id: string } }>();
-    const criada = await diretora.post('/api/tarefas', { titulo: 'Ligar para a Luandra', prioridade: 'alta' });
+    const criada = await diretora.post('/api/tarefas', { titulo: 'Ligar para a Beltrana', prioridade: 'alta' });
     expect(criada.status).toBe(201);
     const tarefa = criada.json<Tarefa>();
     expect(tarefa).toMatchObject({ estado: 'pendente', prioridade: 'alta', responsavelId: sessao.user.id });
@@ -113,9 +117,9 @@ describe('agenda (serviço de execução) pela porta da frente', () => {
   it('o compromisso é da pessoa da sessão e aparece no período e na consultora; quem é de fora não enxerga', async () => {
     const { diretora, unidadeId } = await sistema.criarUnidade();
     const sessao = (await diretora.get('/api/auth/get-session')).json<{ user: { id: string } }>();
-    const consultora = (await diretora.post('/api/consultoras', { nome: 'Luandra' })).json<Consultora>();
+    const consultora = (await diretora.post('/api/consultoras', { nome: 'Beltrana' })).json<Consultora>();
     const criado = await diretora.post('/api/agenda', {
-      titulo: 'Entrevista de início da Luandra',
+      titulo: 'Entrevista de início da Beltrana',
       tipo: 'entrevista_de_inicio',
       data: '2026-12-10',
       horaInicio: '14:00',

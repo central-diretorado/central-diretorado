@@ -33,7 +33,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
     consultora e do potencial;
   - se a equipe ou a execução cair, essas telas abrem com um aviso no lugar dos dados do serviço fora do ar.
     Responsável e vínculo ficam guardados só pelo ID, com o nome montado na tela
-    ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)). Falta importar as 77 tarefas históricas.
+    ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)). Falta importar as 51 tarefas da Central
+    atual.
 - **Agenda** (tela 08), no serviço de execução:
   - compromissos com os tipos do PDF (entrevista de início, apresentação, treinamento, retorno, reunião),
     responsável e vínculo com consultora ou potencial;

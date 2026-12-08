@@ -180,7 +180,7 @@ describe('retornos atrasados e resumo', () => {
 describe('conversão (início confirmado)', () => {
   it('cria a consultora com os dados do potencial, sem repetir o cadastro', async () => {
     const unidade = new Cliente(app, novoContexto('diretora'));
-    const iniciadora = await criarConsultora(unidade, { nome: 'Luandra' });
+    const iniciadora = await criarConsultora(unidade, { nome: 'Beltrana' });
     const potencial = await criarPotencial(unidade, {
       nome: 'Priscila',
       telefone: '11966665555',
@@ -202,7 +202,7 @@ describe('conversão (início confirmado)', () => {
       email: 'priscila@exemplo.test',
       codigoMk: 'PR001',
       dataInicio: hojeNoFuso(),
-      iniciadora: { id: iniciadora.id, nome: 'Luandra' },
+      iniciadora: { id: iniciadora.id, nome: 'Beltrana' },
     });
     // O funil termina: sem próxima ação nem retorno pendente.
     expect(convertido).toMatchObject({

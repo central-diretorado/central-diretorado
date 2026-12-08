@@ -4,18 +4,18 @@ import { atualizarConsultoraSchema, criarConsultoraSchema, listarConsultorasQuer
 describe('criarConsultoraSchema', () => {
   it('normaliza os campos (código e status em maiúsculas, telefone só com dígitos, e-mail em minúsculas)', () => {
     const resultado = criarConsultoraSchema.parse({
-      nome: '  Luandra  ',
+      nome: '  Beltrana  ',
       codigoMk: 'ab123',
       telefone: '(11) 98765-4321',
-      email: 'Luandra@Exemplo.COM',
+      email: 'Beltrana@Exemplo.COM',
       statusOficial: 'a3',
       observacoes: '',
     });
     expect(resultado).toEqual({
-      nome: 'Luandra',
+      nome: 'Beltrana',
       codigoMk: 'AB123',
       telefone: '11987654321',
-      email: 'luandra@exemplo.com',
+      email: 'beltrana@exemplo.com',
       statusOficial: 'A3',
       observacoes: null,
     });

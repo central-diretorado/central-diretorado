@@ -54,7 +54,8 @@ Rotas: [api/referencia.md](../api/referencia.md#tarefas).
 
 ### O que falta
 
-- Importar as **77 tarefas históricas** da Central atual (depende do acesso e da exportação; pendências).
+- Importar as **51 tarefas** da Central atual. A diretora gera o arquivo, com histórico e prioridade
+  ([pendências](../requisitos/pendencias.md)).
 - Vínculo com **cliente**, quando o módulo de clientes existir.
 - Tarefas no app (Expo).
 

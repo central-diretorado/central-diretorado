@@ -12,7 +12,7 @@ oficiais. Situação em 05/12/2026.
 | 04  | Reativação          | equipe                   | **Feito** na web (base configurável, plano, contatos, confirmação pelo status oficial); app a seguir | Reativação confirmada por dados oficiais                                 |
 | 05  | Clientes e vendas   | execução                 | A fazer                                                                                              | Venda atualiza indicadores sem confundir receita com pontos              |
 | 06  | Passo a passo       | execução                 | A fazer                                                                                              | Progresso calculado das ações registradas; definir os 3 grupos de vendas |
-| 07  | Tarefas             | execução                 | **Feito** (falta importar as 77 históricas)                                                          | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
+| 07  | Tarefas             | execução                 | **Feito** (falta importar as 51 da Central atual)                                                    | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
 | 08  | Agenda              | execução                 | **Feito** (dia, semana e mês; lembretes e calendário externo pendentes)                              | Abrir uma consultora mostra seus eventos                                 |
 | 09  | Universidade MK     | desenvolvimento          | A fazer                                                                                              | Marcar curso de uma consultora não altera as outras                      |
 | 10  | Trilhas individuais | desenvolvimento          | A fazer                                                                                              | Plano individual sem alterar a trilha padrão                             |
@@ -35,22 +35,27 @@ Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite,
   sem novo cadastro.
 - **05 Clientes e vendas**: ficha (necessidades, produtos, consentimentos); atendimento, itens, valores,
   recebimentos, custo; indicações, pós-venda, reposição; vínculo com o passo a passo 2+2+2.
-- **06 Passo a passo**: rotina por data; mínimos (vendas 2+2+2, 10 potenciais/dia); evidências; integração.
+- **06 Passo a passo**: rotina por data; mínimos (vendas 2+2+2, 10 potenciais/dia); evidências; integração. Em
+  05/12/2026 a diretora esclareceu que o 2+2+2 é o pós-venda (2 dias, 2 semanas e 2 meses depois da compra) e que
+  os três grupos de vendas são outra coisa, ainda sem definição ([pendências](pendencias.md)).
 - **07 Tarefas**: título, descrição, prioridade, responsável, prazo, vínculo; estados (pendente, em andamento,
-  concluída, em espera, cancelada); conclusão com resultado; importar as 77 tarefas históricas.
+  concluída, em espera, cancelada); conclusão com resultado; importar as tarefas históricas (o PDF diz 77; a
+  diretora corrigiu para 51 em 05/12/2026).
 - **08 Agenda**: dia/semana/mês; tipos (entrevista de início, apresentação, treinamento, retorno, reunião);
   vínculo com consultora/potencial/cliente; lembretes (integração de calendário opcional e autorizada).
 - **09 Universidade MK**: 7 cursos oficiais com categoria (permitir novos); vínculo individual; status (sem
-  registro, não realizado, concluído) com data e observações; progresso e filtros. Títulos no PDF:
-  1. Reforma Tributária: como preparar o seu Negócio Independente
-  2. Especialista na Nova Base TimeWise 3D®
-  3. Conhecimento que Vende: Experiência e Produtos Mary Kay
-  4. Carreira Mary Kay: de Consultora à Líder
-  5. Elite Digital Mary Kay
-  6. Iniciadoras: A Arte de Iniciar e Acompanhar
-  7. Novas Consultoras: Minha Jornada como Consultora Mary Kay
+  registro, não realizado, concluído) com data e observações; progresso e filtros. Títulos no PDF, com a categoria
+  confirmada pela diretora em 05/12/2026:
+  1. Reforma Tributária: como preparar o seu Negócio Independente (Negócio)
+  2. Especialista na Nova Base TimeWise 3D® (Produtos)
+  3. Conhecimento que Vende: Experiência e Produtos Mary Kay (Produtos)
+  4. Carreira Mary Kay: de Consultora à Líder (Carreira)
+  5. Elite Digital Mary Kay (Digital)
+  6. Iniciadoras: A Arte de Iniciar e Acompanhar (Liderança)
+  7. Novas Consultoras: Minha Jornada como Consultora Mary Kay (Início)
 - **10 Trilhas**: trilha de 30 dias (organização, produto, abordagem, demonstração, fechamento, pós-venda, gestão,
-  continuidade); conteúdo por etapa; assistiu x executou; plano da Luandra (qualificação até dezembro).
+  continuidade); conteúdo por etapa; assistiu x executou; plano individual de uma consultora (no exemplo do PDF,
+  qualificação até dezembro). Hoje só existem os 8 primeiros dias, sem links ([pendências](pendencias.md)).
 - **11 Metas**: pontos, inícios, ativas, A3, qualificação, marcos; histórico mensal; Carro Rosa (data-alvo
   20/06/2027); validar critérios no regulamento antes de automatizar.
 
