@@ -15,24 +15,38 @@ import {
   type Pagina,
   type ResumoDaReativacao,
 } from '@central/contratos';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { Cliente, novoContexto, ouvirEventos, subirEquipe } from './utilitarios.js';
 
 let app: NestFastifyApplication;
 let ouvinte: Awaited<ReturnType<typeof ouvirEventos>>;
+/** Conexão direta com o papel da aplicação, para simular outra transação gravando ao mesmo tempo. */
+let banco: pg.Pool;
 
 beforeAll(async () => {
   app = await subirEquipe();
+  banco = new pg.Pool({ connectionString: inject('bancoUrl'), max: 2 });
   ouvinte = await ouvirEventos('reativacao.*');
 });
 
 afterAll(async () => {
+  await banco?.end();
   await ouvinte?.fechar();
   await app?.close();
 });
 
 /** Uma unidade nova por cenário: a configuração é da unidade, e um teste não interfere no outro. */
 const novaDiretora = () => new Cliente(app, novoContexto('diretora'));
+
+/** Repete a verificação até ela dar certo (a cada 20 ms, por até 5 s). */
+async function esperarAte(condicao: () => Promise<boolean>, mensagem: string): Promise<void> {
+  const limite = Date.now() + 5000;
+  while (!(await condicao())) {
+    if (Date.now() > limite) throw new Error(mensagem);
+    await new Promise((resolver) => setTimeout(resolver, 20));
+  }
+}
 
 /** Data relativa a hoje (no fuso da unidade), em AAAA-MM-DD. */
 function dia(deslocamento: number): string {
@@ -176,6 +190,42 @@ describe('base e acompanhamento', () => {
       Pagina<ItemDaBaseDaReativacao>
     >();
     expect(naBase.itens.map((item) => item.acompanhamento?.id)).toEqual([aberto.id]);
+  });
+
+  it('abrir espera a gravação do status que está em andamento e decide pelo status novo', async () => {
+    const diretora = novaDiretora();
+    await configurar(diretora, ['P1'], ['A1']);
+    const consultora = await criarConsultora(diretora, { nome: 'Consultora 04', statusOficial: 'P1' });
+
+    // Outra transação (como a futura importação do Em Sintonia) grava o status ativo e ainda não terminou.
+    const gravacao = await banco.connect();
+    try {
+      await gravacao.query('begin');
+      await gravacao.query(`select set_config('app.unidade_id', $1, true)`, [diretora.contexto.unidadeId]);
+      await gravacao.query(`update consultora set status_oficial = 'A1' where id = $1`, [consultora.id]);
+      const { rows } = await gravacao.query<{ pid: number }>('select pg_backend_pid() as pid');
+      const pidDaGravacao = rows[0]!.pid;
+
+      const abertura = diretora.post('/api/reativacao/acompanhamentos', { consultoraId: consultora.id });
+      // A abertura precisa ESPERAR a linha travada. Sem a trava, ela leria o status antigo (P1) e abriria o
+      // acompanhamento para uma consultora que está ficando ativa.
+      await esperarAte(async () => {
+        const esperando = await banco.query<{ n: number }>(
+          'select count(*)::int as n from pg_stat_activity where $1 = any(pg_blocking_pids(pid))',
+          [pidDaGravacao],
+        );
+        return (esperando.rows[0]?.n ?? 0) > 0;
+      }, 'a abertura do acompanhamento não esperou a gravação do status');
+      await gravacao.query('commit');
+
+      const resposta = await abertura;
+      expect(resposta.status).toBe(422);
+      expect(resposta.json()).toMatchObject({ codigo: 'CONSULTORA_FORA_DA_BASE' });
+    } finally {
+      // Se algo falhou antes do commit, desfaz para não deixar a linha travada.
+      await gravacao.query('rollback').catch(() => undefined);
+      gravacao.release();
+    }
   });
 
   it('registra contato com o autor do token e atualiza o plano; "pedido confirmado" não reativa', async () => {

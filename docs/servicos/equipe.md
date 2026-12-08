@@ -88,13 +88,16 @@ Tela 04 do PDF: "recuperação da base de consultoras com foco em APN". Decisão
 ### Regras
 
 - **Base configurada pela unidade** (`configuracao_reativacao`): os status oficiais que colocam a consultora na base e
-  os que confirmam a reativação. Começa vazia: sem configuração, a base é vazia e nada é confirmado, porque a regra
-  oficial de "APN" ainda depende da diretora ([pendências](../requisitos/pendencias.md)). Um status não pode estar nas
-  duas listas, e cada uma tem até 20 códigos.
+  os que confirmam a reativação. A diretora confirmou a regra em 05/12/2026: P1 a P3 e T entram; A1 a A3 confirmam
+  ([pendências](../requisitos/pendencias.md)). Ela vem preenchida no formulário da unidade que ainda não salvou a
+  configuração, mas só vale depois de salva: sem configuração salva, a base é vazia e nada é confirmado. Um status não
+  pode estar nas duas listas, e cada uma tem até 20 códigos.
 - **Base elegível**: consultoras não arquivadas com status oficial entre os da base. Quem está "A confirmar" (sem
   status) nunca entra: o PDF pede para priorizar situações verificadas.
 - **Acompanhamento** (o plano de ação): só para quem está na base. Etapas do PDF: contato, retorno, orientação de
   pedido, treinamento e acompanhamento. No máximo um em andamento por consultora; os anteriores ficam como histórico.
+  A abertura trava a linha da consultora (`FOR SHARE`): se o status estiver sendo gravado ao mesmo tempo, ela espera
+  e decide pelo status novo. Sem isso, o acompanhamento podia ficar aberto para quem acabou de ficar ativa.
 - **Contatos** (`interacao_reativacao`): dia, canal, resultado (sem retorno, retornou, pedido confirmado, sem
   interesse), resposta e quem registrou, vindo do token. Somente acréscimo, como no funil; dia no futuro é recusado.
 - **A reativação só é confirmada pelo status oficial**: quando o status oficial da consultora é gravado com um dos

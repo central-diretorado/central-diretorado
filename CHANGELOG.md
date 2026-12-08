@@ -45,8 +45,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
     (critério de aceite do PDF). Lembretes e integração com calendário externo ficam para depois.
 - **Reativação** (tela 04), no serviço de equipe
   ([ADR 0025](docs/adr/0025-reativacao-confirmada-pelo-status-oficial.md)):
-  - base elegível pelos status oficiais que a unidade configura. Começa vazia, porque a regra de "APN" ainda depende
-    da diretora. Tem filtros, retornos atrasados e os indicadores do PDF (base, em contato, reativadas no mês);
+  - base elegível pelos status oficiais que a unidade configura. A regra confirmada pela diretora (P1 a P3 e T entram;
+    A1 a A3 confirmam) vem preenchida e vale depois de salva. Tem filtros, retornos atrasados e os indicadores do PDF
+    (base, em contato, reativadas no mês);
   - acompanhamento (plano de ação) com as etapas do PDF, contatos somente acréscimo e encerramento com motivo;
   - a reativação só é confirmada quando o status oficial no cadastro passa a um status ativo, na mesma transação, e
     publica `reativacao.confirmada`. "Pedido confirmado" num contato não reativa;

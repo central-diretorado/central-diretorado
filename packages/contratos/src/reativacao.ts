@@ -2,9 +2,9 @@
  * Contrato da REATIVAÇÃO: recuperação da base de consultoras inativas (tela 04 da especificação).
  * Regras e decisões: docs/servicos/equipe.md#reativação e docs/adr/0025-reativacao-confirmada-pelo-status-oficial.md.
  *
- * - QUEM entra na base e QUAIS status confirmam a reativação são configurados por unidade. A regra oficial
- *   ("APN" e a lista de status) depende da diretora (docs/requisitos/pendencias.md): a configuração começa
- *   vazia e a proposta do levantamento aparece só como sugestão.
+ * - QUEM entra na base e QUAIS status confirmam a reativação são configurados por unidade. A diretora confirmou a
+ *   regra em 05/12/2026 (REGRA_CONFIRMADA_DA_REATIVACAO), que vem preenchida na tela enquanto a unidade não salva
+ *   a sua; sem configuração salva, a base fica vazia e nada é confirmado.
  * - Conversa não reativa ninguém (critério de aceite do PDF): o acompanhamento só vira "reativada" quando o
  *   status oficial da consultora muda para um dos status ativos configurados. Não existe rota para isso.
  * - Contatos são somente acréscimo, como no funil de potenciais.
@@ -64,11 +64,13 @@ export const ROTULOS_DOS_RESULTADOS_DA_REATIVACAO: Readonly<Record<ResultadoDoCo
 };
 
 /**
- * Sugestão mostrada na tela de configuração, vinda do levantamento de 02/12/2026 (material NÃO oficial): P1 a P3
- * (inativas) entram na base e A1 a A3 (ativas) confirmam a reativação. Nunca é aplicada sozinha.
+ * Regra confirmada pela diretora em 05/12/2026: entram na base as inativas (P1 a P3) e as terminadas (T), que também
+ * podem voltar; as ativas (A1 a A3) confirmam a reativação. "APN" é só o rótulo interno dessa base.
+ * Preenche o formulário da unidade que ainda não salvou a configuração, mas nunca é aplicada sozinha: vale o que a
+ * unidade salvar, e a gravação fica no histórico de alterações.
  */
-export const SUGESTAO_DE_CONFIGURACAO_DA_REATIVACAO = {
-  statusElegiveis: ['P1', 'P2', 'P3'],
+export const REGRA_CONFIRMADA_DA_REATIVACAO = {
+  statusElegiveis: ['P1', 'P2', 'P3', 'T'],
   statusAtivos: ['A1', 'A2', 'A3'],
 } as const;
 
