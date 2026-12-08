@@ -93,11 +93,12 @@ dias:
 4. `npm update pacote` e confirme com `npm ls pacote --all` e `npm audit`.
 5. Remova a exceção quando a versão passar dos 7 dias.
 
-Exceções vigentes:
+Exceções vigentes: nenhuma.
 
-| Pacote      | Versão | Motivo                                                                                                                                            | Desde      |
-| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| cross-spawn | 7.1.2  | GHSA-ghv9-86vm-4v8m (crítica) e GHSA-w3gc-668g-rf8f (alta): injeção de comando no Windows. 7.1.2 desde 2026-12-04; remover a partir de 2026-12-06 | 2026-12-01 |
+A última foi a do `cross-spawn`, de 2026-12-01 a 2026-12-08, para instalar antes dos 7 dias as correções de injeção
+de comando no Windows (GHSA-ghv9-86vm-4v8m, crítica, e GHSA-w3gc-668g-rf8f, alta). O `overrides` do `package.json`
+continua forçando a 7.1.2, porque os três pacotes que dependem do `cross-spawn` pedem `^7.0.6`, faixa que ainda
+aceita as versões vulneráveis. Quando sair outra correção, a versão do `overrides` muda à mão.
 
 ## Riscos aceitos
 
