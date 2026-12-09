@@ -204,6 +204,7 @@ export function FormularioPlano({
           maxLength={1000}
           defaultValue={plano?.observacoes ?? ''}
         />
+        <span className={ui.ajuda}>Evite dados sensíveis (saúde, religião, documentos).</span>
         {erros['observacoes'] ? <span className={ui.erroDoCampo}>{erros['observacoes']}</span> : null}
       </div>
       <div className={ui.acoes}>

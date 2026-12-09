@@ -94,6 +94,7 @@ export function RegistroDaEtapa({ planoId, etapa }: { planoId: string; etapa: Et
           maxLength={1000}
           defaultValue={etapa.observacoes ?? ''}
         />
+        <span className={ui.ajuda}>Evite dados sensíveis (saúde, religião, documentos).</span>
         {erros['observacoes'] ? <span className={ui.erroDoCampo}>{erros['observacoes']}</span> : null}
       </div>
       <div className={ui.acoes}>
