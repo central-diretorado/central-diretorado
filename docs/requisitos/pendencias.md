@@ -130,9 +130,13 @@ Fontes do levantamento (material não oficial):
       ([lgpd-teste-de-balanceamento.md](../seguranca/lgpd-teste-de-balanceamento.md)).
 - [ ] **Contrato de operador**, com a lista de suboperadores e o aviso de incidente em até 24 horas.
 - [ ] **Revisão jurídica** das bases legais e do aviso de privacidade.
-- [ ] **Confirmação de maioridade no cadastro de potenciais.** O cadastro pede a confirmação de que a pessoa tem 18
-      anos ou mais. Não pede data de nascimento: guarda a confirmação, a data e quem confirmou. Na tela de clientes,
-      ela já nasce com o cadastro ([telas.md](telas.md)).
+- [ ] **Tornar as colunas de maioridade NOT NULL antes de entrar dado real.** São `potencial.maioridade_confirmada_em`
+      e `maioridade_confirmada_por` (serviço da equipe). Hoje ficam anuláveis porque o banco local é compartilhado e
+      cadastros anteriores à regra não têm a confirmação. Uma migração nova, com o banco sem esses cadastros, troca o
+      CHECK `potencial_maioridade_consistente` por NOT NULL nas duas.
+- [ ] **Exigir a confirmação de maioridade em qualquer outro caminho de cadastro, como uma importação de
+      potenciais.** Hoje o único caminho é o `POST /api/potenciais`, que já exige. Clientes nascem com a regra
+      ([telas.md](telas.md)).
 
 ### Depois
 

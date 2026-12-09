@@ -64,7 +64,7 @@ Todas exigem sessão e unidade ativa.
 | `GET /api/potenciais?busca=&etapa=&atrasados=true&pagina=&tamanhoPagina=` | `potencial:ler`                            | `Pagina<Potencial>` (máx. 100 por página)                                    |
 | `GET /api/potenciais/resumo`                                              | `potencial:ler`                            | `{ contatosHoje, iniciosNoMes, retornosAtrasados, emAndamento, porEtapa[] }` |
 | `GET /api/potenciais/{id}`                                                | `potencial:ler`                            | `Potencial` (404 se de outra unidade)                                        |
-| `POST /api/potenciais`                                                    | `potencial:criar`                          | `201 Potencial`                                                              |
+| `POST /api/potenciais`                                                    | `potencial:criar`                          | `201 Potencial` (exige `maioridadeConfirmada: true`)                         |
 | `PATCH /api/potenciais/{id}`                                              | `potencial:editar`                         | `Potencial` (409 se já convertido)                                           |
 | `GET /api/potenciais/{id}/interacoes`                                     | `potencial:ler`                            | `Interacao[]` (até 200, mais recentes primeiro)                              |
 | `POST /api/potenciais/{id}/interacoes`                                    | `potencial:editar`                         | `201 Interacao`                                                              |

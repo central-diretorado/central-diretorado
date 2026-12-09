@@ -45,6 +45,7 @@ módulo novo com dado pessoal entra nela.
 | Nome, código MK, telefone, e-mail, data de início, iniciadora, status oficial, observações | Consultoras              | banco da equipe          | Gestão da unidade                    | Legítimo interesse                     |
 | Potenciais: nome, etapa, próxima ação, datas de contato, iniciadora                        | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
 | Contatos com potenciais: data, canal, resposta, interesse                                  | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
+| Confirmação de 18 anos ou mais dos potenciais: data e quem confirmou                       | Potenciais               | banco da equipe          | Não cadastrar menores de 18 anos     | O mesmo do potencial                   |
 | Reativação: etapa, próxima ação, contatos, resultado, motivo do encerramento               | Consultoras              | banco da equipe          | Apoio à volta da consultora          | Legítimo interesse                     |
 | Tarefas e compromissos ligados a uma consultora ou potencial (título, descrição, local)    | Consultoras e potenciais | banco da execução        | Organizar o trabalho da diretora     | Legítimo interesse                     |
 | Registros de curso: status, data de conclusão, observações                                 | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
@@ -101,7 +102,9 @@ além da data da revogação. Quem precisa provar o consentimento é a controlad
   - As observações das consultoras continuam com o aviso para não registrar dados sensíveis.
 - **Menores de 18 anos:** não entram no sistema, nem como cliente nem como potencial.
   - O cadastro de cliente e o de potencial pedem a **confirmação de que a pessoa tem 18 anos ou mais**. Sem essa
-    confirmação, o cadastro não é gravado.
+    confirmação, o cadastro não é gravado. Não se pede a data de nascimento: fica só a confirmação, com a data e
+    quem confirmou.
+  - Nos potenciais, isso já vale na web, no app e na API. Nos clientes, entra com a tela 05.
 
 Essas regras, sozinhas, não tiram a unidade do tratamento de alto risco
 ([Alto risco e larga escala](#alto-risco-e-larga-escala)).

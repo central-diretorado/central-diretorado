@@ -17,6 +17,7 @@ describe('criarPotencialSchema', () => {
         email: 'Bruna@Exemplo.test',
         proximaAcao: ' Agendar apresentação ',
         proximoContatoEm: '2026-12-10',
+        maioridadeConfirmada: true,
       }),
     ).toEqual({
       nome: 'Bruna',
@@ -25,13 +26,31 @@ describe('criarPotencialSchema', () => {
       proximaAcao: 'Agendar apresentação',
       proximoContatoEm: '2026-12-10',
       etapa: 'novo_contato',
+      maioridadeConfirmada: true,
     });
   });
 
   it('não cria potencial já em "início" nem com consultora vinculada (isso é a conversão)', () => {
-    expect(criarPotencialSchema.safeParse({ nome: 'Bruna', etapa: 'inicio' }).success).toBe(false);
-    expect(criarPotencialSchema.safeParse({ nome: 'Bruna', etapa: 'arquivado' }).success).toBe(false);
-    expect(criarPotencialSchema.safeParse({ nome: 'Bruna', consultoraId: crypto.randomUUID() }).success).toBe(false);
+    const base = { nome: 'Bruna', maioridadeConfirmada: true };
+    expect(criarPotencialSchema.safeParse({ ...base, etapa: 'inicio' }).success).toBe(false);
+    expect(criarPotencialSchema.safeParse({ ...base, etapa: 'arquivado' }).success).toBe(false);
+    expect(criarPotencialSchema.safeParse({ ...base, consultoraId: crypto.randomUUID() }).success).toBe(false);
+  });
+
+  it('exige a confirmação de maioridade, sem data de nascimento nem autoria vinda do corpo', () => {
+    const semConfirmacao = criarPotencialSchema.safeParse({ nome: 'Bruna' });
+    expect(semConfirmacao.success).toBe(false);
+    expect(semConfirmacao.error?.issues.map((i) => i.path[0])).toContain('maioridadeConfirmada');
+    expect(semConfirmacao.error?.issues.find((i) => i.path[0] === 'maioridadeConfirmada')?.message).toBe(
+      'Confirme que a pessoa tem 18 anos ou mais.',
+    );
+    expect(criarPotencialSchema.safeParse({ nome: 'Bruna', maioridadeConfirmada: false }).success).toBe(false);
+    expect(criarPotencialSchema.safeParse({ nome: 'Bruna', maioridadeConfirmada: 'on' }).success).toBe(false);
+    expect(criarPotencialSchema.safeParse({ nome: 'Bruna', maioridadeConfirmada: true }).success).toBe(true);
+    const comAutoria = { nome: 'Bruna', maioridadeConfirmada: true, maioridadeConfirmadaPor: crypto.randomUUID() };
+    expect(criarPotencialSchema.safeParse(comAutoria).success).toBe(false);
+    const comNascimento = { nome: 'Bruna', maioridadeConfirmada: true, dataNascimento: '2000-01-01' };
+    expect(criarPotencialSchema.safeParse(comNascimento).success).toBe(false);
   });
 });
 
@@ -41,6 +60,11 @@ describe('atualizarPotencialSchema', () => {
     expect(atualizarPotencialSchema.parse({ etapa: 'follow_up' })).toEqual({ etapa: 'follow_up' });
     expect(atualizarPotencialSchema.safeParse({ etapa: 'inicio' }).success).toBe(false);
     expect(atualizarPotencialSchema.safeParse({}).success).toBe(false);
+  });
+
+  it('não aceita a confirmação de maioridade: ela só existe no cadastro', () => {
+    expect(atualizarPotencialSchema.safeParse({ maioridadeConfirmada: true }).success).toBe(false);
+    expect(atualizarPotencialSchema.safeParse({ nome: 'Bruna', maioridadeConfirmada: true }).success).toBe(false);
   });
 
   it('campos vazios do formulário viram null (apagar)', () => {

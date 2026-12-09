@@ -18,6 +18,7 @@ import { Campo } from '../../../componentes/Campo';
 import ui from '../../../componentes/ui.module.css';
 import { enviarParaApi } from '../../../lib/api-cliente';
 import { aoEvento, camposDoFormulario } from '../../../lib/formulario';
+import { dadosDoFormularioDePotencial } from '../../../lib/potenciais';
 
 interface Propriedades {
   potencial?: Potencial;
@@ -35,17 +36,8 @@ export function FormularioPotencial({ potencial, opcoesDeIniciadora }: Proprieda
 
   async function salvar(evento: React.FormEvent<HTMLFormElement>) {
     evento.preventDefault();
-    const bruto = camposDoFormulario(evento.currentTarget);
-    const dados = {
-      nome: bruto['nome'] ?? '',
-      telefone: bruto['telefone'] ?? '',
-      email: bruto['email'] ?? '',
-      iniciadoraId: bruto['iniciadoraId'] || null,
-      etapa: bruto['etapa'] || undefined,
-      proximaAcao: bruto['proximaAcao'] ?? '',
-      proximoContatoEm: bruto['proximoContatoEm'] || null,
-      observacoes: bruto['observacoes'] ?? '',
-    };
+    // O checkbox de maioridade vira booleano aqui, antes da validação (só no cadastro).
+    const dados = dadosDoFormularioDePotencial(camposDoFormulario(evento.currentTarget), editando);
     const validacao = (editando ? atualizarPotencialSchema : criarPotencialSchema).safeParse(dados);
     if (!validacao.success) {
       setErros(Object.fromEntries(validacao.error.issues.map((i) => [String(i.path[0] ?? 'geral'), i.message])));
@@ -172,6 +164,32 @@ export function FormularioPotencial({ potencial, opcoesDeIniciadora }: Proprieda
           Evite dados sensíveis (saúde, religião, documentos). Anote só o necessário para o acompanhamento.
         </span>
       </div>
+      {editando ? null : (
+        <div className={ui.campo}>
+          <label className={ui.confirmacao} htmlFor="maioridadeConfirmada">
+            <input
+              type="checkbox"
+              id="maioridadeConfirmada"
+              name="maioridadeConfirmada"
+              required
+              aria-invalid={erros['maioridadeConfirmada'] ? true : undefined}
+              aria-describedby={
+                erros['maioridadeConfirmada'] ? 'maioridadeConfirmada-erro' : 'maioridadeConfirmada-ajuda'
+              }
+            />
+            Confirmo que a pessoa tem 18 anos ou mais
+          </label>
+          {erros['maioridadeConfirmada'] ? (
+            <span id="maioridadeConfirmada-erro" className={ui.erroDoCampo} role="alert">
+              {erros['maioridadeConfirmada']}
+            </span>
+          ) : (
+            <span id="maioridadeConfirmada-ajuda" className={ui.ajuda}>
+              Menores de 18 anos não são cadastrados. Não é preciso informar a data de nascimento.
+            </span>
+          )}
+        </div>
+      )}
       <div className={ui.acoes}>
         <button className={ui.botao} type="submit" disabled={enviando}>
           {enviando ? 'Salvando…' : editando ? 'Salvar alterações' : 'Cadastrar potencial'}

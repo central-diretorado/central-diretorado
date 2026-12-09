@@ -43,6 +43,13 @@
       "when": 1796435925649,
       "tag": "0005_seguranca_da_reativacao",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796834997236,
+      "tag": "0006_maioridade_dos_potenciais",
+      "breakpoints": true
     }
   ]
 }

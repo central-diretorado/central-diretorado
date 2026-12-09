@@ -268,6 +268,20 @@
   font-size: 12px;
 }
 
+/* Caixa de confirmação (ex.: maioridade no cadastro de potencial): a caixa e o texto na mesma linha. */
+.confirmacao {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.confirmacao input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--cor-rosa);
+}
+
 .alertaErro,
 .alertaSucesso,
 .alertaInfo {

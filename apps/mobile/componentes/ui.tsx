@@ -3,7 +3,16 @@
  * rótulos lidos pelo leitor de tela, erros anunciados e opções como grupo de escolha única.
  */
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+  type TextInputProps,
+} from 'react-native';
 import { cores } from '../lib/tema';
 
 export function Botao({
@@ -133,6 +142,38 @@ export function Opcoes<V extends string>({
   );
 }
 
+/** Confirmação liga/desliga (ex.: maioridade no cadastro de potencial): o React Native não tem checkbox. */
+export function Confirmacao({
+  texto,
+  valor,
+  aoMudar,
+  erro,
+  ajuda,
+}: {
+  texto: string;
+  valor: boolean;
+  aoMudar: (valor: boolean) => void;
+  erro?: string | undefined;
+  ajuda?: string;
+}) {
+  return (
+    <View style={estilos.campo}>
+      <View style={estilos.confirmacao}>
+        <Switch
+          value={valor}
+          onValueChange={aoMudar}
+          accessibilityLabel={texto}
+          accessibilityHint={ajuda}
+          trackColor={{ true: cores.rosa, false: cores.borda }}
+          thumbColor={cores.superficie}
+        />
+        <Text style={estilos.textoDaConfirmacao}>{texto}</Text>
+      </View>
+      {erro ? <ErroDoCampo texto={erro} /> : ajuda ? <Text style={estilos.ajuda}>{ajuda}</Text> : null}
+    </View>
+  );
+}
+
 /** Selo colorido (etapa, retorno atrasado). */
 export function Selo({ texto, tipo }: { texto: string; tipo: 'neutro' | 'destaque' | 'alerta' | 'sucesso' }) {
   const cor = {
@@ -193,6 +234,8 @@ export const estilos = StyleSheet.create({
   opcaoEscolhida: { backgroundColor: cores.rosa, borderColor: cores.rosa },
   textoDaOpcao: { color: cores.texto, fontWeight: '600' },
   textoDaOpcaoEscolhida: { color: '#fff' },
+  confirmacao: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  textoDaConfirmacao: { flex: 1, color: cores.texto, fontWeight: '600' },
   selo: {
     alignSelf: 'flex-start',
     borderRadius: 999,

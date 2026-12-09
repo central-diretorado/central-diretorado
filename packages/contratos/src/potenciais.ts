@@ -89,6 +89,12 @@ const camposDoPotencial = {
 export const criarPotencialSchema = z.strictObject({
   ...camposDoPotencial,
   etapa: z.enum(ETAPAS_EM_ANDAMENTO, { error: 'Etapa inválida.' }).default('novo_contato'),
+  /**
+   * Confirmação de que a pessoa tem 18 anos ou mais (LGPD: menores não entram no sistema). Não se pede a data de
+   * nascimento: o serviço guarda só a confirmação, com a data e quem confirmou (do token, nunca do corpo).
+   * Só no cadastro: a edição não aceita o campo.
+   */
+  maioridadeConfirmada: z.literal(true, { error: 'Confirme que a pessoa tem 18 anos ou mais.' }),
 });
 export type CriarPotencial = z.input<typeof criarPotencialSchema>;
 export type CriarPotencialValidado = z.output<typeof criarPotencialSchema>;
@@ -130,6 +136,9 @@ export const potencialSchema = z.object({
   consultora: referenciaSchema.nullable(),
   convertidoEm: z.string().nullable(),
   observacoes: z.string().nullable(),
+  /** Quando e por quem a maioridade foi confirmada. Vazio só em cadastros anteriores à regra. */
+  maioridadeConfirmadaEm: z.string().nullable(),
+  maioridadeConfirmadaPor: z.uuid().nullable(),
   criadoEm: z.string(),
   atualizadoEm: z.string(),
 });
