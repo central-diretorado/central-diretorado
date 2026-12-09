@@ -22,7 +22,7 @@ explicação de algo que existe no código, isso é um defeito de documentação
 - [Identidade](servicos/identidade.md) — login, unidades, papéis, convites
 - [Equipe](servicos/equipe.md) — consultoras, potenciais, histórico de alterações
 - [Execução](servicos/execucao.md) — tarefas e agenda
-- [Desenvolvimento](servicos/desenvolvimento.md) — Universidade MK e metas
+- [Desenvolvimento](servicos/desenvolvimento.md) — Universidade MK, metas e trilhas individuais
 
 ## API
 

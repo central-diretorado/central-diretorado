@@ -11,6 +11,7 @@ export * from './tarefas.js';
 export * from './compromissos.js';
 export * from './cursos.js';
 export * from './metas.js';
+export * from './trilhas.js';
 export * from './eventos.js';
 export {
   PAPEIS,

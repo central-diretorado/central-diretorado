@@ -43,6 +43,11 @@ export const declaracoesDePermissao = {
    * (criar, editar, arquivar e desarquivar).
    */
   meta: ['ler', 'editar'],
+  /**
+   * Trilhas individuais (tela 10). "criar" e "editar" cuidam das trilhas padrão e dos planos das consultoras (editar
+   * inclui as etapas, arquivar e desarquivar); "registrar" marca o que a consultora assistiu e executou em cada etapa.
+   */
+  trilha: ['ler', 'criar', 'editar', 'registrar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -74,6 +79,7 @@ export const papeis = {
     reativacao: ['ler', 'editar', 'configurar'],
     curso: ['ler', 'criar', 'editar', 'registrar'],
     meta: ['ler', 'editar'],
+    trilha: ['ler', 'criar', 'editar', 'registrar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -86,6 +92,7 @@ export const papeis = {
     reativacao: ['ler', 'editar', 'configurar'],
     curso: ['ler', 'criar', 'editar', 'registrar'],
     meta: ['ler', 'editar'],
+    trilha: ['ler', 'criar', 'editar', 'registrar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

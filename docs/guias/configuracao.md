@@ -20,7 +20,7 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | `IDENTIDADE_URL`               |     sim     | URL interna da identidade (ex.: `http://identidade:3333`)                       |
 | `EQUIPE_URL`                   |     sim     | URL interna da equipe                                                           |
 | `EXECUCAO_URL`                 |     sim     | URL interna da execução (tarefas)                                               |
-| `DESENVOLVIMENTO_URL`          |     sim     | URL interna do desenvolvimento (Universidade MK e metas)                        |
+| `DESENVOLVIMENTO_URL`          |     sim     | URL interna do desenvolvimento (Universidade MK, metas e trilhas)               |
 | `CHAVE_DO_GATEWAY`             |     sim     | Segredo (32+) compartilhado **só** com a identidade                             |
 | `ORIGENS_CONFIAVEIS`           |     sim     | Origem pública da web (CSRF). Produção: só `https://`                           |
 | `PROXIES_CONFIAVEIS`           |  produção   | IP/CIDR do proxy reverso e da web (únicos de quem o `X-Forwarded-For` é aceito) |
@@ -74,9 +74,10 @@ Sem `MENSAGERIA_URL`: o serviço ainda não publica nem consome eventos ([ADR 00
 | `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens) |
 | `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)           |
 
-Porta padrão 3337. Sem `MENSAGERIA_URL`: a Universidade MK e as metas não publicam nem consomem eventos
-([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md) e
-[ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)).
+Porta padrão 3337. Sem `MENSAGERIA_URL`: a Universidade MK, as metas e as trilhas não publicam nem consomem eventos
+([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md),
+[ADR 0027](../adr/0027-metas-com-fechamento-mensal.md) e
+[ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)).
 
 ## Web
 

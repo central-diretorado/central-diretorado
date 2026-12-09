@@ -86,6 +86,7 @@ describe('roteamento', () => {
       '/api/reativacaoX',
       '/api/cursosX',
       '/api/metasX',
+      '/api/trilhasX',
     ];
     for (const url of foraDaTabela) {
       const r = await gateway.inject({ method: 'GET', url });
@@ -323,6 +324,30 @@ describe('rotas protegidas (serviço de equipe)', () => {
     const recebida = desenvolvimento.recebidas.at(-1)!;
     expect(recebida.url).toBe('/api/metas/2026-11/fechamento');
     expect(recebida.corpo).toBe('{"inicios":3,"ativas":20,"a3":4}');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+    expect(equipe.recebidas).toHaveLength(0);
+    expect(execucao.recebidas).toHaveLength(0);
+  });
+
+  it('as trilhas e os planos vão para o serviço de desenvolvimento, como rota protegida', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/trilhas' })).statusCode).toBe(401);
+    const url =
+      '/api/trilhas/planos/0190a7c4-0000-7000-8000-000000000001/etapas/0190a7c4-0000-7000-8000-000000000002/registro';
+    const r = await gateway.inject({
+      method: 'PUT',
+      url,
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'http://localhost:3000',
+      },
+      payload: '{"assistidoEm":"2026-12-01"}',
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = desenvolvimento.recebidas.at(-1)!;
+    expect(recebida.url).toBe(url);
+    expect(recebida.metodo).toBe('PUT');
     expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
     expect(equipe.recebidas).toHaveLength(0);

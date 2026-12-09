@@ -7,6 +7,7 @@ import { StatusOficial } from '../../../../componentes/StatusOficial';
 import { CompromissosVinculados } from '../../../../componentes/CompromissosVinculados';
 import { CursosDaConsultora } from '../../../../componentes/CursosDaConsultora';
 import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
+import { TrilhaDaConsultora } from '../../../../componentes/TrilhaDaConsultora';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
 import { exigirSessao } from '../../../../lib/sessao';
@@ -120,14 +121,15 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
       />
 
       <CursosDaConsultora sessao={sessao} consultoraId={consultora.id} arquivada={Boolean(consultora.arquivadaEm)} />
+      <TrilhaDaConsultora sessao={sessao} consultoraId={consultora.id} arquivada={Boolean(consultora.arquivadaEm)} />
 
       <section className={ui.cartao} aria-labelledby="titulo-perfil">
         <h2 className={ui.secaoTitulo} id="titulo-perfil">
           Perfil vinculado
         </h2>
         <p className={ui.texto}>
-          Produção e trilha desta consultora aparecerão aqui, ligadas a este mesmo cadastro, conforme os módulos forem
-          entregues.
+          A produção desta consultora (clientes e vendas) aparecerá aqui, ligada a este mesmo cadastro, quando o módulo
+          for entregue.
         </p>
       </section>
 

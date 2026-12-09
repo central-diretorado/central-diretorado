@@ -48,6 +48,12 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Fechado se e somente se inícios, ativas e A3 estiverem gravados                                                   | desenvolvimento     | CHECK `mes_de_metas_fechamento_consistente`                      |
 | Pontos são digitados do relatório oficial, só até o mês atual                                                     | desenvolvimento     | 422 `MES_NO_FUTURO`                                              |
 | Marco é arquivado, nunca apagado; alcançado nunca no futuro                                                       | desenvolvimento     | sem `DELETE` + 409 `MARCO_ARQUIVADO`, 422 `DATA_NO_FUTURO`       |
+| Plano individual sem alterar a trilha padrão: o plano copia as etapas ao nascer, e um não muda o outro            | desenvolvimento     | cópia em `plano_individual.etapas` (ADR 0028)                    |
+| Um plano em andamento por consultora; para começar outro, o atual é arquivado                                     | desenvolvimento     | índice único parcial + 409 `PLANO_EM_ANDAMENTO`                  |
+| Plano só nasce de trilha não arquivada e com ao menos uma etapa                                                   | desenvolvimento     | 409 `TRILHA_ARQUIVADA`, 422 `TRILHA_SEM_ETAPAS`                  |
+| "Assistiu x executou" por etapa do plano, com datas que nunca ficam no futuro                                     | desenvolvimento     | 422 `DATA_NO_FUTURO`                                             |
+| Link de etapa só `https://` com domínio                                                                           | contratos           | `linkDaEtapaSchema`                                              |
+| Trilha e plano são arquivados, nunca apagados; arquivados são somente leitura                                     | desenvolvimento     | sem `DELETE` + 409 `TRILHA_ARQUIVADA`, `PLANO_ARQUIVADO`         |
 
 ## Previstas (com o evento que liga os serviços)
 

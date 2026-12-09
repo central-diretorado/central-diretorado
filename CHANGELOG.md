@@ -76,6 +76,18 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - na web: tela de Metas com navegação por mês, últimos 12 meses e marcos. No painel, o cartão "Pontos do mês", e
     o cartão de inícios passa a usar a meta do mês quando gravada. Nada é apagado, e o histórico de alterações
     guarda cada mudança. O app vem depois.
+- **Trilhas individuais** (tela 10), no serviço de desenvolvimento
+  ([ADR 0028](docs/adr/0028-trilhas-com-plano-copiado-da-padrao.md)):
+  - trilha padrão cadastrável pela diretora, que começa vazia: etapas em ordem (um dia cada), com tema, conteúdo,
+    tarefa do dia e link (só `https://`). Até 20 trilhas por unidade e 60 etapas;
+  - plano individual de uma consultora, que copia as etapas da trilha. Ajustar o plano não muda a trilha, e mudar a
+    trilha não muda os planos já criados (critério de aceite do PDF). Tem objetivo, início, prazo e observações, e
+    há um plano em andamento por consultora;
+  - "assistiu x executou" em cada etapa do plano, com as datas (nunca no futuro) e observações;
+  - na web: tela de Trilhas com os planos em andamento (progresso e prazo vencido) e as trilhas, páginas da trilha,
+    do plano e de cada etapa, os botões "Assistiu hoje" e "Executou hoje" e a seção "Trilha individual" no perfil
+    da consultora. Trilha e plano são arquivados, nunca apagados, e o histórico de alterações guarda cada mudança.
+    O app vem depois.
 - **Painel** (tela 01): cartões de ativas (A1 + A2 + A3, regra confirmada pela diretora em 05/12/2026) e de
   consultoras em A3. Os cartões de consultoras e cada linha da tabela de status abrem a lista já filtrada, como
   pede o critério da tela.

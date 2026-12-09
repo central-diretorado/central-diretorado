@@ -14,7 +14,6 @@
  * Serviços futuros já previstos (docs/arquitetura/visao-geral.md):
  *   equipe:          /api/reativacao
  *   execucao:        /api/clientes, /api/vendas, /api/rotina
- *   desenvolvimento: /api/trilhas
  */
 export type Destino = 'identidade' | 'equipe' | 'execucao' | 'desenvolvimento';
 export type ModoDaRota = 'autenticacao' | 'publica' | 'protegida';
@@ -35,6 +34,7 @@ export const ROTAS: readonly Rota[] = [
   { prefixo: '/api/agenda', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/cursos', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/metas', destino: 'desenvolvimento', modo: 'protegida' },
+  { prefixo: '/api/trilhas', destino: 'desenvolvimento', modo: 'protegida' },
 ];
 
 /** Casa o prefixo inteiro por segmento: "/api/consultoras" casa "/api/consultoras/1", não "/api/consultorasX". */

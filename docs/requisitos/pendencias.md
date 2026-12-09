@@ -73,6 +73,9 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
   - Resposta de 05/12/2026: a Central atual só tem os 8 primeiros dias (tema e tarefa), sem link oficial. A
     diretora precisa mandar o conteúdo e os links de cada dia, inclusive dos dias 9 a 30, ou confirmar se vêm da
     Universidade MK.
+  - Desde 08/12/2026 a trilha é cadastrável na tela de Trilhas individuais
+    ([ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)): quando o conteúdo chegar, a diretora cadastra os
+    dias, sem mudar o código. Os planos já criados mantêm a própria cópia.
 - [ ] **Importação do "Em Sintonia"** (portal oficial da Mary Kay para consultoras e diretoras): qual relatório
       exportar, formato do arquivo (planilha, CSV ou PDF) e colunas. Peça um arquivo de exemplo só com o
       cabeçalho, ou com linhas fictícias: dado pessoal real não deve circular para isso.

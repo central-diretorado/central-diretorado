@@ -10,10 +10,12 @@ import type {
   Marco,
   MesDeMetas,
   Pagina,
+  PlanoIndividual,
   RegistroDeCurso,
   ResumoDosCursos,
   ResumoTarefas,
   Tarefa,
+  Trilha,
 } from '@central/contratos';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
@@ -226,6 +228,40 @@ describe('Metas (serviço de desenvolvimento) pela porta da frente', () => {
     });
     expect((await outra.diretora.get(`/api/metas/marcos/${marcoId}`)).status).toBe(404);
     expect((await new Navegador(sistema.gateway).get(`/api/metas/${mes}`)).status).toBe(401);
+  });
+});
+
+describe('Trilhas individuais (serviço de desenvolvimento) pela porta da frente', () => {
+  it('a diretora monta a trilha, cria o plano de uma consultora e registra o que ela fez; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const fulana = (await diretora.post('/api/consultoras', { nome: 'Fulana' })).json<Consultora>();
+
+    const criada = await diretora.post('/api/trilhas', { nome: 'Primeiros 30 dias' });
+    expect(criada.status).toBe(201);
+    const { id: trilhaId } = criada.json<Trilha>();
+    await diretora.post(`/api/trilhas/${trilhaId}/etapas`, { tema: 'Dia 1', link: 'https://exemplo.com/aula-1' });
+    const trilha = (await diretora.post(`/api/trilhas/${trilhaId}/etapas`, { tema: 'Dia 2' })).json<Trilha>();
+    expect(trilha.etapas.map((etapa) => etapa.tema)).toEqual(['Dia 1', 'Dia 2']);
+
+    const criado = await diretora.post('/api/trilhas/planos', { consultoraId: fulana.id, trilhaId });
+    expect(criado.status).toBe(201);
+    const plano = criado.json<PlanoIndividual>();
+    const [primeira] = plano.etapas as [PlanoIndividual['etapas'][0]];
+    // Sem data no futuro: o dia de início do plano (hoje) vale como "assistiu".
+    const registro = await diretora.put(`/api/trilhas/planos/${plano.id}/etapas/${primeira.id}/registro`, {
+      assistidoEm: plano.inicio,
+    });
+    expect(registro.status).toBe(200);
+    expect(registro.json<PlanoIndividual>().etapas[0]).toMatchObject({ assistidoEm: plano.inicio, executadoEm: null });
+    const daConsultora = await diretora.get(`/api/trilhas/planos?consultoraId=${fulana.id}`);
+    expect(daConsultora.json<PlanoIndividual[]>().map((p) => p.id)).toEqual([plano.id]);
+
+    const { pessoa: consultora } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await consultora.get('/api/trilhas')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/trilhas/${trilhaId}`)).status).toBe(404);
+    expect((await outra.diretora.get(`/api/trilhas/planos/${plano.id}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/trilhas/planos')).status).toBe(401);
   });
 });
 

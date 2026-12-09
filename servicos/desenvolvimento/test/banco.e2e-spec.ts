@@ -313,6 +313,124 @@ describe('metas e marcos (tela 11)', () => {
   });
 });
 
+describe('trilhas e planos individuais (tela 10)', () => {
+  const etapa = (tema: string) =>
+    JSON.stringify([{ id: randomUUID(), tema, conteudo: null, tarefa: null, link: null }]);
+
+  async function novaTrilha(unidade: string, nome = `Trilha ${randomUUID().slice(0, 8)}`): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(
+        `insert into trilha (unidade_id, nome, etapas) values ($1, $2, $3) returning id`,
+        [unidade, nome, etapa('Dia 1')],
+      );
+      return r.rows[0]!.id;
+    });
+  }
+
+  async function novoPlano(unidade: string, trilha: string, consultora = randomUUID()): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(
+        `insert into plano_individual (unidade_id, consultora_id, trilha_id, inicio, etapas)
+         values ($1, $2, $3, '2026-12-01', '[]') returning id`,
+        [unidade, consultora, trilha],
+      );
+      return r.rows[0]!.id;
+    });
+  }
+
+  it('cada unidade só enxerga as próprias trilhas e planos; plano não aponta para trilha de outra unidade', async () => {
+    const trilha = await novaTrilha(unidadeA);
+    const plano = await novoPlano(unidadeA, trilha);
+    for (const [tabela, id] of [
+      ['trilha', trilha],
+      ['plano_individual', plano],
+    ] as const) {
+      expect((await naUnidade(unidadeA, (c) => c.query(`select id from ${tabela} where id = $1`, [id]))).rowCount).toBe(
+        1,
+      );
+      expect((await naUnidade(unidadeB, (c) => c.query(`select id from ${tabela} where id = $1`, [id]))).rowCount).toBe(
+        0,
+      );
+    }
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`insert into trilha (unidade_id, nome) values ($1, 'Intrusa')`, [unidadeB])),
+    ).rejects.toMatchObject({ code: '42501' });
+    // A FK composta (unidade, trilha) recusa o plano da unidade B com a trilha da A.
+    await expect(novoPlano(unidadeB, trilha)).rejects.toMatchObject({
+      code: '23503',
+      constraint: 'plano_individual_trilha_fk',
+    });
+  });
+
+  it('não apaga trilhas nem planos (os dois são arquivados)', async () => {
+    const trilha = await novaTrilha(unidadeA);
+    const plano = await novoPlano(unidadeA, trilha);
+    await expect(
+      naUnidade(unidadeA, (c) => c.query('delete from plano_individual where id = $1', [plano])),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      naUnidade(unidadeA, (c) => c.query('delete from trilha where id = $1', [trilha])),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('etapas são uma lista de tamanho limitado; prazo não antes do início; textos com tamanho máximo', async () => {
+    const trilha = await novaTrilha(unidadeA);
+    const plano = await novoPlano(unidadeA, trilha);
+    const muitas = JSON.stringify(Array.from({ length: 61 }, (_, i) => ({ id: randomUUID(), tema: `Dia ${i}` })));
+    for (const [tabela, id, incoerente] of [
+      ['trilha', trilha, `etapas = '{"tema": "Dia 1"}'`],
+      ['trilha', trilha, `etapas = '${muitas}'`],
+      ['trilha', trilha, `nome = 'x'`],
+      ['trilha', trilha, `descricao = repeat('x', 1001)`],
+      ['plano_individual', plano, `etapas = '"texto"'`],
+      ['plano_individual', plano, `prazo = '2026-11-30'`],
+      ['plano_individual', plano, `objetivo = repeat('x', 201)`],
+    ] as const) {
+      await expect(
+        naUnidade(unidadeA, (c) => c.query(`update ${tabela} set ${incoerente} where id = $1`, [id])),
+        incoerente.slice(0, 60),
+      ).rejects.toMatchObject({ code: '23514' });
+    }
+  });
+
+  it('nome de trilha único na unidade; um plano em andamento por consultora', async () => {
+    await novaTrilha(unidadeA, 'Início Rápido');
+    await expect(novaTrilha(unidadeA, 'início rápido')).rejects.toMatchObject({
+      code: '23505',
+      constraint: 'trilha_nome_un',
+    });
+    await expect(novaTrilha(unidadeB, 'Início Rápido')).resolves.toBeTruthy();
+
+    const trilha = await novaTrilha(unidadeA);
+    const consultora = randomUUID();
+    const plano = await novoPlano(unidadeA, trilha, consultora);
+    await expect(novoPlano(unidadeA, trilha, consultora)).rejects.toMatchObject({
+      code: '23505',
+      constraint: 'plano_individual_em_andamento_un',
+    });
+    await naUnidade(unidadeA, (c) =>
+      c.query(`update plano_individual set arquivado_em = now() where id = $1`, [plano]),
+    );
+    await expect(novoPlano(unidadeA, trilha, consultora)).resolves.toBeTruthy();
+  });
+
+  it('cada alteração da trilha gera histórico com as etapas, na mesma transação', async () => {
+    const trilha = await novaTrilha(unidadeA);
+    const r = await naUnidade(unidadeA, async (c) => {
+      await c.query(`update trilha set etapas = $2 where id = $1`, [trilha, etapa('Dia 1 revisto')]);
+      return c.query(
+        `select operacao, dados_anteriores->'etapas'->0->>'tema' as antes, dados_novos->'etapas'->0->>'tema' as depois
+           from registro_auditoria where registro_id = $1 order by ocorrido_em, id`,
+        [trilha],
+      );
+    });
+    expect(r.rows).toEqual([
+      { operacao: 'INSERT', antes: null, depois: 'Dia 1' },
+      { operacao: 'UPDATE', antes: 'Dia 1', depois: 'Dia 1 revisto' },
+    ]);
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();
