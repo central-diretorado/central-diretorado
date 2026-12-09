@@ -1,7 +1,8 @@
 # Proposta: LGPD na Central do Diretorado
 
-- **Situação:** decidida em 09/12/2026, com os ajustes da seção "Decisão". As regras em vigor estão em
-  [lgpd.md](lgpd.md). Este documento fica como registro do motivo de cada regra.
+- **Situação:** aguardando aprovação por escrito da diretora. As recomendações, com os ajustes da seção "Ajustes de
+  09/12/2026", já foram levadas ao [lgpd.md](lgpd.md), que marca o que depende dela. Este documento fica como
+  registro do motivo de cada regra.
 - **Quem decide:** a diretora, que é a controladora dos dados, porque decide para que e como eles são usados.
   A equipe do sistema implementa.
 - **Não substitui análise jurídica.** Antes de importar dados reais da Central atual, peça a revisão de uma
@@ -24,9 +25,9 @@ de retenção e atendimento a titulares. Responde também às que dependem delas
 | D7  | Encarregado e canal        | A diretora como contato, com um e-mail exclusivo (dispensa do agente de tratamento de pequeno porte) |
 | D8  | Atendimento a titulares    | Procedimento da seção 6, respondendo em até 15 dias                                                  |
 
-## Decisão (09/12/2026)
+## Ajustes de 09/12/2026
 
-A diretora aceitou as oito recomendações, com estes ajustes:
+As oito recomendações seguem com estes ajustes, aguardando aprovação por escrito da diretora:
 
 - **D1:**
   - o contrato de operador traz a lista de suboperadores;
@@ -38,7 +39,8 @@ A diretora aceitou as oito recomendações, com estes ajustes:
   - o cadastro pede a confirmação de que a pessoa tem 18 anos ou mais.
 - **D6:**
   - a anonimização remove também o código MK, o telefone e o e-mail;
-  - os logs ficam por no mínimo 6 meses, guardados pela empresa que opera o sistema;
+  - os logs ficam por no mínimo 6 meses, guardados pela empresa que opera o sistema. Isso é exigência legal
+    (Marco Civil da Internet, art. 15) e não depende da aprovação;
   - restaurar um backup refaz as exclusões feitas depois dele
     ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 - **D8:** a exportação e a eliminação ficam prontas antes de importar dados reais.
@@ -105,8 +107,11 @@ isso o registro fica guardado.
   saúde, portanto sensíveis (art. 5º, II), e exigiriam consentimento específico e destacado (art. 11).
   - **Recomendação:** não registrar. A ficha usa opções fechadas (tipo de pele, preferências, produtos de interesse),
     e o campo livre leva o aviso que já existe nas observações.
-  - Isso também mantém a diretora fora do "tratamento de alto risco", que tiraria dela as facilidades de agente de
-    pequeno porte (seção 5).
+  - Isso tira o critério específico de dados sensíveis, mas não basta para ficar fora do "tratamento de alto risco"
+    (Res. CD/ANPD nº 2/2022, art. 4º). Alto risco é a soma de um critério geral (larga escala, ou tratamento que
+    possa afetar significativamente os direitos das titulares) com um específico (entre eles, dados sensíveis ou de
+    crianças, adolescentes e idosos). Clientes idosas continuam no cadastro. O que mantém a unidade fora do alto
+    risco é não tratar dados em larga escala ([lgpd.md](lgpd.md#alto-risco-e-larga-escala)).
 - **Menores de 18 anos:** não cadastrar, nem como cliente nem como potencial. O tratamento exigiria o consentimento
   de um dos pais (art. 14).
 
@@ -145,7 +150,9 @@ valores ficam; só a identificação sai.
 - **Dispensa:** a [Res. CD/ANPD nº 2/2022][res-2] dispensa o agente de tratamento de pequeno porte de indicar um
   encarregado, desde que ele mantenha um canal de comunicação com os titulares.
   - Pequeno porte inclui microempresa, empresa de pequeno porte e pessoa natural.
-  - Fica de fora quem faz tratamento de alto risco. É mais um motivo para o item D5.
+  - Fica de fora quem faz tratamento de alto risco. Hoje a unidade fica fora porque não trata dados em larga escala
+    (seção 3). Quando o sistema atender muitas unidades, a empresa operadora precisa reavaliar a larga escala, o alto
+    risco e a indicação de encarregado.
 - **Recomendação:** a própria diretora é o contato, com um e-mail exclusivo para privacidade, publicado no aviso de
   privacidade e no sistema.
 - **Registro das operações:** o registro das operações de tratamento (art. 37) pode ser simplificado no pequeno
@@ -179,8 +186,9 @@ aplicação continua sem DELETE.
 
 O [plano de resposta](resposta-a-incidentes.md) passa a dizer:
 
-- o incidente é comunicado à ANPD e às titulares em **3 dias úteis**, contados de quando se sabe que dados pessoais
-  foram afetados ([Res. CD/ANPD nº 15/2024][res-15]). O pequeno porte tem prazo em dobro;
+- o incidente que possa causar risco ou dano relevante às titulares é comunicado à ANPD e a elas em **3 dias
+  úteis**, contados de quando se sabe que dados pessoais foram afetados ([Res. CD/ANPD nº 15/2024][res-15]). O
+  pequeno porte tem prazo em dobro;
 - todo incidente é registrado, mesmo os não comunicados, e o registro fica guardado por 5 anos.
 
 ## 8. Provedores

@@ -1,9 +1,18 @@
 # LGPD (proteção de dados pessoais)
 
-Este documento traz as regras em vigor. Ele orienta o time, mas não substitui análise jurídica.
+Este documento traz as regras de LGPD do sistema. Ele orienta o time, mas não substitui análise jurídica.
 
-- **De onde vêm as regras:** a diretora decidiu em 09/12/2026, a partir da [proposta](lgpd-proposta.md) e com
-  ajustes dela. O motivo de cada regra está na proposta.
+- **De onde vêm as regras:** da [proposta](lgpd-proposta.md) de 09/12/2026, com os ajustes da revisão. O motivo de
+  cada regra está na proposta.
+- **O que depende da diretora:** as escolhas dela estão **aguardando aprovação por escrito da diretora**. São elas:
+  - as bases legais;
+  - os prazos de retenção;
+  - a ficha da cliente;
+  - o canal;
+  - o prazo de 15 dias para os titulares.
+
+  Cada uma está marcada na sua seção. O que é exigência legal já vale, com a norma citada.
+
 - **O que ainda falta construir:** está em [pendências](../requisitos/pendencias.md#lgpd).
 - **Dados reais:** antes de importar os dados reais da Central atual, faça tudo o que a seção "Antes de importar
   dados reais" pede.
@@ -47,6 +56,8 @@ Clientes e vendas (tela 05) entram nesta tabela quando forem construídos, com a
 
 ## Bases legais
 
+Situação: aguardando aprovação por escrito da diretora.
+
 O consentimento fica só para o que é opcional, porque pode ser revogado a qualquer momento (art. 8º, § 5º). Ele
 também não serve entre a diretora e a consultora: a consultora depende da diretora, e um consentimento dado nessas
 condições dificilmente é livre.
@@ -86,16 +97,37 @@ além da data da revogação. Quem precisa provar o consentimento é a controlad
 - **Dados sensíveis:** o sistema não registra dados de saúde (alergias, doenças de pele, gestação, medicamentos)
   nem outros dados sensíveis (art. 5º, II).
   - A ficha da cliente **não tem campo de texto livre**: só opções fechadas, como tipo de pele, preferências e
-    produtos de interesse.
+    produtos de interesse. Aguardando aprovação por escrito da diretora.
   - As observações das consultoras continuam com o aviso para não registrar dados sensíveis.
 - **Menores de 18 anos:** não entram no sistema, nem como cliente nem como potencial.
   - O cadastro de cliente e o de potencial pedem a **confirmação de que a pessoa tem 18 anos ou mais**. Sem essa
     confirmação, o cadastro não é gravado.
 
-Com essas duas regras, a diretora fica fora do tratamento de alto risco e mantém as facilidades de agente de
-pequeno porte ([Res. CD/ANPD nº 2/2022][res-2]).
+Essas regras, sozinhas, não tiram a unidade do tratamento de alto risco
+([Alto risco e larga escala](#alto-risco-e-larga-escala)).
+
+## Alto risco e larga escala
+
+- **A regra:** pela [Res. CD/ANPD nº 2/2022][res-2], art. 4º, só há tratamento de alto risco quando se somam dois
+  critérios:
+  - um **geral**: larga escala, ou tratamento que possa afetar significativamente os interesses e direitos
+    fundamentais das titulares;
+  - um **específico**: entre eles, o uso de dados sensíveis ou de dados de crianças, adolescentes e idosos.
+- **Aqui:** as regras acima tiram os critérios específicos de dados sensíveis e de menores. As clientes idosas, porém,
+  continuam no cadastro. O que mantém a unidade fora do alto risco é **não tratar dados em larga escala**.
+- **Por que importa:** tratamento de alto risco tira as facilidades de agente de pequeno porte, como a dispensa de
+  encarregado e os prazos em dobro.
+- **Quando reavaliar:** quando o sistema atender muitas unidades, a empresa operadora precisa reavaliar três coisas:
+  - a larga escala;
+  - o alto risco;
+  - a indicação de encarregado.
 
 ## Retenção
+
+Os prazos estão aguardando aprovação por escrito da diretora. A exceção são os que vêm de norma, que já valem:
+
+- sessões e logs: Marco Civil da Internet, art. 15;
+- registro de incidentes: [Res. CD/ANPD nº 15/2024][res-15].
 
 Quando o prazo vence, o sistema **anonimiza** o registro.
 
@@ -106,19 +138,19 @@ Dado anonimizado deixa de ser dado pessoal (art. 12). Por isso sai também o có
 cadastro oficial e permitiria reidentificar a pessoa. A rotina que faz isso está no
 [ADR 0029](../adr/0029-retencao-por-anonimizacao.md).
 
-| Dado                                          | Prazo                                     | O que acontece                                                                                                 |
-| --------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Consultora que saiu da unidade (arquivada)    | 12 meses depois da saída                  | Anonimiza a consultora e o que está ligado a ela: tarefas, agenda, reativação, cursos, metas e trilhas         |
-| Potencial                                     | 12 meses sem interação                    | Elimina                                                                                                        |
-| Cliente                                       | 24 meses sem compra                       | Anonimiza a cliente. As vendas ficam, sem identificação, para os indicadores                                   |
-| Consentimento de ofertas                      | Enquanto a ficha existir                  | Some com a anonimização. Até lá, prova a base legal                                                            |
-| Histórico de alterações                       | O mesmo do registro                       | Apaga o conteúdo copiado (`dados_anteriores`, `dados_novos`). Ficam quem fez, quando e o quê                   |
-| Contas de acesso                              | 12 meses depois de sair da última unidade | Elimina                                                                                                        |
-| Sessões (registro de acesso: IP, data e hora) | No mínimo 6 meses depois de expirar       | Elimina depois do prazo. Até lá, ficam com a empresa que opera o sistema (Marco Civil da Internet, art. 15)    |
-| Logs da aplicação                             | No mínimo 6 meses                         | Ficam com a empresa que opera o sistema. Não guardam IP nem dado pessoal ([logs](logs.md))                     |
-| Backups                                       | 30 dias (rotação)                         | A anonimização chega aos backups quando eles vencem. Restaurar um backup refaz as exclusões feitas depois dele |
-| Registro de incidentes                        | 5 anos                                    | Exigido pela [Res. CD/ANPD nº 15/2024][res-15]                                                                 |
-| Registro de pedidos de titulares              | 5 anos                                    | Prova de que o pedido foi atendido                                                                             |
+| Dado                                          | Prazo                                     | O que acontece                                                                                                                |
+| --------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Consultora que saiu da unidade (arquivada)    | 12 meses depois da saída                  | Anonimiza a consultora e o que está ligado a ela: tarefas, agenda, reativação, cursos, metas e trilhas                        |
+| Potencial                                     | 12 meses sem interação                    | Elimina                                                                                                                       |
+| Cliente                                       | 24 meses sem compra                       | Anonimiza a cliente. As vendas ficam, sem identificação, para os indicadores                                                  |
+| Consentimento de ofertas                      | Enquanto a ficha existir                  | Some com a anonimização. Até lá, prova a base legal                                                                           |
+| Histórico de alterações                       | O mesmo do registro                       | Apaga o conteúdo copiado (`dados_anteriores`, `dados_novos`). Ficam quem fez, quando e o quê                                  |
+| Contas de acesso                              | 12 meses depois de sair da última unidade | Elimina                                                                                                                       |
+| Sessões (registro de acesso: IP, data e hora) | No mínimo 6 meses depois de expirar       | Elimina depois do prazo. Até lá, ficam com a empresa que opera o sistema (Marco Civil da Internet, art. 15)                   |
+| Logs da aplicação                             | No mínimo 6 meses                         | Ficam com a empresa que opera o sistema (Marco Civil da Internet, art. 15). Não guardam IP nem dado pessoal ([logs](logs.md)) |
+| Backups                                       | 30 dias (rotação)                         | A anonimização chega aos backups quando eles vencem. Restaurar um backup refaz as exclusões feitas depois dele                |
+| Registro de incidentes                        | 5 anos                                    | Exigido pela [Res. CD/ANPD nº 15/2024][res-15]                                                                                |
+| Registro de pedidos de titulares              | 5 anos                                    | Prova de que o pedido foi atendido                                                                                            |
 
 Se a diretora usar as vendas da Central como comprovante fiscal, o prazo dos valores é definido pela contadora. Os
 valores ficam; só a identificação sai.
@@ -126,9 +158,10 @@ valores ficam; só a identificação sai.
 ## Encarregado e canal
 
 - **Encarregado:** a diretora é dispensada de indicar um encarregado, por ser agente de tratamento de pequeno porte
-  ([Res. CD/ANPD nº 2/2022][res-2]).
+  ([Res. CD/ANPD nº 2/2022][res-2]). A dispensa só vale enquanto a unidade não fizer tratamento de alto risco
+  ([Alto risco e larga escala](#alto-risco-e-larga-escala)).
 - **Canal:** a própria diretora é o contato, com um **e-mail exclusivo para privacidade**. Ele aparece no aviso de
-  privacidade e no sistema.
+  privacidade e no sistema. Aguardando aprovação por escrito da diretora.
 
 ## Atendimento a titulares
 
@@ -139,7 +172,7 @@ valores ficam; só a identificação sai.
 4. **Prazos (art. 19):**
    - a confirmação de que há dados vai na hora, em formato simplificado;
    - a declaração completa (origem, critérios e finalidade) vai em até **15 dias**, mesmo que o pequeno porte tenha
-     prazo em dobro.
+     prazo em dobro. Aguardando aprovação por escrito da diretora.
 
 | Pedido (art. 18)                      | Como o sistema atende                                                                           |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -151,6 +184,10 @@ valores ficam; só a identificação sai.
 
 A eliminação é um procedimento administrativo com registro. O papel da aplicação continua sem permissão para apagar
 registros ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+
+## Incidentes
+
+Prazos, comunicação e registro: [resposta a incidentes](resposta-a-incidentes.md#incidente-com-dados-pessoais).
 
 ## Provedores
 
@@ -164,6 +201,9 @@ registros ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 
 Nenhum dado real da Central atual entra no sistema antes de:
 
+- a **aprovação por escrito da diretora** das escolhas marcadas neste documento;
+- **confirmar com a Mary Kay que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
+  ferramenta própria.** Sem essa confirmação, não há importação;
 - a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços;
 - o **aviso de privacidade** ter sido enviado às consultoras, com o e-mail de privacidade;
 - a diretora ter conferido o [teste de balanceamento](lgpd-teste-de-balanceamento.md);

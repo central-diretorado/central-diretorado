@@ -21,22 +21,25 @@ Siga [dependencias.md](dependencias.md) (exceção para correção urgente).
 
 ## Incidente com dados pessoais
 
-Os prazos foram decididos pela diretora em 09/12/2026 ([LGPD](lgpd.md#papéis)).
+A comunicação e o registro seguem a LGPD (art. 48) e a [Res. CD/ANPD nº 15/2024][res-15]. O aviso do operador em 24
+horas é uma cláusula do contrato de operador ([LGPD](lgpd.md#papéis)).
 
 1. **Operador → controladora em até 24 horas.** A empresa que opera o sistema avisa a diretora da unidade afetada em
    até 24 horas depois de saber do incidente, mesmo sem ter todos os detalhes. Se o incidente veio de um
    suboperador (hospedagem, e-mail, backup), o prazo conta de quando o operador soube.
-2. **Controladora → ANPD e titulares em 3 dias úteis.** Se o incidente puder trazer risco ou dano relevante às
-   titulares, a diretora comunica a ANPD e as titulares afetadas em até 3 dias úteis. O prazo conta de quando se
-   sabe que dados pessoais foram afetados (LGPD, art. 48; [Res. CD/ANPD nº 15/2024][res-15]). O agente de pequeno
-   porte tem prazo em dobro, mas o objetivo é cumprir os 3 dias úteis.
+2. **Controladora → ANPD e titulares em 3 dias úteis.** Só o incidente que possa causar risco ou dano relevante às
+   titulares precisa ser comunicado. Nesse caso, a diretora comunica a ANPD e as titulares afetadas em até 3 dias
+   úteis, contados de quando se sabe que dados pessoais foram afetados (LGPD, art. 48;
+   [Res. CD/ANPD nº 15/2024][res-15]). O agente de pequeno porte tem prazo em dobro, mas o objetivo é cumprir os 3
+   dias úteis: o prazo em dobro só vale enquanto a diretora for agente de pequeno porte sem tratamento de alto risco
+   ([LGPD](lgpd.md#alto-risco-e-larga-escala)).
 3. **Contenção:** troque os segredos (tabela acima), remova acessos e, se um dado foi alterado ou apagado sem
    autorização, restaure o backup seguindo o [deploy](../guias/deploy.md#backup-e-restauração). A restauração refaz
    as exclusões feitas depois do backup.
 
 ## Registro
 
-Todo incidente é registrado, inclusive os que não foram comunicados à ANPD:
+Todo incidente é registrado, comunicado ou não à ANPD:
 
 - o que aconteceu e quando;
 - quando o operador e a controladora souberam;

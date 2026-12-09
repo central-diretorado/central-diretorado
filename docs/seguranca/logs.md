@@ -35,8 +35,8 @@ Chaves mascaradas em qualquer profundidade: `password`, `senha`, `token`, `secre
 
 JSON de uma linha por evento, com o prefixo do serviço — pronto para qualquer coletor.
 
-- **Retenção:** no mínimo 6 meses, guardados pela empresa que opera o sistema. Foi decidido pela diretora em
-  09/12/2026 ([LGPD](lgpd.md#retenção)).
+- **Retenção:** no mínimo 6 meses, guardados pela empresa que opera o sistema (Marco Civil da Internet, art. 15;
+  [LGPD](lgpd.md#retenção)).
 - **Ainda a definir com a plataforma:** o prazo máximo e quem pode ler os logs. Os logs contêm IDs de usuários.
 - **Registro de acesso:** os logs não guardam IP. O registro de acesso do Marco Civil (IP, data e hora) fica nas
   sessões da identidade ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).

@@ -1,11 +1,12 @@
 # 0029 — Retenção por anonimização, com registro de exclusões fora do banco
 
 - Situação: Aceita
-- Data: 2026-12-09
+- Data: 2026-12-09 (atualizada em 2026-12-09: os prazos estão aguardando aprovação por escrito da diretora)
 
 ## Contexto
 
-Em 09/12/2026, a diretora decidiu os prazos de retenção ([LGPD](../seguranca/lgpd.md#retenção)):
+Os prazos de retenção propostos em 09/12/2026 estão aguardando aprovação por escrito da diretora
+([LGPD](../seguranca/lgpd.md#retenção)):
 
 - consultora que saiu: anonimizada 12 meses depois da saída;
 - potencial: eliminada depois de 12 meses sem interação;
@@ -13,10 +14,10 @@ Em 09/12/2026, a diretora decidiu os prazos de retenção ([LGPD](../seguranca/l
 - conta de acesso: eliminada 12 meses depois de sair da última unidade;
 - pedido da titular: anonimização na hora.
 
-Ela fez três ajustes à proposta:
+A revisão de 09/12/2026 fez três ajustes à proposta:
 
 - a anonimização remove também o código MK, o telefone e o e-mail;
-- os logs ficam por no mínimo 6 meses, com a empresa que opera o sistema;
+- os logs ficam por no mínimo 6 meses, com a empresa que opera o sistema (Marco Civil da Internet, art. 15);
 - restaurar um backup refaz as exclusões feitas depois dele.
 
 Hoje nada disso é possível, por quatro motivos:

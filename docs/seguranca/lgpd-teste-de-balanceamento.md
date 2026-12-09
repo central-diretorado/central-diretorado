@@ -1,9 +1,10 @@
 # Teste de balanceamento do legítimo interesse
 
-- **Situação:** redigido em 09/12/2026 a partir das decisões D2 a D4 da [proposta](lgpd-proposta.md). A diretora,
-  como controladora, confere e confirma antes de importar dados reais ([LGPD](lgpd.md#antes-de-importar-dados-reais)).
+- **Situação:** redigido em 09/12/2026 a partir das recomendações D2 a D4 da [proposta](lgpd-proposta.md). Aguardando
+  aprovação por escrito da diretora, que, como controladora, confere e confirma antes de importar dados reais
+  ([LGPD](lgpd.md#antes-de-importar-dados-reais)).
 - **Por que existe:** o art. 10 da LGPD só aceita o legítimo interesse com finalidade legítima, uso apenas dos dados
-  necessários, transparência e salvaguardas. A diretora decidiu que essa avaliação fica por escrito.
+  necessários, transparência e salvaguardas. Pelos ajustes de 09/12/2026, essa avaliação fica por escrito.
 - **Quando revisar:** quando uma finalidade mudar, quando entrar um dado novo, depois de um incidente e, no mínimo,
   uma vez por ano.
 
