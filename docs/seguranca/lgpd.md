@@ -39,6 +39,7 @@ módulo novo com dado pessoal entra nela.
 | Reativação: etapa, próxima ação, contatos, resultado, motivo do encerramento               | Consultoras              | banco da equipe          | Apoio à volta da consultora          | Legítimo interesse                     |
 | Tarefas e compromissos ligados a uma consultora ou potencial (título, descrição, local)    | Consultoras e potenciais | banco da execução        | Organizar o trabalho da diretora     | Legítimo interesse                     |
 | Registros de curso: status, data de conclusão, observações                                 | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
+| Planos individuais: objetivo, prazo, observações, quando assistiu e executou cada etapa    | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
 | Histórico de alterações: cópia dos dados acima e nome de quem alterou                      | Todos os acima           | banco de cada serviço    | Rastreabilidade ("quem mudou o quê") | O mesmo do dado copiado                |
 | Nome, código, status (sem contato)                                                         | Consultoras              | eventos no RabbitMQ      | Integração entre serviços            | Legítimo interesse                     |
 
