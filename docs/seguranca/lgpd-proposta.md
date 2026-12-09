@@ -1,6 +1,7 @@
 # Proposta: LGPD na Central do Diretorado
 
-- **Situação:** proposta, aguardando decisão (09/12/2026).
+- **Situação:** decidida em 09/12/2026, com os ajustes da seção "Decisão". As regras em vigor estão em
+  [lgpd.md](lgpd.md). Este documento fica como registro do motivo de cada regra.
 - **Quem decide:** a diretora, que é a controladora dos dados, porque decide para que e como eles são usados.
   A equipe do sistema implementa.
 - **Não substitui análise jurídica.** Antes de importar dados reais da Central atual, peça a revisão de uma
@@ -22,6 +23,25 @@ de retenção e atendimento a titulares. Responde também às que dependem delas
 | D6  | Prazos de retenção         | Tabela da seção 4, com os 12 meses depois da saída que a diretora sugeriu                            |
 | D7  | Encarregado e canal        | A diretora como contato, com um e-mail exclusivo (dispensa do agente de tratamento de pequeno porte) |
 | D8  | Atendimento a titulares    | Procedimento da seção 6, respondendo em até 15 dias                                                  |
+
+## Decisão (09/12/2026)
+
+A diretora aceitou as oito recomendações, com estes ajustes:
+
+- **D1:**
+  - o contrato de operador traz a lista de suboperadores;
+  - o operador avisa a controladora de um incidente em até 24 horas.
+- **D2:** o teste de balanceamento fica por escrito ([lgpd-teste-de-balanceamento.md](lgpd-teste-de-balanceamento.md)).
+  Vale também para os potenciais (D3) e para o pós-venda das clientes (D4).
+- **D5:**
+  - a ficha da cliente não tem campo de texto livre;
+  - o cadastro pede a confirmação de que a pessoa tem 18 anos ou mais.
+- **D6:**
+  - a anonimização remove também o código MK, o telefone e o e-mail;
+  - os logs ficam por no mínimo 6 meses, guardados pela empresa que opera o sistema;
+  - restaurar um backup refaz as exclusões feitas depois dele
+    ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+- **D8:** a exportação e a eliminação ficam prontas antes de importar dados reais.
 
 ## 1. Papéis (D1)
 

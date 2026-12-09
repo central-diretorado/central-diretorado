@@ -89,18 +89,42 @@ Fontes do levantamento (material não oficial):
 
 ## LGPD
 
-Proposta com opções e recomendação para todos os itens abaixo, aguardando decisão:
-[seguranca/lgpd-proposta.md](../seguranca/lgpd-proposta.md).
+- [x] **Base legal, consentimentos, encarregado e canal.** Decidido em 09/12/2026 pela diretora, a partir da
+      [proposta](../seguranca/lgpd-proposta.md):
+  - legítimo interesse para consultoras, potenciais e o pós-venda, com teste de balanceamento por escrito;
+  - contrato e consentimento para clientes;
+  - nenhum dado de saúde nem menor de 18 anos;
+  - a diretora como contato, com e-mail exclusivo.
 
-- [ ] Base legal e consentimentos (consultoras, potenciais, clientes); encarregado (DPO) e canal de contato.
-  - Resposta de 05/12/2026: na Central atual, a ficha da cliente tem campo de consentimento, e das consultoras não
-    há consentimento registrado. A base legal dos dados das consultoras precisa estar definida antes de importar o
-    cadastro.
-- [ ] Prazo de retenção de arquivados, do histórico de alterações e dos logs.
-  - Resposta de 05/12/2026: ainda não definido. A sugestão é guardar os dados de quem saiu por 12 meses depois da
-    saída e então apagar. Hoje a aplicação só arquiva, e o histórico de alterações guarda os valores anteriores
-    (`dados_anteriores`). Para apagar no prazo, falta uma rotina que limpe também esse histórico.
-- [ ] Procedimento de atendimento a titulares (inclusive eliminação definitiva).
+  Como fica: [seguranca/lgpd.md](../seguranca/lgpd.md).
+
+- [x] **Prazo de retenção de arquivados, do histórico de alterações e dos logs.** Decidido em 09/12/2026 pela
+      diretora: anonimização 12 meses depois da saída, logs por no mínimo 6 meses com a empresa que opera o sistema,
+      e a restauração de backup refaz as exclusões.
+  - Como fica: a tabela em [seguranca/lgpd.md](../seguranca/lgpd.md#retenção), e a rotina no
+    [ADR 0029](../adr/0029-retencao-por-anonimizacao.md).
+- [x] **Procedimento de atendimento a titulares.** Decidido em 09/12/2026 pela diretora: resposta em até 15 dias, e a
+      exportação e a eliminação prontas antes de importar dados reais.
+
+O que falta, antes de importar os dados reais da Central atual
+([lista completa](../seguranca/lgpd.md#antes-de-importar-dados-reais)):
+
+- [ ] Exportação e eliminação dos dados de uma pessoa em todos os serviços (ADR 0029).
+- [ ] Aviso de privacidade para consultoras, potenciais e clientes, com o e-mail de privacidade da diretora. O das
+      consultoras é enviado antes da importação.
+- [ ] A diretora conferir o [teste de balanceamento](../seguranca/lgpd-teste-de-balanceamento.md).
+- [ ] Contrato de operador, com a lista de suboperadores e o aviso de incidente em até 24 horas.
+- [ ] Revisão jurídica das bases legais e do aviso de privacidade.
+- [ ] Confirmar se o acordo da diretora com a Mary Kay permite usar os dados oficiais (status e pontos) numa
+      ferramenta própria.
+- [ ] Confirmação de maioridade no cadastro de potenciais, que já existe. Na tela de clientes, ela já nasce com o
+      cadastro.
+
+O que falta depois:
+
+- [ ] Rotina de retenção em cada serviço com dado pessoal ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)),
+      no ar antes de o primeiro prazo vencer.
+- [ ] Prazo máximo dos logs e quem pode lê-los, com a escolha da plataforma.
 
 ## Técnicas / operação
 
