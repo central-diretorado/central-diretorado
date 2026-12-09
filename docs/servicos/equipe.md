@@ -69,6 +69,11 @@ Tela 03 do PDF: "funil de novas consultoras e acompanhamento das abordagens".
   retornos atrasados, total em andamento e quantidade por etapa. As metas exibidas (10 contatos por dia e
   10 inícios por mês) são as do PDF e ficam provisórias até o módulo de metas torná-las configuráveis.
 - **Quem trouxe** (iniciadora do potencial) vira a iniciadora da consultora na conversão; dá para trocar na hora.
+- **Maioridade confirmada no cadastro** (LGPD: menores de 18 anos não entram, [lgpd.md](../seguranca/lgpd.md)). O
+  cadastro exige `maioridadeConfirmada: true`; sem ela, 400 com o erro no campo. Não se pede data de nascimento: o
+  serviço grava só quando (`maioridade_confirmada_em`) e quem confirmou (`maioridade_confirmada_por`, do token,
+  nunca do corpo). A edição não aceita o campo. Cadastros anteriores à regra ficam sem confirmação; as colunas viram
+  NOT NULL antes de entrar dado real ([pendências](../requisitos/pendencias.md#lgpd)).
 
 ### Permissões
 

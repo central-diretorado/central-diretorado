@@ -114,6 +114,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- O cadastro de potencial (web e app) pede a confirmação de que a pessoa tem 18 anos ou mais, sem pedir a data de
+  nascimento. A API exige `maioridadeConfirmada: true` no `POST /api/potenciais` e guarda só quando e quem confirmou
+  (`maioridadeConfirmadaEm` e `maioridadeConfirmadaPor` na resposta). Motivo: menores de 18 anos não entram no
+  sistema ([LGPD](docs/seguranca/lgpd.md#dados-sensíveis-e-menores)).
 - O filtro de status da lista de consultoras aceita vários códigos separados por vírgula (`status=A1,A2,A3` traz
   as ativas) e oferece os status confirmados (A1 a A3, P1 a P3, T e N). Um código só funciona como antes.
 - Na lista de consultoras, a opção "Ativas" do filtro de situação, que mostrava o cadastro não arquivado, passou a

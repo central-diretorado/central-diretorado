@@ -21,6 +21,7 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Início confirmado entra no cadastro de consultoras, sem repetir o cadastro                                        | equipe              | conversão de potencial (uma transação)                           |
 | Potencial convertido não muda mais; uma consultora = no máximo um potencial                                       | equipe              | CHECK + índice único                                             |
 | Contatos do funil não são reescritos                                                                              | equipe              | `interacao_potencial` somente acréscimo                          |
+| Potencial só é cadastrado com a confirmação de 18 anos ou mais, sem data de nascimento                            | equipe              | `maioridadeConfirmada` no contrato + CHECK                       |
 | Tarefa concluída sai das pendentes e fica no histórico                                                            | execução            | filtro "abertas" + estado `concluida`                            |
 | Concluir registra resultado e data (sem data, hoje; nunca no futuro)                                              | execução            | `POST /api/tarefas/{id}/conclusao`                               |
 | Tarefa concluída ou cancelada só muda depois de reaberta                                                          | execução            | 409 `TAREFA_ENCERRADA` + CHECKs                                  |

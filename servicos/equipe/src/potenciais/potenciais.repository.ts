@@ -53,6 +53,8 @@ const colunas = {
   consultoraNome: consultoraVinculada.nome,
   convertidoEm: potencial.convertidoEm,
   observacoes: potencial.observacoes,
+  maioridadeConfirmadaEm: potencial.maioridadeConfirmadaEm,
+  maioridadeConfirmadaPor: potencial.maioridadeConfirmadaPor,
   criadoEm: potencial.criadoEm,
   atualizadoEm: potencial.atualizadoEm,
 };
@@ -73,6 +75,8 @@ interface Linha {
   consultoraNome: string | null;
   convertidoEm: Date | null;
   observacoes: string | null;
+  maioridadeConfirmadaEm: Date | null;
+  maioridadeConfirmadaPor: string | null;
   criadoEm: Date;
   atualizadoEm: Date;
 }
@@ -94,6 +98,8 @@ function paraPotencial(linha: Linha): Potencial {
     consultora: referencia(linha.consultoraId, linha.consultoraNome),
     convertidoEm: linha.convertidoEm?.toISOString() ?? null,
     observacoes: linha.observacoes,
+    maioridadeConfirmadaEm: linha.maioridadeConfirmadaEm?.toISOString() ?? null,
+    maioridadeConfirmadaPor: linha.maioridadeConfirmadaPor,
     criadoEm: linha.criadoEm.toISOString(),
     atualizadoEm: linha.atualizadoEm.toISOString(),
   };
@@ -186,12 +192,17 @@ export class PotenciaisRepository {
   }
 
   async inserir(tx: Transacao, contexto: ContextoDaUnidade, dados: CriarPotencialValidado): Promise<Potencial> {
+    // O contrato só deixa chegar aqui com a maioridade confirmada (literal true). O que se grava é quando e quem
+    // confirmou, nunca uma data de nascimento.
+    const { maioridadeConfirmada: _confirmada, ...campos } = dados;
     const [criado] = await tx
       .insert(potencial)
       .values({
-        ...dados,
+        ...campos,
         // unidade e autoria SEMPRE do contexto autenticado, nunca do corpo da requisição.
         unidadeId: contexto.unidadeId,
+        maioridadeConfirmadaEm: sql`now()`,
+        maioridadeConfirmadaPor: contexto.usuarioId,
         criadoPor: contexto.usuarioId,
         atualizadoPor: contexto.usuarioId,
       })

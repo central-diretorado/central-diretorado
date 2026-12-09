@@ -64,6 +64,8 @@ erDiagram
     uuid iniciadora_id "FK composta"
     uuid consultora_id "FK composta; única por unidade"
     timestamptz convertido_em
+    timestamptz maioridade_confirmada_em "18+ confirmado; sem data de nascimento"
+    uuid maioridade_confirmada_por "quem confirmou (do token); os dois juntos ou nenhum"
   }
   interacao_potencial {
     uuid id PK

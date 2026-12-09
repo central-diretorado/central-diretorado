@@ -41,8 +41,9 @@ function dia(deslocamento: number): string {
   return data.toISOString().slice(0, 10);
 }
 
+/** Cadastra com a maioridade confirmada (obrigatória no cadastro), a menos que o teste diga outra coisa. */
 async function criarPotencial(cliente: Cliente, dados: Record<string, unknown>): Promise<Potencial> {
-  const resposta = await cliente.post('/api/potenciais', dados);
+  const resposta = await cliente.post('/api/potenciais', { maioridadeConfirmada: true, ...dados });
   expect(resposta.status, JSON.stringify(resposta.corpo)).toBe(201);
   return resposta.json<Potencial>();
 }
@@ -93,9 +94,57 @@ describe('cadastro e funil', () => {
     expect(comConsultora.status).toBe(400);
 
     const deOutraUnidade = await criarConsultora(outraUnidade, { nome: 'Consultora de outra unidade' });
-    const invalida = await diretora.post('/api/potenciais', { nome: 'Vitor', iniciadoraId: deOutraUnidade.id });
+    const invalida = await diretora.post('/api/potenciais', {
+      nome: 'Vitor',
+      iniciadoraId: deOutraUnidade.id,
+      maioridadeConfirmada: true,
+    });
     expect(invalida.status).toBe(422);
     expect(invalida.json()).toMatchObject({ codigo: 'INICIADORA_INVALIDA' });
+  });
+});
+
+describe('confirmação de maioridade (LGPD: menores de 18 anos não entram)', () => {
+  it('cadastro sem a confirmação é recusado com o erro no campo', async () => {
+    for (const corpo of [{ nome: 'Sem confirmação' }, { nome: 'Desmarcada', maioridadeConfirmada: false }]) {
+      const resposta = await diretora.post('/api/potenciais', corpo);
+      expect(resposta.status).toBe(400);
+      const erro = resposta.json<{ codigo: string; erros: { campo: string; mensagem: string }[] }>();
+      expect(erro.codigo).toBe('VALIDACAO');
+      expect(erro.erros).toContainEqual(
+        expect.objectContaining({
+          campo: 'maioridadeConfirmada',
+          mensagem: 'Confirme que a pessoa tem 18 anos ou mais.',
+        }),
+      );
+    }
+  });
+
+  it('quem confirmou não vem do corpo: maioridadeConfirmadaPor no corpo é recusado', async () => {
+    const resposta = await diretora.post('/api/potenciais', {
+      nome: 'Autoria forjada',
+      maioridadeConfirmada: true,
+      maioridadeConfirmadaPor: outraUnidade.contexto.usuarioId,
+    });
+    expect(resposta.status).toBe(400);
+    expect(resposta.json()).toMatchObject({ codigo: 'VALIDACAO' });
+  });
+
+  it('cadastro válido grava a data e o usuário do token como quem confirmou', async () => {
+    const antes = Date.now();
+    const criado = await criarPotencial(diretora, { nome: 'Maioridade confirmada' });
+    expect(criado.maioridadeConfirmadaPor).toBe(diretora.contexto.usuarioId);
+    expect(criado.maioridadeConfirmadaEm).not.toBeNull();
+    expect(Date.parse(criado.maioridadeConfirmadaEm ?? '')).toBeGreaterThanOrEqual(antes - 60_000);
+
+    // A confirmação é do cadastro: a edição não aceita o campo e não apaga o que foi gravado.
+    const edicao = await diretora.patch(`/api/potenciais/${criado.id}`, { maioridadeConfirmada: true });
+    expect(edicao.status).toBe(400);
+    const lido = await diretora.get(`/api/potenciais/${criado.id}`);
+    expect(lido.json<Potencial>()).toMatchObject({
+      maioridadeConfirmadaPor: diretora.contexto.usuarioId,
+      maioridadeConfirmadaEm: criado.maioridadeConfirmadaEm,
+    });
   });
 });
 
@@ -340,6 +389,8 @@ describe('isolamento e papéis', () => {
     expect((await administrador.get('/api/potenciais')).status).toBe(200);
     const consultora = new Cliente(app, novoContexto('consultora', diretora.contexto.unidadeId));
     expect((await consultora.get('/api/potenciais')).status).toBe(403);
-    expect((await consultora.post('/api/potenciais', { nome: 'Tentativa' })).status).toBe(403);
+    expect((await consultora.post('/api/potenciais', { nome: 'Tentativa', maioridadeConfirmada: true })).status).toBe(
+      403,
+    );
   });
 });

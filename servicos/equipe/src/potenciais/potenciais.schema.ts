@@ -48,6 +48,13 @@ export const potencial = pgTable(
     consultoraId: uuid('consultora_id'),
     convertidoEm: timestamp('convertido_em', comFuso),
     observacoes: text('observacoes'),
+    /**
+     * Confirmação de que a pessoa tem 18 anos ou mais (LGPD, docs/seguranca/lgpd.md). Sem data de nascimento: só
+     * quando e quem confirmou (do token). Anuláveis por enquanto, porque cadastros anteriores à regra não têm a
+     * confirmação; viram NOT NULL antes de entrar dado real (docs/requisitos/pendencias.md#lgpd).
+     */
+    maioridadeConfirmadaEm: timestamp('maioridade_confirmada_em', comFuso),
+    maioridadeConfirmadaPor: uuid('maioridade_confirmada_por'),
     criadoEm: timestamp('criado_em', comFuso).notNull().defaultNow(),
     atualizadoEm: timestamp('atualizado_em', comFuso).notNull().defaultNow(),
     criadoPor: uuid('criado_por'),
@@ -81,6 +88,11 @@ export const potencial = pgTable(
     ),
     check('potencial_proxima_acao_tamanho', sql`char_length(${t.proximaAcao}) <= 200`),
     check('potencial_observacoes_tamanho', sql`char_length(${t.observacoes}) <= 2000`),
+    // A confirmação tem sempre a data e quem confirmou, ou nenhum dos dois (cadastro anterior à regra).
+    check(
+      'potencial_maioridade_consistente',
+      sql`(${t.maioridadeConfirmadaEm} is null) = (${t.maioridadeConfirmadaPor} is null)`,
+    ),
     politicaDeIsolamentoPorUnidade('potencial'),
   ],
 ).enableRLS();

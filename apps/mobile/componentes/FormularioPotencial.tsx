@@ -18,7 +18,7 @@ import { View } from 'react-native';
 import { enviarParaApi } from '../lib/api';
 import { CampoDeData, lerCampoDeData } from './CampoDeData';
 import { EscolherConsultora } from './EscolherConsultora';
-import { Aviso, Botao, CampoDeTexto, Opcoes } from './ui';
+import { Aviso, Botao, CampoDeTexto, Confirmacao, Opcoes } from './ui';
 
 interface Propriedades {
   potencial?: Potencial;
@@ -44,6 +44,8 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
   const [retorno, setRetorno] = useState(potencial?.proximoContatoEm ? formatarDia(potencial.proximoContatoEm) : '');
   const [iniciadoraId, setIniciadoraId] = useState<string | null>(potencial?.iniciadora?.id ?? null);
   const [observacoes, setObservacoes] = useState(potencial?.observacoes ?? '');
+  // Só no cadastro: a confirmação de maioridade não existe na edição (o PATCH recusa o campo).
+  const [maioridadeConfirmada, setMaioridadeConfirmada] = useState(false);
   const [erros, setErros] = useState<Record<string, string>>({});
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -59,6 +61,7 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
       proximoContatoEm: proximoContato.valor,
       iniciadoraId,
       observacoes,
+      ...(editando ? {} : { maioridadeConfirmada }),
     };
     const validacao = (editando ? atualizarPotencialSchema : criarPotencialSchema).safeParse(dados);
     const errosDosCampos: Record<string, string> = validacao.success
@@ -153,6 +156,15 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
         multilinha
         ajuda="Evite dados sensíveis (saúde, religião, documentos)."
       />
+      {editando ? null : (
+        <Confirmacao
+          texto="Confirmo que a pessoa tem 18 anos ou mais"
+          valor={maioridadeConfirmada}
+          aoMudar={setMaioridadeConfirmada}
+          erro={erros['maioridadeConfirmada']}
+          ajuda="Menores de 18 anos não são cadastrados. Não é preciso informar a data de nascimento."
+        />
+      )}
       <Botao
         titulo={editando ? 'Salvar alterações' : 'Cadastrar potencial'}
         aoTocar={() => void salvar()}
