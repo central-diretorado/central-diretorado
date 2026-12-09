@@ -136,7 +136,8 @@ Fontes do levantamento (material não oficial):
 - [ ] **Guarda de consultas simultâneas também no `afterAll`.** O `test/recusar-consultas-simultaneas.ts` dos
       serviços com banco (PR #29) só confere o aviso do pg no `afterEach`. Um aviso disparado na limpeza
       (`afterAll`) passa sem falhar e, como o pg avisa uma vez por processo, esconde uma segunda ocorrência no mesmo
-      arquivo. Conferir também no `afterAll`, nas três cópias. Apontado na revisão de 04/12/2026.
+      arquivo. Conferir também no `afterAll`, em todas as cópias (uma por serviço com banco: hoje são quatro,
+      identidade, equipe, execução e desenvolvimento). Apontado na revisão de 04/12/2026.
 - [ ] **Teste do painel com um serviço fora do ar.** O aviso no lugar dos cartões (PR #29) não tem teste
       automatizado, porque a web ainda não testa páginas. Extrair a decisão de cada resumo (`null` = serviço fora do
       ar, `undefined` = sem permissão) para uma função pura em `apps/web/src/lib/` e testá-la. Apontado na revisão
