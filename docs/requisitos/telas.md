@@ -15,7 +15,7 @@ oficiais. Situação em 08/12/2026.
 | 07  | Tarefas             | execução                 | **Feito** (falta importar as 51 da Central atual)                                                                | Concluída sai das pendentes, fica no histórico, atualiza o painel        |
 | 08  | Agenda              | execução                 | **Feito** (dia, semana e mês; lembretes e calendário externo pendentes)                                          | Abrir uma consultora mostra seus eventos                                 |
 | 09  | Universidade MK     | desenvolvimento          | **Feito** na web (catálogo com os 7 oficiais, cursos novos, status por consultora, progresso); app a seguir      | Marcar curso de uma consultora não altera as outras                      |
-| 10  | Trilhas individuais | desenvolvimento          | A fazer                                                                                                          | Plano individual sem alterar a trilha padrão                             |
+| 10  | Trilhas individuais | desenvolvimento          | **Feito** na web (trilha padrão cadastrável, plano copiado, assistiu x executou); app a seguir                   | Plano individual sem alterar a trilha padrão                             |
 | 11  | Metas               | desenvolvimento          | **Feito** na web (metas do mês, pontos digitados, fechamento, histórico, marcos sem elegibilidade); app a seguir | Não apresentar elegibilidade oficial com dados incompletos               |
 
 Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite, escolher unidade e
@@ -55,7 +55,10 @@ Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite,
   7. Novas Consultoras: Minha Jornada como Consultora Mary Kay (Início)
 - **10 Trilhas**: trilha de 30 dias (organização, produto, abordagem, demonstração, fechamento, pós-venda, gestão,
   continuidade); conteúdo por etapa; assistiu x executou; plano individual de uma consultora (no exemplo do PDF,
-  qualificação até dezembro). Hoje só existem os 8 primeiros dias, sem links ([pendências](pendencias.md)).
+  qualificação até dezembro). Hoje só existem os 8 primeiros dias, sem links ([pendências](pendencias.md)). Em
+  08/12/2026 entraram a trilha padrão cadastrável (a diretora cadastra os dias), o plano individual que copia as
+  etapas e pode ser ajustado sem mudar a trilha, e o "assistiu x executou" por etapa
+  ([ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)). O conteúdo oficial continua pendente.
 - **11 Metas**: pontos, inícios, ativas, A3, qualificação, marcos; histórico mensal; Carro Rosa (data-alvo
   20/06/2027); validar critérios no regulamento antes de automatizar. Em 08/12/2026 entraram as metas editáveis, os
   pontos digitados, o fechamento mensal confirmado e os marcos com critério em texto, sem cálculo de elegibilidade

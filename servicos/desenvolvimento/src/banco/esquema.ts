@@ -5,3 +5,4 @@
 export * from '../auditoria/auditoria.schema.js';
 export * from '../cursos/cursos.schema.js';
 export * from '../metas/metas.schema.js';
+export * from '../trilhas/trilhas.schema.js';

@@ -1,5 +1,5 @@
 /**
- * Serviço de DESENVOLVIMENTO: Universidade MK e metas; em seguida, trilhas individuais (ADR 0005, 0026 e 0027).
+ * Serviço de DESENVOLVIMENTO: Universidade MK, metas e trilhas individuais (ADR 0005, 0026, 0027 e 0028).
  * Só atende requisições com TOKEN DE CONTEXTO válido (GuardaDeContexto), que o gateway obtém da identidade.
  * Arquitetura: docs/arquitetura/visao-geral.md. Serviço: docs/servicos/desenvolvimento.md.
  */
@@ -14,6 +14,7 @@ import { AMBIENTE, type Ambiente } from './ambiente.js';
 import * as esquema from './banco/esquema.js';
 import { CursosModule } from './cursos/cursos.module.js';
 import { MetasModule } from './metas/metas.module.js';
+import { TrilhasModule } from './trilhas/trilhas.module.js';
 
 @Global()
 @Module({})
@@ -56,6 +57,7 @@ export class AppModule {
         ),
         CursosModule,
         MetasModule,
+        TrilhasModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

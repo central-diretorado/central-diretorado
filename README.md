@@ -22,7 +22,7 @@ flowchart LR
     gateway[Gateway<br/>NestJS] -->|sessão -> token de contexto| identidade[Identidade<br/>Better Auth]
     gateway -->|token de contexto| equipe[Equipe<br/>consultoras, potenciais e reativação]
     gateway -->|token de contexto| execucao[Execução<br/>tarefas e agenda]
-    gateway -->|token de contexto| desenvolvimento[Desenvolvimento<br/>Universidade MK e metas]
+    gateway -->|token de contexto| desenvolvimento[Desenvolvimento<br/>Universidade MK, metas e trilhas]
     identidade --> bdI[(PostgreSQL<br/>central_identidade)]
     equipe --> bdE[(PostgreSQL<br/>central_equipe)]
     execucao --> bdX[(PostgreSQL<br/>central_execucao)]
@@ -51,7 +51,7 @@ Detalhes: [docs/arquitetura/visao-geral.md](docs/arquitetura/visao-geral.md).
 | `servicos/identidade`      | Login (Better Auth), sessões, unidades, membros, papéis, convites e emissão de tokens.    |
 | `servicos/equipe`          | Consultoras (cadastro único), potenciais e reativação. Publica eventos.                   |
 | `servicos/execucao`        | Tarefas e agenda.                                                                         |
-| `servicos/desenvolvimento` | Universidade MK (cursos e o status de cada consultora) e metas (mês, fechamento, marcos). |
+| `servicos/desenvolvimento` | Universidade MK (cursos e status por consultora), metas e trilhas individuais.            |
 | `packages/contratos`       | Schemas Zod, tipos, papéis/permissões e contratos de eventos compartilhados por todos.    |
 | `packages/nucleo`          | Infraestrutura comum dos serviços (HTTP seguro, token de contexto, banco com RLS, erros). |
 | `apps/web`                 | Aplicação web (Next.js 16, em container).                                                 |

@@ -292,6 +292,45 @@ erDiagram
 - `mes_de_metas` e `marco` não têm DELETE para a aplicação: o mês é reaberto, e o marco é arquivado. Migrações 0002
   e 0003 do desenvolvimento.
 
+### Trilhas individuais
+
+Mesmo banco ([ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)). As duas tabelas têm o histórico de
+alterações pelo mesmo gatilho (`registrar_auditoria`).
+
+```mermaid
+erDiagram
+  trilha ||--o{ plano_individual : "copiada na criação"
+  trilha ||--o{ registro_auditoria : "histórico (gatilho)"
+  plano_individual ||--o{ registro_auditoria : "histórico (gatilho)"
+  trilha {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text nome "2 a 100; único na unidade, sem diferença de maiúsculas"
+    text descricao "até 1000"
+    jsonb etapas "lista de até 60: id, tema, conteudo, tarefa, link"
+    timestamptz arquivado_em "arquivada sai da lista e não gera plano"
+  }
+  plano_individual {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid consultora_id "da equipe, só o ID (ADR 0021)"
+    uuid trilha_id "FK composta (unidade_id, trilha_id)"
+    text objetivo "até 200"
+    date inicio
+    date prazo "nulo ou no dia do início ou depois"
+    text observacoes "até 1000"
+    jsonb etapas "cópia da trilha + assistido_em, executado_em, observacoes"
+    timestamptz arquivado_em "um não arquivado por consultora"
+  }
+```
+
+- As etapas ficam numa lista JSON na própria linha, em ordem, cada uma com um ID fixo. O banco garante que é uma
+  lista com até 60 itens; a forma de cada etapa é validada pelo contrato.
+- O plano copia as etapas da trilha quando é criado: daí em diante, um não muda o outro.
+- Um plano não arquivado por consultora (índice único parcial `plano_individual_em_andamento_un`).
+- `trilha` e `plano_individual` não têm DELETE para a aplicação: os dois são arquivados. Migrações 0004 e 0005 do
+  desenvolvimento.
+
 ## Convenções
 
 - Tabelas e colunas em português, `snake_case`; tabelas do Better Auth em inglês.

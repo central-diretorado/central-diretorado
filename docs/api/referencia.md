@@ -241,7 +241,8 @@ a 10.000.000 ou nulos. O `PUT` substitui tudo: campo ausente fica vazio. `pontos
 mês passado.
 
 Corpo do fechamento: `{ inicios, ativas, a3, pontos? }`. Inícios, ativas e A3 são obrigatórios. Sem `pontos`, os
-pontos já digitados ficam; `pontos: null` os apaga. A reabertura apaga `inicios`, `ativas`, `a3` e `fechadoEm`, e mantém metas e pontos.
+pontos já digitados ficam; `pontos: null` os apaga. A reabertura apaga `inicios`, `ativas`, `a3` e `fechadoEm`, e
+mantém metas e pontos.
 
 `Marco` traz `nome`, `criterio`, `dataAlvo`, `alcancadoEm`, `observacoes` e `arquivadoEm`. Corpo da criação:
 `{ nome, criterio?, dataAlvo?, alcancadoEm?, observacoes? }`. O `PATCH` aceita os mesmos campos (ao menos um). O
@@ -250,6 +251,57 @@ nome é único na unidade, sem diferença de maiúsculas e contando os arquivado
 
 Erros específicos: `MES_FECHADO` (409), `MES_NO_FUTURO` (422), `MARCO_NAO_ENCONTRADO` (404), `MARCO_DUPLICADO`
 (409), `MARCO_ARQUIVADO` (409), `LIMITE_DE_MARCOS` (409), `DATA_NO_FUTURO` (422).
+
+## Trilhas individuais
+
+Serviço de desenvolvimento ([servicos/desenvolvimento.md](../servicos/desenvolvimento.md#trilhas-individuais)).
+Todas exigem sessão e unidade ativa. `{etapaId}` é o ID fixo da etapa, que vem em `etapas[].id`.
+
+| Método e rota                                               | Permissão          | Resposta                                                          |
+| ----------------------------------------------------------- | ------------------ | ----------------------------------------------------------------- |
+| `GET /api/trilhas?situacao=`                                | `trilha:ler`       | `Trilha[]` (no máximo 20: o limite por unidade)                   |
+| `GET /api/trilhas/{id}`                                     | `trilha:ler`       | `Trilha` (404 se de outra unidade)                                |
+| `POST /api/trilhas`                                         | `trilha:criar`     | `201 Trilha` (sem etapas)                                         |
+| `PATCH /api/trilhas/{id}`                                   | `trilha:editar`    | `Trilha` (409 se arquivada)                                       |
+| `POST /api/trilhas/{id}/arquivar`                           | `trilha:editar`    | `Trilha` (idempotente)                                            |
+| `POST /api/trilhas/{id}/desarquivar`                        | `trilha:editar`    | `Trilha` (idempotente)                                            |
+| `POST /api/trilhas/{id}/etapas`                             | `trilha:editar`    | `Trilha` (inclui no fim; 409 se passar de 60)                     |
+| `PUT /api/trilhas/{id}/etapas/{etapaId}`                    | `trilha:editar`    | `Trilha` (substitui o conteúdo da etapa)                          |
+| `POST /api/trilhas/{id}/etapas/{etapaId}/mover`             | `trilha:editar`    | `Trilha`                                                          |
+| `POST /api/trilhas/{id}/etapas/{etapaId}/remover`           | `trilha:editar`    | `Trilha` (os planos já criados não mudam)                         |
+| `GET /api/trilhas/planos?consultoraId=&trilhaId=&situacao=` | `trilha:ler`       | `PlanoIndividual[]` (até 200, os mais recentes primeiro)          |
+| `GET /api/trilhas/planos/{id}`                              | `trilha:ler`       | `PlanoIndividual` (404 se de outra unidade)                       |
+| `POST /api/trilhas/planos`                                  | `trilha:criar`     | `201 PlanoIndividual` (copia as etapas da trilha)                 |
+| `PATCH /api/trilhas/planos/{id}`                            | `trilha:editar`    | `PlanoIndividual` (409 se arquivado)                              |
+| `POST /api/trilhas/planos/{id}/arquivar`                    | `trilha:editar`    | `PlanoIndividual` (idempotente)                                   |
+| `POST /api/trilhas/planos/{id}/desarquivar`                 | `trilha:editar`    | `PlanoIndividual` (409 se a consultora já tem outro em andamento) |
+| `POST /api/trilhas/planos/{id}/etapas`                      | `trilha:editar`    | `PlanoIndividual` (etapa só deste plano)                          |
+| `PUT /api/trilhas/planos/{id}/etapas/{etapaId}`             | `trilha:editar`    | `PlanoIndividual` (mantém o registro da etapa)                    |
+| `POST /api/trilhas/planos/{id}/etapas/{etapaId}/mover`      | `trilha:editar`    | `PlanoIndividual`                                                 |
+| `POST /api/trilhas/planos/{id}/etapas/{etapaId}/remover`    | `trilha:editar`    | `PlanoIndividual`                                                 |
+| `PUT /api/trilhas/planos/{id}/etapas/{etapaId}/registro`    | `trilha:registrar` | `PlanoIndividual` ("assistiu x executou")                         |
+
+`Trilha` traz `nome`, `descricao`, `etapas` (cada uma com `id`, `tema`, `conteudo`, `tarefa` e `link`),
+`planosEmAndamento` e `arquivadoEm`. Corpo da criação: `{ nome, descricao? }`; o `PATCH` aceita os mesmos campos (ao
+menos um). O nome é único na unidade, sem diferença de maiúsculas e contando as arquivadas.
+
+Corpo da etapa (incluir e alterar, na trilha e no plano): `{ tema, conteudo?, tarefa?, link? }`. O `link` só aceita
+`https://` com domínio, sem usuário e senha. Corpo de mover: `{ posicao }`, de 1 a 60; posição além do fim põe a etapa
+por último.
+
+`PlanoIndividual` traz `consultoraId`, `trilhaId`, `nomeDaTrilha` (o nome atual), `objetivo`, `inicio`, `prazo`,
+`observacoes`, `etapas` (cada uma com o conteúdo copiado e `assistidoEm`, `executadoEm` e `observacoes`) e
+`arquivadoEm`. Corpo da criação: `{ consultoraId, trilhaId, objetivo?, inicio?, prazo?, observacoes? }`; sem
+`inicio`, vale hoje no fuso da unidade. O `PATCH` aceita `objetivo`, `inicio`, `prazo` e `observacoes` (ao menos um).
+O prazo nunca fica antes do início, também quando só um dos dois muda (400). Na lista, `situacao` é `ativos` (padrão),
+`arquivados` ou `todos`.
+
+Corpo do registro: `{ assistidoEm?, executadoEm?, observacoes? }`. Substitui o registro anterior: campo ausente fica
+vazio. As datas não podem estar no futuro.
+
+Erros específicos: `TRILHA_NAO_ENCONTRADA` (404), `TRILHA_DUPLICADA` (409), `TRILHA_ARQUIVADA` (409),
+`LIMITE_DE_TRILHAS` (409), `LIMITE_DE_ETAPAS` (409), `ETAPA_NAO_ENCONTRADA` (404), `TRILHA_SEM_ETAPAS` (422),
+`PLANO_NAO_ENCONTRADO` (404), `PLANO_EM_ANDAMENTO` (409), `PLANO_ARQUIVADO` (409), `DATA_NO_FUTURO` (422).
 
 ## Saúde
 

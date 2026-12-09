@@ -32,6 +32,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0025](0025-reativacao-confirmada-pelo-status-oficial.md)     | Reativação confirmada pelo status oficial, base configurada pela unidade | Aceita   |
 | [0026](0026-universidade-mk-no-servico-de-desenvolvimento.md) | Universidade MK no serviço de desenvolvimento, "sem registro" por padrão | Aceita   |
 | [0027](0027-metas-com-fechamento-mensal.md)                   | Metas lidas na hora, fechamento mensal confirmado, sem elegibilidade     | Aceita   |
+| [0028](0028-trilhas-com-plano-copiado-da-padrao.md)           | Trilha padrão cadastrável; o plano individual copia as etapas            | Aceita   |
 | [0029](0029-retencao-por-anonimizacao.md)                     | Retenção por anonimização, com registro de exclusões fora do banco       | Aceita   |
 
 ## Como propor uma decisão
