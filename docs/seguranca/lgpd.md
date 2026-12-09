@@ -1,35 +1,186 @@
 # LGPD (proteção de dados pessoais)
 
-Este documento orienta o time; não substitui análise jurídica. Pontos em aberto estão em
-[requisitos/pendencias.md](../requisitos/pendencias.md).
+Este documento traz as regras em vigor. Ele orienta o time, mas não substitui análise jurídica.
+
+- **De onde vêm as regras:** a diretora decidiu em 09/12/2026, a partir da [proposta](lgpd-proposta.md) e com
+  ajustes dela. O motivo de cada regra está na proposta.
+- **O que ainda falta construir:** está em [pendências](../requisitos/pendencias.md#lgpd).
+- **Dados reais:** antes de importar os dados reais da Central atual, faça tudo o que a seção "Antes de importar
+  dados reais" pede.
+
+## Papéis
+
+- **Controladora:** a diretora de cada unidade, porque é ela quem decide para que e como os dados são usados.
+  - Cada unidade é uma controladora separada.
+  - O isolamento por unidade ([ADR 0006](../adr/0006-isolamento-por-unidade-com-rls.md)) impede que uma unidade veja
+    os dados da outra.
+- **Operador:** a empresa que hospeda e mantém o sistema.
+  - Só trata os dados conforme as instruções da controladora (art. 39).
+  - Tem um contrato de operador com a controladora, que define a finalidade, a segurança, o sigilo e a eliminação
+    dos dados no fim do contrato.
+  - O contrato também traz a **lista de suboperadores** (hospedagem, e-mail, backup), mantida em dia e informada à
+    controladora.
+  - O operador **avisa a controladora de qualquer incidente em até 24 horas** depois de saber dele
+    ([resposta a incidentes](resposta-a-incidentes.md#incidente-com-dados-pessoais)).
 
 ## Dados pessoais tratados hoje
 
-| Dado                                                                               | Titular                | Onde                | Finalidade                           |
-| ---------------------------------------------------------------------------------- | ---------------------- | ------------------- | ------------------------------------ |
-| Nome, e-mail, hash de senha, sessões (IP, navegador)                               | Usuárias do sistema    | banco da identidade | Acesso e segurança                   |
-| Nome, código MK, telefone, e-mail, data de início, iniciadora, status, observações | Consultoras            | banco da equipe     | Gestão da unidade                    |
-| Histórico de alterações (cópia dos dados acima e nome de quem alterou)             | Consultoras e usuárias | banco da equipe     | Rastreabilidade ("quem mudou o quê") |
-| Nome, código, status (sem contato)                                                 | Consultoras            | eventos no RabbitMQ | Integração entre serviços            |
+Esta tabela é também o registro das operações de tratamento (art. 37), na forma simplificada do pequeno porte. Todo
+módulo novo com dado pessoal entra nela.
 
-Módulos futuros trarão potenciais e clientes (com consentimentos, conforme o PDF).
+| Dado                                                                                       | Titular                  | Onde                     | Finalidade                           | Base legal                             |
+| ------------------------------------------------------------------------------------------ | ------------------------ | ------------------------ | ------------------------------------ | -------------------------------------- |
+| Nome, e-mail, hash de senha                                                                | Usuárias do sistema      | banco da identidade      | Acesso                               | Legítimo interesse (acesso seguro)     |
+| Sessões: IP, navegador, data e hora                                                        | Usuárias do sistema      | banco da identidade      | Segurança e registro de acesso       | Obrigação legal (Marco Civil, art. 15) |
+| Convites: e-mail e papel                                                                   | Pessoas convidadas       | banco da identidade      | Dar acesso à unidade                 | Legítimo interesse                     |
+| Nome, código MK, telefone, e-mail, data de início, iniciadora, status oficial, observações | Consultoras              | banco da equipe          | Gestão da unidade                    | Legítimo interesse                     |
+| Potenciais: nome, etapa, próxima ação, datas de contato, iniciadora                        | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
+| Contatos com potenciais: data, canal, resposta, interesse                                  | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
+| Reativação: etapa, próxima ação, contatos, resultado, motivo do encerramento               | Consultoras              | banco da equipe          | Apoio à volta da consultora          | Legítimo interesse                     |
+| Tarefas e compromissos ligados a uma consultora ou potencial (título, descrição, local)    | Consultoras e potenciais | banco da execução        | Organizar o trabalho da diretora     | Legítimo interesse                     |
+| Registros de curso: status, data de conclusão, observações                                 | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
+| Histórico de alterações: cópia dos dados acima e nome de quem alterou                      | Todos os acima           | banco de cada serviço    | Rastreabilidade ("quem mudou o quê") | O mesmo do dado copiado                |
+| Nome, código, status (sem contato)                                                         | Consultoras              | eventos no RabbitMQ      | Integração entre serviços            | Legítimo interesse                     |
+
+Clientes e vendas (tela 05) entram nesta tabela quando forem construídos, com as regras abaixo.
+
+## Bases legais
+
+O consentimento fica só para o que é opcional, porque pode ser revogado a qualquer momento (art. 8º, § 5º). Ele
+também não serve entre a diretora e a consultora: a consultora depende da diretora, e um consentimento dado nessas
+condições dificilmente é livre.
+
+O resto usa a execução de contrato ou o legítimo interesse (art. 7º). Cada uso do legítimo interesse tem o teste de
+balanceamento por escrito que o art. 10 pede: [teste de balanceamento](lgpd-teste-de-balanceamento.md).
+
+### Consultoras
+
+- **Base:** legítimo interesse. A finalidade é acompanhar e apoiar a equipe: status, cursos, reativação, metas,
+  trilhas, tarefas e agenda.
+- **Aviso de privacidade:** as consultoras recebem o aviso **antes da importação** do cadastro da Central atual.
+- **Oposição:** a consultora pode se opor (art. 18, § 2º). A diretora avalia. Se a oposição prevalecer, o cadastro é
+  arquivado e anonimizado na hora.
+
+### Potenciais
+
+- **Base:** legítimo interesse (recrutamento).
+- **Aviso:** a pessoa é avisada no primeiro contato de que o contato dela fica guardado, e pode pedir para sair a
+  qualquer momento.
+- **Recusa:** se a pessoa disser que não quer, o cadastro é eliminado na hora.
+
+### Clientes
+
+| Uso                                                     | Base legal                                                                                        |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Venda: itens, valores, recebimentos e entrega           | Execução de contrato (art. 7º, V)                                                                 |
+| Pós-venda 2+2+2 e lembrete de reposição                 | Legítimo interesse. Se a cliente pedir para parar, o pós-venda para na hora                       |
+| Ofertas, promoções, lançamentos e listas de transmissão | Consentimento (art. 7º, I), que pode ser revogado                                                 |
+| Indicação (a cliente passa o contato de uma amiga)      | Legítimo interesse, como potencial cliente: aviso no primeiro contato e eliminação se ela recusar |
+
+O consentimento para ofertas fica registrado na ficha da cliente: sim ou não, a data, o canal e o texto mostrado,
+além da data da revogação. Quem precisa provar o consentimento é a controladora (art. 8º, § 2º).
+
+## Dados sensíveis e menores
+
+- **Dados sensíveis:** o sistema não registra dados de saúde (alergias, doenças de pele, gestação, medicamentos)
+  nem outros dados sensíveis (art. 5º, II).
+  - A ficha da cliente **não tem campo de texto livre**: só opções fechadas, como tipo de pele, preferências e
+    produtos de interesse.
+  - As observações das consultoras continuam com o aviso para não registrar dados sensíveis.
+- **Menores de 18 anos:** não entram no sistema, nem como cliente nem como potencial.
+  - O cadastro de cliente e o de potencial pedem a **confirmação de que a pessoa tem 18 anos ou mais**. Sem essa
+    confirmação, o cadastro não é gravado.
+
+Com essas duas regras, a diretora fica fora do tratamento de alto risco e mantém as facilidades de agente de
+pequeno porte ([Res. CD/ANPD nº 2/2022][res-2]).
+
+## Retenção
+
+Quando o prazo vence, o sistema **anonimiza** o registro.
+
+- **O que sai:** nome, código MK, telefone, e-mail, observações e qualquer outro campo de contato ou texto livre.
+- **O que fica:** só o que os indicadores precisam, como datas, etapas e status.
+
+Dado anonimizado deixa de ser dado pessoal (art. 12). Por isso sai também o código MK: ele liga o registro ao
+cadastro oficial e permitiria reidentificar a pessoa. A rotina que faz isso está no
+[ADR 0029](../adr/0029-retencao-por-anonimizacao.md).
+
+| Dado                                          | Prazo                                     | O que acontece                                                                                                 |
+| --------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Consultora que saiu da unidade (arquivada)    | 12 meses depois da saída                  | Anonimiza a consultora e o que está ligado a ela: tarefas, agenda, reativação, cursos, metas e trilhas         |
+| Potencial                                     | 12 meses sem interação                    | Elimina                                                                                                        |
+| Cliente                                       | 24 meses sem compra                       | Anonimiza a cliente. As vendas ficam, sem identificação, para os indicadores                                   |
+| Consentimento de ofertas                      | Enquanto a ficha existir                  | Some com a anonimização. Até lá, prova a base legal                                                            |
+| Histórico de alterações                       | O mesmo do registro                       | Apaga o conteúdo copiado (`dados_anteriores`, `dados_novos`). Ficam quem fez, quando e o quê                   |
+| Contas de acesso                              | 12 meses depois de sair da última unidade | Elimina                                                                                                        |
+| Sessões (registro de acesso: IP, data e hora) | No mínimo 6 meses depois de expirar       | Elimina depois do prazo. Até lá, ficam com a empresa que opera o sistema (Marco Civil da Internet, art. 15)    |
+| Logs da aplicação                             | No mínimo 6 meses                         | Ficam com a empresa que opera o sistema. Não guardam IP nem dado pessoal ([logs](logs.md))                     |
+| Backups                                       | 30 dias (rotação)                         | A anonimização chega aos backups quando eles vencem. Restaurar um backup refaz as exclusões feitas depois dele |
+| Registro de incidentes                        | 5 anos                                    | Exigido pela [Res. CD/ANPD nº 15/2024][res-15]                                                                 |
+| Registro de pedidos de titulares              | 5 anos                                    | Prova de que o pedido foi atendido                                                                             |
+
+Se a diretora usar as vendas da Central como comprovante fiscal, o prazo dos valores é definido pela contadora. Os
+valores ficam; só a identificação sai.
+
+## Encarregado e canal
+
+- **Encarregado:** a diretora é dispensada de indicar um encarregado, por ser agente de tratamento de pequeno porte
+  ([Res. CD/ANPD nº 2/2022][res-2]).
+- **Canal:** a própria diretora é o contato, com um **e-mail exclusivo para privacidade**. Ele aparece no aviso de
+  privacidade e no sistema.
+
+## Atendimento a titulares
+
+1. **Entrada:** o pedido chega pelo e-mail de privacidade.
+2. **Identidade:** confirmar quem pede antes de agir. A resposta vai só para o contato que já está no cadastro.
+3. **Registro:** anotar a data, a titular, o tipo de pedido, a resposta e a data da resposta. O registro fica
+   guardado por 5 anos.
+4. **Prazos (art. 19):**
+   - a confirmação de que há dados vai na hora, em formato simplificado;
+   - a declaração completa (origem, critérios e finalidade) vai em até **15 dias**, mesmo que o pequeno porte tenha
+     prazo em dobro.
+
+| Pedido (art. 18)                      | Como o sistema atende                                                                           |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Acesso e cópia (portabilidade)        | Exportação dos dados de uma pessoa em todos os serviços (**a construir**)                       |
+| Correção                              | Edição normal                                                                                   |
+| Oposição ao legítimo interesse        | A diretora avalia. Se aceitar, o cadastro é arquivado e anonimizado                             |
+| Revogação do consentimento de ofertas | Desmarcar na ficha, que guarda a data                                                           |
+| Eliminação                            | Anonimização na hora, inclusive o conteúdo do histórico, em todos os serviços (**a construir**) |
+
+A eliminação é um procedimento administrativo com registro. O papel da aplicação continua sem permissão para apagar
+registros ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+
+## Provedores
+
+- **Região:** prefira provedores com dados no Brasil.
+- **Dados fora do Brasil:** contam como transferência internacional, que exige um dos mecanismos do art. 33 (por
+  exemplo, as cláusulas-padrão da ANPD) e menção no aviso de privacidade.
+- **Contrato com cada provedor:** segurança, sigilo, aviso de incidente e eliminação dos dados no fim do contrato.
+  Cada provedor entra na lista de suboperadores.
+
+## Antes de importar dados reais
+
+Nenhum dado real da Central atual entra no sistema antes de:
+
+- a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços;
+- o **aviso de privacidade** ter sido enviado às consultoras, com o e-mail de privacidade;
+- a diretora ter conferido o [teste de balanceamento](lgpd-teste-de-balanceamento.md);
+- o **contrato de operador** estar assinado, com a lista de suboperadores.
 
 ## Princípios aplicados
 
-- **Minimização**: eventos sem contato pessoal; logs sem dados pessoais; campo "observações" com aviso para não
-  registrar dados sensíveis (saúde, religião, documentos).
-- **Segurança**: isolamento por unidade, menor privilégio, criptografia em trânsito (HTTPS), hash forte de senha.
-- **Acesso por necessidade**: a consultora não vê dados das colegas.
-- **Rastreabilidade**: histórico somente acréscimo.
-- **Sem dados reais em desenvolvimento e testes**: use dados fictícios (`@exemplo.test`).
+- **Minimização:**
+  - eventos sem contato pessoal;
+  - logs sem dados pessoais;
+  - nenhum dado sensível;
+  - o campo "observações" das consultoras traz o aviso para não registrar dados sensíveis (saúde, religião,
+    documentos).
+- **Segurança:** isolamento por unidade, menor privilégio, criptografia em trânsito (HTTPS) e hash forte de senha.
+- **Acesso por necessidade:** a consultora não vê os dados das colegas.
+- **Rastreabilidade:** o histórico é somente acréscimo para a aplicação. Só a rotina de retenção limpa o conteúdo
+  dele, quando o prazo vence.
+- **Sem dados reais em desenvolvimento e testes:** use dados fictícios (`@exemplo.test`).
 
-## Pendências (precisam de decisão)
-
-Há uma [proposta com recomendação para cada item](lgpd-proposta.md) aguardando a decisão da diretora.
-
-- Base legal e consentimentos por tipo de dado (consultoras, potenciais, clientes).
-- **Prazo de retenção** dos cadastros arquivados e do histórico (hoje: indefinido; o histórico guarda cópias).
-- Procedimento para pedidos de titulares (acesso, correção, eliminação). A aplicação não apaga consultoras
-  (arquiva); a eliminação definitiva será um procedimento administrativo próprio, com registro.
-- Encarregado (DPO) e canal de contato; registro das operações de tratamento.
-- Contrato e localização dos provedores (hospedagem, e-mail, backup).
+[res-2]: https://www.gov.br/palmares/pt-br/midias/arquivos-menu-acesso-a-informacao/legislacao/resolucao-cd-anpd-n2-2022.pdf
+[res-15]: https://sintse.tse.jus.br/documentos/2024/Abr/26/diario-oficial-da-uniao-secao-1/autoridade-nacional-de-protecao-de-dados-resolucao-no-15-de-24-de-abril-de-2024-aprova-o-regulamento

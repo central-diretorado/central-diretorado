@@ -39,7 +39,8 @@ explicação de algo que existe no código, isso é um defeito de documentação
 
 - [Controles](seguranca/controles.md) · [Modelo de ameaças](seguranca/modelo-de-ameacas.md)
 - [Autenticação](seguranca/autenticacao.md) · [Logs](seguranca/logs.md) · [Dependências](seguranca/dependencias.md)
-- [LGPD](seguranca/lgpd.md) · [Resposta a incidentes](seguranca/resposta-a-incidentes.md)
+- [LGPD](seguranca/lgpd.md) · [Teste de balanceamento](seguranca/lgpd-teste-de-balanceamento.md) ·
+  [Resposta a incidentes](seguranca/resposta-a-incidentes.md)
 
 ## Guias
 
