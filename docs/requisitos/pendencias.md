@@ -89,6 +89,9 @@ Fontes do levantamento (material não oficial):
 
 ## LGPD
 
+Proposta com opções e recomendação para todos os itens abaixo, aguardando decisão:
+[seguranca/lgpd-proposta.md](../seguranca/lgpd-proposta.md).
+
 - [ ] Base legal e consentimentos (consultoras, potenciais, clientes); encarregado (DPO) e canal de contato.
   - Resposta de 05/12/2026: na Central atual, a ficha da cliente tem campo de consentimento, e das consultoras não
     há consentimento registrado. A base legal dos dados das consultoras precisa estar definida antes de importar o

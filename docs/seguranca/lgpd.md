@@ -25,6 +25,8 @@ Módulos futuros trarão potenciais e clientes (com consentimentos, conforme o P
 
 ## Pendências (precisam de decisão)
 
+Há uma [proposta com recomendação para cada item](lgpd-proposta.md) aguardando a decisão da diretora.
+
 - Base legal e consentimentos por tipo de dado (consultoras, potenciais, clientes).
 - **Prazo de retenção** dos cadastros arquivados e do histórico (hoje: indefinido; o histórico guarda cópias).
 - Procedimento para pedidos de titulares (acesso, correção, eliminação). A aplicação não apaga consultoras
