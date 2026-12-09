@@ -82,8 +82,8 @@ export default async function PaginaNovoPlano({ searchParams }: PageProps<'/tril
       ) : null}
       {opcoesDeTrilha.length === 0 ? (
         <div className={ui.alertaInfo} role="status">
-          Nenhuma trilha com etapas. <Link href="/trilhas/nova">Cadastre uma trilha</Link> e as etapas dela antes de
-          criar um plano.
+          Nenhuma trilha ativa com etapas. <Link href="/trilhas/nova">Cadastre uma trilha</Link> (ou desarquive uma) e
+          inclua as etapas antes de criar um plano.
         </div>
       ) : (
         <div className={ui.cartao}>

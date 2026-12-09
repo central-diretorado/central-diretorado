@@ -106,7 +106,11 @@ export function FormularioPlano({
           trilhaId: bruto['trilhaId'] ?? '',
         });
     if (!validacao.success) {
-      setErros(Object.fromEntries(validacao.error.issues.map((i) => [String(i.path[0] ?? 'geral'), i.message])));
+      const porCampo = Object.fromEntries(validacao.error.issues.map((i) => [String(i.path[0] ?? 'geral'), i.message]));
+      // Seleção vazia: o schema de ID diria "Identificador inválido.", que não explica nada a quem não escolheu.
+      if (!editando && !bruto['consultoraId']) porCampo['consultoraId'] = 'Escolha a consultora.';
+      if (!editando && !bruto['trilhaId']) porCampo['trilhaId'] = 'Escolha a trilha.';
+      setErros(porCampo);
       return;
     }
     setErros({});

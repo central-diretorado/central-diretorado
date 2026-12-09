@@ -33,6 +33,8 @@ export function FormularioEtapa({ enderecoDasEtapas, etapa, voltarPara }: Propri
     evento.preventDefault();
     const formulario = evento.currentTarget;
     const bruto = camposDoFormulario(formulario);
+    // Sem isso, o "Etapa incluída" da vez anterior fica ao lado do erro e parece que esta também entrou.
+    setIncluida(false);
     const validacao = etapaSchema.safeParse({
       tema: bruto['tema'] ?? '',
       conteudo: bruto['conteudo'] ?? '',
