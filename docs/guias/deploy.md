@@ -26,7 +26,7 @@ o perfil `completo` do `docker-compose.yml` mostra a topologia de referência.
 - [ ] `BETTER_AUTH_URL`/`WEB_URL`/`ORIGENS_CONFIAVEIS` com o domínio `https://` real; app com `centraldiretorado://`.
 - [ ] `VERIFICAR_SENHAS_VAZADAS` ligado (padrão em produção) e saída para a API do HIBP liberada na identidade.
 - [ ] Backup automático dos bancos com rotação de 30 dias **e teste de restauração** (PDF: "testar restauração"), seguindo [Backup e restauração](#backup-e-restauração).
-- [ ] Logs coletados (JSON), guardados por no mínimo 6 meses pela empresa que opera o sistema, com acesso definido; alertas para 5xx, 429 em massa e fila de mortos ([logs](../seguranca/logs.md)).
+- [ ] Logs coletados (JSON), guardados por no mínimo 6 meses pela empresa que opera o sistema (Marco Civil da Internet, art. 15), com acesso definido; alertas para 5xx, 429 em massa e fila de mortos ([logs](../seguranca/logs.md)).
 - [ ] Provedores (hospedagem, e-mail, backup) com contrato e na lista de suboperadores entregue à controladora; se algum guardar dados fora do Brasil, com um mecanismo do art. 33 da LGPD ([LGPD](../seguranca/lgpd.md#provedores)).
 - [ ] Rotina de retenção agendada em cada serviço com dado pessoal ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 - [ ] Antes de importar dados reais: tudo o que a [LGPD](../seguranca/lgpd.md#antes-de-importar-dados-reais) pede, inclusive a exportação e a eliminação prontas.
@@ -53,8 +53,8 @@ topologia é a mesma, com credenciais do cofre de segredos. O motivo de cada ite
 
 - **Rotação:** os backups de cada banco ficam por 30 dias. Uma exclusão feita por prazo ou a pedido da titular chega
   aos backups quando eles vencem.
-- **Restaurar um backup refaz as exclusões feitas depois dele** (decisão da diretora, 09/12/2026). Por isso, antes de
-  o serviço restaurado voltar a receber tráfego:
+- **Restaurar um backup refaz as exclusões feitas depois dele**, para que uma eliminação já feita não volte com o
+  backup. Por isso, antes de o serviço restaurado voltar a receber tráfego:
   1. reaplique as exclusões do registro de exclusões com data posterior à do backup;
   2. rode a rotina de retenção do serviço;
   3. só então devolva o serviço ao gateway.

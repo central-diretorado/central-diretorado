@@ -35,6 +35,11 @@ Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite,
   sem novo cadastro.
 - **05 Clientes e vendas**: ficha (necessidades, produtos, consentimentos); atendimento, itens, valores,
   recebimentos, custo; indicações, pós-venda, reposição; vínculo com o passo a passo 2+2+2.
+  Requisitos de LGPD ([lgpd.md](../seguranca/lgpd.md#dados-sensíveis-e-menores)):
+  - **Ficha:** nenhum campo de texto livre, só opções fechadas (tipo de pele, preferências, produtos de interesse).
+    Assim não entram dados de saúde.
+  - **Maioridade:** o cadastro pede a confirmação de que a pessoa tem 18 anos ou mais. Não pede data de nascimento:
+    guarda só a confirmação, com a data e quem confirmou. Sem a confirmação, o cadastro não é gravado.
 - **06 Passo a passo**: rotina por data; mínimos (vendas 2+2+2, 10 potenciais/dia); evidências; integração. Em
   05/12/2026 a diretora esclareceu que o 2+2+2 é o pós-venda (2 dias, 2 semanas e 2 meses depois da compra) e que
   os três grupos de vendas são outra coisa, ainda sem definição ([pendências](pendencias.md)).

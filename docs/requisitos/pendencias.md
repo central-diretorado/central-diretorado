@@ -96,42 +96,52 @@ Fontes do levantamento (material não oficial):
 
 ## LGPD
 
-- [x] **Base legal, consentimentos, encarregado e canal.** Decidido em 09/12/2026 pela diretora, a partir da
-      [proposta](../seguranca/lgpd-proposta.md):
-  - legítimo interesse para consultoras, potenciais e o pós-venda, com teste de balanceamento por escrito;
-  - contrato e consentimento para clientes;
-  - nenhum dado de saúde nem menor de 18 anos;
-  - a diretora como contato, com e-mail exclusivo.
+- **Onde estão as regras:** em [seguranca/lgpd.md](../seguranca/lgpd.md).
+- **De onde veio cada uma:** da [proposta](../seguranca/lgpd-proposta.md).
+- **O que fica aqui:** só o que está pendente. O primeiro bloco impede importar os dados reais da Central atual
+  ([lista](../seguranca/lgpd.md#antes-de-importar-dados-reais)).
 
-  Como fica: [seguranca/lgpd.md](../seguranca/lgpd.md).
+### Bloqueiam a importação de dados reais
 
-- [x] **Prazo de retenção de arquivados, do histórico de alterações e dos logs.** Decidido em 09/12/2026 pela
-      diretora: anonimização 12 meses depois da saída, logs por no mínimo 6 meses com a empresa que opera o sistema,
-      e a restauração de backup refaz as exclusões.
-  - Como fica: a tabela em [seguranca/lgpd.md](../seguranca/lgpd.md#retenção), e a rotina no
-    [ADR 0029](../adr/0029-retencao-por-anonimizacao.md).
-- [x] **Procedimento de atendimento a titulares.** Decidido em 09/12/2026 pela diretora: resposta em até 15 dias, e a
-      exportação e a eliminação prontas antes de importar dados reais.
+- [ ] **Aprovação por escrito da diretora.** Ela precisa aprovar as escolhas dela:
+  - as bases legais, com o teste de balanceamento;
+  - os prazos de retenção;
+  - a ficha da cliente;
+  - o canal;
+  - o prazo de 15 dias para os titulares.
 
-O que falta, antes de importar os dados reais da Central atual
-([lista completa](../seguranca/lgpd.md#antes-de-importar-dados-reais)):
+  Hoje esses trechos dizem "aguardando aprovação por escrito da diretora" em quatro arquivos: `seguranca/lgpd.md`,
+  `lgpd-proposta.md`, `lgpd-teste-de-balanceamento.md` e o ADR 0029.
 
-- [ ] Exportação e eliminação dos dados de uma pessoa em todos os serviços (ADR 0029).
-- [ ] Aviso de privacidade para consultoras, potenciais e clientes, com o e-mail de privacidade da diretora. O das
-      consultoras é enviado antes da importação.
-- [ ] A diretora conferir o [teste de balanceamento](../seguranca/lgpd-teste-de-balanceamento.md).
-- [ ] Contrato de operador, com a lista de suboperadores e o aviso de incidente em até 24 horas.
-- [ ] Revisão jurídica das bases legais e do aviso de privacidade.
-- [ ] Confirmar se o acordo da diretora com a Mary Kay permite usar os dados oficiais (status e pontos) numa
-      ferramenta própria.
-- [ ] Confirmação de maioridade no cadastro de potenciais, que já existe. Na tela de clientes, ela já nasce com o
-      cadastro.
+  Quando ela aprovar:
+  1. guarde a aprovação fora do repositório (ela tem dados reais);
+  2. troque a frase pela data da aprovação nesses arquivos;
+  3. marque este item.
 
-O que falta depois:
+  O que é exigência legal não depende dela e já está escrito com a norma: logs, registro e comunicação de incidentes.
 
-- [ ] Rotina de retenção em cada serviço com dado pessoal ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)),
-      no ar antes de o primeiro prazo vencer.
-- [ ] Prazo máximo dos logs e quem pode lê-los, com a escolha da plataforma.
+- [ ] **Confirmar com a Mary Kay** que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
+      ferramenta própria. Sem essa confirmação, não há importação.
+- [ ] **Exportação e eliminação** dos dados de uma pessoa em todos os serviços. Usam o mesmo mecanismo da rotina de
+      retenção, com o prazo considerado vencido na hora ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+- [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade da diretora. O
+      das consultoras é enviado antes da importação.
+- [ ] **Teste de balanceamento** conferido pela diretora
+      ([lgpd-teste-de-balanceamento.md](../seguranca/lgpd-teste-de-balanceamento.md)).
+- [ ] **Contrato de operador**, com a lista de suboperadores e o aviso de incidente em até 24 horas.
+- [ ] **Revisão jurídica** das bases legais e do aviso de privacidade.
+- [ ] **Confirmação de maioridade no cadastro de potenciais.** O cadastro pede a confirmação de que a pessoa tem 18
+      anos ou mais. Não pede data de nascimento: guarda a confirmação, a data e quem confirmou. Na tela de clientes,
+      ela já nasce com o cadastro ([telas.md](telas.md)).
+
+### Depois
+
+- [ ] **Rotina de retenção** em cada serviço com dado pessoal
+      ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)). Precisa estar no ar antes de o primeiro prazo vencer.
+- [ ] **Prazo máximo dos logs** e quem pode lê-los, definidos com a escolha da plataforma. O mínimo é de 6 meses,
+      pelo Marco Civil da Internet, art. 15.
+- [ ] **Reavaliar larga escala, alto risco e encarregado** quando o sistema atender muitas unidades. Quem reavalia é
+      a empresa operadora ([lgpd.md](../seguranca/lgpd.md#alto-risco-e-larga-escala)).
 
 ## Técnicas / operação
 
