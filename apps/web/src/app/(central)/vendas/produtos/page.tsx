@@ -47,36 +47,38 @@ export default async function PaginaCatalogo({ searchParams }: PageProps<'/venda
         </div>
       </div>
 
-      {sessao.pode({ produto: ['criar'] }) ? (
-        <section className={ui.cartao} aria-labelledby="titulo-novo-produto">
-          <h2 className={ui.secaoTitulo} id="titulo-novo-produto">
-            Novo produto
-          </h2>
-          <FormularioProduto />
-        </section>
-      ) : null}
+      <div className={ui.pilha}>
+        {sessao.pode({ produto: ['criar'] }) ? (
+          <section className={ui.cartao} aria-labelledby="titulo-novo-produto">
+            <h2 className={ui.secaoTitulo} id="titulo-novo-produto">
+              Novo produto
+            </h2>
+            <FormularioProduto />
+          </section>
+        ) : null}
 
-      <form className={ui.filtros} method="get" role="search">
-        <div className={ui.campo}>
-          <label className={ui.rotulo} htmlFor="busca">
-            Buscar produto
-          </label>
-          <input className={ui.entrada} id="busca" name="busca" defaultValue={busca} maxLength={100} />
-        </div>
-        <div className={ui.campo}>
-          <label className={ui.rotulo} htmlFor="situacao">
-            Situação
-          </label>
-          <select className={ui.entrada} id="situacao" name="situacao" defaultValue={situacao}>
-            <option value="ativos">Ativos</option>
-            <option value="arquivados">Arquivados</option>
-            <option value="todos">Todos</option>
-          </select>
-        </div>
-        <button className={ui.botaoSecundario} type="submit">
-          Filtrar
-        </button>
-      </form>
+        <form className={ui.filtros} method="get" role="search">
+          <div className={ui.campo}>
+            <label className={ui.rotulo} htmlFor="busca">
+              Buscar produto
+            </label>
+            <input className={ui.entrada} id="busca" name="busca" defaultValue={busca} maxLength={100} />
+          </div>
+          <div className={ui.campo}>
+            <label className={ui.rotulo} htmlFor="situacao">
+              Situação
+            </label>
+            <select className={ui.entrada} id="situacao" name="situacao" defaultValue={situacao}>
+              <option value="ativos">Ativos</option>
+              <option value="arquivados">Arquivados</option>
+              <option value="todos">Todos</option>
+            </select>
+          </div>
+          <button className={ui.botaoSecundario} type="submit">
+            Filtrar
+          </button>
+        </form>
+      </div>
 
       <div className={`${ui.cartao} ${ui.envoltorioTabela}`}>
         <table className={ui.tabela}>
