@@ -141,6 +141,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **Documentação**: arquitetura, 25 ADRs, segurança, dados, API, guias e requisitos.
 - **Claude Code** ([AGENTS.md](AGENTS.md#no-claude-code)): um hook formata com o Prettier cada arquivo editado,
   e os comandos `/abrir-pr` e `/merge-prs` seguem o fluxo de PR do repositório.
+- **Aviso de privacidade** ([texto](docs/seguranca/aviso-de-privacidade.md)): rascunho para consultoras, potenciais e
+  clientes, com marcadores no lugar do e-mail de privacidade, dos nomes e dos provedores. Aguarda a leitura do
+  responsável pelo projeto e do advogado e a aprovação do diretor; a tela vem depois dela.
 
 ### Mudou
 

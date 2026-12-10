@@ -78,8 +78,12 @@ alergias, gestação, medicamentos ou condições de pele." O texto vem de `AVIS
 - Universidade MK: observações do registro de curso.
 - Trilhas: observações do plano individual e do registro de cada etapa.
 
-Ficam sem o aviso os textos sobre a unidade ou sobre um modelo, e não sobre uma pessoa: as observações e os critérios
-das metas, a descrição da trilha padrão e o conteúdo e a tarefa das etapas.
+Ficam sem o aviso os textos sobre a unidade ou sobre um modelo, e não sobre uma pessoa (decidido em 10/12/2026):
+
+- as observações e os critérios das metas e dos marcos, que hoje são da unidade;
+- os modelos de trilha: a descrição da trilha padrão e o conteúdo e a tarefa das etapas.
+
+Uma meta com observação sobre uma consultora, se vier a existir, leva o aviso e entra na lista acima.
 
 ## Bases legais
 
@@ -96,7 +100,8 @@ balanceamento por escrito que o art. 10 pede: [teste de balanceamento](lgpd-test
 
 - **Base:** legítimo interesse. A finalidade é acompanhar e apoiar a equipe: status, cursos, reativação, metas,
   trilhas, tarefas e agenda.
-- **Aviso de privacidade:** as consultoras recebem o aviso **antes da importação** do cadastro da Central atual.
+- **Aviso de privacidade:** as consultoras recebem o [aviso](aviso-de-privacidade.md) **antes da importação** do
+  cadastro da Central atual.
 - **Oposição:** a consultora pode se opor (art. 18, § 2º). A diretora avalia. Se a oposição prevalecer, o cadastro é
   arquivado e anonimizado na hora.
 
@@ -207,8 +212,8 @@ valores ficam; só a identificação sai.
 - **Encarregado:** a diretora é dispensada de indicar um encarregado, por ser agente de tratamento de pequeno porte
   ([Res. CD/ANPD nº 2/2022][res-2]). A dispensa só vale enquanto a unidade não fizer tratamento de alto risco
   ([Alto risco e larga escala](#alto-risco-e-larga-escala)).
-- **Canal:** a própria diretora é o contato, com um **e-mail exclusivo para privacidade**. Ele aparece no aviso de
-  privacidade e no sistema. Aguardando aprovação por escrito da diretora.
+- **Canal:** a própria diretora é o contato, com um **e-mail exclusivo para privacidade**. Ele aparece no
+  [aviso de privacidade](aviso-de-privacidade.md) e no sistema. Aguardando aprovação por escrito da diretora.
 
 ## Atendimento a titulares
 
@@ -252,7 +257,8 @@ Nenhum dado real da Central atual entra no sistema antes de:
 - **confirmar com a Mary Kay que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
   ferramenta própria.** Sem essa confirmação, não há importação;
 - a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços;
-- o **aviso de privacidade** ter sido enviado às consultoras, com o e-mail de privacidade;
+- o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido enviado às consultoras, com o e-mail de
+  privacidade;
 - a diretora ter conferido o [teste de balanceamento](lgpd-teste-de-balanceamento.md);
 - o **contrato de operador** estar assinado, com a lista de suboperadores.
 
