@@ -4,8 +4,8 @@
  *
  * - A cliente é da UNIDADE. Só a diretora e a administradora acessam (permissão `cliente`).
  * - A ficha não tem campo de texto livre e não guarda dado de saúde (LGPD, D5): as opções são fechadas e usam
- *   termos de cosmético. As listas e o texto do consentimento estão "a confirmar por escrito com a diretora"
- *   (docs/requisitos/pendencias.md#lgpd); mudar uma opção é trocar a constante e o CHECK do banco.
+ *   termos de cosmético. As listas e o texto do consentimento foram aprovados por escrito em 10/12/2026; mudar
+ *   uma opção é trocar a constante e criar uma migração nova para o CHECK do banco.
  * - 18 anos ou mais: o cadastro exige a confirmação. Não se pede data de nascimento; o serviço grava quando e
  *   quem confirmou (do token, nunca do corpo).
  * - O canal preferido serve ao atendimento e NÃO autoriza ofertas. O consentimento de ofertas é um registro à
@@ -16,7 +16,7 @@ import { z } from './zod.js';
 import { idsQuerySchema, paginacaoQuerySchema } from './comum.js';
 import { emailOpcionalSchema, telefoneOpcionalSchema } from './consultoras.js';
 
-/** Tipo de pele (uma opção). A confirmar por escrito com a diretora. */
+/** Tipo de pele (uma opção). */
 export const TIPOS_DE_PELE = ['seca', 'normal', 'mista', 'oleosa'] as const;
 export type TipoDePele = (typeof TIPOS_DE_PELE)[number];
 export const ROTULOS_DOS_TIPOS_DE_PELE: Readonly<Record<TipoDePele, string>> = {
@@ -29,7 +29,7 @@ export const ROTULOS_DOS_TIPOS_DE_PELE: Readonly<Record<TipoDePele, string>> = {
 /**
  * Necessidades da pele (várias). Termos de cosmético: nenhuma opção indica condição de saúde, como alergia, acne,
  * rosácea, dermatite, melasma, pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico
- * (LGPD, D5). A confirmar por escrito com a diretora.
+ * (LGPD, D5).
  */
 export const NECESSIDADES_DA_PELE = [
   'hidratacao',
@@ -53,7 +53,7 @@ export const ROTULOS_DAS_NECESSIDADES_DA_PELE: Readonly<Record<NecessidadeDaPele
   area_dos_olhos: 'Área dos olhos',
 };
 
-/** Produtos de interesse (vários). A confirmar por escrito com a diretora. */
+/** Produtos de interesse (vários). */
 export const PRODUTOS_DE_INTERESSE = [
   'cuidados_com_a_pele',
   'maquiagem',
@@ -89,8 +89,7 @@ export const ROTULOS_DOS_CANAIS_DA_CLIENTE: Readonly<Record<CanalDaCliente, stri
 export const TAMANHO_MAXIMO_DO_NOME_DA_CONSULTORA = 120;
 
 /**
- * Texto do consentimento de ofertas, com o nome configurado na unidade. A confirmar por escrito com a diretora;
- * ganha um link para o aviso de privacidade quando ele existir. Quem monta é o SERVIDOR, que grava o texto final
+ * Texto do consentimento de ofertas, com o nome configurado na unidade (aprovado em 10/12/2026). Ganha um link para o aviso de privacidade quando ele existir. Quem monta é o SERVIDOR, que grava o texto final
  * em cada concessão: mudar o nome ou o modelo depois não altera o que já foi aceito.
  */
 export function textoDoConsentimentoDeOfertas(nomeDaConsultora: string): string {
