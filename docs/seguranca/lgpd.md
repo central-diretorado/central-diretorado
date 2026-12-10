@@ -229,13 +229,13 @@ valores ficam; só a identificação sai.
    - a declaração completa (origem, critérios e finalidade) vai em até **15 dias**, mesmo que o pequeno porte tenha
      prazo em dobro. Aprovado em 10/12/2026.
 
-| Pedido (art. 18)                      | Como o sistema atende                                                                                                                            |
-| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Acesso e cópia (portabilidade)        | Exportação dos dados de uma pessoa em todos os serviços (**a construir**, [ADR 0032](../adr/0032-pedidos-de-titulares.md))                       |
-| Correção                              | Edição normal                                                                                                                                    |
-| Oposição ao legítimo interesse        | Quem dirige a unidade avalia. Se aceitar, o cadastro é arquivado e anonimizado                                                                   |
-| Revogação do consentimento de ofertas | Desmarcar na ficha, que guarda a data                                                                                                            |
-| Eliminação                            | Anonimização na hora, inclusive o conteúdo do histórico, em todos os serviços (**a construir**, [ADR 0032](../adr/0032-pedidos-de-titulares.md)) |
+| Pedido (art. 18)                      | Como o sistema atende                                                                                                                                                                                                                                               |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Acesso e cópia (portabilidade)        | "Exportar dados (LGPD)", na ficha da consultora, do potencial ou da cliente: declaração completa para imprimir ou salvar em PDF e arquivo JSON ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). A conta de acesso, o registro de acesso e as vendas entram depois |
+| Correção                              | Edição normal                                                                                                                                                                                                                                                       |
+| Oposição ao legítimo interesse        | Quem dirige a unidade avalia. Se aceitar, o cadastro é arquivado e anonimizado                                                                                                                                                                                      |
+| Revogação do consentimento de ofertas | Desmarcar na ficha, que guarda a data                                                                                                                                                                                                                               |
+| Eliminação                            | Anonimização na hora, inclusive o conteúdo do histórico, em todos os serviços (**a construir**, [ADR 0032](../adr/0032-pedidos-de-titulares.md))                                                                                                                    |
 
 A eliminação é um procedimento administrativo com registro. O papel da aplicação continua sem permissão para apagar
 registros ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
@@ -256,7 +256,9 @@ Prazos, comunicação e registro: [resposta a incidentes](resposta-a-incidentes.
 
 Nenhum dado real da Central atual entra no sistema antes de:
 
-- a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços;
+- a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços. A declaração
+  completa ainda não traz a conta de acesso, o registro de acesso e as vendas
+  ([pendências](../requisitos/pendencias.md#bloqueiam-a-importação-de-dados-reais));
 - o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido lido pelo advogado, aprovado pelo diretor e enviado
   às consultoras, com o e-mail de privacidade;
 - o **ambiente de produção** estar pronto: plataforma, backup com teste de restauração, MFA, proteção da `main` e

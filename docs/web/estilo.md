@@ -14,6 +14,9 @@ cartões de indicador, tabelas com cabeçalho rosa, chips de status, botões, fo
   em qualquer ponto. Rótulos curtos (papel, status) ficam sem ela, para não quebrarem no meio da palavra.
 - Texto digitado dentro de flex ou grid (título do perfil, valores de `ui.definicoes`) usa
   `overflow-wrap: anywhere`. No resto da página vale a base `break-word` do `globals.css`.
+- Impressão: o layout da área logada esconde o menu e o topo (`@media print` em `layout.module.css`). Numa
+  página feita para imprimir, como a declaração de dados de uma titular, o que é só para a tela (botões, avisos
+  para quem usa o sistema) leva uma classe que some na impressão.
 
 ## Regras (segurança)
 

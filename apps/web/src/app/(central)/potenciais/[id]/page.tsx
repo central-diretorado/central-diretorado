@@ -74,6 +74,11 @@ export default async function PaginaPotencial({ params }: PageProps<'/potenciais
             ) : null}
           </p>
         </div>
+        {sessao.pode({ titular: ['ler'] }) ? (
+          <Link className={ui.linkDeAcao} href={`/titulares/exportacao?potencialId=${potencial.id}`}>
+            Exportar dados (LGPD)
+          </Link>
+        ) : null}
       </div>
 
       {convertido && potencial.consultora ? (

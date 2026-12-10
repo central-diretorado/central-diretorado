@@ -163,6 +163,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   (também os removidos), cada um com o histórico. O custo unitário dos itens fica de fora: é quanto a consultora pagou
   pelo produto, segredo comercial dela e não dado da cliente (LGPD, art. 19, II). Os campos do item saem de uma lista
   fechada, para um campo novo não vazar sem revisão ([execução](docs/servicos/execucao.md#titulares)).
+- **Exportação dos dados de uma titular (web)**: "Exportar dados (LGPD)" aparece para a diretora na ficha da
+  consultora, do potencial e da cliente. A página junta a equipe, a execução e o desenvolvimento e mostra a
+  declaração completa por assunto, com dados, origem, finalidade, base legal, prazo, compartilhamento, o histórico de
+  alterações (com o papel de quem alterou) e o que fica por obrigação legal. Os textos fixos aguardam a leitura do
+  responsável pelo projeto e do advogado. Ela pode ser impressa ou salva em PDF, sem o menu, e o arquivo JSON
+  (portabilidade) é montado no navegador. Os textos fixos vêm de `DECLARACAO_DOS_ASSUNTOS`, nos contratos. A página
+  pede que a diretora revise os textos livres antes de enviar, porque eles podem citar outras pessoas.
 
 ### Mudou
 

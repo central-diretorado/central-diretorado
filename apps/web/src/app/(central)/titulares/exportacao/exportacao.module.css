@@ -1,0 +1,21 @@
+.registro {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.mudanca {
+  display: block;
+}
+
+@media print {
+  /* O que é só para a diretora (botões e avisos) não sai na declaração impressa. */
+  .naoImprimir {
+    display: none !important;
+  }
+
+  .registro {
+    break-inside: avoid;
+  }
+}

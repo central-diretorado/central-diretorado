@@ -79,11 +79,20 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
             {arquivada ? <span className={`${ui.chip} ${ui.chipNeutro}`}>Arquivada</span> : 'ficha'}
           </p>
         </div>
-        {podeEditar ? (
-          <span className={ui.acoes}>
-            {arquivada ? <DesarquivarCliente clienteId={cliente.id} /> : <ArquivarCliente clienteId={cliente.id} />}
-          </span>
-        ) : null}
+        <span className={ui.acoes}>
+          {sessao.pode({ titular: ['ler'] }) ? (
+            <Link className={ui.linkDeAcao} href={`/titulares/exportacao?clienteId=${cliente.id}`}>
+              Exportar dados (LGPD)
+            </Link>
+          ) : null}
+          {podeEditar ? (
+            arquivada ? (
+              <DesarquivarCliente clienteId={cliente.id} />
+            ) : (
+              <ArquivarCliente clienteId={cliente.id} />
+            )
+          ) : null}
+        </span>
       </div>
 
       {arquivada ? (

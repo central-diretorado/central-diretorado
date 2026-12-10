@@ -117,9 +117,19 @@ Fontes do levantamento (material não oficial):
       retenção, com o prazo considerado vencido na hora ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
   - Decidido em 10/12/2026 no [ADR 0032](../adr/0032-pedidos-de-titulares.md), em 6 PRs. Os contratos (permissão
     `titular`, eventos `titular.*`, pedido e exportação) são o primeiro.
-  - Falta: a exportação, o papel de manutenção, o consumidor de eventos, a eliminação de ponta a ponta com a tela e
-    a documentação final. A cópia do registro de acesso e a exclusão da conta na hora do pedido entram no PR da
+  - A exportação já existe: a API nos serviços de domínio e a página "Exportar dados (LGPD)", com as lacunas do
+    item abaixo.
+  - Falta: o papel de manutenção, o consumidor de eventos, a eliminação de ponta a ponta com a tela e a documentação
+    final. A cópia do registro de acesso e a exclusão da conta na hora do pedido entram no PR da
     eliminação; se ficarem para depois, viram um item próprio aqui.
+- [ ] **A declaração completa ainda não traz tudo.** A exportação ([API](../api/referencia.md#titulares)) deixa de
+      fora:
+  - a conta de acesso e o registro de acesso, da identidade. Entram com os pedidos (PR 5 do ADR 0032), que criam a
+    rota protegida da identidade e a tabela `registro_de_acesso`;
+  - as vendas e os recebimentos. As vendas já estão no sistema; entram na exportação da execução num PR próprio.
+
+  Até lá, a página avisa a diretora para pedir esses dados à empresa que opera o sistema antes de responder.
+
 - [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade. O das
       consultoras é enviado antes da importação.
   - Texto: rascunho de 10/12/2026 em [aviso-de-privacidade.md](../seguranca/aviso-de-privacidade.md), com marcadores
@@ -127,6 +137,10 @@ Fontes do levantamento (material não oficial):
     10/12/2026: aguarda a leitura do responsável pelo projeto e do advogado e, depois, a aprovação do diretor.
   - Falta: a leitura do advogado, a aprovação, preencher os marcadores fora do repositório, a tela (depois da
     aprovação) e o envio às consultoras.
+- [ ] **Textos da declaração completa: aguardando leitura do responsável pelo projeto e do advogado**, junto com o
+      aviso de privacidade. São os textos fixos de `packages/contratos/src/titulares.ts`: `DECLARACAO_DOS_ASSUNTOS`
+      (dados, origem, finalidade, base legal e prazo de cada assunto), o histórico, o compartilhamento e o que fica
+      por obrigação legal.
 - [ ] **Tornar as colunas de maioridade NOT NULL antes de entrar dado real.** São `potencial.maioridade_confirmada_em`
       e `maioridade_confirmada_por` (serviço da equipe). Hoje ficam anuláveis porque o banco local é compartilhado e
       cadastros anteriores à regra não têm a confirmação. Uma migração nova, com o banco sem esses cadastros, troca o
