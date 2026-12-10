@@ -105,7 +105,9 @@ Fontes do levantamento (material não oficial):
 - **Resolvido em 10/12/2026:**
   - a aprovação por escrito do diretor das decisões D1 a D8, da ficha da cliente e do teste de balanceamento;
   - a liberação, pela Mary Kay, do uso dos dados do Em Sintonia;
-  - o contrato de operador e a revisão jurídica.
+  - o contrato de operador e a revisão jurídica das bases legais e da proposta. A revisão não cobriu o aviso de
+    privacidade nem a declaração completa entregue à titular, que são de 10/12/2026: os dois vão ao advogado
+    ("Perguntas para o advogado", abaixo).
 
   As provas ficam fora do repositório.
 
@@ -121,10 +123,10 @@ Fontes do levantamento (material não oficial):
 - [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade. O das
       consultoras é enviado antes da importação.
   - Texto: rascunho de 10/12/2026 em [aviso-de-privacidade.md](../seguranca/aviso-de-privacidade.md), com marcadores
-    no lugar do e-mail, dos nomes e dos provedores. Aguardando aprovação do diretor: é texto novo, fora da aprovação
-    de 10/12/2026.
-  - Falta: a aprovação, preencher os marcadores fora do repositório, a tela (depois da aprovação) e o envio às
-    consultoras.
+    no lugar do e-mail, dos nomes e dos provedores. É texto novo, fora da aprovação e da revisão jurídica de
+    10/12/2026: aguarda a leitura do responsável pelo projeto e do advogado e, depois, a aprovação do diretor.
+  - Falta: a leitura do advogado, a aprovação, preencher os marcadores fora do repositório, a tela (depois da
+    aprovação) e o envio às consultoras.
 - [ ] **Tornar as colunas de maioridade NOT NULL antes de entrar dado real.** São `potencial.maioridade_confirmada_em`
       e `maioridade_confirmada_por` (serviço da equipe). Hoje ficam anuláveis porque o banco local é compartilhado e
       cadastros anteriores à regra não têm a confirmação. Uma migração nova, com o banco sem esses cadastros, troca o
@@ -133,6 +135,14 @@ Fontes do levantamento (material não oficial):
       potenciais.** Hoje o único caminho é o `POST /api/potenciais`, que já exige. As clientes nasceram com a regra
       e com as colunas NOT NULL: o único caminho é o `POST /api/clientes`, que exige
       ([servicos/execucao.md](../servicos/execucao.md#clientes)).
+
+- [ ] **Ambiente de produção pronto.** Dados reais só entram em ambiente de produção, nunca no ambiente local nem
+      num de teste. Por isso também bloqueiam a importação estes itens de [Técnicas / operação](#técnicas--operação):
+  - a plataforma de produção;
+  - o backup por banco, com teste de restauração;
+  - o MFA para diretora e administração;
+  - a proteção da branch `main`;
+  - a varredura de vulnerabilidades das imagens na CI.
 
 ### Depois
 
@@ -145,6 +155,13 @@ Fontes do levantamento (material não oficial):
 
 ### Perguntas para o advogado
 
+Vão juntas, numa só consulta:
+
+- [ ] **Aviso de privacidade** ([texto](../seguranca/aviso-de-privacidade.md)): texto novo, que a revisão jurídica de
+      10/12/2026 não cobriu.
+- [ ] **Declaração completa entregue à titular** (art. 19, II): os textos fixos que a exportação dos dados de uma
+      pessoa entrega, com os dados, a origem, a finalidade, a base legal e o prazo de cada assunto
+      ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). Também é texto novo, fora da revisão de 10/12/2026.
 - [ ] **Registro de acesso depois da eliminação.** Quando a titular pede a eliminação, a conta dela é apagada e o
       registro de acesso (IP e horários das sessões) fica pelos 6 meses do Marco Civil, art. 15, ligado só ao ID da
       conta, sem nome e sem e-mail ([ADR 0032](../adr/0032-pedidos-de-titulares.md#registro-de-acesso)). Isso basta
@@ -154,30 +171,31 @@ Fontes do levantamento (material não oficial):
 
 - [ ] **Fuso horário por unidade**: hoje todas usam `America/Sao_Paulo` para "hoje" e "mês" (contatos do dia,
       inícios do mês, retornos atrasados). Unidade em outro fuso precisaria do próprio.
-- [ ] **Plataforma de produção** (Kubernetes, PaaS ou servidor próprio) — decidida "para depois".
+- [ ] **Plataforma de produção** (Kubernetes, PaaS ou servidor próprio) — decidida "para depois". Bloqueia a
+      importação de dados reais.
 - [ ] **Provedor de e-mail** (convites, "esqueci minha senha" self-service e lembretes da agenda).
 - [ ] **Lembretes e integração de calendário da agenda** (Google, Outlook). O PDF pede a integração "opcional e
       autorizada": falta escolher o canal (e-mail, notificação do app), quem autoriza e o consentimento (LGPD). A
       decisão de guardar dia e hora sem fuso já prevê o cálculo do instante na hora do aviso
       ([ADR 0024](../adr/0024-dia-e-hora-no-relogio-da-unidade.md)).
 - [ ] **Agenda e tarefas no app** (Expo): hoje só na web.
-- [ ] **MFA** (TOTP) para diretora e administração.
+- [ ] **MFA** (TOTP) para diretora e administração. Bloqueia a importação de dados reais.
 - [ ] mTLS entre serviços (substituir a chave do gateway) — junto com a plataforma.
 - [ ] Rastreamento distribuído (OpenTelemetry) e painel de métricas/alertas.
-- [ ] Varredura de vulnerabilidades das imagens na CI (Trivy ou equivalente).
+- [ ] Varredura de vulnerabilidades das imagens na CI (Trivy ou equivalente). Bloqueia a importação de dados reais.
 - [ ] **Tirar o drizzle-kit das imagens de produção dos serviços.** Ele entra como `devOptional` (dependência
       opcional do better-auth, que vem pelo `@central/contratos`), e o `npm ci --omit=dev` mantém esse tipo. Com ele
       vem o esbuild 0.18 do [risco aceito](../seguranca/dependencias.md#riscos-aceitos). Nada o executa em produção,
       mas é código vulnerável na imagem. Avaliar: apagar a pasta no estágio `dependencias-de-producao` do
       `servicos/Dockerfile` (o `--omit=optional` também tiraria dependências opcionais que podem ser necessárias,
       como binários por plataforma) e validar com `docker compose --profile completo up --build`.
-- [ ] Backup por banco e **teste de restauração** periódico.
+- [ ] Backup por banco e **teste de restauração** periódico. Bloqueia a importação de dados reais.
 - [ ] Domínio definitivo e identificadores do app (hoje `br.com.centraldodiretorado.app`, provisório); publicação nas lojas.
 - [x] Repositório remoto no GitHub (privado), criado em 02/12/2026. Desde 03/12/2026 fica na organização
       `central-diretorado`, no plano Free ([ADR 0022](../adr/0022-seguranca-da-ci.md)).
 - [ ] Proteção da branch `main` (PR obrigatório + CI verde). No plano Free, repositório privado não tem proteção
       de branch nem rulesets; na organização, exige o plano Team. Decidir antes de dar escrita no repositório a
-      outra pessoa.
+      outra pessoa. Bloqueia a importação de dados reais.
 - [ ] Canal privado para reporte de vulnerabilidades (e-mail de segurança) e prazos de resposta
       ([SECURITY.md](../../SECURITY.md)).
 - [ ] **Fuso escrito direto em telas da web.** O `formatoDeMomento` de `consultoras/[id]`, `equipe`,

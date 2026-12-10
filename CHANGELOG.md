@@ -167,6 +167,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   e as pendências trocam "aguardando aprovação" pela data, e esses itens saem dos bloqueios da importação. Falta,
   para importar: a exportação e a eliminação, o aviso de privacidade (texto novo, aguardando aprovação do diretor) e
   a maioridade obrigatória. As provas ficam fora do repositório.
+- **Pendências da LGPD** ([pendências](docs/requisitos/pendencias.md#lgpd)): a revisão jurídica de 10/12/2026 não
+  cobriu o aviso de privacidade nem a declaração completa entregue à titular, que vão ao advogado junto com a
+  pergunta do registro de acesso depois da eliminação. Os itens de produção (plataforma, backup com teste de
+  restauração, MFA, proteção da `main` e varredura das imagens) passam a bloquear a importação: dados reais só entram
+  em produção.
 - Os campos de texto livre sobre uma pessoa mostram o mesmo aviso, na web e no app: "Não anote informações de saúde,
   como alergias, gestação, medicamentos ou condições de pele." O texto vem de `AVISO_DE_DADOS_SENSIVEIS`, em
   `@central/contratos`. Ganharam o aviso a resposta dos contatos (potenciais e reativação), as observações do plano
