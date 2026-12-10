@@ -19,6 +19,9 @@
 lugar dos tipos importados e o typecheck não achava os serviços. Cada comando compila de novo (cerca de meio
 minuto): é o preço de cada um funcionar sozinho.
 
+O `format:check` segue o `.gitignore` e o `.prettierignore`. Arquivo de cada pessoa, como o `.vscode/settings.json`
+e o `.claude/settings.local.json`, fica no `.gitignore`: assim ele não entra no git e o `verificar` não depende dele.
+
 Regras de lint ligadas de propósito (não desligue sem ADR): `no-floating-promises`, `no-misused-promises`,
 `no-explicit-any`, `no-eval`, `no-implied-eval`, `no-new-func`, `react/no-danger`, `react/jsx-no-script-url`.
 Exceção pontual: comentário `// oxlint-disable-next-line <regra> -- motivo`.
