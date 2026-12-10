@@ -4,7 +4,12 @@
  * "Assistiu x executou" de uma etapa do plano, com as datas escolhidas e observações. O registro substitui o anterior:
  * data apagada fica vazia. Datas no futuro são recusadas pela API.
  */
-import { registrarEtapaDoPlanoSchema, type EtapaDoPlano, type PlanoIndividual } from '@central/contratos';
+import {
+  AVISO_DE_DADOS_SENSIVEIS,
+  registrarEtapaDoPlanoSchema,
+  type EtapaDoPlano,
+  type PlanoIndividual,
+} from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Campo } from '../../../componentes/Campo';
@@ -93,8 +98,11 @@ export function RegistroDaEtapa({ planoId, etapa }: { planoId: string; etapa: Et
           rows={2}
           maxLength={1000}
           defaultValue={etapa.observacoes ?? ''}
+          aria-describedby="observacoesDoRegistro-aviso"
         />
-        <span className={ui.ajuda}>Evite dados sensíveis (saúde, religião, documentos).</span>
+        <span id="observacoesDoRegistro-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['observacoes'] ? <span className={ui.erroDoCampo}>{erros['observacoes']}</span> : null}
       </div>
       <div className={ui.acoes}>

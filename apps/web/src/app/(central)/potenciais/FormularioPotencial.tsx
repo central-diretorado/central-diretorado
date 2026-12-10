@@ -5,6 +5,7 @@
  * (@central/contratos); a API valida de novo e a regra que vale é a dela.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   ETAPAS_EDITAVEIS,
   ETAPAS_EM_ANDAMENTO,
   ROTULOS_DAS_ETAPAS,
@@ -159,9 +160,10 @@ export function FormularioPotencial({ potencial, opcoesDeIniciadora }: Proprieda
           rows={3}
           maxLength={2000}
           defaultValue={potencial?.observacoes ?? ''}
+          aria-describedby="observacoes-aviso"
         />
-        <span className={ui.ajuda}>
-          Evite dados sensíveis (saúde, religião, documentos). Anote só o necessário para o acompanhamento.
+        <span id="observacoes-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
         </span>
       </div>
       {editando ? null : (

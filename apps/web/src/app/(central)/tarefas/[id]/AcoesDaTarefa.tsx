@@ -5,7 +5,7 @@
  * Cada uma tem rota própria na API; concluída ou cancelada, a tarefa fica somente leitura até ser reaberta
  * (docs/servicos/execucao.md#tarefas).
  */
-import { concluirTarefaSchema, hojeNoFuso, type Tarefa } from '@central/contratos';
+import { AVISO_DE_DADOS_SENSIVEIS, concluirTarefaSchema, hojeNoFuso, type Tarefa } from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { BotaoDeAcao } from '../../../../componentes/BotaoDeAcao';
@@ -63,7 +63,11 @@ export function ConcluirTarefa({ tarefaId }: { tarefaId: string }) {
           maxLength={2000}
           placeholder="O que foi feito ou combinado"
           aria-invalid={erros['resultado'] ? true : undefined}
+          aria-describedby="resultado-aviso"
         />
+        <span id="resultado-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['resultado'] ? <span className={ui.erroDoCampo}>{erros['resultado']}</span> : null}
       </div>
       <div className={ui.linhaDoFormulario}>

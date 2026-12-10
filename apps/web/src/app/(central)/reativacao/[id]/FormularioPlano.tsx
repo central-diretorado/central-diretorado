@@ -5,6 +5,7 @@
  * encerrada) não muda por aqui: vem do status oficial ou do encerramento.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   ETAPAS_DA_REATIVACAO,
   ROTULOS_DAS_ETAPAS_DA_REATIVACAO,
   atualizarAcompanhamentoSchema,
@@ -109,7 +110,11 @@ export function FormularioPlano({ acompanhamento }: { acompanhamento: Acompanham
           rows={3}
           maxLength={2000}
           defaultValue={acompanhamento.observacoes ?? ''}
+          aria-describedby="observacoes-aviso"
         />
+        <span id="observacoes-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['observacoes'] ? <span className={ui.erroDoCampo}>{erros['observacoes']}</span> : null}
       </div>
       <div className={ui.acoes}>

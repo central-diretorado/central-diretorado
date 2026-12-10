@@ -36,6 +36,14 @@ export function hojeNoFuso(agora: Date = new Date()): string {
   return new Date(agora.getTime() - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
+/**
+ * Ajuda dos campos de texto livre sobre uma pessoa (observações, descrição, resposta, resultado e motivo), igual na web
+ * e no app. O sistema não registra dados de saúde nem outros dados sensíveis (LGPD, art. 5º, II): ver
+ * docs/seguranca/lgpd.md, "Dados sensíveis e menores". Campo novo desse tipo mostra este aviso e entra no inventário.
+ */
+export const AVISO_DE_DADOS_SENSIVEIS =
+  'Não anote informações de saúde, como alergias, gestação, medicamentos ou condições de pele.';
+
 /** E-mail com até 254 caracteres (limite prático de endereço). O mesmo vale no cadastro e nos convites. */
 export const emailSchema = z.email('E-mail inválido.').max(254);
 

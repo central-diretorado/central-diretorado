@@ -39,7 +39,10 @@ export function ConfirmarInicio({ potencialId, iniciadoraId, consultoras }: Prop
         : { modo, consultoraId: bruto['consultoraId'] ?? '' };
     const validacao = converterPotencialSchema.safeParse(dados);
     if (!validacao.success) {
-      setErros(Object.fromEntries(validacao.error.issues.map((i) => [String(i.path[0] ?? 'geral'), i.message])));
+      const porCampo = Object.fromEntries(validacao.error.issues.map((i) => [String(i.path[0] ?? 'geral'), i.message]));
+      // Seleção vazia: o schema de ID diria "Identificador inválido.", que não explica nada a quem não escolheu.
+      if (modo === 'vincular' && !bruto['consultoraId']) porCampo['consultoraId'] = 'Escolha a consultora.';
+      setErros(porCampo);
       return;
     }
     if (!window.confirm('Confirmar o início? O potencial vira consultora e passa a contar nas metas do mês.')) return;
@@ -125,6 +128,7 @@ export function ConfirmarInicio({ potencialId, iniciadoraId, consultoras }: Prop
             name="consultoraId"
             defaultValue=""
             aria-invalid={erros['consultoraId'] ? true : undefined}
+            aria-describedby={erros['consultoraId'] ? 'consultoraId-erro' : undefined}
           >
             <option value="" disabled>
               Escolha a consultora
@@ -135,7 +139,11 @@ export function ConfirmarInicio({ potencialId, iniciadoraId, consultoras }: Prop
               </option>
             ))}
           </select>
-          {erros['consultoraId'] ? <span className={ui.erroDoCampo}>{erros['consultoraId']}</span> : null}
+          {erros['consultoraId'] ? (
+            <span id="consultoraId-erro" className={ui.erroDoCampo} role="alert">
+              {erros['consultoraId']}
+            </span>
+          ) : null}
         </div>
       )}
       <div className={ui.acoes}>

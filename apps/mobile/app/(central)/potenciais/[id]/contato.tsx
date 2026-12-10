@@ -3,6 +3,7 @@
  * nova etapa, próxima ação e próximo retorno. Quem registrou vem do login: a API tira do token.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   CANAIS_DE_CONTATO,
   ETAPAS_EDITAVEIS,
   NIVEIS_DE_INTERESSE,
@@ -137,6 +138,7 @@ export default function RegistrarContato() {
         maxLength={500}
         multilinha
         placeholder="O que a pessoa disse"
+        ajuda={AVISO_DE_DADOS_SENSIVEIS}
       />
       <Opcoes
         rotulo="Interesse"
