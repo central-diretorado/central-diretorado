@@ -1,11 +1,11 @@
 # 0029 — Retenção por anonimização, com registro de exclusões fora do banco
 
 - Situação: Aceita
-- Data: 2026-12-09 (atualizada em 2026-12-09: os prazos estão aguardando aprovação por escrito da diretora)
+- Data: 2026-12-09 (atualizada em 2026-12-10: os prazos foram aprovados por escrito pelo diretor)
 
 ## Contexto
 
-Os prazos de retenção propostos em 09/12/2026 estão aguardando aprovação por escrito da diretora
+Os prazos de retenção propostos em 09/12/2026 foram aprovados por escrito em 10/12/2026
 ([LGPD](../seguranca/lgpd.md#retenção)):
 
 - consultora que saiu: anonimizada 12 meses depois da saída;

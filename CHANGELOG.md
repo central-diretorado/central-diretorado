@@ -147,6 +147,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- **LGPD aprovada** (atualização de 10/12/2026): o diretor, controlador desta unidade, aprovou por escrito as
+  decisões D1 a D8, a ficha da cliente e o teste de balanceamento. A Mary Kay liberou o uso dos dados do Em
+  Sintonia, e o contrato de operador e a revisão jurídica foram concluídos. Os documentos gerais da LGPD, o ADR 0029
+  e as pendências trocam "aguardando aprovação" pela data, e esses itens saem dos bloqueios da importação. Falta,
+  para importar: a exportação e a eliminação, o aviso de privacidade (texto novo, aguardando aprovação do diretor) e
+  a maioridade obrigatória. As provas ficam fora do repositório.
 - Os campos de texto livre sobre uma pessoa mostram o mesmo aviso, na web e no app: "Não anote informações de saúde,
   como alergias, gestação, medicamentos ou condições de pele." O texto vem de `AVISO_DE_DADOS_SENSIVEIS`, em
   `@central/contratos`. Ganharam o aviso a resposta dos contatos (potenciais e reativação), as observações do plano

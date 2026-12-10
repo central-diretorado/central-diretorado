@@ -1,12 +1,11 @@
 # Proposta: LGPD na Central do Diretorado
 
-- **Situação:** aguardando aprovação por escrito da diretora. As recomendações, com os ajustes da seção "Ajustes de
-  09/12/2026", já foram levadas ao [lgpd.md](lgpd.md), que marca o que depende dela. Este documento fica como
-  registro do motivo de cada regra.
-- **Quem decide:** a diretora, que é a controladora dos dados, porque decide para que e como eles são usados.
-  A equipe do sistema implementa.
-- **Não substitui análise jurídica.** Antes de importar dados reais da Central atual, peça a revisão de uma
-  advogada ou advogado de proteção de dados, principalmente das bases legais e do aviso de privacidade.
+- **Situação:** aprovada por escrito em 10/12/2026 pelo diretor, que é o controlador desta unidade. As provas ficam
+  fora do repositório. As recomendações, com os ajustes da seção "Ajustes de 09/12/2026", estão no [lgpd.md](lgpd.md).
+  Este documento fica como registro do motivo de cada regra.
+- **Quem decide:** o diretor, que é o controlador dos dados desta unidade, porque decide para que e como eles são
+  usados. A equipe do sistema implementa.
+- **Revisão jurídica:** concluída, conforme a atualização de 10/12/2026.
 
 O que já vale está em [lgpd.md](lgpd.md); as perguntas abertas, em [pendências](../requisitos/pendencias.md#lgpd).
 Esta proposta responde às três perguntas que travam Clientes e vendas (tela 05): base legal e consentimento, prazos
@@ -14,20 +13,20 @@ de retenção e atendimento a titulares. Responde também às que dependem delas
 
 ## Resumo para decidir
 
-| #   | Decisão                    | Recomendação                                                                                         |
-| --- | -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| D1  | Papéis                     | Diretora = controladora; quem hospeda e mantém o sistema = operador, com contrato de operador        |
-| D2  | Base legal das consultoras | Legítimo interesse, com aviso de privacidade enviado antes da importação                             |
-| D3  | Base legal dos potenciais  | Legítimo interesse, com aviso no primeiro contato e saída a qualquer momento                         |
-| D4  | Base legal das clientes    | Contrato (a venda), legítimo interesse (pós-venda) e consentimento (ofertas)                         |
-| D5  | Dados sensíveis e menores  | Não registrar dados de saúde nem pessoas com menos de 18 anos                                        |
-| D6  | Prazos de retenção         | Tabela da seção 4, com os 12 meses depois da saída que a diretora sugeriu                            |
-| D7  | Encarregado e canal        | A diretora como contato, com um e-mail exclusivo (dispensa do agente de tratamento de pequeno porte) |
-| D8  | Atendimento a titulares    | Procedimento da seção 6, respondendo em até 15 dias                                                  |
+| #   | Decisão                    | Recomendação                                                                                        |
+| --- | -------------------------- | --------------------------------------------------------------------------------------------------- |
+| D1  | Papéis                     | Diretor = controlador; quem hospeda e mantém o sistema = operador, com contrato de operador         |
+| D2  | Base legal das consultoras | Legítimo interesse, com aviso de privacidade enviado antes da importação                            |
+| D3  | Base legal dos potenciais  | Legítimo interesse, com aviso no primeiro contato e saída a qualquer momento                        |
+| D4  | Base legal das clientes    | Contrato (a venda), legítimo interesse (pós-venda) e consentimento (ofertas)                        |
+| D5  | Dados sensíveis e menores  | Não registrar dados de saúde nem pessoas com menos de 18 anos                                       |
+| D6  | Prazos de retenção         | Tabela da seção 4, com os 12 meses depois da saída que o diretor sugeriu                            |
+| D7  | Encarregado e canal        | O diretor como contato, com um e-mail exclusivo (dispensa do agente de tratamento de pequeno porte) |
+| D8  | Atendimento a titulares    | Procedimento da seção 6, respondendo em até 15 dias                                                 |
 
 ## Ajustes de 09/12/2026
 
-As oito recomendações seguem com estes ajustes, aguardando aprovação por escrito da diretora:
+As oito recomendações foram aprovadas com estes ajustes em 10/12/2026:
 
 - **D1:**
   - o contrato de operador traz a lista de suboperadores;
@@ -49,7 +48,7 @@ As opções da ficha da cliente e o texto do consentimento de ofertas estão na 
 
 ## 1. Papéis (D1)
 
-- **Controladora:** a diretora de cada unidade. Cada unidade é uma controladora separada, e o isolamento por unidade
+- **Controlador:** quem dirige cada unidade. Cada unidade é um controlador separado, e o isolamento por unidade
   (RLS, [ADR 0006](../adr/0006-isolamento-por-unidade-com-rls.md)) já impede que uma veja os dados da outra.
 - **Operador:** quem hospeda e mantém o sistema para ela. O operador só trata os dados conforme as instruções da
   controladora (art. 39). Isso vai num contrato de operador: finalidade, segurança, sigilo, aviso de incidente e o
@@ -61,7 +60,7 @@ As opções da ficha da cliente e o texto do consentimento de ofertas estão na 
 Consentimento não serve para tudo, por dois motivos:
 
 - pode ser revogado a qualquer momento (art. 8º, § 5º);
-- entre a diretora e a consultora há dependência, e o consentimento de quem depende de quem pede dificilmente é
+- entre quem dirige a unidade e a consultora há dependência, e o consentimento de quem depende de quem pede dificilmente é
   livre.
 
 Por isso, o consentimento fica só para o que é opcional. O resto usa a execução de contrato ou o legítimo interesse
@@ -78,10 +77,10 @@ Por isso, o consentimento fica só para o que é opcional. O resto usa a execuç
   - a avaliação (o "teste de balanceamento") registrada por escrito.
 - **Antes de importar o cadastro da Central atual:** enviar às consultoras um aviso de privacidade curto, dizendo
   quais dados, para quê, quem vê, por quanto tempo e como pedir acesso ou exclusão.
-- **Oposição:** a consultora pode se opor (art. 18, § 2º). A diretora avalia e, se a oposição prevalecer, arquiva e
+- **Oposição:** a consultora pode se opor (art. 18, § 2º). O diretor avalia e, se a oposição prevalecer, arquiva e
   anonimiza como na seção 4.
-- **Risco a conferir:** os dados oficiais (status e pontos) vêm dos sistemas da Mary Kay. Confirme se o acordo da
-  diretora com a Mary Kay permite usá-los numa ferramenta própria.
+- **Mary Kay:** os dados oficiais (status e pontos) vêm dos sistemas da Mary Kay, que liberou o uso deles numa
+  ferramenta própria (atualização de 10/12/2026).
 
 ### Potenciais (D3)
 
@@ -134,20 +133,20 @@ A anonimização é melhor que apagar a linha por dois motivos:
 
 A eliminação completa fica para o pedido da titular (seção 6).
 
-| Dado                                       | Prazo                                           | O que acontece                                                                                                         |
-| ------------------------------------------ | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Consultora que saiu da unidade (arquivada) | 12 meses depois da saída (sugestão da diretora) | Anonimiza a consultora e o que está ligado a ela: tarefas, agenda, cursos, metas e trilhas                             |
-| Potencial                                  | 12 meses sem interação                          | Elimina                                                                                                                |
-| Cliente                                    | 24 meses sem compra                             | Anonimiza a cliente; as vendas ficam, sem identificação, para os indicadores                                           |
-| Consentimento de ofertas                   | Enquanto a ficha existir                        | Some com a anonimização; até lá, prova a base legal                                                                    |
-| Histórico de alterações                    | O mesmo do registro                             | Ao anonimizar, apaga o conteúdo (`dados_anteriores`, `dados_novos`) e mantém quem fez, quando e o quê                  |
-| Contas de acesso (identidade)              | 12 meses depois de sair da última unidade       | Elimina. As sessões expiradas saem em 30 dias                                                                          |
-| Logs de acesso (IP, data e hora)           | 6 meses                                         | Elimina. Referência: art. 15 do Marco Civil da Internet                                                                |
-| Backups                                    | 30 dias (rotação)                               | A anonimização chega aos backups quando eles vencem. Ao restaurar um, é preciso reaplicar as anonimizações registradas |
-| Registro de incidentes                     | 5 anos                                          | Exigido pela Res. CD/ANPD nº 15/2024                                                                                   |
-| Registro de pedidos de titulares           | 5 anos                                          | Prova de que o pedido foi atendido                                                                                     |
+| Dado                                       | Prazo                                          | O que acontece                                                                                                         |
+| ------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Consultora que saiu da unidade (arquivada) | 12 meses depois da saída (sugestão do diretor) | Anonimiza a consultora e o que está ligado a ela: tarefas, agenda, cursos, metas e trilhas                             |
+| Potencial                                  | 12 meses sem interação                         | Elimina                                                                                                                |
+| Cliente                                    | 24 meses sem compra                            | Anonimiza a cliente; as vendas ficam, sem identificação, para os indicadores                                           |
+| Consentimento de ofertas                   | Enquanto a ficha existir                       | Some com a anonimização; até lá, prova a base legal                                                                    |
+| Histórico de alterações                    | O mesmo do registro                            | Ao anonimizar, apaga o conteúdo (`dados_anteriores`, `dados_novos`) e mantém quem fez, quando e o quê                  |
+| Contas de acesso (identidade)              | 12 meses depois de sair da última unidade      | Elimina. As sessões expiradas saem em 30 dias                                                                          |
+| Logs de acesso (IP, data e hora)           | 6 meses                                        | Elimina. Referência: art. 15 do Marco Civil da Internet                                                                |
+| Backups                                    | 30 dias (rotação)                              | A anonimização chega aos backups quando eles vencem. Ao restaurar um, é preciso reaplicar as anonimizações registradas |
+| Registro de incidentes                     | 5 anos                                         | Exigido pela Res. CD/ANPD nº 15/2024                                                                                   |
+| Registro de pedidos de titulares           | 5 anos                                         | Prova de que o pedido foi atendido                                                                                     |
 
-Se a diretora usar as vendas da Central como comprovante fiscal, o prazo dos valores é definido pela contadora. Os
+Se o diretor usar as vendas da Central como comprovante fiscal, o prazo dos valores é definido pela contadora. Os
 valores ficam; só a identificação sai.
 
 ## 5. Encarregado e canal (D7)
@@ -158,7 +157,7 @@ valores ficam; só a identificação sai.
   - Fica de fora quem faz tratamento de alto risco. Hoje a unidade fica fora porque não trata dados em larga escala
     (seção 3). Quando o sistema atender muitas unidades, a empresa operadora precisa reavaliar a larga escala, o alto
     risco e a indicação de encarregado.
-- **Recomendação:** a própria diretora é o contato, com um e-mail exclusivo para privacidade, publicado no aviso de
+- **Recomendação:** o próprio diretor é o contato, com um e-mail exclusivo para privacidade, publicado no aviso de
   privacidade e no sistema.
 - **Registro das operações:** o registro das operações de tratamento (art. 37) pode ser simplificado no pequeno
   porte. A tabela de [lgpd.md](lgpd.md) vira esse registro, atualizada com todos os módulos.
@@ -180,7 +179,7 @@ Como o sistema atende cada pedido do art. 18:
 | ------------------------------------- | --------------------------------------------------------------------------------------------- |
 | Acesso e cópia (portabilidade)        | Exportar os dados de uma pessoa em todos os serviços (**a construir**)                        |
 | Correção                              | Edição normal                                                                                 |
-| Oposição ao legítimo interesse        | A diretora avalia; se aceitar, arquiva e anonimiza                                            |
+| Oposição ao legítimo interesse        | O diretor avalia; se aceitar, arquiva e anonimiza                                             |
 | Revogação do consentimento de ofertas | Desmarcar na ficha, que guarda a data                                                         |
 | Eliminação                            | Anonimizar na hora, inclusive o conteúdo do histórico, em todos os serviços (**a construir**) |
 
