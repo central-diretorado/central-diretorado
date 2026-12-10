@@ -1,11 +1,11 @@
 # Serviço: execução
 
 Código: `servicos/execucao`. Porta padrão: 3336. Banco: `central_execucao`. Área do PDF: **execução diária**
-(tarefas e agenda; em seguida, passo a passo e clientes e vendas).
+(tarefas, agenda e a ficha das clientes; em seguida, vendas e passo a passo).
 
 Só atende requisições com **token de contexto** válido; cada rota exige uma permissão
-(`@ExigePermissao`). Ainda **não usa a mensageria**: nenhum outro serviço precisa reagir às tarefas nem aos
-compromissos, e o painel lê o resumo na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+(`@ExigePermissao`). Ainda **não usa a mensageria**: nenhum outro serviço precisa reagir às tarefas, aos
+compromissos nem às clientes, e o painel lê o resumo na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
 
 ## Tarefas
 
@@ -56,7 +56,7 @@ Rotas: [api/referencia.md](../api/referencia.md#tarefas).
 
 - Importar as **51 tarefas** da Central atual. A diretora gera o arquivo, com histórico e prioridade
   ([pendências](../requisitos/pendencias.md)).
-- Vínculo com **cliente**, quando o módulo de clientes existir.
+- Vínculo com **cliente**: o módulo de clientes já existe, mas o vínculo ainda não aceita o tipo cliente.
 - Tarefas no app (Expo).
 
 ## Agenda
@@ -125,15 +125,99 @@ Rotas: [api/referencia.md](../api/referencia.md#agenda).
 
 - **Lembretes** e **integração com calendário** (Google, Outlook). O PDF pede a integração "opcional e
   autorizada"; os dois dependem da escolha do provedor de e-mail e do consentimento ([pendências](../requisitos/pendencias.md)).
-- Vínculo com **cliente**, quando o módulo de clientes existir.
+- Vínculo com **cliente**: o módulo de clientes já existe, mas o vínculo ainda não aceita o tipo cliente.
 - Agenda no app (Expo).
 - Compromisso de vários dias (hoje, um por dia: [ADR 0024](../adr/0024-dia-e-hora-no-relogio-da-unidade.md)).
+
+## Clientes
+
+Tela 05 do PDF ("Clientes e vendas"), primeira parte: a ficha da cliente. As vendas, com catálogo e recebimentos,
+e depois o pós-venda 2+2+2, a reposição e as indicações vêm em seguida. Decisão: [ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md).
+LGPD: [seguranca/lgpd.md](../seguranca/lgpd.md).
+
+### Regras
+
+- **A cliente é da unidade.** Só a diretora e a administradora acessam.
+- **Ficha sem texto livre e sem dado de saúde** (LGPD, D5). Os campos são nome, telefone e e-mail, mais as
+  opções fechadas abaixo. Nenhuma opção soa como condição de saúde, como alergia, acne, rosácea, dermatite,
+  melasma, pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico. As listas estão **a
+  confirmar por escrito com a diretora** ([pendências](../requisitos/pendencias.md#lgpd)).
+
+  | Campo                 | Escolha | Opções                                                                                                                             |
+  | --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+  | Tipo de pele          | Uma     | Seca, Normal, Mista, Oleosa                                                                                                        |
+  | Necessidades da pele  | Várias  | Hidratação, Oleosidade, Cravos e poros, Manchas, Linhas finas e firmeza, Luminosidade, Proteção solar no dia a dia, Área dos olhos |
+  | Produtos de interesse | Várias  | Cuidados com a pele, Maquiagem, Fragrâncias, Corpo e banho, Linha masculina, Kits e presentes                                      |
+  | Canal preferido       | Uma     | WhatsApp, Ligação, E-mail, Presencial                                                                                              |
+
+- **Canal preferido** é como falar com a cliente no atendimento e no pós-venda. **Não autoriza ofertas.**
+- **18 anos ou mais**: o cadastro exige a confirmação. O servidor grava quando e quem confirmou (do token), sem
+  data de nascimento. A edição não aceita o campo.
+- **Consentimento de ofertas** (ofertas, promoções, lançamentos e listas de transmissão), num bloco à parte da
+  ficha:
+  - cada concessão e cada revogação é um registro novo, com a data e o canal informados, o texto aceito (só na
+    concessão) e quando e por quem foi registrado. Ninguém altera nem apaga um registro: a aplicação só tem
+    `SELECT` e `INSERT` nessa tabela. É a prova da base legal (art. 8º, § 2º) e não depende de log;
+  - a situação atual é o registro mais recente. Sem registro, a cliente **não** aceita;
+  - o **texto** é um modelo fixo, que o servidor preenche com o nome cadastrado nas configurações de clientes da
+    unidade: "Aceito receber de {nome da consultora}, minha consultora de beleza independente, ofertas, promoções e
+    lançamentos por WhatsApp, ligação ou e-mail. Posso cancelar quando quiser, é só avisar." O corpo da requisição
+    nunca traz o texto. O modelo está a confirmar por escrito com a diretora e ganha um link para o aviso de
+    privacidade quando o aviso existir;
+  - sem o nome configurado, a concessão é recusada (409 `NOME_DA_CONSULTORA_NAO_CONFIGURADO`). Mudar o nome não
+    altera os textos já aceitos;
+  - a data nunca fica no futuro (422 `DATA_NO_FUTURO`) nem antes do último registro (422
+    `DATA_ANTERIOR_AO_ULTIMO_REGISTRO`). Registrar a situação que já vale é recusado (409
+    `CONSENTIMENTO_SEM_MUDANCA`);
+  - hoje a cliente não troca de consultora. Se um dia puder trocar, o consentimento volta a "não", porque foi dado
+    a outra pessoa.
+- **Arquivar**: a ficha sai da lista padrão e fica somente leitura (409 `CLIENTE_ARQUIVADA`) até ser desarquivada.
+  Arquivar o que já está arquivado não muda nada. A revogação do consentimento vale mesmo com a ficha arquivada; a
+  concessão, não. Ninguém apaga uma ficha: a aplicação não tem `DELETE`.
+- **Busca** por parte do nome, do e-mail ou do telefone (no telefone, só os dígitos contam). Lista em ordem de nome.
+- **Alterações simultâneas** na mesma ficha vão uma de cada vez (a linha fica bloqueada na transação). Dois
+  registros iguais de consentimento ao mesmo tempo: um vence e o outro recebe 409.
+- O banco também garante as opções das listas (CHECK), o formato do telefone, a confirmação de idade (`NOT NULL`),
+  o texto só na concessão e a cliente da mesma unidade do registro (FK composta).
+
+### Telas
+
+- **Clientes** (`/clientes`): lista com busca e situação (ativas, arquivadas, todas), com a coluna "Ofertas"
+  (aceita ou não).
+- **Nova cliente** (`/clientes/nova`): a ficha e a confirmação de 18 anos ou mais (a mesma caixa dos potenciais).
+- **Ficha** (`/clientes/:id`):
+  - a situação do consentimento e o histórico, com quem registrou cada mudança;
+  - para registrar o "sim", a tela mostra o texto com o botão **Copiar texto**, para a consultora enviar pelo
+    WhatsApp antes de marcar;
+  - edição dos dados, arquivar e desarquivar.
+- **Configurações de clientes** (`/clientes/configuracao`): o nome que entra no texto, com a prévia do texto.
+
+### Permissões
+
+| Ação                                                     | Permissão            | Diretora | Administrador | Consultora |
+| -------------------------------------------------------- | -------------------- | :------: | :-----------: | :--------: |
+| Listar, abrir, ver o histórico do consentimento          | `cliente:ler`        |    ✓     |       ✓       |     —      |
+| Cadastrar                                                | `cliente:criar`      |    ✓     |       ✓       |     —      |
+| Editar, arquivar, desarquivar, registrar o consentimento | `cliente:editar`     |    ✓     |       ✓       |     —      |
+| Definir o nome do texto do consentimento                 | `cliente:configurar` |    ✓     |       ✓       |     —      |
+
+Rotas: [api/referencia.md](../api/referencia.md#clientes).
+
+### O que falta
+
+- **Vendas**, catálogo de produtos e recebimentos (próximo PR), e depois o pós-venda 2+2+2, a reposição e as
+  indicações.
+- A rotina que anonimiza a cliente depois de 24 meses sem compra ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)),
+  junto com a exportação e a eliminação a pedido.
+- Vínculo de tarefa e compromisso com a cliente.
+- Clientes no app (Expo) e para a consultora, quando o acesso individual for decidido.
 
 ## Histórico de alterações
 
 Mesmo mecanismo da equipe ([servicos/equipe.md](equipe.md#histórico-de-alterações)): o gatilho
-`registrar_auditoria` grava cada INSERT/UPDATE/DELETE das tabelas `tarefa` e `compromisso` em
-`registro_auditoria`, na mesma transação, com quem alterou (vindo do token). A aplicação só insere e lê o
+`registrar_auditoria` grava cada INSERT/UPDATE/DELETE das tabelas `tarefa`, `compromisso`, `cliente` e
+`configuracao_de_clientes` em `registro_auditoria`, na mesma transação, com quem alterou (vindo do token). O
+consentimento de ofertas não precisa do gatilho: a própria tabela é o histórico, só de acréscimo. A aplicação só insere e lê o
 histórico, nunca altera nem apaga. Ainda não há rota para ler o histórico de uma tarefa ou de um compromisso; ela
 entra quando a tela precisar.
 

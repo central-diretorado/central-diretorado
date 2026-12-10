@@ -174,6 +174,66 @@ O `PATCH` aceita os mesmos campos (ao menos um) e `estado: "cancelado"`, para ca
 
 Erros específicos: `COMPROMISSO_NAO_ENCONTRADO` (404), `COMPROMISSO_CANCELADO` (409).
 
+## Clientes
+
+Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#clientes)). Todas exigem sessão e unidade ativa.
+
+| Método e rota                                                    | Permissão            | Resposta                                                  |
+| ---------------------------------------------------------------- | -------------------- | --------------------------------------------------------- |
+| `GET /api/clientes?busca=&situacao=&ids=&pagina=&tamanhoPagina=` | `cliente:ler`        | `Pagina<Cliente>` (máx. 100 por página)                   |
+| `GET /api/clientes/{id}`                                         | `cliente:ler`        | `Cliente` (404 se de outra unidade)                       |
+| `POST /api/clientes`                                             | `cliente:criar`      | `201 Cliente`                                             |
+| `PATCH /api/clientes/{id}`                                       | `cliente:editar`     | `Cliente` (409 se arquivada)                              |
+| `POST /api/clientes/{id}/arquivar`                               | `cliente:editar`     | `Cliente` (idempotente)                                   |
+| `POST /api/clientes/{id}/desarquivar`                            | `cliente:editar`     | `Cliente` (idempotente)                                   |
+| `GET /api/clientes/{id}/consentimentos`                          | `cliente:ler`        | `ConsentimentoDeOfertas[]`, do mais recente para o antigo |
+| `POST /api/clientes/{id}/consentimentos`                         | `cliente:editar`     | `201 Cliente`, com o registro novo                        |
+| `GET /api/clientes/configuracao`                                 | `cliente:ler`        | `ConfiguracaoDeClientes`                                  |
+| `PUT /api/clientes/configuracao`                                 | `cliente:configurar` | `ConfiguracaoDeClientes`                                  |
+
+Filtros da lista:
+
+- `busca`: parte do nome, do e-mail ou do telefone (no telefone, só os dígitos contam);
+- `situacao`: `ativas` (padrão), `arquivadas` ou `todas`;
+- `ids`: até 100 IDs separados por vírgula.
+
+Corpo da criação: `{ nome, telefone?, email?, tipoDePele?, necessidades?, interesses?, canalPreferido?,
+maioridadeConfirmada: true }`.
+
+- `tipoDePele`: `seca`, `normal`, `mista` ou `oleosa`;
+- `necessidades`: lista com `hidratacao`, `oleosidade`, `cravos_e_poros`, `manchas`, `linhas_finas_e_firmeza`,
+  `luminosidade`, `protecao_solar` e `area_dos_olhos`;
+- `interesses`: lista com `cuidados_com_a_pele`, `maquiagem`, `fragrancias`, `corpo_e_banho`, `linha_masculina` e
+  `kits_e_presentes`;
+- `canalPreferido`: `whatsapp`, `ligacao`, `email` ou `presencial`. Não autoriza ofertas;
+- texto vazio apaga a opção única; a lista é guardada sem repetição e na ordem acima;
+- `maioridadeConfirmada` precisa ser `true`. A resposta traz `maioridadeConfirmadaEm` e `maioridadeConfirmadaPor`,
+  gravados pelo servidor.
+
+O `PATCH` aceita os mesmos campos (ao menos um), sem `maioridadeConfirmada`.
+
+Corpo do consentimento: `{ consente, data, canal }`.
+
+- `consente`: `true` registra a concessão e `false`, a revogação;
+- `data`: `"AAAA-MM-DD"`, a partir de 2000, nunca no futuro nem antes do último registro;
+- `canal`: os mesmos valores do canal preferido;
+- o texto não vai no corpo. Na concessão, o servidor grava o texto montado com o nome da configuração. Também grava
+  `registradoEm`, `registradoPor` e `registradoPorNome`, da sessão.
+
+A `Cliente` traz o último registro em `consentimentoDeOfertas` (`null` quando não há registro, o que vale como "não").
+
+Corpo da configuração: `{ nomeDaConsultora }`, de 2 a 120 caracteres, em uma linha. A resposta traz também
+`textoDoConsentimento`, o texto que a próxima concessão vai gravar (`null` sem o nome).
+
+Erros específicos:
+
+- `CLIENTE_NAO_ENCONTRADA` (404);
+- `CLIENTE_ARQUIVADA` (409);
+- `NOME_DA_CONSULTORA_NAO_CONFIGURADO` (409);
+- `CONSENTIMENTO_SEM_MUDANCA` (409);
+- `DATA_NO_FUTURO` (422);
+- `DATA_ANTERIOR_AO_ULTIMO_REGISTRO` (422).
+
 ## Universidade MK
 
 Serviço de desenvolvimento ([servicos/desenvolvimento.md](../servicos/desenvolvimento.md#universidade-mk)). Todas

@@ -19,7 +19,7 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | ------------------------------ | :---------: | ------------------------------------------------------------------------------- |
 | `IDENTIDADE_URL`               |     sim     | URL interna da identidade (ex.: `http://identidade:3333`)                       |
 | `EQUIPE_URL`                   |     sim     | URL interna da equipe                                                           |
-| `EXECUCAO_URL`                 |     sim     | URL interna da execução (tarefas)                                               |
+| `EXECUCAO_URL`                 |     sim     | URL interna da execução (tarefas, agenda e clientes)                            |
 | `DESENVOLVIMENTO_URL`          |     sim     | URL interna do desenvolvimento (Universidade MK, metas e trilhas)               |
 | `CHAVE_DO_GATEWAY`             |     sim     | Segredo (32+) compartilhado **só** com a identidade                             |
 | `ORIGENS_CONFIAVEIS`           |     sim     | Origem pública da web (CSRF). Produção: só `https://`                           |

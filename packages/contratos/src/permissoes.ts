@@ -48,6 +48,11 @@ export const declaracoesDePermissao = {
    * inclui as etapas, arquivar e desarquivar); "registrar" marca o que a consultora assistiu e executou em cada etapa.
    */
   trilha: ['ler', 'criar', 'editar', 'registrar'],
+  /**
+   * Clientes (tela 05). São da unidade: só a diretora e a administradora acessam. "editar" inclui arquivar,
+   * desarquivar e registrar o consentimento de ofertas; "configurar" define o nome que entra no texto do consentimento.
+   */
+  cliente: ['ler', 'criar', 'editar', 'configurar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -80,6 +85,7 @@ export const papeis = {
     curso: ['ler', 'criar', 'editar', 'registrar'],
     meta: ['ler', 'editar'],
     trilha: ['ler', 'criar', 'editar', 'registrar'],
+    cliente: ['ler', 'criar', 'editar', 'configurar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -93,6 +99,7 @@ export const papeis = {
     curso: ['ler', 'criar', 'editar', 'registrar'],
     meta: ['ler', 'editar'],
     trilha: ['ler', 'criar', 'editar', 'registrar'],
+    cliente: ['ler', 'criar', 'editar', 'configurar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

@@ -42,6 +42,16 @@
   margin-top: 16px;
 }
 
+/* Cartão com vários blocos (texto, formulário, tabela): espaço igual entre eles. */
+.pilha {
+  display: grid;
+  gap: 14px;
+}
+
+.pilha > .secaoTitulo {
+  margin-bottom: 0;
+}
+
 /* Dentro da grade de indicadores o espaçamento é o gap da grade, não a margem entre cartões. */
 .grade > .cartao + .cartao {
   margin-top: 0;
@@ -305,6 +315,11 @@
   color: var(--cor-texto);
 }
 
+/* Texto citado (ex.: o do consentimento de ofertas) sem o recuo padrão do navegador. */
+blockquote.alertaInfo {
+  margin: 0;
+}
+
 /* Aviso solto na página (ex.: "Concluída em...") não encosta no bloco seguinte. */
 :is(.alertaErro, .alertaSucesso, .alertaInfo) + :is(.cartao, .grade, .filtros) {
   margin-top: 16px;
@@ -393,6 +408,8 @@
   padding: 0;
   display: grid;
   gap: 6px;
+  /* Lado a lado com outro grupo mais alto, as opções não se espalham. */
+  align-content: start;
 }
 
 .grupoDeOpcoes label {

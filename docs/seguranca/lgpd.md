@@ -50,10 +50,15 @@ módulo novo com dado pessoal entra nela.
 | Tarefas e compromissos de uma consultora ou potencial: título, descrição, resultado, local | Consultoras e potenciais | banco da execução        | Organizar o trabalho da diretora     | Legítimo interesse                     |
 | Registros de curso: status, data de conclusão, observações                                 | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
 | Planos individuais: objetivo, prazo, observações, quando assistiu e executou cada etapa    | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
+| Clientes: nome, telefone, e-mail, tipo de pele, necessidades, interesses, canal preferido  | Clientes                 | banco da execução        | Atendimento, venda e pós-venda       | Contrato e legítimo interesse          |
+| Confirmação de 18 anos ou mais das clientes: data e quem confirmou                         | Clientes                 | banco da execução        | Não cadastrar menores de 18 anos     | O mesmo da cliente                     |
+| Consentimento de ofertas: sim ou não, data, canal, texto aceito, quem registrou            | Clientes                 | banco da execução        | Ofertas e prova do consentimento     | Consentimento (art. 7º, I)             |
+| Nome que entra no texto do consentimento de ofertas                                        | Diretora                 | banco da execução        | Montar o texto do consentimento      | Legítimo interesse                     |
 | Histórico de alterações: cópia dos dados acima e nome de quem alterou                      | Todos os acima           | banco de cada serviço    | Rastreabilidade ("quem mudou o quê") | O mesmo do dado copiado                |
 | Nome, código, status (sem contato)                                                         | Consultoras              | eventos no RabbitMQ      | Integração entre serviços            | Legítimo interesse                     |
 
-Clientes e vendas (tela 05) entram nesta tabela quando forem construídos, com as regras abaixo.
+As vendas, o pós-venda, a reposição e as indicações (tela 05) entram nesta tabela quando forem construídos, com as
+regras abaixo.
 
 ### Campos de texto livre
 
@@ -107,22 +112,39 @@ balanceamento por escrito que o art. 10 pede: [teste de balanceamento](lgpd-test
 | Ofertas, promoções, lançamentos e listas de transmissão | Consentimento (art. 7º, I), que pode ser revogado                                                 |
 | Indicação (a cliente passa o contato de uma amiga)      | Legítimo interesse, como potencial cliente: aviso no primeiro contato e eliminação se ela recusar |
 
-O consentimento para ofertas fica registrado na ficha da cliente: sim ou não, a data, o canal e o texto mostrado,
-além da data da revogação. Quem precisa provar o consentimento é a controladora (art. 8º, § 2º).
+Quem precisa provar o consentimento para ofertas é a controladora (art. 8º, § 2º). Por isso ele fica num registro à
+parte da ficha, só de acréscimo ([ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)):
+
+- cada concessão e cada revogação é um registro novo, com sim ou não, a data e o canal informados, o texto aceito e
+  quando e por quem o registro foi feito (do usuário da sessão). Ninguém altera nem apaga um registro;
+- o registro fica guardado enquanto a ficha existir e não depende de log com prazo de retenção;
+- o texto é um modelo fixo, que o servidor preenche com o nome cadastrado pela unidade: "Aceito receber de {nome da
+  consultora}, minha consultora de beleza independente, ofertas, promoções e lançamentos por WhatsApp, ligação ou
+  e-mail. Posso cancelar quando quiser, é só avisar." Ganha um link para o aviso de privacidade quando o aviso
+  existir. Mudar o nome não altera os textos já aceitos;
+- a tela mostra o texto com um botão de copiar, para a consultora enviá-lo pelo WhatsApp antes de marcar "sim";
+- o canal preferido da ficha serve ao atendimento e não substitui o consentimento;
+- hoje a cliente é da unidade e não troca de consultora. Se um dia puder trocar, o consentimento volta a "não".
+
+O texto do consentimento e as listas da ficha estão a confirmar por escrito com a diretora.
 
 ## Dados sensíveis e menores
 
 - **Dados sensíveis:** o sistema não registra dados de saúde (alergias, doenças de pele, gestação, medicamentos)
   nem outros dados sensíveis (art. 5º, II).
-  - A ficha da cliente **não tem campo de texto livre**: só opções fechadas, como tipo de pele, preferências e
-    produtos de interesse. Aguardando aprovação por escrito da diretora.
-  - Os campos de texto livre sobre uma pessoa mostram o aviso para não anotar dados de saúde
-    ([Campos de texto livre](#campos-de-texto-livre)).
+  - A ficha da cliente **não tem campo de texto livre**: só opções fechadas (tipo de pele, necessidades da pele,
+    produtos de interesse e canal preferido), com termos de cosmético, como oleosidade, cravos, manchas, linhas
+    finas e hidratação. Nenhuma opção soa como condição de saúde, como alergia, acne, rosácea, dermatite, melasma,
+    pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico. As listas estão em
+    [servicos/execucao.md](../servicos/execucao.md#clientes). Aguardando aprovação por escrito da diretora.
+  - Os campos de texto livre sobre uma pessoa, como as observações das consultoras, mostram o aviso para não anotar
+    dados de saúde ([Campos de texto livre](#campos-de-texto-livre)).
 - **Menores de 18 anos:** não entram no sistema, nem como cliente nem como potencial.
   - O cadastro de cliente e o de potencial pedem a **confirmação de que a pessoa tem 18 anos ou mais**. Sem essa
     confirmação, o cadastro não é gravado. Não se pede a data de nascimento: fica só a confirmação, com a data e
     quem confirmou.
-  - Nos potenciais, isso já vale na web, no app e na API. Nos clientes, entra com a tela 05.
+  - Nos potenciais, isso já vale na web, no app e na API. Nas clientes, vale na web e na API, e as colunas já
+    nasceram NOT NULL.
 
 Essas regras, sozinhas, não tiram a unidade do tratamento de alto risco
 ([Alto risco e larga escala](#alto-risco-e-larga-escala)).

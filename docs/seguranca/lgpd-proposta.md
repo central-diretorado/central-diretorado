@@ -45,6 +45,9 @@ As oito recomendações seguem com estes ajustes, aguardando aprovação por esc
     ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 - **D8:** a exportação e a eliminação ficam prontas antes de importar dados reais.
 
+As opções da ficha da cliente e o texto do consentimento de ofertas estão na seção 10, também aguardando aprovação
+por escrito da diretora.
+
 ## 1. Papéis (D1)
 
 - **Controladora:** a diretora de cada unidade. Cada unidade é uma controladora separada, e o isolamento por unidade
@@ -99,14 +102,17 @@ Por isso, o consentimento fica só para o que é opcional. O resto usa a execuç
 
 O campo "consentimentos" que o PDF pede na ficha vira: consentimento para ofertas (sim ou não), com a data, o canal e
 o texto mostrado, mais a data da revogação. Quem precisa provar o consentimento é a controladora (art. 8º, § 2º), por
-isso o registro fica guardado.
+isso o registro fica guardado. O texto e as regras do registro estão na seção 10.
 
 ## 3. Dados sensíveis e menores (D5)
 
 - **Saúde:** a ficha da cliente pede "necessidades". Alergias, doenças de pele, gestação e medicamentos são dados de
   saúde, portanto sensíveis (art. 5º, II), e exigiriam consentimento específico e destacado (art. 11).
-  - **Recomendação:** não registrar. A ficha usa opções fechadas (tipo de pele, preferências, produtos de interesse),
-    e o campo livre leva o aviso que já existe nas observações.
+  - **Recomendação:** não registrar nenhum dado de saúde nem termo que soe como condição, como alergia, acne,
+    rosácea, dermatite, melasma, pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico. A
+    ficha usa só opções fechadas, com nomes de cosmético, como oleosidade, cravos, manchas, linhas finas e
+    hidratação (tipo de pele, necessidades da pele, produtos de interesse e canal preferido, listados na seção 10), e
+    não tem campo de texto livre.
   - Isso tira o critério específico de dados sensíveis, mas não basta para ficar fora do "tratamento de alto risco"
     (Res. CD/ANPD nº 2/2022, art. 4º). Alto risco é a soma de um critério geral (larga escala, ou tratamento que
     possa afetar significativamente os direitos das titulares) com um específico (entre eles, dados sensíveis ou de
@@ -212,6 +218,50 @@ O [plano de resposta](resposta-a-incidentes.md) passa a dizer:
   - inventário completo: potenciais, tarefas, agenda, reativação, cursos, metas, trilhas e clientes;
   - as bases legais e os prazos decididos.
 - **Aviso de privacidade:** um texto curto para consultoras, potenciais e clientes.
+
+## 10. Ficha da cliente: opções e texto do consentimento
+
+**A confirmar por escrito com a diretora.** As opções são fechadas e opcionais, e nenhuma indica condição de saúde
+(seção 3). Se a diretora mudar alguma, a troca no sistema é pequena.
+
+### Opções da ficha
+
+| Campo                 | Escolha | Opções                                                                                                                             |
+| --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Tipo de pele          | Uma     | Seca, Normal, Mista, Oleosa                                                                                                        |
+| Necessidades da pele  | Várias  | Hidratação, Oleosidade, Cravos e poros, Manchas, Linhas finas e firmeza, Luminosidade, Proteção solar no dia a dia, Área dos olhos |
+| Produtos de interesse | Várias  | Cuidados com a pele, Maquiagem, Fragrâncias, Corpo e banho, Linha masculina, Kits e presentes                                      |
+| Canal preferido       | Uma     | WhatsApp, Ligação, E-mail, Presencial                                                                                              |
+
+O canal preferido serve só para o atendimento e o pós-venda. Ele não autoriza ofertas: o consentimento de ofertas é
+um campo separado.
+
+### Consentimento de ofertas
+
+Texto que a cliente aceita:
+
+> Aceito receber de {nome da consultora}, minha consultora de beleza independente, ofertas, promoções e lançamentos
+> por WhatsApp, ligação ou e-mail. Posso cancelar quando quiser, é só avisar.
+
+- **Nome:** o sistema preenche com o nome que a diretora cadastra uma vez nas configurações de clientes da unidade.
+  Sem esse nome, não dá para registrar o consentimento. Mudar o nome depois não altera os textos já guardados.
+- **O que fica guardado:** a situação (sim ou não; começa em não), a data informada, o canal por onde veio
+  (WhatsApp, ligação, e-mail ou presencial) e o texto final, já com o nome.
+- **Prova:** além da data informada, o sistema grava sozinho quando e por quem cada concessão e cada revogação foi
+  registrada. Esse registro fica guardado enquanto a ficha existir e não depende de log, que tem prazo de retenção.
+- **No formulário:** o texto aparece com um botão de copiar, para a consultora enviá-lo pelo WhatsApp antes de marcar
+  "sim".
+- **Revogação:** guarda a data, e a cliente pode consentir de novo depois.
+- **Aviso de privacidade:** quando existir, o texto ganha um link para ele.
+- **Troca de consultora:** hoje a cliente não troca de consultora. Se um dia puder, o consentimento volta a "não",
+  porque foi dado a outra pessoa.
+
+### Outras regras da ficha
+
+- **18 anos ou mais:** o cadastro pede a confirmação, e o sistema grava a data e quem confirmou, sem pedir data de
+  nascimento.
+- **Sem texto livre:** a ficha não tem campo de texto livre. Se um dia ganhar um, como observações, ele mostra: "Não
+  anote informações de saúde, como alergias, gestação, medicamentos ou condições de pele."
 
 ## Fontes
 

@@ -216,6 +216,155 @@ describe('agenda (tabela compromisso)', () => {
   });
 });
 
+describe('clientes (tabelas cliente, consentimento_de_ofertas e configuracao_de_clientes)', () => {
+  async function novaCliente(unidade: string): Promise<string> {
+    return naUnidade(unidade, async (c) => {
+      const r = await c.query<{ id: string }>(
+        `insert into cliente (unidade_id, nome, maioridade_confirmada_em, maioridade_confirmada_por)
+         values ($1, 'Cliente de teste', now(), gen_random_uuid()) returning id`,
+        [unidade],
+      );
+      return r.rows[0]!.id;
+    });
+  }
+  const registrar = (unidade: string, cliente: string, valores: string) =>
+    naUnidade(unidade, (c) =>
+      c.query(
+        `insert into consentimento_de_ofertas
+           (unidade_id, cliente_id, consente, data, canal, texto, registrado_por, registrado_por_nome)
+         values ($1, $2, ${valores}, gen_random_uuid(), 'Diretora Teste')`,
+        [unidade, cliente],
+      ),
+    );
+  const CONCESSAO = `true, '2026-12-09', 'whatsapp', 'Aceito receber ofertas.'`;
+
+  it('isola por unidade, não apaga a ficha e registra o histórico na mesma transação', async () => {
+    const cliente = await novaCliente(unidadeA);
+    expect(
+      (await naUnidade(unidadeB, (c) => c.query('select id from cliente where id = $1', [cliente]))).rowCount,
+    ).toBe(0);
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into cliente (unidade_id, nome, maioridade_confirmada_em, maioridade_confirmada_por)
+           values ($1, 'Intrusa', now(), gen_random_uuid())`,
+          [unidadeB],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      naUnidade(unidadeA, (c) => c.query('delete from cliente where id = $1', [cliente])),
+    ).rejects.toMatchObject({ code: '42501' });
+    const historico = await naUnidade(unidadeA, (c) =>
+      c.query(`select operacao from registro_auditoria where tabela = 'cliente' and registro_id = $1`, [cliente]),
+    );
+    expect(historico.rows).toEqual([{ operacao: 'INSERT' }]);
+  });
+
+  it('a confirmação de 18 anos ou mais é obrigatória; o CHECK recusa opção fora das listas', async () => {
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(`insert into cliente (unidade_id, nome, maioridade_confirmada_em) values ($1, 'Sem autor', now())`, [
+          unidadeA,
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: '23502' });
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(`insert into cliente (unidade_id, nome, maioridade_confirmada_por) values ($1, 'Sem data', $2)`, [
+          unidadeA,
+          randomUUID(),
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: '23502' });
+    const cliente = await novaCliente(unidadeA);
+    const atualizar = (sql: string) =>
+      naUnidade(unidadeA, (c) => c.query(`update cliente set ${sql} where id = $1`, [cliente]));
+    const incoerentes = [
+      `nome = 'x'`,
+      `telefone = '1234'`,
+      `tipo_de_pele = 'sensivel'`,
+      `necessidades = array['acne']`,
+      `interesses = array['remedios']`,
+      `canal_preferido = 'carta'`,
+      `necessidades = array['hidratacao','hidratacao','hidratacao','hidratacao','hidratacao','hidratacao','hidratacao','hidratacao','hidratacao']`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(atualizar(incoerente), incoerente).rejects.toMatchObject({ code: '23514' });
+    }
+    const coerente = await atualizar(
+      `tipo_de_pele = 'mista', necessidades = array['manchas','area_dos_olhos'], interesses = array['maquiagem'],
+       canal_preferido = 'whatsapp', telefone = '11988887777'`,
+    );
+    expect(coerente.rowCount).toBe(1);
+  });
+
+  it('o consentimento é só de acréscimo, da mesma unidade da cliente, com texto só na concessão', async () => {
+    const cliente = await novaCliente(unidadeA);
+    await registrar(unidadeA, cliente, CONCESSAO);
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(`update consentimento_de_ofertas set consente = false where cliente_id = $1`, [cliente]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      naUnidade(unidadeA, (c) => c.query(`delete from consentimento_de_ofertas where cliente_id = $1`, [cliente])),
+    ).rejects.toMatchObject({ code: '42501' });
+    // Cliente de outra unidade: a FK composta recusa, mesmo com a unidade certa na transação.
+    const deB = await novaCliente(unidadeB);
+    await expect(registrar(unidadeA, deB, CONCESSAO)).rejects.toMatchObject({ code: '23503' });
+    const incoerentes = [
+      `true, '2026-12-09', 'whatsapp', null`,
+      `false, '2026-12-09', 'whatsapp', 'Revogação não tem texto'`,
+      `true, '2026-12-09', 'carta', 'Aceito receber ofertas.'`,
+      `true, '0202-12-09', 'whatsapp', 'Aceito receber ofertas.'`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(registrar(unidadeA, cliente, incoerente), incoerente).rejects.toMatchObject({ code: '23514' });
+    }
+    await registrar(unidadeA, cliente, `false, '2026-12-10', 'ligacao', null`);
+    const registros = await naUnidade(unidadeA, (c) =>
+      c.query(`select consente from consentimento_de_ofertas where cliente_id = $1 order by registrado_em, id`, [
+        cliente,
+      ]),
+    );
+    expect(registros.rows).toEqual([{ consente: true }, { consente: false }]);
+    expect(
+      (
+        await naUnidade(unidadeB, (c) =>
+          c.query('select id from consentimento_de_ofertas where cliente_id = $1', [cliente]),
+        )
+      ).rowCount,
+    ).toBe(0);
+  });
+
+  it('configuração: uma por unidade, sem DELETE e com histórico', async () => {
+    const unidade = randomUUID();
+    const inserir = () =>
+      naUnidade(unidade, (c) =>
+        c.query(
+          `insert into configuracao_de_clientes (unidade_id, nome_da_consultora) values ($1, 'Consultora Teste') returning id`,
+          [unidade],
+        ),
+      );
+    const { rows } = await inserir();
+    await expect(inserir()).rejects.toMatchObject({ code: '23505' });
+    await expect(
+      naUnidade(unidade, (c) => c.query(`update configuracao_de_clientes set nome_da_consultora = 'x'`)),
+    ).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      naUnidade(unidade, (c) => c.query(`delete from configuracao_de_clientes where unidade_id = $1`, [unidade])),
+    ).rejects.toMatchObject({ code: '42501' });
+    const historico = await naUnidade(unidade, (c) =>
+      c.query(
+        `select operacao from registro_auditoria where tabela = 'configuracao_de_clientes' and registro_id = $1`,
+        [rows[0]!.id],
+      ),
+    );
+    expect(historico.rows).toEqual([{ operacao: 'INSERT' }]);
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();
