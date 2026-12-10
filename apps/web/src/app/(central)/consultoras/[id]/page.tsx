@@ -72,9 +72,16 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
             ) : null}
           </p>
         </div>
-        {sessao.pode({ consultora: ['arquivar'] }) ? (
-          <BotaoArquivar consultoraId={consultora.id} arquivada={Boolean(consultora.arquivadaEm)} />
-        ) : null}
+        <span className={ui.acoes}>
+          {sessao.pode({ titular: ['ler'] }) ? (
+            <Link className={ui.linkDeAcao} href={`/titulares/exportacao?consultoraId=${consultora.id}`}>
+              Exportar dados (LGPD)
+            </Link>
+          ) : null}
+          {sessao.pode({ consultora: ['arquivar'] }) ? (
+            <BotaoArquivar consultoraId={consultora.id} arquivada={Boolean(consultora.arquivadaEm)} />
+          ) : null}
+        </span>
       </div>
 
       <section className={ui.cartao} aria-labelledby="titulo-dados">

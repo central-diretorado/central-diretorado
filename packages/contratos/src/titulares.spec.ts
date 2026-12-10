@@ -8,6 +8,8 @@ import {
 } from './eventos.js';
 import {
   ASSUNTOS_DA_EXPORTACAO,
+  DECLARACAO_DOS_ASSUNTOS,
+  RETIDOS_POR_OBRIGACAO_LEGAL,
   ASSUNTOS_POR_SERVICO,
   exportacaoDoServicoSchema,
   exportarDadosDoTitularQuerySchema,
@@ -207,5 +209,22 @@ describe('eventos de titular', () => {
       apagados: 1,
     });
     expect(dadosDeEliminacaoConcluidaSchema.safeParse({ pedidoId, anonimizados: -1, apagados: 0 }).success).toBe(false);
+  });
+});
+
+describe('declaração completa', () => {
+  it('todo assunto da exportação tem os textos da declaração preenchidos', () => {
+    for (const assunto of ASSUNTOS_DA_EXPORTACAO) {
+      const declaracao = DECLARACAO_DOS_ASSUNTOS[assunto];
+      for (const texto of Object.values(declaracao)) expect(texto.trim(), assunto).not.toBe('');
+    }
+  });
+
+  it('o que fica por obrigação legal tem prazo e motivo', () => {
+    expect(RETIDOS_POR_OBRIGACAO_LEGAL.length).toBeGreaterThan(0);
+    for (const retido of RETIDOS_POR_OBRIGACAO_LEGAL) {
+      expect(retido.prazo).not.toBe('');
+      expect(retido.motivo).not.toBe('');
+    }
   });
 });

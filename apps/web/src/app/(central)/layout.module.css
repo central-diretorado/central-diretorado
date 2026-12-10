@@ -178,3 +178,22 @@
     padding: 14px 16px;
   }
 }
+
+/* Impressão (ex.: a declaração de dados de uma titular): sai só o conteúdo, sem o menu e o topo. */
+@media print {
+  .estrutura {
+    display: block;
+    min-height: 0;
+    background: none;
+  }
+
+  .lateral,
+  .topo {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 0;
+    max-width: none;
+  }
+}
