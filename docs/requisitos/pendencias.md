@@ -30,6 +30,8 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
   - Resposta de 05/12/2026: os códigos oficiais têm 6 caracteres, no formato "2 letras + 4 números", e zeros à
     esquerda completam os códigos antigos. Mas um dos exemplos dela tem 1 letra e 5 números. Falta confirmar se
     vale esse formato ou só os 6 caracteres, como na proposta.
+  - Decidido em 10/12/2026: a regra só muda depois do exemplo da exportação do Em Sintonia (item "Importação do Em
+    Sintonia"), que mostra os códigos como o portal os entrega.
   - Enquanto isso: aceita de 3 a 20 letras ou números.
 - [ ] **Os três grupos de vendas do passo a passo** (meta de 2 por grupo, por dia). O PDF pede para definir antes
       da implantação.
@@ -129,6 +131,11 @@ Fontes do levantamento (material não oficial):
       retenção, com o prazo considerado vencido na hora ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 - [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade da diretora. O
       das consultoras é enviado antes da importação.
+  - Texto: rascunho de 10/12/2026 em [aviso-de-privacidade.md](../seguranca/aviso-de-privacidade.md), com marcadores
+    no lugar do e-mail, dos nomes e dos provedores. Aguardando aprovação do diretor: é texto novo, fora do pacote de
+    aprovação (item anterior).
+  - Falta: a aprovação, preencher os marcadores fora do repositório, a tela (depois da aprovação) e o envio às
+    consultoras.
 - [ ] **Teste de balanceamento** conferido pela diretora
       ([lgpd-teste-de-balanceamento.md](../seguranca/lgpd-teste-de-balanceamento.md)).
 - [ ] **Contrato de operador**, com a lista de suboperadores e o aviso de incidente em até 24 horas.
