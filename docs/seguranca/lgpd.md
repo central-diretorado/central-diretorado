@@ -12,8 +12,8 @@ Este documento traz as regras de LGPD do sistema. Ele orienta o time, mas não s
   - o canal;
   - o prazo de 15 dias para os titulares.
 
-  As provas ficam fora do repositório. O [aviso de privacidade](aviso-de-privacidade.md) é texto novo e aguarda a
-  aprovação do diretor. O que é exigência legal vale pela norma citada.
+  As provas ficam fora do repositório. O [aviso de privacidade](aviso-de-privacidade.md) é texto novo: aguarda a
+  leitura do advogado e a aprovação do diretor. O que é exigência legal vale pela norma citada.
 
 - **O que ainda falta construir:** está em [pendências](../requisitos/pendencias.md#lgpd).
 - **Dados reais:** antes de importar os dados reais da Central atual, faça tudo o que a seção "Antes de importar
@@ -256,8 +256,11 @@ Prazos, comunicação e registro: [resposta a incidentes](resposta-a-incidentes.
 Nenhum dado real da Central atual entra no sistema antes de:
 
 - a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços;
-- o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido aprovado pelo diretor e enviado às consultoras,
-  com o e-mail de privacidade.
+- o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido lido pelo advogado, aprovado pelo diretor e enviado
+  às consultoras, com o e-mail de privacidade;
+- o **ambiente de produção** estar pronto: plataforma, backup com teste de restauração, MFA, proteção da `main` e
+  varredura das imagens. Dados reais só entram em produção
+  ([pendências](../requisitos/pendencias.md#bloqueiam-a-importação-de-dados-reais)).
 
 Já cumprido, conforme a atualização de 10/12/2026:
 
@@ -265,7 +268,8 @@ Já cumprido, conforme a atualização de 10/12/2026:
   [teste de balanceamento](lgpd-teste-de-balanceamento.md);
 - a confirmação da Mary Kay de que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
   ferramenta própria;
-- o contrato de operador e a revisão jurídica.
+- o contrato de operador e a revisão jurídica das bases legais. O aviso de privacidade e a declaração completa
+  entregue à titular ficaram fora da revisão e vão ao advogado.
 
 As provas ficam fora do repositório.
 
