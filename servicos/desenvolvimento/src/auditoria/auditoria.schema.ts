@@ -24,6 +24,8 @@ export const registroAuditoria = pgTable(
     usuarioId: uuid('usuario_id'),
     /** Nome de quem alterou NO MOMENTO da alteração (app.usuario_nome). O serviço não tem a tabela de usuários. */
     usuarioNome: text('usuario_nome'),
+    /** Papel de quem alterou NO MOMENTO da alteração (app.usuario_papel). A exportação à titular mostra o papel, não o nome. */
+    usuarioPapel: text('usuario_papel'),
     dadosAnteriores: jsonb('dados_anteriores'),
     dadosNovos: jsonb('dados_novos'),
     ocorridoEm: timestamp('ocorrido_em', { withTimezone: true }).notNull().defaultNow(),

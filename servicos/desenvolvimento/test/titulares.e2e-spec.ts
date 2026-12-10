@@ -112,8 +112,8 @@ describe('recusas', () => {
     expect(exportacao.secoes.every((item) => item.registros.length === 0)).toBe(true);
   });
 
-  it('só a diretora exporta: administradora e consultora recebem 403', async () => {
-    for (const papel of ['administradora', 'consultora']) {
+  it('só a diretora exporta: administrador(a) e consultora recebem 403', async () => {
+    for (const papel of ['administrador', 'consultora']) {
       const cliente = new Cliente(app, novoContexto(papel, diretora.contexto.unidadeId));
       const resposta = await cliente.get(`/api/titulares/desenvolvimento/dados?consultoraId=${randomUUID()}`);
       expect(resposta.status, papel).toBe(403);

@@ -50,6 +50,13 @@
       "when": 1796834997236,
       "tag": "0006_maioridade_dos_potenciais",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796927399781,
+      "tag": "0007_papel_no_historico",
+      "breakpoints": true
     }
   ]
 }

@@ -154,7 +154,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   execução e o desenvolvimento respondem em `GET /api/titulares/<serviço>/dados`, só para a diretora. Cada registro
   vem com os campos e o histórico de alterações completo, com o conteúdo copiado, sem cache e sem cópia no servidor.
   É o que a declaração completa do art. 19 precisa. A tela da web vem no próximo PR, e a identidade entra com os
-  pedidos ([API](docs/api/referencia.md#titulares)).
+  pedidos ([API](docs/api/referencia.md#titulares)). No histórico, quem alterou aparece pelo papel (diretora,
+  administradora, consultora), nunca pelo nome, e os campos de quem registrou ficam de fora: o nome de outra pessoa
+  não precisa chegar à titular. Para isso, o histórico de alterações dos três serviços passa a guardar o papel no
+  momento da alteração (`usuario_papel`).
 
 ### Mudou
 

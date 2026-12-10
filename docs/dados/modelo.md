@@ -119,6 +119,7 @@ erDiagram
     text operacao "INSERT/UPDATE/DELETE"
     uuid usuario_id
     text usuario_nome
+    text usuario_papel "papel no momento"
     jsonb dados_anteriores
     jsonb dados_novos
   }
@@ -181,6 +182,7 @@ erDiagram
     text tabela
     uuid registro_id
     text operacao "INSERT/UPDATE/DELETE"
+    text usuario_papel "papel no momento"
     jsonb dados_anteriores
     jsonb dados_novos
   }
@@ -350,6 +352,7 @@ erDiagram
     text tabela
     uuid registro_id
     text operacao "INSERT/UPDATE/DELETE"
+    text usuario_papel "papel no momento"
     jsonb dados_anteriores
     jsonb dados_novos
   }
