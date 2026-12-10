@@ -38,6 +38,10 @@ export const ROTAS: readonly Rota[] = [
   { prefixo: '/api/cursos', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/metas', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/trilhas', destino: 'desenvolvimento', modo: 'protegida' },
+  // Pedidos de titulares (ADR 0032): um prefixo por serviço, porque cada um exporta o que é dele.
+  { prefixo: '/api/titulares/equipe', destino: 'equipe', modo: 'protegida' },
+  { prefixo: '/api/titulares/execucao', destino: 'execucao', modo: 'protegida' },
+  { prefixo: '/api/titulares/desenvolvimento', destino: 'desenvolvimento', modo: 'protegida' },
 ];
 
 /** Casa o prefixo inteiro por segmento: "/api/consultoras" casa "/api/consultoras/1", não "/api/consultorasX". */

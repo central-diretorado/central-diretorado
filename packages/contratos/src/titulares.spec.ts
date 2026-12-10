@@ -7,6 +7,8 @@ import {
   SERVICOS,
 } from './eventos.js';
 import {
+  ASSUNTOS_DA_EXPORTACAO,
+  ASSUNTOS_POR_SERVICO,
   AUTOR_DE_CONTA_REMOVIDA,
   exportacaoDoServicoSchema,
   exportarDadosDoTitularQuerySchema,
@@ -155,6 +157,16 @@ describe('exportacaoDoServicoSchema', () => {
     expect(
       exportacaoDoServicoSchema.safeParse({ ...base, secoes: [{ assunto: 'senha', registros: [] }] }).success,
     ).toBe(false);
+  });
+});
+
+describe('ASSUNTOS_POR_SERVICO', () => {
+  it('cada assunto é de um só serviço; só faltam os que entram depois (identidade e vendas)', () => {
+    const distribuidos = Object.values(ASSUNTOS_POR_SERVICO).flat();
+    expect(new Set(distribuidos).size).toBe(distribuidos.length);
+    const faltando = ASSUNTOS_DA_EXPORTACAO.filter((assunto) => !(distribuidos as string[]).includes(assunto));
+    expect(faltando).toEqual(['conta_de_acesso', 'registro_de_acesso', 'vendas']);
+    expect(Object.keys(ASSUNTOS_POR_SERVICO).sort()).toEqual([...SERVICOS_COM_DADOS_DE_TITULAR].sort());
   });
 });
 

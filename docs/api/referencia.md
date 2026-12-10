@@ -429,6 +429,34 @@ Erros específicos: `TRILHA_NAO_ENCONTRADA` (404), `TRILHA_DUPLICADA` (409), `TR
 `LIMITE_DE_TRILHAS` (409), `LIMITE_DE_ETAPAS` (409), `ETAPA_NAO_ENCONTRADA` (404), `TRILHA_SEM_ETAPAS` (422),
 `PLANO_NAO_ENCONTRADO` (404), `PLANO_EM_ANDAMENTO` (409), `PLANO_ARQUIVADO` (409), `DATA_NO_FUTURO` (422).
 
+## Titulares
+
+Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). Por enquanto, só a exportação, que é só
+leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta as respostas na declaração completa.
+
+| Método e rota                                                                      | Permissão     | Resposta              |
+| ---------------------------------------------------------------------------------- | ------------- | --------------------- |
+| `GET /api/titulares/equipe/dados?consultoraId=&potencialId=&clienteId=&contaId=`   | `titular:ler` | `ExportacaoDoServico` |
+| `GET /api/titulares/execucao/dados?consultoraId=&potencialId=&clienteId=&contaId=` | `titular:ler` | `ExportacaoDoServico` |
+| `GET /api/titulares/desenvolvimento/dados?...` (os mesmos parâmetros)              | `titular:ler` | `ExportacaoDoServico` |
+
+- **Consulta:** ao menos um dos IDs da pessoa. ID inválido ou parâmetro desconhecido dá 400. Só a diretora tem
+  `titular:ler`; a administradora e a consultora recebem 403.
+- **Resposta:** `ExportacaoDoServico` traz `servico`, `geradoEm` e `secoes`, uma por assunto do serviço
+  (`ASSUNTOS_POR_SERVICO`), mesmo vazia. Cada registro traz:
+  - `id`;
+  - `dados`: os campos, em camelCase, sem `unidadeId`, `criadoPor` e `atualizadoPor`;
+  - `historico`: as alterações em ordem cronológica, com `operacao`, `ocorridoEm`, `autorNome` e o conteúdo
+    copiado (`dadosAnteriores` e `dadosNovos`).
+- **O que cada serviço procura:**
+  - equipe: a consultora pelo cadastro ou pela conta ligada a ele, a reativação dela, o potencial pelo cadastro ou
+    pela consultora em que ele se converteu, e os contatos do potencial;
+  - execução: tarefas e compromissos ligados à consultora ou ao potencial, a ficha da cliente e todos os
+    consentimentos de ofertas, concessões e revogações;
+  - desenvolvimento: registros de curso, com o título do curso, e planos individuais, com o nome da trilha.
+- **Outra unidade:** um ID de outra unidade não acha nada, e as seções vêm vazias.
+- **Cache:** a resposta sai com `Cache-Control: no-store`, e o servidor não guarda cópia.
+
 ## Saúde
 
 `GET /api/saude` e `GET /api/saude/pronto` (sem login; para o orquestrador).

@@ -12,20 +12,27 @@ Código: `servicos/gateway`. Porta padrão: 3333. Sem banco. Decisão: [ADR 0013
 
 ## Tabela de rotas
 
-| Prefixo            | Destino         | Modo                                                                |
-| ------------------ | --------------- | ------------------------------------------------------------------- |
-| `/api/auth`        | identidade      | autenticação (cookie, origem, chave do gateway; devolve Set-Cookie) |
-| `/api/convites`    | identidade      | pública (sem sessão; chave do gateway)                              |
-| `/api/consultoras` | equipe          | protegida (token de contexto, sem cookie)                           |
-| `/api/potenciais`  | equipe          | protegida (token de contexto, sem cookie)                           |
-| `/api/tarefas`     | execução        | protegida (token de contexto, sem cookie)                           |
-| `/api/agenda`      | execução        | protegida (token de contexto, sem cookie)                           |
-| `/api/clientes`    | execução        | protegida (token de contexto, sem cookie)                           |
-| `/api/produtos`    | execução        | protegida (token de contexto, sem cookie)                           |
-| `/api/vendas`      | execução        | protegida (token de contexto, sem cookie)                           |
-| `/api/cursos`      | desenvolvimento | protegida (token de contexto, sem cookie)                           |
-| `/api/metas`       | desenvolvimento | protegida (token de contexto, sem cookie)                           |
-| `/api/trilhas`     | desenvolvimento | protegida (token de contexto, sem cookie)                           |
+| Prefixo                          | Destino         | Modo                                                                |
+| -------------------------------- | --------------- | ------------------------------------------------------------------- |
+| `/api/auth`                      | identidade      | autenticação (cookie, origem, chave do gateway; devolve Set-Cookie) |
+| `/api/convites`                  | identidade      | pública (sem sessão; chave do gateway)                              |
+| `/api/consultoras`               | equipe          | protegida (token de contexto, sem cookie)                           |
+| `/api/potenciais`                | equipe          | protegida (token de contexto, sem cookie)                           |
+| `/api/reativacao`                | equipe          | protegida (token de contexto, sem cookie)                           |
+| `/api/tarefas`                   | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/agenda`                    | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/clientes`                  | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/produtos`                  | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/vendas`                    | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/cursos`                    | desenvolvimento | protegida (token de contexto, sem cookie)                           |
+| `/api/metas`                     | desenvolvimento | protegida (token de contexto, sem cookie)                           |
+| `/api/trilhas`                   | desenvolvimento | protegida (token de contexto, sem cookie)                           |
+| `/api/titulares/equipe`          | equipe          | protegida (token de contexto, sem cookie)                           |
+| `/api/titulares/execucao`        | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/titulares/desenvolvimento` | desenvolvimento | protegida (token de contexto, sem cookie)                           |
+
+Os pedidos de titulares têm um prefixo por serviço, porque cada serviço exporta o que é dele
+([ADR 0032](../adr/0032-pedidos-de-titulares.md)). O prefixo da identidade entra junto com os pedidos.
 
 ## Variáveis de ambiente
 
