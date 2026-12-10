@@ -10,11 +10,12 @@ indicações. O critério de aceite é "venda atualiza indicadores sem confundir
 tela em três PRs, nesta ordem: a ficha da cliente; as vendas, com catálogo de produtos e recebimentos; o pós-venda, a
 reposição e as indicações. Esta decisão cobre o primeiro.
 
-A ficha traz dados pessoais de quem não faz parte da equipe. A proposta de LGPD, que aguarda a aprovação por escrito
-da diretora ([lgpd-proposta.md](../seguranca/lgpd-proposta.md)), define:
+A ficha traz dados pessoais de quem não faz parte da equipe. A proposta de LGPD
+([lgpd-proposta.md](../seguranca/lgpd-proposta.md)), aprovada por escrito em 10/12/2026 por quem dirige a unidade,
+define:
 
 - D4: a venda usa a execução de contrato, o pós-venda usa o legítimo interesse, e as ofertas usam o consentimento, que
-  a controladora precisa provar (art. 8º, § 2º);
+  o controlador precisa provar (art. 8º, § 2º);
 - D5: nenhum dado de saúde nem termo que soe como condição, sem campo de texto livre na ficha, e ninguém com menos de
   18 anos;
 - D6: a cliente é anonimizada depois de 24 meses sem compra ([ADR 0029](0029-retencao-por-anonimizacao.md)).
@@ -27,7 +28,7 @@ O usuário decidiu, em 09/12/2026:
 - o texto do consentimento é um modelo fixo, com o nome que a unidade cadastra uma vez;
 - o servidor grava quando e por quem cada concessão e revogação foi registrada, e esse registro não depende de log.
 
-As listas e o texto ficam "a confirmar por escrito com a diretora".
+As listas e o texto ficaram "a confirmar por escrito" e foram aprovados em 10/12/2026.
 
 ## Decisão
 
@@ -74,8 +75,8 @@ As listas e o texto ficam "a confirmar por escrito com a diretora".
 
 ## Consequências
 
-- As listas e o texto do consentimento dependem da aprovação por escrito da diretora
-  ([pendências](../requisitos/pendencias.md)). Mudar uma opção é trocar a constante e criar uma migração para o CHECK.
+- As listas e o texto do consentimento foram aprovados por escrito em 10/12/2026. Mudar uma opção é trocar a
+  constante e criar uma migração para o CHECK.
 - A prova do consentimento é a própria tabela, guardada enquanto a ficha existir. A rotina de retenção, que ainda vai
   ser construída, apaga esses registros junto com a anonimização da cliente.
 - O pós-venda e as listas de transmissão (PR 3) usam o registro mais recente para saber quem aceita ofertas.

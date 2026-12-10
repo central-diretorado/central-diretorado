@@ -45,8 +45,7 @@ As oito recomendações seguem com estes ajustes, aguardando aprovação por esc
     ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 - **D8:** a exportação e a eliminação ficam prontas antes de importar dados reais.
 
-As opções da ficha da cliente e o texto do consentimento de ofertas estão na seção 10, também aguardando aprovação
-por escrito da diretora.
+As opções da ficha da cliente e o texto do consentimento de ofertas estão na seção 10, aprovados em 10/12/2026.
 
 ## 1. Papéis (D1)
 
@@ -221,8 +220,9 @@ O [plano de resposta](resposta-a-incidentes.md) passa a dizer:
 
 ## 10. Ficha da cliente: opções e texto do consentimento
 
-**A confirmar por escrito com a diretora.** As opções são fechadas e opcionais, e nenhuma indica condição de saúde
-(seção 3). Se a diretora mudar alguma, a troca no sistema é pequena.
+**Aprovada em 10/12/2026** por quem dirige a unidade. As opções são fechadas e opcionais, e nenhuma indica condição
+de saúde (seção 3). Se o diretor quiser mudar alguma, a troca no sistema é pequena: a constante do contrato e uma
+migração nova para o CHECK do banco.
 
 ### Opções da ficha
 
@@ -243,7 +243,7 @@ Texto que a cliente aceita:
 > Aceito receber de {nome da consultora}, minha consultora de beleza independente, ofertas, promoções e lançamentos
 > por WhatsApp, ligação ou e-mail. Posso cancelar quando quiser, é só avisar.
 
-- **Nome:** o sistema preenche com o nome que a diretora cadastra uma vez nas configurações de clientes da unidade.
+- **Nome:** o sistema preenche com o nome que a unidade cadastra uma vez nas configurações de clientes.
   Sem esse nome, não dá para registrar o consentimento. Mudar o nome depois não altera os textos já guardados.
 - **O que fica guardado:** a situação (sim ou não; começa em não), a data informada, o canal por onde veio
   (WhatsApp, ligação, e-mail ou presencial) e o texto final, já com o nome.

@@ -140,8 +140,10 @@ LGPD: [seguranca/lgpd.md](../seguranca/lgpd.md).
 - **A cliente é da unidade.** Só a diretora e a administradora acessam.
 - **Ficha sem texto livre e sem dado de saúde** (LGPD, D5). Os campos são nome, telefone e e-mail, mais as
   opções fechadas abaixo. Nenhuma opção soa como condição de saúde, como alergia, acne, rosácea, dermatite,
-  melasma, pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico. As listas estão **a
-  confirmar por escrito com a diretora** ([pendências](../requisitos/pendencias.md#lgpd)).
+  melasma, pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico. As listas foram
+  aprovadas em 10/12/2026 por quem dirige a unidade. Mudar uma opção é trocar a constante em
+  `packages/contratos/src/clientes.ts` e criar uma migração nova para o CHECK do banco (as fichas já gravadas com a
+  opção antiga precisam de uma regra de conversão na mesma migração).
 
   | Campo                 | Escolha | Opções                                                                                                                             |
   | --------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +164,7 @@ LGPD: [seguranca/lgpd.md](../seguranca/lgpd.md).
   - o **texto** é um modelo fixo, que o servidor preenche com o nome cadastrado nas configurações de clientes da
     unidade: "Aceito receber de {nome da consultora}, minha consultora de beleza independente, ofertas, promoções e
     lançamentos por WhatsApp, ligação ou e-mail. Posso cancelar quando quiser, é só avisar." O corpo da requisição
-    nunca traz o texto. O modelo está a confirmar por escrito com a diretora e ganha um link para o aviso de
+    nunca traz o texto. O modelo foi aprovado em 10/12/2026 e ganha um link para o aviso de
     privacidade quando o aviso existir;
   - sem o nome configurado, a concessão é recusada (409 `NOME_DA_CONSULTORA_NAO_CONFIGURADO`). Mudar o nome não
     altera os textos já aceitos;

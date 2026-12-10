@@ -92,8 +92,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   ([ADR 0030](docs/adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)):
   - a cliente é da unidade; só a diretora e a administradora acessam (permissão `cliente`);
   - ficha sem texto livre e sem dado de saúde (LGPD, D5): nome, contatos e opções fechadas de tipo de pele,
-    necessidades da pele, produtos de interesse e canal preferido, com termos de cosmético. As listas estão a
-    confirmar por escrito com a diretora;
+    necessidades da pele, produtos de interesse e canal preferido, com termos de cosmético. As listas e o texto
+    do consentimento foram aprovados por escrito em 10/12/2026;
   - o cadastro exige a confirmação de 18 anos ou mais; o servidor grava quando e quem confirmou, e as colunas já
     nascem NOT NULL;
   - consentimento de ofertas separado do canal preferido, num registro só de acréscimo: data e canal informados,

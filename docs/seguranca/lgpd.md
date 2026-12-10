@@ -116,7 +116,7 @@ balanceamento por escrito que o art. 10 pede: [teste de balanceamento](lgpd-test
 | Ofertas, promoções, lançamentos e listas de transmissão | Consentimento (art. 7º, I), que pode ser revogado                                                 |
 | Indicação (a cliente passa o contato de uma amiga)      | Legítimo interesse, como potencial cliente: aviso no primeiro contato e eliminação se ela recusar |
 
-Quem precisa provar o consentimento para ofertas é a controladora (art. 8º, § 2º). Por isso ele fica num registro à
+Quem precisa provar o consentimento para ofertas é o controlador (art. 8º, § 2º). Por isso ele fica num registro à
 parte da ficha, só de acréscimo ([ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)):
 
 - cada concessão e cada revogação é um registro novo, com sim ou não, a data e o canal informados, o texto aceito e
@@ -130,7 +130,7 @@ parte da ficha, só de acréscimo ([ADR 0030](../adr/0030-clientes-da-unidade-co
 - o canal preferido da ficha serve ao atendimento e não substitui o consentimento;
 - hoje a cliente é da unidade e não troca de consultora. Se um dia puder trocar, o consentimento volta a "não".
 
-O texto do consentimento e as listas da ficha estão a confirmar por escrito com a diretora.
+O texto do consentimento e as listas da ficha foram aprovados por escrito em 10/12/2026 por quem dirige a unidade.
 
 ## Dados sensíveis e menores
 
@@ -140,7 +140,7 @@ O texto do consentimento e as listas da ficha estão a confirmar por escrito com
     produtos de interesse e canal preferido), com termos de cosmético, como oleosidade, cravos, manchas, linhas
     finas e hidratação. Nenhuma opção soa como condição de saúde, como alergia, acne, rosácea, dermatite, melasma,
     pele sensível, gestação, amamentação, medicamento ou tratamento dermatológico. As listas estão em
-    [servicos/execucao.md](../servicos/execucao.md#clientes). Aguardando aprovação por escrito da diretora.
+    [servicos/execucao.md](../servicos/execucao.md#clientes). Aprovada em 10/12/2026.
   - Os campos de texto livre sobre uma pessoa, como as observações das consultoras, mostram o aviso para não anotar
     dados de saúde ([Campos de texto livre](#campos-de-texto-livre)).
 - **Menores de 18 anos:** não entram no sistema, nem como cliente nem como potencial.
