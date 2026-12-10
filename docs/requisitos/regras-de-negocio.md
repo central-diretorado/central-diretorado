@@ -63,17 +63,26 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Texto do consentimento montado pelo servidor com o nome da unidade; sem o nome, não há concessão                  | execução            | 409 `NOME_DA_CONSULTORA_NAO_CONFIGURADO`                         |
 | Data do consentimento nunca no futuro nem antes do último registro                                                | execução            | 422 `DATA_NO_FUTURO`, `DATA_ANTERIOR_AO_ULTIMO_REGISTRO`         |
 | Ficha da cliente é arquivada, nunca apagada; arquivada é somente leitura, mas a revogação vale                    | execução            | sem `DELETE` + 409 `CLIENTE_ARQUIVADA`                           |
+| Venda atualiza indicadores sem confundir receita com pontos: reais lidos na hora, separados dos pontos            | execução            | `GET /api/vendas/resumo` + painel (ADR 0031)                     |
+| Vendas canceladas não entram em nenhum indicador                                                                  | execução            | filtro `cancelada_em is null` no resumo                          |
+| Venda não se edita: cancela-se com motivo da lista e registra-se de novo, ligando as duas                         | execução            | `UPDATE` só no cancelamento + CHECK e UNIQUE na substituição     |
+| Na devolução ou desistência com dinheiro recebido, o recebido vira estorno, com dia e valor                       | execução            | estorno + 422 `DATA_DO_ESTORNO_OBRIGATORIA`                      |
+| No erro de lançamento, os recebimentos são removidos antes de cancelar                                            | execução            | 409 `VENDA_COM_RECEBIMENTOS`                                     |
+| Recebimento em partes, nunca acima do que falta; o lançado por engano é removido, sem sumir do histórico          | execução            | 422 `VALOR_ACIMA_DO_SALDO` + `UPDATE` só em `removido_*`         |
+| Dia da compra nunca no futuro; o item copia nome, preço e custo da hora                                           | execução            | 422 `DATA_NO_FUTURO` + colunas no `item_da_venda`                |
+| Produto do catálogo é arquivado, nunca apagado; nome único na unidade                                             | execução            | sem `DELETE` + 409 `PRODUTO_DUPLICADO`, `PRODUTO_ARQUIVADO`      |
 
 ## Previstas (com o evento que liga os serviços)
 
-| Regra (PDF)                                                 | Dono                | Quem reage              | Evento                  |
-| ----------------------------------------------------------- | ------------------- | ----------------------- | ----------------------- |
-| Reativação confirmada entra nas metas                       | equipe (reativação) | desenvolvimento (metas) | `reativacao.confirmada` |
-| Venda atualiza indicadores sem confundir receita com pontos | execução            | painel                  | `venda.registrada`      |
+| Regra (PDF)                           | Dono                | Quem reage              | Evento                  |
+| ------------------------------------- | ------------------- | ----------------------- | ----------------------- |
+| Reativação confirmada entra nas metas | equipe (reativação) | desenvolvimento (metas) | `reativacao.confirmada` |
 
 Consumidores tratam duplicatas e eventos fora de ordem ([arquitetura/eventos.md](../arquitetura/eventos.md)). Em
 08/12/2026, as metas passaram a ler os inícios do mês na hora e a gravar o fechamento confirmado, sem consumir
-`potencial.convertido` nem `reativacao.confirmada` ([ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)). A
+`potencial.convertido` nem `reativacao.confirmada` ([ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)). Em
+10/12/2026, a regra "venda atualiza indicadores" saiu desta lista: o painel lê o resumo das vendas na hora, sem o
+evento `venda.registrada` ([ADR 0031](../adr/0031-vendas-com-catalogo-e-recebimentos.md)). A
 reativação confirmada aparece nas metas pelo status oficial (ativas e A3). Consumir os eventos fica para quando a
 importação do Em Sintonia trouxer os números oficiais por mês.
 

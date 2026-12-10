@@ -1,6 +1,8 @@
 import {
   aceitaOfertas,
   formatarDia,
+  formatarReais,
+  ROTULOS_DAS_SITUACOES_DA_VENDA,
   ROTULOS_DAS_NECESSIDADES_DA_PELE,
   ROTULOS_DOS_CANAIS_DA_CLIENTE,
   ROTULOS_DOS_PRODUTOS_DE_INTERESSE,
@@ -8,6 +10,8 @@ import {
   type Cliente,
   type ConfiguracaoDeClientes,
   type ConsentimentoDeOfertas,
+  type Pagina,
+  type Venda,
 } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -16,6 +20,7 @@ import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
 import { situacaoDoConsentimento } from '../../../../lib/clientes';
 import { exigirSessao } from '../../../../lib/sessao';
+import { CHIP_DA_SITUACAO } from '../../../../lib/vendas';
 import { ArquivarCliente, DesarquivarCliente } from '../AcoesDasClientes';
 import { FormularioCliente } from '../FormularioCliente';
 import { RegistroDoConsentimento } from './RegistroDoConsentimento';
@@ -34,7 +39,10 @@ function lista(valores: readonly string[], rotulos: Readonly<Record<string, stri
   return valores.map((valor) => rotulos[valor] ?? valor).join(', ') || '—';
 }
 
-/** Tela 05 — Ficha da cliente: dados, consentimento de ofertas e o histórico dele. */
+/** Quantas compras a ficha mostra (as mais recentes). */
+const COMPRAS_NA_FICHA = 10;
+
+/** Tela 05 — Ficha da cliente: dados, consentimento de ofertas e o histórico dele, e as compras. */
 export default async function PaginaCliente({ params }: PageProps<'/clientes/[id]'>) {
   const sessao = await exigirSessao();
   if (!sessao.pode({ cliente: ['ler'] })) notFound();
@@ -50,10 +58,14 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
   const podeEditar = sessao.pode({ cliente: ['editar'] });
   // Quem aceita pode pedir para parar mesmo com a ficha arquivada; a concessão pede a ficha ativa.
   const podeRegistrar = podeEditar && (aceita || !arquivada);
-  const [consentimentos, configuracao] = await Promise.all([
+  const [consentimentos, configuracao, compras] = await Promise.all([
     buscarNaApi<ConsentimentoDeOfertas[]>(`/api/clientes/${id}/consentimentos`),
     podeRegistrar && !aceita ? buscarNaApi<ConfiguracaoDeClientes>('/api/clientes/configuracao') : null,
+    sessao.pode({ venda: ['ler'] })
+      ? buscarNaApi<Pagina<Venda>>(`/api/vendas?clienteId=${id}&tamanhoPagina=${COMPRAS_NA_FICHA}`)
+      : null,
   ]);
+  const podeVender = !arquivada && sessao.pode({ venda: ['criar'] });
   const semNomeConfigurado = podeRegistrar && !aceita && !configuracao?.textoDoConsentimento;
 
   return (
@@ -143,6 +155,72 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
           </table>
         </div>
       </section>
+
+      {compras ? (
+        <section className={`${ui.cartao} ${ui.pilha}`} aria-labelledby="titulo-compras">
+          <h2 className={ui.secaoTitulo} id="titulo-compras">
+            Compras
+          </h2>
+          {podeVender ? (
+            <div className={ui.acoes}>
+              <Link className={ui.botao} href={`/vendas/nova?cliente=${cliente.id}`}>
+                + Nova venda
+              </Link>
+            </div>
+          ) : null}
+          <div className={ui.envoltorioTabela}>
+            <table className={ui.tabela}>
+              <thead>
+                <tr>
+                  <th scope="col">Dia</th>
+                  <th scope="col">Total</th>
+                  <th scope="col" className={ui.colunaOpcional}>
+                    Falta receber
+                  </th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">
+                    <span className="somente-leitor-de-tela">Ação</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {compras.itens.length === 0 ? (
+                  <tr>
+                    <td className={ui.vazio} colSpan={5}>
+                      Nenhuma compra registrada.
+                    </td>
+                  </tr>
+                ) : (
+                  compras.itens.map((venda) => (
+                    <tr key={venda.id}>
+                      <td>{formatarDia(venda.data)}</td>
+                      <td>{formatarReais(venda.totalEmCentavos)}</td>
+                      <td className={ui.colunaOpcional}>
+                        {venda.situacao === 'cancelada' ? '—' : formatarReais(venda.saldoEmCentavos)}
+                      </td>
+                      <td>
+                        <span className={`${ui.chip} ${ui[CHIP_DA_SITUACAO[venda.situacao]]}`}>
+                          {ROTULOS_DAS_SITUACOES_DA_VENDA[venda.situacao]}
+                        </span>
+                      </td>
+                      <td>
+                        <Link className={ui.linkDeAcao} href={`/vendas/${venda.id}`}>
+                          Abrir
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          {compras.total > compras.itens.length ? (
+            <p className={ui.ajuda}>
+              Mostrando as {compras.itens.length} compras mais recentes de {compras.total}.
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       <section className={ui.cartao} aria-labelledby="titulo-dados">
         <h2 className={ui.secaoTitulo} id="titulo-dados">

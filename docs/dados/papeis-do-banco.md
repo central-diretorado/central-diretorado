@@ -44,6 +44,10 @@ sem apagar dados. Serviço novo com banco: acrescente o nome na lista do arquivo
 | execução        | `cliente`                  | SELECT, INSERT, UPDATE (sem DELETE: a ficha é arquivada)                                   |
 | execução        | `consentimento_de_ofertas` | SELECT, INSERT (somente acréscimo: é a prova do consentimento)                             |
 | execução        | `configuracao_de_clientes` | SELECT, INSERT, UPDATE (sem DELETE)                                                        |
+| execução        | `produto`                  | SELECT, INSERT, UPDATE (sem DELETE: o produto é arquivado)                                 |
+| execução        | `venda`                    | SELECT, INSERT, UPDATE só nas colunas do cancelamento (a venda não se edita)               |
+| execução        | `item_da_venda`            | SELECT, INSERT (o item não muda depois do registro)                                        |
+| execução        | `movimento_da_venda`       | SELECT, INSERT, UPDATE só em `removido_*` (recebimento lançado por engano)                 |
 | execução        | `registro_auditoria`       | SELECT, INSERT (somente acréscimo)                                                         |
 | desenvolvimento | `curso`                    | SELECT, INSERT, UPDATE (sem DELETE: o curso é arquivado)                                   |
 | desenvolvimento | `registro_de_curso`        | SELECT, INSERT, UPDATE (sem DELETE: volta a "sem registro")                                |

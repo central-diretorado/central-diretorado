@@ -64,6 +64,15 @@ describe('papelTemPermissao', () => {
     expect(papelTemPermissao('consultora', { cliente: ['ler'] })).toBe(false);
   });
 
+  it('dá produto e venda aos mesmos papéis que têm as clientes', () => {
+    for (const papel of ['diretora', 'administrador', 'consultora']) {
+      const temClientes = papelTemPermissao(papel, { cliente: ['ler', 'criar', 'editar'] });
+      expect(papelTemPermissao(papel, { produto: ['ler', 'criar', 'editar'] })).toBe(temClientes);
+      expect(papelTemPermissao(papel, { venda: ['ler', 'criar', 'editar'] })).toBe(temClientes);
+    }
+    expect(papelTemPermissao('consultora', { venda: ['ler'] })).toBe(false);
+  });
+
   it('não concede à consultora acesso aos dados da equipe', () => {
     expect(papelTemPermissao('consultora', { consultora: ['ler'] })).toBe(false);
     expect(papelTemPermissao('consultora', { potencial: ['ler'] })).toBe(false);

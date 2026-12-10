@@ -3,6 +3,7 @@
  */
 import {
   hojeNoFuso,
+  mesDoDia,
   textoDoConsentimentoDeOfertas,
   type Cliente,
   type Compromisso,
@@ -14,11 +15,14 @@ import {
   type MesDeMetas,
   type Pagina,
   type PlanoIndividual,
+  type Produto,
   type RegistroDeCurso,
+  type ResumoDasVendas,
   type ResumoDosCursos,
   type ResumoTarefas,
   type Tarefa,
   type Trilha,
+  type Venda,
 } from '@central/contratos';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
@@ -300,6 +304,52 @@ describe('Clientes (serviço de execução) pela porta da frente', () => {
     const outra = await sistema.criarUnidade();
     expect((await outra.diretora.get(`/api/clientes/${cliente.id}`)).status).toBe(404);
     expect((await new Navegador(sistema.gateway).get('/api/clientes')).status).toBe(401);
+  });
+});
+
+describe('Vendas (serviço de execução) pela porta da frente', () => {
+  it('a diretora cadastra o produto, vende, recebe e vê o mês em reais; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const cliente = (
+      await diretora.post('/api/clientes', { nome: 'Cliente da Venda', maioridadeConfirmada: true })
+    ).json<Cliente>();
+    const produto = await diretora.post('/api/produtos', {
+      nome: 'Batom Ponta a Ponta',
+      precoEmCentavos: 4990,
+      custoEmCentavos: 2500,
+    });
+    expect(produto.status).toBe(201);
+    const { id: produtoId } = produto.json<Produto>();
+
+    const hoje = hojeNoFuso();
+    const criada = await diretora.post('/api/vendas', {
+      clienteId: cliente.id,
+      data: hoje,
+      itens: [{ produtoId, quantidade: 2, precoUnitarioEmCentavos: 4990, custoUnitarioEmCentavos: 2500 }],
+    });
+    expect(criada.status).toBe(201);
+    const venda = criada.json<Venda>();
+    expect(venda).toMatchObject({
+      totalEmCentavos: 9980,
+      situacao: 'a_receber',
+      registradaPorNome: 'Diretora Ponta a Ponta',
+    });
+    const recebida = await diretora.post(`/api/vendas/${venda.id}/recebimentos`, { data: hoje, valorEmCentavos: 9980 });
+    expect(recebida.json<Venda>().situacao).toBe('recebida');
+
+    const resumo = (await diretora.get(`/api/vendas/resumo?mes=${mesDoDia(hoje)}`)).json<ResumoDasVendas>();
+    expect(resumo).toMatchObject({
+      vendidoEmCentavos: 9980,
+      lucroBrutoEmCentavos: 4980,
+      recebidoNoMesEmCentavos: 9980,
+      aReceberEmCentavos: 0,
+    });
+
+    const { pessoa } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await pessoa.get('/api/vendas')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/vendas/${venda.id}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/produtos')).status).toBe(401);
   });
 });
 

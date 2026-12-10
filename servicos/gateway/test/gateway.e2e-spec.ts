@@ -88,6 +88,8 @@ describe('roteamento', () => {
       '/api/metasX',
       '/api/trilhasX',
       '/api/clientesX',
+      '/api/produtosX',
+      '/api/vendasX',
     ];
     for (const url of foraDaTabela) {
       const r = await gateway.inject({ method: 'GET', url });
@@ -372,6 +374,31 @@ describe('rotas protegidas (serviço de equipe)', () => {
     const recebida = execucao.recebidas.at(-1)!;
     expect(recebida.url).toBe(url);
     expect(recebida.corpo).toBe('{"consente":true,"data":"2026-12-09","canal":"whatsapp"}');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+    expect(equipe.recebidas).toHaveLength(0);
+    expect(desenvolvimento.recebidas).toHaveLength(0);
+  });
+
+  it('produtos e vendas vão para o serviço de execução (e só para ele), como rotas protegidas', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/produtos' })).statusCode).toBe(401);
+    expect((await gateway.inject({ method: 'GET', url: '/api/vendas/resumo?mes=2026-12' })).statusCode).toBe(401);
+    const antes = execucao.recebidas.length;
+    const sessao = { cookie: 'central.session_token=abc' };
+    expect(
+      (await gateway.inject({ method: 'GET', url: '/api/produtos?busca=batom', headers: sessao })).statusCode,
+    ).toBe(200);
+    const url = '/api/vendas/0190a7c4-0000-7000-8000-000000000001/recebimentos';
+    const r = await gateway.inject({
+      method: 'POST',
+      url,
+      headers: { ...sessao, 'content-type': 'application/json', origin: 'http://localhost:3000' },
+      payload: '{"data":"2026-12-10","valorEmCentavos":4990}',
+    });
+    expect(r.statusCode).toBe(200);
+    expect(execucao.recebidas.slice(antes).map((recebida) => recebida.url)).toEqual(['/api/produtos?busca=batom', url]);
+    const recebida = execucao.recebidas.at(-1)!;
+    expect(recebida.corpo).toBe('{"data":"2026-12-10","valorEmCentavos":4990}');
     expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
     expect(equipe.recebidas).toHaveLength(0);

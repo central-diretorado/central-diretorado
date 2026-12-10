@@ -252,6 +252,73 @@ erDiagram
   `(unidade_id, nome)` para a lista. Migrações 0004 e 0005 da execução
   ([ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)).
 
+### Vendas
+
+```mermaid
+erDiagram
+  cliente ||--o{ venda : "compras"
+  venda ||--|{ item_da_venda : "1 a 50 itens"
+  produto ||--o{ item_da_venda : "do catálogo"
+  venda ||--o{ movimento_da_venda : "recebimentos e estornos"
+  venda |o--o| venda : "substitui (registrar de novo)"
+  produto {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text nome "2 a 120, único na unidade (lower)"
+    integer preco_em_centavos "0 a 100.000.000"
+    integer custo_em_centavos "opcional"
+    timestamptz arquivado_em "vazio = ativo"
+  }
+  venda {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid cliente_id FK "mesma unidade (FK composta)"
+    date data "dia da compra, a partir de 2000"
+    uuid substitui_venda_id FK "cancelada que esta substitui; única"
+    timestamptz cancelada_em "vazio = vale"
+    text motivo_do_cancelamento "erro_de_lancamento, devolucao, desistencia"
+    uuid cancelada_por "do token"
+    text cancelada_por_nome "do token"
+    uuid criado_por "do token"
+    text criado_por_nome "do token"
+  }
+  item_da_venda {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid venda_id FK "mesma unidade"
+    uuid produto_id FK "mesma unidade"
+    smallint posicao "0 a 49, única na venda"
+    text nome_do_produto "copiado do catálogo"
+    integer quantidade "1 a 999"
+    integer preco_unitario_em_centavos "da hora"
+    integer custo_unitario_em_centavos "da hora, opcional"
+  }
+  movimento_da_venda {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid venda_id FK "mesma unidade"
+    text tipo "recebimento ou estorno"
+    date data "dia do pagamento ou da devolução"
+    integer valor_em_centavos "1 a 100.000.000"
+    timestamptz registrado_em
+    text registrado_por_nome "do token"
+    timestamptz removido_em "só recebimento lançado por engano"
+    text removido_por_nome "do token"
+  }
+```
+
+- Total, recebido, saldo e situação não são colunas: são calculados na leitura (somas em `bigint`).
+- A venda não se edita: a aplicação tem `UPDATE` só nas colunas do cancelamento (`cancelada_*`,
+  `motivo_do_cancelamento` e `atualizado_*`). `item_da_venda` é só `SELECT` e `INSERT`. `movimento_da_venda` tem
+  `UPDATE` só em `removido_*`. Nenhuma das quatro tem `DELETE`.
+- CHECKs: o cancelamento completo (quando, motivo da lista e quem, ou nada), a venda que não substitui a si mesma, a
+  remoção só de recebimento e com quando e quem, e os limites de valor e quantidade.
+- Índices: `(unidade_id, data)` na venda, para o resumo do mês; `(unidade_id, cliente_id, data)`, para as compras da
+  ficha; `(unidade_id, venda_id)` nos itens e nos movimentos; e `(unidade_id, data)` nos movimentos, para o
+  recebido no mês.
+- `produto`, `venda` e `movimento_da_venda` têm o gatilho de auditoria. Migrações 0006 e 0007 da execução
+  ([ADR 0031](../adr/0031-vendas-com-catalogo-e-recebimentos.md)).
+
 ## Desenvolvimento
 
 Banco `central_desenvolvimento` ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)).

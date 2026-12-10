@@ -100,6 +100,22 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
     texto aceito (montado pelo servidor com o nome que a unidade cadastra) e quando e por quem foi registrado;
   - na web: lista com busca, cadastro, ficha com o texto do consentimento e o botão "Copiar texto", histórico do
     consentimento, arquivar e desarquivar, e as configurações de clientes. Vendas, pós-venda e o app vêm depois.
+- **Vendas** (tela 05, segunda parte), no serviço de execução
+  ([ADR 0031](docs/adr/0031-vendas-com-catalogo-e-recebimentos.md)):
+  - catálogo de produtos da unidade, com preço de venda e custo opcional, arquivado e nunca apagado;
+  - venda a partir da ficha da cliente: dia da compra e de 1 a 50 itens, com quantidade, preço e custo da hora.
+    Valores em centavos inteiros; total, recebido, saldo e situação calculados na leitura;
+  - recebimentos em partes, nunca acima do que falta, com trava contra pagamentos simultâneos; o lançado por engano
+    é removido e fica no histórico;
+  - venda não se edita: é cancelada com o motivo (erro de lançamento, devolução ou desistência) e registrada de novo,
+    com a ligação entre as duas. Na devolução e na desistência, o que foi recebido vira estorno, com dia e valor;
+  - indicadores do mês lidos na hora, sem as canceladas: vendido, recebido no mês, a receber e lucro bruto (só com
+    o custo de todos os itens). No painel, "Vendas do mês (R$)" e "A receber (R$)" ficam separados dos pontos;
+  - permissões `produto` e `venda` para a diretora e a administradora, como as clientes. No banco, a aplicação
+    só altera as colunas do cancelamento e da remoção do recebimento;
+  - na web: lista de vendas por mês, nova venda com o total enquanto se digita, a venda com recebimentos e
+    cancelamento, "Registrar de novo", o catálogo e a seção "Compras" na ficha da cliente. Pós-venda 2+2+2,
+    reposição, indicações e o app vêm depois.
 - **Painel** (tela 01): cartões de ativas (A1 + A2 + A3, regra confirmada pela diretora em 05/12/2026) e de
   consultoras em A3. Os cartões de consultoras e cada linha da tabela de status abrem a lista já filtrada, como
   pede o critério da tela.

@@ -234,6 +234,72 @@ Erros específicos:
 - `DATA_NO_FUTURO` (422);
 - `DATA_ANTERIOR_AO_ULTIMO_REGISTRO` (422).
 
+## Vendas
+
+Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#vendas)). Todas exigem sessão e unidade ativa.
+Valores sempre em **centavos inteiros** (`4990` = R$ 49,90), de 0 a 100.000.000.
+
+| Método e rota                                                      | Permissão        | Resposta                                |
+| ------------------------------------------------------------------ | ---------------- | --------------------------------------- |
+| `GET /api/produtos?busca=&situacao=&pagina=&tamanhoPagina=`        | `produto:ler`    | `Pagina<Produto>` (máx. 100 por página) |
+| `GET /api/produtos/{id}`                                           | `produto:ler`    | `Produto` (404 se de outra unidade)     |
+| `POST /api/produtos`                                               | `produto:criar`  | `201 Produto`                           |
+| `PATCH /api/produtos/{id}`                                         | `produto:editar` | `Produto` (409 se arquivado)            |
+| `POST /api/produtos/{id}/arquivar`                                 | `produto:editar` | `Produto` (idempotente)                 |
+| `POST /api/produtos/{id}/desarquivar`                              | `produto:editar` | `Produto` (idempotente)                 |
+| `GET /api/vendas/resumo?mes=AAAA-MM`                               | `venda:ler`      | `ResumoDasVendas`                       |
+| `GET /api/vendas?mes=&clienteId=&situacao=&pagina=&tamanhoPagina=` | `venda:ler`      | `Pagina<Venda>` (máx. 100 por página)   |
+| `GET /api/vendas/{id}`                                             | `venda:ler`      | `Venda` (404 se de outra unidade)       |
+| `POST /api/vendas`                                                 | `venda:criar`    | `201 Venda`                             |
+| `POST /api/vendas/{id}/recebimentos`                               | `venda:editar`   | `201 Venda`, com o recebimento novo     |
+| `POST /api/vendas/{id}/recebimentos/{recebimentoId}/remover`       | `venda:editar`   | `Venda` (idempotente)                   |
+| `POST /api/vendas/{id}/cancelar`                                   | `venda:editar`   | `Venda`, com o estorno quando houver    |
+
+Filtros:
+
+- produtos: `busca` (parte do nome) e `situacao` (`ativos`, padrão, `arquivados` ou `todos`); ordem de nome;
+- vendas: `mes` (dia da compra no mês; sem ele, todas), `clienteId` e `situacao` (`todas`, padrão, `a_receber`,
+  `recebidas` ou `canceladas`); da compra mais recente para a mais antiga.
+
+Corpo do produto: `{ nome, precoEmCentavos, custoEmCentavos? }`. O nome tem de 2 a 120 caracteres, em uma linha, e é
+único na unidade sem diferenciar maiúsculas. `custoEmCentavos` pode ser `null` (desconhecido). O `PATCH` aceita os
+mesmos campos (ao menos um).
+
+Corpo da venda: `{ clienteId, data, itens, substituiVendaId? }`.
+
+- `data`: `"AAAA-MM-DD"`, o dia da compra, a partir de 2000 e nunca no futuro;
+- `itens`: de 1 a 50, cada um `{ produtoId, quantidade, precoUnitarioEmCentavos, custoUnitarioEmCentavos }`, com
+  quantidade de 1 a 999 e o custo obrigatório no corpo (`null` quando desconhecido). O nome do produto vem do catálogo;
+- `substituiVendaId`: a venda cancelada que esta substitui ("Registrar de novo").
+
+Corpo do recebimento: `{ data, valorEmCentavos }`, com o valor maior que zero e no máximo o que falta receber.
+
+Corpo do cancelamento: `{ motivo, dataDoEstorno? }`. O `motivo` é `erro_de_lancamento`, `devolucao` ou
+`desistencia`. `dataDoEstorno` é obrigatória na devolução e na desistência de venda com dinheiro recebido.
+
+A `Venda` traz:
+
+- `itens`, cada um com `totalEmCentavos`;
+- `totalEmCentavos`, `custoEmCentavos` (`null` se algum item está sem custo), `recebidoEmCentavos` (recebido menos
+  estornado, sem os removidos) e `saldoEmCentavos` (zero na cancelada);
+- `situacao`: `a_receber`, `recebida` ou `cancelada`;
+- `movimentos`: recebimentos e estornos, com `removidoEm` e `removidoPorNome` no recebimento removido;
+- `cancelamento` (`{ motivo, canceladaEm, canceladaPorNome }` ou `null`), `substituiVendaId` e
+  `substituidaPorVendaId`.
+
+O `ResumoDasVendas` não conta as vendas canceladas: `quantidadeDeVendas`, `clientesAtendidas`, `vendidoEmCentavos`,
+`custoEmCentavos`, `itensSemCusto`, `lucroBrutoEmCentavos` (`null` com item sem custo), `recebidoNoMesEmCentavos`
+(pelo dia do pagamento) e `aReceberEmCentavos` (de todos os meses). Não são pontos.
+
+Erros específicos:
+
+- `PRODUTO_NAO_ENCONTRADO`, `VENDA_NAO_ENCONTRADA`, `RECEBIMENTO_NAO_ENCONTRADO` e `CLIENTE_NAO_ENCONTRADA` (404);
+- `PRODUTO_ARQUIVADO`, `PRODUTO_DUPLICADO` e `CLIENTE_ARQUIVADA` (409);
+- `VENDA_CANCELADA`, `VENDA_JA_CANCELADA`, `VENDA_JA_RECEBIDA`, `VENDA_COM_RECEBIMENTOS`, `VENDA_NAO_CANCELADA` e
+  `VENDA_JA_SUBSTITUIDA` (409);
+- `DATA_NO_FUTURO`, `PRODUTO_INDISPONIVEL`, `VALOR_ACIMA_DO_SALDO`, `DATA_DO_ESTORNO_OBRIGATORIA`,
+  `ESTORNO_ANTES_DO_RECEBIMENTO` e `VENDA_SUBSTITUIDA_NAO_ENCONTRADA` (422).
+
 ## Universidade MK
 
 Serviço de desenvolvimento ([servicos/desenvolvimento.md](../servicos/desenvolvimento.md#universidade-mk)). Todas
