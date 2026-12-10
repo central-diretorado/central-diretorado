@@ -29,6 +29,10 @@ cartões de indicador, tabelas com cabeçalho rosa, chips de status, botões, fo
   `textoDoFormulario` (campo de texto adulterado para arquivo vira vazio).
 - Mostrar/esconder ações por papel (`sessao.pode(...)`) é só conveniência: a API decide.
 
+- **Telefone** usa `componentes/CampoDeTelefone.tsx`: a máscara "(11) 91234-5678" aparece na digitação
+  (`mascararTelefone`, de `@central/contratos`, a mesma do app), e o schema guarda só os dígitos (10 ou 11). Para
+  mostrar um telefone guardado, use `formatarTelefone`.
+
 ## Acessibilidade
 
 Campos com rótulo ligado e erro anunciado (`componentes/Campo.tsx`), foco visível, `aria-current` no menu,

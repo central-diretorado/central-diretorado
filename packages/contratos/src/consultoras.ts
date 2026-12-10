@@ -56,12 +56,15 @@ export const STATUS_ATIVOS = ['A1', 'A2', 'A3'] as const;
  */
 export const MAXIMO_DE_STATUS_POR_LISTA = 20;
 
-/** Telefone: aceita máscara na digitação, guarda só dígitos (e "+" opcional no início). */
+/**
+ * Telefone brasileiro: DDD + número, 10 ou 11 dígitos. Aceita a máscara da digitação ("(11) 91234-5678",
+ * `mascararTelefone`) e guarda só os dígitos. Letra, "+" e código do país são recusados.
+ */
 export const telefoneSchema = z
   .string()
   .trim()
   .transform((valor) => valor.replace(/[\s().-]/g, ''))
-  .pipe(z.string().regex(/^\+?\d{10,15}$/, 'Telefone inválido. Inclua o DDD.'));
+  .pipe(z.string().regex(/^\d{10,11}$/, 'Telefone inválido. Use DDD e número, com 10 ou 11 dígitos.'));
 
 /** Telefone opcional: vazio vira `null`. Mesma regra em consultoras e potenciais. */
 export const telefoneOpcionalSchema = z

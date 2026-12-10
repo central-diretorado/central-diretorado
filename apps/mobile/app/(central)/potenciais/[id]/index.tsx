@@ -7,6 +7,7 @@ import {
   ROTULOS_DOS_CANAIS,
   ROTULOS_DOS_INTERESSES,
   formatarDia,
+  formatarTelefone,
   hojeNoFuso,
   interacaoSchema,
   linkDeLigacao,
@@ -183,7 +184,7 @@ export default function PaginaDoPotencial() {
 
       <Cartao>
         <TituloDaSecao>Dados</TituloDaSecao>
-        <Dado rotulo="Telefone" valor={potencial.telefone} />
+        <Dado rotulo="Telefone" valor={potencial.telefone ? formatarTelefone(potencial.telefone) : null} />
         <Dado rotulo="E-mail" valor={potencial.email} />
         <Dado rotulo="Quem trouxe" valor={potencial.iniciadora?.nome ?? null} />
         <Dado

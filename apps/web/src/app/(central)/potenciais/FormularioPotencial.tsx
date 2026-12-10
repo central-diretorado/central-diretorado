@@ -16,6 +16,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Campo } from '../../../componentes/Campo';
+import { CampoDeTelefone } from '../../../componentes/CampoDeTelefone';
 import ui from '../../../componentes/ui.module.css';
 import { enviarParaApi } from '../../../lib/api-cliente';
 import { aoEvento, camposDoFormulario } from '../../../lib/formulario';
@@ -94,13 +95,11 @@ export function FormularioPotencial({ potencial, opcoesDeIniciadora }: Proprieda
         </div>
       </div>
       <div className={ui.linhaDoFormulario}>
-        <Campo
+        <CampoDeTelefone
           nome="telefone"
           rotulo="Telefone"
-          type="tel"
-          defaultValue={potencial?.telefone ?? ''}
+          valorInicial={potencial?.telefone}
           erro={erros['telefone']}
-          maxLength={20}
         />
         <Campo
           nome="email"

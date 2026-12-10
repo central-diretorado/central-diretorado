@@ -1,5 +1,6 @@
 import {
   formatarDia,
+  formatarTelefone,
   ROTULOS_DAS_ETAPAS,
   ROTULOS_DOS_CANAIS,
   ROTULOS_DOS_INTERESSES,
@@ -149,7 +150,7 @@ export default async function PaginaPotencial({ params }: PageProps<'/potenciais
           <dl className={ui.definicoes}>
             <div>
               <dt>Telefone</dt>
-              <dd>{potencial.telefone ?? '—'}</dd>
+              <dd>{potencial.telefone ? formatarTelefone(potencial.telefone) : '—'}</dd>
             </div>
             <div>
               <dt>E-mail</dt>

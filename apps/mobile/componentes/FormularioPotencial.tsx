@@ -10,6 +10,8 @@ import {
   atualizarPotencialSchema,
   criarPotencialSchema,
   formatarDia,
+  formatarTelefone,
+  mascararTelefone,
   potencialSchema,
   type EtapaDoPotencial,
   type Potencial,
@@ -38,7 +40,8 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
   const editando = Boolean(potencial);
   const etapas = editando ? ETAPAS_EDITAVEIS : ETAPAS_EM_ANDAMENTO;
   const [nome, setNome] = useState(potencial?.nome ?? '');
-  const [telefone, setTelefone] = useState(potencial?.telefone ?? '');
+  // Mesma máscara da web, "(11) 91234-5678", na digitação; o schema guarda só os dígitos.
+  const [telefone, setTelefone] = useState(potencial?.telefone ? formatarTelefone(potencial.telefone) : '');
   const [email, setEmail] = useState(potencial?.email ?? '');
   const [etapa, setEtapa] = useState<EtapaDoPotencial>(potencial?.etapa ?? 'novo_contato');
   const [proximaAcao, setProximaAcao] = useState(potencial?.proximaAcao ?? '');
@@ -100,9 +103,10 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
       <CampoDeTexto
         rotulo="Telefone"
         value={telefone}
-        onChangeText={setTelefone}
+        onChangeText={(texto) => setTelefone(mascararTelefone(texto))}
         erro={erros['telefone']}
         keyboardType="phone-pad"
+        placeholder="(11) 91234-5678"
         maxLength={20}
         ajuda="Com DDD."
       />

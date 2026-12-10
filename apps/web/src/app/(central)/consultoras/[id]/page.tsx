@@ -1,4 +1,4 @@
-import type { Alteracao, Consultora, Pagina } from '@central/contratos';
+import { formatarTelefone, type Alteracao, type Consultora, type Pagina } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -94,7 +94,7 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
             </div>
             <div>
               <dt>Telefone</dt>
-              <dd>{consultora.telefone ?? '—'}</dd>
+              <dd>{consultora.telefone ? formatarTelefone(consultora.telefone) : '—'}</dd>
             </div>
             <div>
               <dt>E-mail</dt>
