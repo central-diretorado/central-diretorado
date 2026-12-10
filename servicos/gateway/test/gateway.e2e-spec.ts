@@ -87,6 +87,7 @@ describe('roteamento', () => {
       '/api/cursosX',
       '/api/metasX',
       '/api/trilhasX',
+      '/api/clientesX',
     ];
     for (const url of foraDaTabela) {
       const r = await gateway.inject({ method: 'GET', url });
@@ -352,6 +353,29 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
     expect(equipe.recebidas).toHaveLength(0);
     expect(execucao.recebidas).toHaveLength(0);
+  });
+
+  it('as clientes vão para o serviço de execução (e só para ele), como rota protegida', async () => {
+    expect((await gateway.inject({ method: 'GET', url: '/api/clientes' })).statusCode).toBe(401);
+    const url = '/api/clientes/0190a7c4-0000-7000-8000-000000000001/consentimentos';
+    const r = await gateway.inject({
+      method: 'POST',
+      url,
+      headers: {
+        cookie: 'central.session_token=abc',
+        'content-type': 'application/json',
+        origin: 'http://localhost:3000',
+      },
+      payload: '{"consente":true,"data":"2026-12-09","canal":"whatsapp"}',
+    });
+    expect(r.statusCode).toBe(200);
+    const recebida = execucao.recebidas.at(-1)!;
+    expect(recebida.url).toBe(url);
+    expect(recebida.corpo).toBe('{"consente":true,"data":"2026-12-09","canal":"whatsapp"}');
+    expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+    expect(recebida.cabecalhos['cookie']).toBeUndefined();
+    expect(equipe.recebidas).toHaveLength(0);
+    expect(desenvolvimento.recebidas).toHaveLength(0);
   });
 
   it('decisão da identidade é repassada (ex.: unidade não selecionada) e o serviço não é chamado', async () => {

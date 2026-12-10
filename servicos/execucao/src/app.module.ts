@@ -1,5 +1,5 @@
 /**
- * Serviço de EXECUÇÃO: tarefas e agenda; em seguida, passo a passo e clientes e vendas (ADR 0005).
+ * Serviço de EXECUÇÃO: tarefas, agenda e clientes; em seguida, vendas e passo a passo (ADR 0005).
  * Só atende requisições com TOKEN DE CONTEXTO válido (GuardaDeContexto), que o gateway obtém da identidade.
  * Arquitetura: docs/arquitetura/visao-geral.md. Serviço: docs/servicos/execucao.md.
  */
@@ -12,6 +12,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import type pg from 'pg';
 import { AMBIENTE, type Ambiente } from './ambiente.js';
 import { AgendaModule } from './agenda/agenda.module.js';
+import { ClientesModule } from './clientes/clientes.module.js';
 import * as esquema from './banco/esquema.js';
 import { TarefasModule } from './tarefas/tarefas.module.js';
 
@@ -56,6 +57,7 @@ export class AppModule {
         ),
         TarefasModule,
         AgendaModule,
+        ClientesModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

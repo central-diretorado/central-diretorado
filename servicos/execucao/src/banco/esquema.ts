@@ -4,4 +4,5 @@
  */
 export * from '../agenda/agenda.schema.js';
 export * from '../auditoria/auditoria.schema.js';
+export * from '../clientes/clientes.schema.js';
 export * from '../tarefas/tarefas.schema.js';

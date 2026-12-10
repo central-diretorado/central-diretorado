@@ -88,6 +88,18 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
     do plano e de cada etapa, os botões "Assistiu hoje" e "Executou hoje" e a seção "Trilha individual" no perfil
     da consultora. Trilha e plano são arquivados, nunca apagados, e o histórico de alterações guarda cada mudança.
     O app vem depois.
+- **Clientes** (tela 05, primeira parte: a ficha), no serviço de execução
+  ([ADR 0030](docs/adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)):
+  - a cliente é da unidade; só a diretora e a administradora acessam (permissão `cliente`);
+  - ficha sem texto livre e sem dado de saúde (LGPD, D5): nome, contatos e opções fechadas de tipo de pele,
+    necessidades da pele, produtos de interesse e canal preferido, com termos de cosmético. As listas estão a
+    confirmar por escrito com a diretora;
+  - o cadastro exige a confirmação de 18 anos ou mais; o servidor grava quando e quem confirmou, e as colunas já
+    nascem NOT NULL;
+  - consentimento de ofertas separado do canal preferido, num registro só de acréscimo: data e canal informados,
+    texto aceito (montado pelo servidor com o nome que a unidade cadastra) e quando e por quem foi registrado;
+  - na web: lista com busca, cadastro, ficha com o texto do consentimento e o botão "Copiar texto", histórico do
+    consentimento, arquivar e desarquivar, e as configurações de clientes. Vendas, pós-venda e o app vêm depois.
 - **Painel** (tela 01): cartões de ativas (A1 + A2 + A3, regra confirmada pela diretora em 05/12/2026) e de
   consultoras em A3. Os cartões de consultoras e cada linha da tabela de status abrem a lista já filtrada, como
   pede o critério da tela.

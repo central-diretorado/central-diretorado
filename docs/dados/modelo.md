@@ -202,6 +202,56 @@ erDiagram
   `(unidade_id, data, hora_inicio)`, por responsável e por vínculo, cada um com o dia. Migrações 0002 e 0003 da
   execução.
 
+### Clientes
+
+```mermaid
+erDiagram
+  cliente ||--o{ consentimento_de_ofertas : "concessões e revogações"
+  cliente ||--o{ registro_auditoria : "histórico (gatilho)"
+  configuracao_de_clientes ||--o{ registro_auditoria : "histórico (gatilho)"
+  cliente {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text nome "2 a 120"
+    text telefone "só dígitos, 10 a 15"
+    text email "até 254"
+    text tipo_de_pele "seca, normal, mista, oleosa"
+    text_array necessidades "lista fechada do contrato"
+    text_array interesses "lista fechada do contrato"
+    text canal_preferido "whatsapp, ligacao, email, presencial"
+    timestamptz maioridade_confirmada_em "NOT NULL"
+    uuid maioridade_confirmada_por "NOT NULL (do token)"
+    timestamptz arquivada_em "vazio = ativa"
+  }
+  consentimento_de_ofertas {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid cliente_id FK "mesma unidade (FK composta)"
+    boolean consente "concessão ou revogação"
+    date data "informada, a partir de 2000"
+    text canal "whatsapp, ligacao, email, presencial"
+    text texto "só na concessão"
+    timestamptz registrado_em
+    uuid registrado_por "do token"
+    text registrado_por_nome "do token"
+  }
+  configuracao_de_clientes {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS, uma por unidade"
+    text nome_da_consultora "2 a 120"
+  }
+```
+
+- A ficha não tem coluna de texto livre nem de saúde (LGPD, D5). As opções são CHECKs com as listas do contrato
+  (`<@` nos arrays, com o tamanho limitado ao da lista). Mudar uma opção pede uma migração nova.
+- A confirmação de 18 anos ou mais já nasce `NOT NULL`: a tabela é nova e não tem dados antigos.
+- `consentimento_de_ofertas` é só de acréscimo: a aplicação tem `SELECT` e `INSERT`, sem `UPDATE` nem `DELETE`. O
+  CHECK exige texto na concessão e nenhum texto na revogação. A situação atual é o registro mais recente
+  (`registrado_em` e, no empate, o `id`, que é uuidv7). Índice `(unidade_id, cliente_id, registrado_em)`.
+- `cliente` e `configuracao_de_clientes` não têm DELETE para a aplicação e têm o gatilho de auditoria. Índice
+  `(unidade_id, nome)` para a lista. Migrações 0004 e 0005 da execução
+  ([ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)).
+
 ## Desenvolvimento
 
 Banco `central_desenvolvimento` ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)).

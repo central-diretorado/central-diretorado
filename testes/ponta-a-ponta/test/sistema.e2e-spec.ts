@@ -1,21 +1,24 @@
 /**
  * O sistema inteiro, pela porta da frente (gateway), como a web e o app usam.
  */
-import type {
-  Compromisso,
-  Consultora,
-  Curso,
-  EnvelopeDeEvento,
-  InclusaoDosCursosOficiais,
-  Marco,
-  MesDeMetas,
-  Pagina,
-  PlanoIndividual,
-  RegistroDeCurso,
-  ResumoDosCursos,
-  ResumoTarefas,
-  Tarefa,
-  Trilha,
+import {
+  hojeNoFuso,
+  textoDoConsentimentoDeOfertas,
+  type Cliente,
+  type Compromisso,
+  type Consultora,
+  type Curso,
+  type EnvelopeDeEvento,
+  type InclusaoDosCursosOficiais,
+  type Marco,
+  type MesDeMetas,
+  type Pagina,
+  type PlanoIndividual,
+  type RegistroDeCurso,
+  type ResumoDosCursos,
+  type ResumoTarefas,
+  type Tarefa,
+  type Trilha,
 } from '@central/contratos';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
@@ -262,6 +265,41 @@ describe('Trilhas individuais (serviço de desenvolvimento) pela porta da frente
     expect((await outra.diretora.get(`/api/trilhas/${trilhaId}`)).status).toBe(404);
     expect((await outra.diretora.get(`/api/trilhas/planos/${plano.id}`)).status).toBe(404);
     expect((await new Navegador(sistema.gateway).get('/api/trilhas/planos')).status).toBe(401);
+  });
+});
+
+describe('Clientes (serviço de execução) pela porta da frente', () => {
+  it('a diretora cadastra a cliente e registra o consentimento com quem registrou; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const sessao = (await diretora.get('/api/auth/get-session')).json<{ user: { id: string } }>();
+    const criada = await diretora.post('/api/clientes', {
+      nome: 'Cliente Ponta a Ponta',
+      necessidades: ['hidratacao'],
+      maioridadeConfirmada: true,
+    });
+    expect(criada.status).toBe(201);
+    const cliente = criada.json<Cliente>();
+    expect(cliente.maioridadeConfirmadaPor).toBe(sessao.user.id);
+
+    const configurada = await diretora.put('/api/clientes/configuracao', { nomeDaConsultora: 'Consultora Exemplo' });
+    expect(configurada.status).toBe(200);
+    const consentimento = await diretora.post(`/api/clientes/${cliente.id}/consentimentos`, {
+      consente: true,
+      data: hojeNoFuso(),
+      canal: 'whatsapp',
+    });
+    expect(consentimento.status).toBe(201);
+    expect(consentimento.json<Cliente>().consentimentoDeOfertas).toMatchObject({
+      texto: textoDoConsentimentoDeOfertas('Consultora Exemplo'),
+      registradoPor: sessao.user.id,
+      registradoPorNome: 'Diretora Ponta a Ponta',
+    });
+
+    const { pessoa } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await pessoa.get('/api/clientes')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/clientes/${cliente.id}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/clientes')).status).toBe(401);
   });
 });
 

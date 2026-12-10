@@ -106,12 +106,15 @@ Fontes do levantamento (material não oficial):
 - [ ] **Aprovação por escrito da diretora.** Ela precisa aprovar as escolhas dela:
   - as bases legais, com o teste de balanceamento;
   - os prazos de retenção;
-  - a ficha da cliente;
+  - a ficha da cliente, com as listas de opções e o texto do consentimento de ofertas;
   - o canal;
   - o prazo de 15 dias para os titulares.
 
   Hoje esses trechos dizem "aguardando aprovação por escrito da diretora" em quatro arquivos: `seguranca/lgpd.md`,
-  `lgpd-proposta.md`, `lgpd-teste-de-balanceamento.md` e o ADR 0029.
+  `lgpd-proposta.md`, `lgpd-teste-de-balanceamento.md` e o ADR 0029. As listas da ficha e o texto do consentimento
+  dizem "a confirmar por escrito com a diretora" em `servicos/execucao.md`, no ADR 0030 e em
+  `packages/contratos/src/clientes.ts`. Se ela mudar uma opção, a troca é a constante do contrato e uma migração nova
+  para o CHECK; mudar o texto não altera os já aceitos.
 
   Quando ela aprovar:
   1. guarde a aprovação fora do repositório (ela tem dados reais);
@@ -135,8 +138,9 @@ Fontes do levantamento (material não oficial):
       cadastros anteriores à regra não têm a confirmação. Uma migração nova, com o banco sem esses cadastros, troca o
       CHECK `potencial_maioridade_consistente` por NOT NULL nas duas.
 - [ ] **Exigir a confirmação de maioridade em qualquer outro caminho de cadastro, como uma importação de
-      potenciais.** Hoje o único caminho é o `POST /api/potenciais`, que já exige. Clientes nascem com a regra
-      ([telas.md](telas.md)).
+      potenciais.** Hoje o único caminho é o `POST /api/potenciais`, que já exige. As clientes nasceram com a regra
+      e com as colunas NOT NULL: o único caminho é o `POST /api/clientes`, que exige
+      ([servicos/execucao.md](../servicos/execucao.md#clientes)).
 
 ### Depois
 

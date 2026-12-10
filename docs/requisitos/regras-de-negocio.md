@@ -55,6 +55,14 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | "Assistiu x executou" por etapa do plano, com datas que nunca ficam no futuro                                     | desenvolvimento     | 422 `DATA_NO_FUTURO`                                             |
 | Link de etapa só `https://` com domínio                                                                           | contratos           | `linkDaEtapaSchema`                                              |
 | Trilha e plano são arquivados, nunca apagados; arquivados são somente leitura                                     | desenvolvimento     | sem `DELETE` + 409 `TRILHA_ARQUIVADA`, `PLANO_ARQUIVADO`         |
+| A cliente é da unidade; só a diretora e a administradora veem as clientes                                         | execução            | permissão `cliente` (ADR 0030)                                   |
+| A ficha da cliente não tem texto livre nem dado de saúde: só opções fechadas, com termos de cosmético             | contratos/execução  | listas do contrato + CHECK                                       |
+| Cliente só entra com a confirmação de 18 anos ou mais, gravada pelo servidor (quando e quem)                      | execução            | `maioridadeConfirmada: true` + colunas `NOT NULL`                |
+| Canal preferido não autoriza ofertas; ofertas só para quem tem consentimento registrado                           | execução            | `consentimento_de_ofertas` (ADR 0030)                            |
+| Consentimento de ofertas só de acréscimo, com data, canal, texto aceito e quem registrou                          | execução            | só `SELECT` e `INSERT` na tabela                                 |
+| Texto do consentimento montado pelo servidor com o nome da unidade; sem o nome, não há concessão                  | execução            | 409 `NOME_DA_CONSULTORA_NAO_CONFIGURADO`                         |
+| Data do consentimento nunca no futuro nem antes do último registro                                                | execução            | 422 `DATA_NO_FUTURO`, `DATA_ANTERIOR_AO_ULTIMO_REGISTRO`         |
+| Ficha da cliente é arquivada, nunca apagada; arquivada é somente leitura, mas a revogação vale                    | execução            | sem `DELETE` + 409 `CLIENTE_ARQUIVADA`                           |
 
 ## Previstas (com o evento que liga os serviços)
 
