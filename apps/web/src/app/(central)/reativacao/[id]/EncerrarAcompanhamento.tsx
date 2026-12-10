@@ -1,7 +1,11 @@
 'use client';
 
 /** Encerra o acompanhamento sem reativação. O motivo é obrigatório e fica no histórico; nada é apagado. */
-import { encerrarAcompanhamentoSchema, type AcompanhamentoDeReativacao } from '@central/contratos';
+import {
+  AVISO_DE_DADOS_SENSIVEIS,
+  encerrarAcompanhamentoSchema,
+  type AcompanhamentoDeReativacao,
+} from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import ui from '../../../../componentes/ui.module.css';
@@ -51,7 +55,11 @@ export function EncerrarAcompanhamento({ acompanhamentoId }: { acompanhamentoId:
           maxLength={500}
           required
           aria-invalid={erro ? true : undefined}
+          aria-describedby="motivo-aviso"
         />
+        <span id="motivo-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erro ? (
           <span className={ui.erroDoCampo} role="alert">
             {erro}

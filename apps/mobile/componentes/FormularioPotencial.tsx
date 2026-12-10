@@ -3,6 +3,7 @@
  * (@central/contratos) para dar retorno imediato; a API valida de novo e a regra que vale é a dela.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   ETAPAS_EDITAVEIS,
   ETAPAS_EM_ANDAMENTO,
   ROTULOS_DAS_ETAPAS,
@@ -154,7 +155,7 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
         erro={erros['observacoes']}
         maxLength={2000}
         multilinha
-        ajuda="Evite dados sensíveis (saúde, religião, documentos)."
+        ajuda={AVISO_DE_DADOS_SENSIVEIS}
       />
       {editando ? null : (
         <Confirmacao

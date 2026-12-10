@@ -8,6 +8,7 @@
  * nunca ficar antes de um início já guardado. Cancelar tem botão próprio na página do compromisso.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   PRIMEIRO_DIA_DA_AGENDA,
   ROTULOS_DOS_TIPOS_DE_COMPROMISSO,
   TIPOS_DE_COMPROMISSO,
@@ -210,8 +211,11 @@ export function FormularioCompromisso({
           rows={3}
           maxLength={2000}
           defaultValue={compromisso?.descricao ?? ''}
+          aria-describedby="descricao-aviso"
         />
-        <span className={ui.ajuda}>Evite dados sensíveis (saúde, religião, documentos).</span>
+        <span id="descricao-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['descricao'] ? <span className={ui.erroDoCampo}>{erros['descricao']}</span> : null}
       </div>
       <div className={ui.acoes}>

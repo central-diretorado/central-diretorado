@@ -43,17 +43,34 @@ módulo novo com dado pessoal entra nela.
 | Sessões: IP, navegador, data e hora                                                        | Usuárias do sistema      | banco da identidade      | Segurança e registro de acesso       | Obrigação legal (Marco Civil, art. 15) |
 | Convites: e-mail e papel                                                                   | Pessoas convidadas       | banco da identidade      | Dar acesso à unidade                 | Legítimo interesse                     |
 | Nome, código MK, telefone, e-mail, data de início, iniciadora, status oficial, observações | Consultoras              | banco da equipe          | Gestão da unidade                    | Legítimo interesse                     |
-| Potenciais: nome, etapa, próxima ação, datas de contato, iniciadora                        | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
+| Potenciais: nome, telefone, e-mail, etapa, próxima ação, retorno, iniciadora, observações  | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
 | Contatos com potenciais: data, canal, resposta, interesse                                  | Potenciais               | banco da equipe          | Recrutamento                         | Legítimo interesse                     |
 | Confirmação de 18 anos ou mais dos potenciais: data e quem confirmou                       | Potenciais               | banco da equipe          | Não cadastrar menores de 18 anos     | O mesmo do potencial                   |
-| Reativação: etapa, próxima ação, contatos, resultado, motivo do encerramento               | Consultoras              | banco da equipe          | Apoio à volta da consultora          | Legítimo interesse                     |
-| Tarefas e compromissos ligados a uma consultora ou potencial (título, descrição, local)    | Consultoras e potenciais | banco da execução        | Organizar o trabalho da diretora     | Legítimo interesse                     |
+| Reativação: etapa, próxima ação, observações, contatos, resultado, motivo do encerramento  | Consultoras              | banco da equipe          | Apoio à volta da consultora          | Legítimo interesse                     |
+| Tarefas e compromissos de uma consultora ou potencial: título, descrição, resultado, local | Consultoras e potenciais | banco da execução        | Organizar o trabalho da diretora     | Legítimo interesse                     |
 | Registros de curso: status, data de conclusão, observações                                 | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
 | Planos individuais: objetivo, prazo, observações, quando assistiu e executou cada etapa    | Consultoras              | banco do desenvolvimento | Acompanhar a formação                | Legítimo interesse                     |
 | Histórico de alterações: cópia dos dados acima e nome de quem alterou                      | Todos os acima           | banco de cada serviço    | Rastreabilidade ("quem mudou o quê") | O mesmo do dado copiado                |
 | Nome, código, status (sem contato)                                                         | Consultoras              | eventos no RabbitMQ      | Integração entre serviços            | Legítimo interesse                     |
 
 Clientes e vendas (tela 05) entram nesta tabela quando forem construídos, com as regras abaixo.
+
+### Campos de texto livre
+
+Os campos de texto livre sobre uma pessoa mostram, na web e no app, o aviso "Não anote informações de saúde, como
+alergias, gestação, medicamentos ou condições de pele." O texto vem de `AVISO_DE_DADOS_SENSIVEIS`
+(`packages/contratos/src/comum.ts`). Campo novo desse tipo usa a mesma constante e entra nesta lista.
+
+- Consultoras: observações.
+- Potenciais: observações e resposta do contato.
+- Reativação: observações do plano, resposta do contato e motivo do encerramento.
+- Tarefas: descrição e resultado.
+- Agenda: descrição do compromisso.
+- Universidade MK: observações do registro de curso.
+- Trilhas: observações do plano individual e do registro de cada etapa.
+
+Ficam sem o aviso os textos sobre a unidade ou sobre um modelo, e não sobre uma pessoa: as observações e os critérios
+das metas, a descrição da trilha padrão e o conteúdo e a tarefa das etapas.
 
 ## Bases legais
 
@@ -99,7 +116,8 @@ além da data da revogação. Quem precisa provar o consentimento é a controlad
   nem outros dados sensíveis (art. 5º, II).
   - A ficha da cliente **não tem campo de texto livre**: só opções fechadas, como tipo de pele, preferências e
     produtos de interesse. Aguardando aprovação por escrito da diretora.
-  - As observações das consultoras continuam com o aviso para não registrar dados sensíveis.
+  - Os campos de texto livre sobre uma pessoa mostram o aviso para não anotar dados de saúde
+    ([Campos de texto livre](#campos-de-texto-livre)).
 - **Menores de 18 anos:** não entram no sistema, nem como cliente nem como potencial.
   - O cadastro de cliente e o de potencial pedem a **confirmação de que a pessoa tem 18 anos ou mais**. Sem essa
     confirmação, o cadastro não é gravado. Não se pede a data de nascimento: fica só a confirmação, com a data e
@@ -218,8 +236,8 @@ Nenhum dado real da Central atual entra no sistema antes de:
   - eventos sem contato pessoal;
   - logs sem dados pessoais;
   - nenhum dado sensível;
-  - o campo "observações" das consultoras traz o aviso para não registrar dados sensíveis (saúde, religião,
-    documentos).
+  - os campos de texto livre sobre uma pessoa trazem o aviso para não anotar dados de saúde
+    ([Campos de texto livre](#campos-de-texto-livre)).
 - **Segurança:** isolamento por unidade, menor privilégio, criptografia em trânsito (HTTPS) e hash forte de senha.
 - **Acesso por necessidade:** a consultora não vê os dados das colegas.
 - **Rastreabilidade:** o histórico é somente acréscimo para a aplicação. Só a rotina de retenção limpa o conteúdo

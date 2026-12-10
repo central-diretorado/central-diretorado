@@ -8,6 +8,7 @@
  * cancelar pede confirmação, por isso os dois têm botões próprios na página da tarefa.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   ESTADOS_ABERTOS,
   PRIORIDADES_DA_TAREFA,
   ROTULOS_DAS_PRIORIDADES,
@@ -164,8 +165,11 @@ export function FormularioTarefa({ tarefa, pessoas, usuarioId, vinculos, vinculo
           rows={3}
           maxLength={2000}
           defaultValue={tarefa?.descricao ?? ''}
+          aria-describedby="descricao-aviso"
         />
-        <span className={ui.ajuda}>Evite dados sensíveis (saúde, religião, documentos).</span>
+        <span id="descricao-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['descricao'] ? <span className={ui.erroDoCampo}>{erros['descricao']}</span> : null}
       </div>
       <div className={ui.acoes}>

@@ -5,6 +5,7 @@
  * Quem registrou é a pessoa logada: a API tira do token, o formulário nem envia.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   CANAIS_DE_CONTATO,
   ETAPAS_DA_REATIVACAO,
   RESULTADOS_DO_CONTATO_DE_REATIVACAO,
@@ -137,7 +138,17 @@ export function FormularioContatoDeReativacao({
         <label className={ui.rotulo} htmlFor="resposta">
           Resposta
         </label>
-        <textarea className={ui.entrada} id="resposta" name="resposta" rows={2} maxLength={500} />
+        <textarea
+          className={ui.entrada}
+          id="resposta"
+          name="resposta"
+          rows={2}
+          maxLength={500}
+          aria-describedby="resposta-aviso"
+        />
+        <span id="resposta-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['resposta'] ? <span className={ui.erroDoCampo}>{erros['resposta']}</span> : null}
       </div>
       <div className={ui.linhaDoFormulario}>

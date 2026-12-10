@@ -5,7 +5,13 @@
  * para o plano. Na edição, muda só objetivo, início, prazo e observações (as etapas têm tela própria).
  * Valida no navegador com o MESMO schema da API.
  */
-import { atualizarPlanoSchema, criarPlanoSchema, hojeNoFuso, type PlanoIndividual } from '@central/contratos';
+import {
+  AVISO_DE_DADOS_SENSIVEIS,
+  atualizarPlanoSchema,
+  criarPlanoSchema,
+  hojeNoFuso,
+  type PlanoIndividual,
+} from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Campo } from '../../../componentes/Campo';
@@ -203,8 +209,11 @@ export function FormularioPlano({
           rows={2}
           maxLength={1000}
           defaultValue={plano?.observacoes ?? ''}
+          aria-describedby="observacoes-aviso"
         />
-        <span className={ui.ajuda}>Evite dados sensíveis (saúde, religião, documentos).</span>
+        <span id="observacoes-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
+        </span>
         {erros['observacoes'] ? <span className={ui.erroDoCampo}>{erros['observacoes']}</span> : null}
       </div>
       <div className={ui.acoes}>

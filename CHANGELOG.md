@@ -114,6 +114,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- Os campos de texto livre sobre uma pessoa mostram o mesmo aviso, na web e no app: "Não anote informações de saúde,
+  como alergias, gestação, medicamentos ou condições de pele." O texto vem de `AVISO_DE_DADOS_SENSIVEIS`, em
+  `@central/contratos`. Ganharam o aviso a resposta dos contatos (potenciais e reativação), as observações do plano
+  de reativação, o motivo do encerramento, o resultado da tarefa e as observações do registro de curso. Motivo: o
+  sistema não registra dados de saúde ([LGPD](docs/seguranca/lgpd.md#campos-de-texto-livre)).
 - O cadastro de potencial (web e app) pede a confirmação de que a pessoa tem 18 anos ou mais, sem pedir a data de
   nascimento. A API exige `maioridadeConfirmada: true` no `POST /api/potenciais` e guarda só quando e quem confirmou
   (`maioridadeConfirmadaEm` e `maioridadeConfirmadaPor` na resposta). Motivo: menores de 18 anos não entram no
@@ -176,6 +181,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- Na confirmação de início de um potencial (web), vincular sem escolher a consultora mostrava "Identificador
+  inválido.". Agora mostra "Escolha a consultora.", como no app.
 - `npm run banco:migrar` funciona num clone novo. Ele compilava só os serviços, mas eles importam
   `@central/contratos` e `@central/nucleo`, que exportam a pasta `dist/`, inexistente antes da primeira compilação
   ("Cannot find module '@central/nucleo/http'"). Agora compila os pacotes antes, como o `npm test` já fazia.

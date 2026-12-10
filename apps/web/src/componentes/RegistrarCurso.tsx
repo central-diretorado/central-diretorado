@@ -6,6 +6,7 @@
  * curso). Marcar uma consultora não altera as outras: cada uma tem o próprio registro.
  */
 import {
+  AVISO_DE_DADOS_SENSIVEIS,
   hojeNoFuso,
   registrarCursoSchema,
   ROTULOS_DOS_STATUS_DO_CURSO,
@@ -131,7 +132,11 @@ export function RegistrarCurso({ cursoId, consultoraId, registro, descricao }: P
             maxLength={1000}
             defaultValue={registro?.observacoes ?? ''}
             aria-invalid={erros['observacoes'] ? true : undefined}
+            aria-describedby={id('observacoes-aviso')}
           />
+          <span id={id('observacoes-aviso')} className={ui.ajuda}>
+            {AVISO_DE_DADOS_SENSIVEIS}
+          </span>
           {erros['observacoes'] ? (
             <span className={ui.erroDoCampo} role="alert">
               {erros['observacoes']}

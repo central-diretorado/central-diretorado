@@ -4,7 +4,12 @@
  * Formulário de consultora (criar e editar). Valida no navegador com o MESMO schema da API
  * (pacote @central/contratos) para dar retorno imediato; a API valida de novo (a regra que vale é a dela).
  */
-import { atualizarConsultoraSchema, criarConsultoraSchema, type Consultora } from '@central/contratos';
+import {
+  AVISO_DE_DADOS_SENSIVEIS,
+  atualizarConsultoraSchema,
+  criarConsultoraSchema,
+  type Consultora,
+} from '@central/contratos';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Campo } from '../../../componentes/Campo';
@@ -151,9 +156,10 @@ export function FormularioConsultora({ consultora, opcoesDeIniciadora }: Proprie
           rows={4}
           maxLength={2000}
           defaultValue={consultora?.observacoes ?? ''}
+          aria-describedby="observacoes-aviso"
         />
-        <span className={ui.ajuda}>
-          Evite dados sensíveis (saúde, religião, documentos). Anote só o necessário para o acompanhamento.
+        <span id="observacoes-aviso" className={ui.ajuda}>
+          {AVISO_DE_DADOS_SENSIVEIS}
         </span>
       </div>
       <div className={ui.acoes}>
