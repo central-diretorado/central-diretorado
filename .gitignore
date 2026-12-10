@@ -35,3 +35,7 @@ npm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+
+# Claude Code: o settings.json e os hooks e skills do projeto são versionados; o que é de cada pessoa, não.
+.claude/settings.local.json
+.claude/handoff.md

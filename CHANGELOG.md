@@ -123,6 +123,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   dependências, análise estática de segurança com o Semgrep CE ([ADR 0023](docs/adr/0023-semgrep.md)) e build das
   imagens. Dependabot com espera de 7 dias nas atualizações de versão, e alertas e correções de segurança ligados.
 - **Documentação**: arquitetura, 25 ADRs, segurança, dados, API, guias e requisitos.
+- **Claude Code** ([AGENTS.md](AGENTS.md#no-claude-code)): um hook formata com o Prettier cada arquivo editado,
+  e os comandos `/abrir-pr` e `/merge-prs` seguem o fluxo de PR do repositório.
 
 ### Mudou
 
