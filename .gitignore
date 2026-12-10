@@ -32,9 +32,10 @@ Thumbs.db
 *.log
 npm-debug.log*
 .idea/
+# O .vscode/settings.json é de cada pessoa: fora do git e, por isso, fora do format:check do `npm run verificar`
+# (o Prettier lê este arquivo). Só as extensões recomendadas podem ser versionadas.
 .vscode/*
 !.vscode/extensions.json
-!.vscode/settings.json
 
 # Claude Code: o settings.json e os hooks e skills do projeto são versionados; o que é de cada pessoa, não.
 .claude/settings.local.json

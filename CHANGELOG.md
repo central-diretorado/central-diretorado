@@ -195,6 +195,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- O `npm run verificar` não depende mais do `.vscode/settings.json`, que é de cada pessoa e não está no git. O
+  `.gitignore` deixou de abrir exceção para ele, e o Prettier, que segue o `.gitignore`, deixou de conferi-lo. Só
+  o `.vscode/extensions.json` continua podendo ser versionado.
 - Na confirmação de início de um potencial (web), vincular sem escolher a consultora mostrava "Identificador
   inválido.". Agora mostra "Escolha a consultora.", como no app.
 - `npm run banco:migrar` funciona num clone novo. Ele compilava só os serviços, mas eles importam
