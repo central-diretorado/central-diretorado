@@ -1,10 +1,12 @@
 import {
+  formatarReais,
   hojeNoFuso,
   mesDoDia,
   METAS_PROVISORIAS_DO_FUNIL,
   STATUS_ATIVOS,
   type MesDeMetas,
   type ResumoConsultoras,
+  type ResumoDasVendas,
   type ResumoDosCursos,
   type ResumoPotenciais,
   type ResumoTarefas,
@@ -22,7 +24,7 @@ export const metadata: Metadata = { title: 'Painel' };
 
 /**
  * Tela 01 — Painel. Mostra só o que já existe de verdade: consultoras (com ativas e A3), funil de potenciais,
- * tarefas, cursos concluídos e os pontos e metas do mês. Cada cartão abre a lista já filtrada (critério do PDF).
+ * tarefas, cursos concluídos, os pontos e metas do mês e as vendas em reais. Cada cartão abre a lista já filtrada (critério do PDF).
  */
 export default async function PaginaPainel() {
   const sessao = await exigirSessao();
@@ -30,8 +32,8 @@ export default async function PaginaPainel() {
   // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução, cursos e metas do
   // desenvolvimento. Se um deles cair, o painel abre com um aviso no lugar dos cartões dele (`null`), e o resto
   // continua (ADR 0021). `undefined` quer dizer sem permissão, e aí não aparece nada. Lidos na hora: concluir uma
-  // tarefa já muda o painel na próxima visita (critério da tela 07).
-  const [resumo, funil, tarefas, cursos, metas] = await Promise.all([
+  // tarefa já muda o painel na próxima visita (critério da tela 07). As vendas também (ADR 0031: sem evento).
+  const [resumo, funil, tarefas, cursos, metas, vendas] = await Promise.all([
     podeVerEquipe ? buscarNaApiSeDisponivel<ResumoConsultoras>('/api/consultoras/resumo') : undefined,
     sessao.pode({ potencial: ['ler'] })
       ? buscarNaApiSeDisponivel<ResumoPotenciais>('/api/potenciais/resumo')
@@ -40,6 +42,9 @@ export default async function PaginaPainel() {
     sessao.pode({ curso: ['ler'] }) ? buscarNaApiSeDisponivel<ResumoDosCursos>('/api/cursos/resumo') : undefined,
     sessao.pode({ meta: ['ler'] })
       ? buscarNaApiSeDisponivel<MesDeMetas>(`/api/metas/${mesDoDia(hojeNoFuso())}`)
+      : undefined,
+    sessao.pode({ venda: ['ler'] })
+      ? buscarNaApiSeDisponivel<ResumoDasVendas>(`/api/vendas/resumo?mes=${mesDoDia(hojeNoFuso())}`)
       : undefined,
   ]);
   const semStatus = resumo?.porStatus.find((linha) => linha.status === null)?.quantidade ?? 0;
@@ -128,6 +133,28 @@ export default async function PaginaPainel() {
       ) : metas === null ? (
         <div className={ui.alertaInfo} role="status">
           Os pontos e as metas do mês estão indisponíveis no momento. Tente de novo em instantes.
+        </div>
+      ) : null}
+
+      {vendas ? (
+        <div className={ui.grade}>
+          <Link className={ui.cartao} href="/vendas">
+            <div className={ui.indicadorRotulo}>Vendas do mês (R$)</div>
+            <div className={ui.indicadorValor}>{formatarReais(vendas.vendidoEmCentavos)}</div>
+            <div className={ui.indicadorLegenda}>
+              {vendas.quantidadeDeVendas} {vendas.quantidadeDeVendas === 1 ? 'venda' : 'vendas'}, sem as canceladas. Não
+              são os pontos.
+            </div>
+          </Link>
+          <Link className={ui.cartao} href="/vendas?periodo=todos&situacao=a_receber">
+            <div className={ui.indicadorRotulo}>A receber (R$)</div>
+            <div className={ui.indicadorValor}>{formatarReais(vendas.aReceberEmCentavos)}</div>
+            <div className={ui.indicadorLegenda}>Das vendas de todos os meses</div>
+          </Link>
+        </div>
+      ) : vendas === null ? (
+        <div className={ui.alertaInfo} role="status">
+          Os indicadores de vendas estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 

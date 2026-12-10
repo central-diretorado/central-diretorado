@@ -12,19 +12,23 @@ import estilos from '../app/(central)/layout.module.css';
 export interface ItemDoMenu {
   rotulo: string;
   href?: string;
+  /** Outros caminhos do mesmo módulo, que também marcam o item como atual (ex.: /vendas em "Clientes e vendas"). */
+  tambem?: readonly string[];
 }
 
 export function Menu({ itens, itensDeGestao }: { itens: ItemDoMenu[]; itensDeGestao: ItemDoMenu[] }) {
   const caminho = usePathname();
-  const ativo = (href: string) => (href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`));
+  const naSecao = (href: string) =>
+    href === '/' ? caminho === '/' : caminho === href || caminho.startsWith(`${href}/`);
+  const ativo = (item: ItemDoMenu) => [item.href ?? '', ...(item.tambem ?? [])].some((href) => href && naSecao(href));
 
   const renderizar = (item: ItemDoMenu) => (
     <li key={item.rotulo}>
       {item.href ? (
         <Link
-          className={ativo(item.href) ? estilos.itemAtivo : estilos.item}
+          className={ativo(item) ? estilos.itemAtivo : estilos.item}
           href={item.href}
-          aria-current={ativo(item.href) ? 'page' : undefined}
+          aria-current={ativo(item) ? 'page' : undefined}
         >
           {item.rotulo}
         </Link>

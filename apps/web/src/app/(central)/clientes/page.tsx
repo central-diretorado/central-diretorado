@@ -40,9 +40,14 @@ export default async function PaginaClientes({ searchParams }: PageProps<'/clien
       <div className={ui.cabecalhoDaPagina}>
         <div>
           <h1 className={ui.titulo}>Clientes</h1>
-          <p className={ui.subtitulo}>Fichas das clientes da unidade e o consentimento de ofertas.</p>
+          <p className={ui.subtitulo}>Fichas das clientes da unidade, o consentimento de ofertas e as compras.</p>
         </div>
         <span className={ui.acoes}>
+          {sessao.pode({ venda: ['ler'] }) ? (
+            <Link className={ui.botaoSecundario} href="/vendas">
+              Vendas
+            </Link>
+          ) : null}
           {sessao.pode({ cliente: ['configurar'] }) ? (
             <Link className={ui.botaoSecundario} href="/clientes/configuracao">
               Configurações

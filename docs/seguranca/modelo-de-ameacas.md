@@ -5,7 +5,7 @@ Método: STRIDE por fronteira de confiança. Revisar a cada serviço novo ou mud
 ## Ativos
 
 - Dados pessoais de consultoras, potenciais e clientes (nome, telefone, e-mail, observações).
-- Dados de desempenho da unidade (pontos, metas, status).
+- Dados de desempenho da unidade (pontos, metas, status) e as vendas, com o histórico de compras de cada cliente.
 - Contas e sessões (senhas com hash, cookies), chaves (assinatura de sessão e de token, chave do gateway).
 - Disponibilidade do sistema para a rotina diária da unidade.
 

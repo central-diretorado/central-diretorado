@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hojeNoFuso } from './comum.js';
-import { formatarDia, lerDiaDigitado, linkDeLigacao, linkDoWhatsApp, mascararData, somarDias } from './formatos.js';
+import {
+  formatarDia,
+  formatarReais,
+  lerDiaDigitado,
+  lerReaisDigitados,
+  linkDeLigacao,
+  linkDoWhatsApp,
+  mascararData,
+  somarDias,
+} from './formatos.js';
 
 describe('datas', () => {
   it('formata e lê datas no formato brasileiro, recusando dias que não existem', () => {
@@ -54,5 +63,38 @@ describe('hojeNoFuso sem Intl completo', () => {
     });
     expect(hojeNoFuso(new Date('2026-12-03T02:59:00Z'))).toBe('2026-12-02');
     expect(hojeNoFuso(new Date('2026-12-03T03:00:00Z'))).toBe('2026-12-03');
+  });
+});
+
+describe('dinheiro', () => {
+  it('formata centavos em reais, com milhar e sinal', () => {
+    expect(formatarReais(0)).toBe('R$ 0,00');
+    expect(formatarReais(5)).toBe('R$ 0,05');
+    expect(formatarReais(1250)).toBe('R$ 12,50');
+    expect(formatarReais(123456)).toBe('R$ 1.234,56');
+    expect(formatarReais(100_000_000)).toBe('R$ 1.000.000,00');
+    expect(formatarReais(-1250)).toBe('-R$ 12,50');
+    expect(formatarReais(null)).toBe('—');
+  });
+
+  it('lê o valor digitado em reais e recusa o que não é valor', () => {
+    expect(lerReaisDigitados('12')).toBe(1200);
+    expect(lerReaisDigitados('12,5')).toBe(1250);
+    expect(lerReaisDigitados(' 12,50 ')).toBe(1250);
+    expect(lerReaisDigitados('1.234,56')).toBe(123456);
+    expect(lerReaisDigitados('R$ 0,99')).toBe(99);
+    expect(lerReaisDigitados('1234,56')).toBe(123456);
+    expect(lerReaisDigitados('')).toBeNull();
+    expect(lerReaisDigitados('12,345')).toBeNull();
+    expect(lerReaisDigitados('12.50')).toBeNull();
+    expect(lerReaisDigitados('1,2,3')).toBeNull();
+    expect(lerReaisDigitados('-5')).toBeNull();
+    expect(lerReaisDigitados('abc')).toBeNull();
+  });
+
+  it('ida e volta: o que se formata, se lê igual', () => {
+    for (const centavos of [0, 1, 99, 100, 1250, 123456, 100_000_000]) {
+      expect(lerReaisDigitados(formatarReais(centavos))).toBe(centavos);
+    }
   });
 });

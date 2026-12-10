@@ -53,6 +53,13 @@ export const declaracoesDePermissao = {
    * desarquivar e registrar o consentimento de ofertas; "configurar" define o nome que entra no texto do consentimento.
    */
   cliente: ['ler', 'criar', 'editar', 'configurar'],
+  /**
+   * Catálogo de produtos e vendas às clientes (tela 05). Os mesmos papéis das clientes: quem cuida da cliente registra
+   * a venda dela. "editar" inclui arquivar produto, cancelar venda e registrar ou remover recebimento. Se um dia a
+   * consultora cadastrar clientes, registra também as vendas delas, sempre só das próprias clientes.
+   */
+  produto: ['ler', 'criar', 'editar'],
+  venda: ['ler', 'criar', 'editar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -86,6 +93,8 @@ export const papeis = {
     meta: ['ler', 'editar'],
     trilha: ['ler', 'criar', 'editar', 'registrar'],
     cliente: ['ler', 'criar', 'editar', 'configurar'],
+    produto: ['ler', 'criar', 'editar'],
+    venda: ['ler', 'criar', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),
@@ -100,6 +109,8 @@ export const papeis = {
     meta: ['ler', 'editar'],
     trilha: ['ler', 'criar', 'editar', 'registrar'],
     cliente: ['ler', 'criar', 'editar', 'configurar'],
+    produto: ['ler', 'criar', 'editar'],
+    venda: ['ler', 'criar', 'editar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

@@ -365,6 +365,169 @@ describe('clientes (tabelas cliente, consentimento_de_ofertas e configuracao_de_
   });
 });
 
+describe('vendas (tabelas produto, venda, item_da_venda e movimento_da_venda)', () => {
+  /** Cliente, produto e venda com um item, numa unidade. */
+  async function novaVenda(unidade: string): Promise<{ cliente: string; produto: string; venda: string }> {
+    return naUnidade(unidade, async (c) => {
+      const cliente = (
+        await c.query<{ id: string }>(
+          `insert into cliente (unidade_id, nome, maioridade_confirmada_em, maioridade_confirmada_por)
+           values ($1, 'Cliente de teste', now(), gen_random_uuid()) returning id`,
+          [unidade],
+        )
+      ).rows[0]!.id;
+      const produto = (
+        await c.query<{ id: string }>(
+          `insert into produto (unidade_id, nome, preco_em_centavos) values ($1, $2, 4990) returning id`,
+          [unidade, `Produto ${randomUUID()}`],
+        )
+      ).rows[0]!.id;
+      const venda = (
+        await c.query<{ id: string }>(
+          `insert into venda (unidade_id, cliente_id, data, criado_por, criado_por_nome)
+           values ($1, $2, '2026-12-10', gen_random_uuid(), 'Diretora Teste') returning id`,
+          [unidade, cliente],
+        )
+      ).rows[0]!.id;
+      await c.query(
+        `insert into item_da_venda (unidade_id, venda_id, produto_id, posicao, nome_do_produto, quantidade, preco_unitario_em_centavos)
+         values ($1, $2, $3, 0, 'Produto', 2, 4990)`,
+        [unidade, venda, produto],
+      );
+      return { cliente, produto, venda };
+    });
+  }
+  const movimento = (unidade: string, venda: string, valores: string) =>
+    naUnidade(unidade, (c) =>
+      c.query(
+        `insert into movimento_da_venda (unidade_id, venda_id, tipo, data, valor_em_centavos, registrado_por, registrado_por_nome)
+         values ($1, $2, ${valores}, gen_random_uuid(), 'Diretora Teste') returning id`,
+        [unidade, venda],
+      ),
+    );
+
+  it('isola por unidade, recusa referência a outra unidade, não apaga nada e registra o histórico', async () => {
+    const { cliente, produto, venda } = await novaVenda(unidadeA);
+    expect((await naUnidade(unidadeB, (c) => c.query('select id from venda where id = $1', [venda]))).rowCount).toBe(0);
+    for (const tabela of ['produto', 'venda', 'item_da_venda', 'movimento_da_venda']) {
+      await expect(
+        naUnidade(unidadeA, (c) => c.query(`delete from ${tabela} where unidade_id = $1`, [unidadeA])),
+        tabela,
+      ).rejects.toMatchObject({ code: '42501' });
+    }
+    // Cliente e produto de outra unidade: a FK composta recusa, mesmo com a unidade certa na transação.
+    const deB = await novaVenda(unidadeB);
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into venda (unidade_id, cliente_id, data, criado_por, criado_por_nome)
+           values ($1, $2, '2026-12-10', gen_random_uuid(), 'Diretora Teste')`,
+          [unidadeA, deB.cliente],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23503' });
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into item_da_venda (unidade_id, venda_id, produto_id, posicao, nome_do_produto, quantidade, preco_unitario_em_centavos)
+           values ($1, $2, $3, 1, 'Produto', 1, 100)`,
+          [unidadeA, venda, deB.produto],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23503' });
+    const historico = await naUnidade(unidadeA, (c) =>
+      c.query(`select tabela from registro_auditoria where registro_id = any($1::uuid[]) order by tabela`, [
+        [produto, venda, cliente],
+      ]),
+    );
+    expect(historico.rows).toEqual([{ tabela: 'cliente' }, { tabela: 'produto' }, { tabela: 'venda' }]);
+  });
+
+  it('a venda e os itens não são editados: só as colunas do cancelamento mudam, e com coerência', async () => {
+    const { cliente, venda } = await novaVenda(unidadeA);
+    const atualizar = (tabela: string, sql: string) =>
+      naUnidade(unidadeA, (c) =>
+        c.query(`update ${tabela} set ${sql} where ${tabela === 'venda' ? 'id' : 'venda_id'} = $1`, [venda]),
+      );
+    for (const proibido of [`data = '2026-12-01'`, 'cliente_id = gen_random_uuid()', 'substitui_venda_id = null']) {
+      await expect(atualizar('venda', proibido), proibido).rejects.toMatchObject({ code: '42501' });
+    }
+    await expect(atualizar('item_da_venda', 'quantidade = 3')).rejects.toMatchObject({ code: '42501' });
+    const incoerentes = [
+      `motivo_do_cancelamento = 'devolucao'`,
+      `cancelada_em = now(), motivo_do_cancelamento = 'outro', cancelada_por = gen_random_uuid(), cancelada_por_nome = 'D'`,
+      `cancelada_em = now(), motivo_do_cancelamento = 'devolucao'`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(atualizar('venda', incoerente), incoerente).rejects.toMatchObject({ code: '23514' });
+    }
+    const cancelada = await atualizar(
+      'venda',
+      `cancelada_em = now(), motivo_do_cancelamento = 'devolucao', cancelada_por = gen_random_uuid(), cancelada_por_nome = 'Diretora Teste'`,
+    );
+    expect(cancelada.rowCount).toBe(1);
+    // A ligação com a substituída nasce no registro: uma venda não substitui a si mesma (CHECK), e cada cancelada é
+    // substituída uma vez só (UNIQUE). Depois, ela não muda (sem UPDATE na coluna, acima).
+    const substituta = (id: string, substitui: string) =>
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into venda (id, unidade_id, cliente_id, data, criado_por, criado_por_nome, substitui_venda_id)
+           values ($1, $2, $3, '2026-12-10', gen_random_uuid(), 'Diretora Teste', $4)`,
+          [id, unidadeA, cliente, substitui],
+        ),
+      );
+    const propria = randomUUID();
+    await expect(substituta(propria, propria)).rejects.toMatchObject({ code: '23514' });
+    await expect(substituta(randomUUID(), venda)).resolves.toMatchObject({ rowCount: 1 });
+    await expect(substituta(randomUUID(), venda)).rejects.toMatchObject({ code: '23505' });
+  });
+
+  it('movimentos: valor positivo, tipo da lista, só o recebimento é removido e nada mais muda', async () => {
+    const { venda } = await novaVenda(unidadeA);
+    const incoerentes = [
+      `'recebimento', '2026-12-10', 0`,
+      `'troca', '2026-12-10', 100`,
+      `'recebimento', '0202-12-10', 100`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(movimento(unidadeA, venda, incoerente), incoerente).rejects.toMatchObject({ code: '23514' });
+    }
+    const recebimento = (await movimento(unidadeA, venda, `'recebimento', '2026-12-10', 100`)).rows[0]!.id;
+    const estorno = (await movimento(unidadeA, venda, `'estorno', '2026-12-10', 100`)).rows[0]!.id;
+    const remover = (id: string) =>
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `update movimento_da_venda set removido_em = now(), removido_por = gen_random_uuid(), removido_por_nome = 'D' where id = $1`,
+          [id],
+        ),
+      );
+    expect((await remover(recebimento)).rowCount).toBe(1);
+    await expect(remover(estorno)).rejects.toMatchObject({ code: '23514' });
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(`update movimento_da_venda set valor_em_centavos = 1 where id = $1`, [recebimento]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+  });
+
+  it('produto: nome único na unidade sem diferença de maiúsculas, valores dentro dos limites', async () => {
+    const unidade = randomUUID();
+    const inserir = (nome: string, preco = 100) =>
+      naUnidade(unidade, (c) =>
+        c.query(`insert into produto (unidade_id, nome, preco_em_centavos) values ($1, $2, $3)`, [
+          unidade,
+          nome,
+          preco,
+        ]),
+      );
+    await inserir('Batom Cremoso');
+    await expect(inserir('BATOM CREMOSO')).rejects.toMatchObject({ code: '23505' });
+    await expect(inserir('Outro', -1)).rejects.toMatchObject({ code: '23514' });
+    await expect(inserir('Outro', 100_000_001)).rejects.toMatchObject({ code: '23514' });
+    await expect(inserir('x')).rejects.toMatchObject({ code: '23514' });
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();

@@ -418,3 +418,19 @@ blockquote.alertaInfo {
   gap: 8px;
   font-size: 14px;
 }
+
+/* Bloco repetível de um formulário (os itens da venda): moldura leve, com o título e a ação de remover. */
+.blocoRepetivel {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  margin: 0;
+  padding: 12px 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.blocoRepetivel > legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}

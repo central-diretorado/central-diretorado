@@ -55,3 +55,32 @@ export function mascararData(texto: string): string {
   if (digitos.length <= 4) return `${digitos.slice(0, 2)}/${digitos.slice(2)}`;
   return `${digitos.slice(0, 2)}/${digitos.slice(2, 4)}/${digitos.slice(4)}`;
 }
+
+/**
+ * Centavos (inteiro) -> "R$ 1.234,56". Feito à mão, sem `Intl`: o resultado é o mesmo no servidor, na web e no app,
+ * e não depende dos dados de idioma do motor JavaScript. Negativo leva o sinal antes do "R$".
+ */
+export function formatarReais(centavos: number | null | undefined): string {
+  if (centavos === null || centavos === undefined || !Number.isFinite(centavos)) return '—';
+  const absoluto = Math.abs(Math.trunc(centavos));
+  const reais = Math.floor(absoluto / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const resto = String(absoluto % 100).padStart(2, '0');
+  return `${centavos < 0 ? '-' : ''}R$ ${reais},${resto}`;
+}
+
+/**
+ * Valor digitado em reais -> centavos. Aceita "12", "12,5", "12,50", "1.234,56" e "R$ 12,50"; devolve `null` para
+ * texto vazio ou que não seja um valor (ex.: "12,345", "1,2,3", "-5"). O ponto só vale como separador de milhar.
+ */
+export function lerReaisDigitados(texto: string): number | null {
+  const limpo = texto.replace(/^\s*R\$\s*/i, '').trim();
+  const partes = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$/.exec(limpo);
+  if (!partes) return null;
+  const [, inteiro = '', fracao = ''] = partes;
+  const reais = Number(inteiro.replace(/\./g, ''));
+  const centavos = Number(fracao.padEnd(2, '0'));
+  const total = reais * 100 + centavos;
+  return Number.isSafeInteger(total) ? total : null;
+}

@@ -53,12 +53,16 @@ módulo novo com dado pessoal entra nela.
 | Clientes: nome, telefone, e-mail, tipo de pele, necessidades, interesses, canal preferido  | Clientes                 | banco da execução        | Atendimento, venda e pós-venda       | Contrato e legítimo interesse          |
 | Confirmação de 18 anos ou mais das clientes: data e quem confirmou                         | Clientes                 | banco da execução        | Não cadastrar menores de 18 anos     | O mesmo da cliente                     |
 | Consentimento de ofertas: sim ou não, data, canal, texto aceito, quem registrou            | Clientes                 | banco da execução        | Ofertas e prova do consentimento     | Consentimento (art. 7º, I)             |
+| Vendas: dia da compra, itens, preço e custo, cancelamento e motivo, quem registrou         | Clientes                 | banco da execução        | Venda e cobrança                     | Execução de contrato (art. 7º, V)      |
+| Recebimentos e estornos: dia, valor, quem registrou e quem removeu                         | Clientes                 | banco da execução        | Cobrança e devolução                 | Execução de contrato (art. 7º, V)      |
 | Nome que entra no texto do consentimento de ofertas                                        | Diretora                 | banco da execução        | Montar o texto do consentimento      | Legítimo interesse                     |
 | Histórico de alterações: cópia dos dados acima e nome de quem alterou                      | Todos os acima           | banco de cada serviço    | Rastreabilidade ("quem mudou o quê") | O mesmo do dado copiado                |
 | Nome, código, status (sem contato)                                                         | Consultoras              | eventos no RabbitMQ      | Integração entre serviços            | Legítimo interesse                     |
 
-As vendas, o pós-venda, a reposição e as indicações (tela 05) entram nesta tabela quando forem construídos, com as
-regras abaixo.
+O pós-venda, a reposição e as indicações (tela 05) entram nesta tabela quando forem construídos, com as regras
+abaixo. As vendas e os recebimentos entram na exportação e na eliminação a pedido da titular, com a cliente
+([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)); o dia da última compra é o que conta os 24 meses da
+anonimização.
 
 ### Campos de texto livre
 

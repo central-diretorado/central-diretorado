@@ -1,11 +1,11 @@
 # Serviço: execução
 
 Código: `servicos/execucao`. Porta padrão: 3336. Banco: `central_execucao`. Área do PDF: **execução diária**
-(tarefas, agenda e a ficha das clientes; em seguida, vendas e passo a passo).
+(tarefas, agenda, a ficha das clientes e as vendas; em seguida, o pós-venda e o passo a passo).
 
 Só atende requisições com **token de contexto** válido; cada rota exige uma permissão
 (`@ExigePermissao`). Ainda **não usa a mensageria**: nenhum outro serviço precisa reagir às tarefas, aos
-compromissos nem às clientes, e o painel lê o resumo na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+compromissos, às clientes nem às vendas, e o painel lê os resumos na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
 
 ## Tarefas
 
@@ -131,8 +131,8 @@ Rotas: [api/referencia.md](../api/referencia.md#agenda).
 
 ## Clientes
 
-Tela 05 do PDF ("Clientes e vendas"), primeira parte: a ficha da cliente. As vendas, com catálogo e recebimentos,
-e depois o pós-venda 2+2+2, a reposição e as indicações vêm em seguida. Decisão: [ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md).
+Tela 05 do PDF ("Clientes e vendas"), primeira parte: a ficha da cliente. As vendas estão em [Vendas](#vendas); o
+pós-venda 2+2+2, a reposição e as indicações vêm em seguida. Decisão: [ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md).
 LGPD: [seguranca/lgpd.md](../seguranca/lgpd.md).
 
 ### Regras
@@ -205,19 +205,106 @@ Rotas: [api/referencia.md](../api/referencia.md#clientes).
 
 ### O que falta
 
-- **Vendas**, catálogo de produtos e recebimentos (próximo PR), e depois o pós-venda 2+2+2, a reposição e as
-  indicações.
+- O pós-venda 2+2+2, a reposição e as indicações (próximo PR).
 - A rotina que anonimiza a cliente depois de 24 meses sem compra ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)),
   junto com a exportação e a eliminação a pedido.
 - Vínculo de tarefa e compromisso com a cliente.
 - Clientes no app (Expo) e para a consultora, quando o acesso individual for decidido.
 
+## Vendas
+
+Tela 05 do PDF ("Clientes e vendas"), segunda parte: o catálogo de produtos, as vendas, os recebimentos e os
+indicadores do mês. Critério de aceite: "venda atualiza indicadores sem confundir receita com pontos". Decisão:
+[ADR 0031](../adr/0031-vendas-com-catalogo-e-recebimentos.md). LGPD: [seguranca/lgpd.md](../seguranca/lgpd.md#clientes).
+
+### Regras
+
+- **Catálogo da unidade**: nome (único na unidade, sem diferenciar maiúsculas: 409 `PRODUTO_DUPLICADO`), preço de
+  venda e custo opcional. Arquivar tira o produto das vendas novas; o arquivado fica somente leitura (409
+  `PRODUTO_ARQUIVADO`). Ninguém apaga um produto.
+- **Venda**: a cliente, o dia da compra e de 1 a 50 itens. Cada item tem o produto, a quantidade (1 a 999), o preço e o
+  custo de cada unidade. O preço e o custo vêm do catálogo e podem ser mudados só nesta venda; o nome do produto é
+  copiado. Mudar o catálogo não muda as vendas já registradas.
+  - O dia da compra nunca fica no futuro (422 `DATA_NO_FUTURO`). É dele que o pós-venda 2+2+2 vai contar.
+  - Cliente de outra unidade: 404 `CLIENTE_NAO_ENCONTRADA`. Cliente arquivada: 409 `CLIENTE_ARQUIVADA`.
+  - Produto inexistente ou arquivado: 422 `PRODUTO_INDISPONIVEL`, apontando o item.
+  - A entrega não é registrada (fora deste PR).
+- **Valores em centavos inteiros**, até R$ 1.000.000,00 cada. A tela mostra e lê em reais ("49,90").
+- **Total, recebido, falta receber e situação** (a receber, recebida, cancelada) são calculados na leitura, nunca
+  gravados. O lucro bruto é o total menos o custo, e fica sem cálculo se algum item não tem custo.
+- **Venda não se edita.** Para corrigir, cancele com o motivo e use **Registrar de novo**: a venda nova vem
+  preenchida e guarda qual substituiu (`substituiVendaId`); a cancelada mostra qual a substituiu.
+  - Só substitui uma venda cancelada (409 `VENDA_NAO_CANCELADA`), da unidade (422
+    `VENDA_SUBSTITUIDA_NAO_ENCONTRADA`), e uma vez só (409 `VENDA_JA_SUBSTITUIDA`).
+- **Recebimentos**: o pagamento pode vir em partes. Cada um tem o dia (nunca no futuro) e o valor.
+  - Acima do que falta: 422 `VALOR_ACIMA_DO_SALDO`, com quanto falta. Venda já recebida: 409 `VENDA_JA_RECEBIDA`.
+    Venda cancelada: 409 `VENDA_CANCELADA`.
+  - O registro trava a venda: dois pagamentos ao mesmo tempo não passam do total (um recebe 409).
+  - O recebimento lançado por engano é **removido**: continua no histórico, com quando e por quem, mas deixa de
+    contar. Remover de novo não muda nada.
+- **Cancelamento**, com o motivo: erro de lançamento, devolução ou desistência.
+  - Com dinheiro recebido e **erro de lançamento**: 409 `VENDA_COM_RECEBIMENTOS`. Remova antes os recebimentos.
+  - Com dinheiro recebido e **devolução** ou **desistência**: o serviço grava um **estorno** do valor recebido, no dia
+    em que o dinheiro voltou para a cliente. O dia é obrigatório (422 `DATA_DO_ESTORNO_OBRIGATORIA`), nunca no futuro
+    e nunca antes do último recebimento (422 `ESTORNO_ANTES_DO_RECEBIMENTO`).
+  - Cancelar de novo: 409 `VENDA_JA_CANCELADA`. A cancelada não volta.
+- **Indicadores do mês** (`GET /api/vendas/resumo?mes=`), lidos na hora, sem evento. As vendas canceladas ficam
+  fora de todos:
+  - vendido, número de vendas e clientes atendidas, pelo dia da compra;
+  - custo conhecido, itens sem custo e lucro bruto;
+  - recebido no mês, pelo dia do pagamento, de vendas de qualquer mês;
+  - a receber hoje, de todos os meses.
+
+  São valores em reais, **não pontos**: os pontos oficiais ficam nas [Metas](desenvolvimento.md#metas).
+
+- O banco também garante: valores e quantidades dentro dos limites, o cancelamento completo (quando, motivo da lista,
+  quem), que só o recebimento é removido, que uma venda não substitui a si mesma e que cada cancelada é substituída uma
+  vez só. A aplicação tem `UPDATE` só nas colunas do cancelamento (`venda`) e da remoção (`movimento_da_venda`), e
+  nenhum nos itens.
+
+### Telas
+
+- **Vendas** (`/vendas`): os indicadores do mês, com navegação entre meses, e a lista com período (o mês ou todos)
+  e situação. Links para o catálogo e para as clientes.
+- **Ficha da cliente** (`/clientes/:id`): a seção **Compras**, com as 10 mais recentes, e o botão **Nova venda**.
+- **Nova venda** (`/vendas/nova?cliente=`): o dia da compra e os itens, com o total enquanto se digita. Com
+  `&substitui=`, é o "Registrar de novo" de uma venda cancelada, já preenchido.
+- **Venda** (`/vendas/:id`): itens, valores, recebimentos e estornos; registrar e remover recebimento; cancelar com
+  o motivo; o link para a venda que substituiu ou foi substituída.
+- **Catálogo** (`/vendas/produtos` e `/vendas/produtos/:id`): cadastrar, editar, arquivar e desarquivar.
+- **Painel**: "Vendas do mês (R$)" e "A receber (R$)", separados de "Pontos do mês".
+
+### Permissões
+
+| Ação                                            | Permissão        | Diretora | Administrador | Consultora |
+| ----------------------------------------------- | ---------------- | :------: | :-----------: | :--------: |
+| Ver o catálogo                                  | `produto:ler`    |    ✓     |       ✓       |     —      |
+| Cadastrar produto                               | `produto:criar`  |    ✓     |       ✓       |     —      |
+| Editar, arquivar, desarquivar produto           | `produto:editar` |    ✓     |       ✓       |     —      |
+| Listar e abrir vendas, ver os indicadores       | `venda:ler`      |    ✓     |       ✓       |     —      |
+| Registrar venda (e registrar de novo)           | `venda:criar`    |    ✓     |       ✓       |     —      |
+| Registrar e remover recebimento, cancelar venda | `venda:editar`   |    ✓     |       ✓       |     —      |
+
+Se a consultora um dia cadastrar clientes, ela também registra as vendas dessas clientes, sempre restrita às
+próprias clientes.
+
+Rotas: [api/referencia.md](../api/referencia.md#vendas).
+
+### O que falta
+
+- O pós-venda 2+2+2, a reposição e as indicações (próximo PR). As mensagens de pós-venda não levam ofertas para quem
+  não deu o consentimento.
+- Vendas e recebimentos na exportação e na eliminação a pedido da titular
+  ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+- A entrega, se a unidade precisar dela.
+
 ## Histórico de alterações
 
 Mesmo mecanismo da equipe ([servicos/equipe.md](equipe.md#histórico-de-alterações)): o gatilho
-`registrar_auditoria` grava cada INSERT/UPDATE/DELETE das tabelas `tarefa`, `compromisso`, `cliente` e
-`configuracao_de_clientes` em `registro_auditoria`, na mesma transação, com quem alterou (vindo do token). O
-consentimento de ofertas não precisa do gatilho: a própria tabela é o histórico, só de acréscimo. A aplicação só insere e lê o
+`registrar_auditoria` grava cada INSERT/UPDATE/DELETE das tabelas `tarefa`, `compromisso`, `cliente`,
+`configuracao_de_clientes`, `produto`, `venda` e `movimento_da_venda` em `registro_auditoria`, na mesma transação,
+com quem alterou (vindo do token). O consentimento de ofertas e os itens da venda não precisam do gatilho: a
+aplicação só insere e lê essas tabelas. A aplicação só insere e lê o
 histórico, nunca altera nem apaga. Ainda não há rota para ler o histórico de uma tarefa ou de um compromisso; ela
 entra quando a tela precisar.
 

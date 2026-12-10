@@ -13,7 +13,7 @@
  * Ao criar um módulo novo: acrescente o prefixo aqui (e um teste em test/gateway.e2e-spec.ts).
  * Serviços futuros já previstos (docs/arquitetura/visao-geral.md):
  *   equipe:          /api/reativacao
- *   execucao:        /api/vendas, /api/rotina
+ *   execucao:        /api/rotina
  */
 export type Destino = 'identidade' | 'equipe' | 'execucao' | 'desenvolvimento';
 export type ModoDaRota = 'autenticacao' | 'publica' | 'protegida';
@@ -33,6 +33,8 @@ export const ROTAS: readonly Rota[] = [
   { prefixo: '/api/tarefas', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/agenda', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/clientes', destino: 'execucao', modo: 'protegida' },
+  { prefixo: '/api/produtos', destino: 'execucao', modo: 'protegida' },
+  { prefixo: '/api/vendas', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/cursos', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/metas', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/trilhas', destino: 'desenvolvimento', modo: 'protegida' },
