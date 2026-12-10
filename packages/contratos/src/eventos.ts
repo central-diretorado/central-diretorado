@@ -8,6 +8,7 @@
  * - Minimização de dados (LGPD): o evento leva só o que outros serviços precisam. Telefone, e-mail e
  *   observações NÃO trafegam no barramento; quem precisar consulta a API do dono do dado.
  */
+import { pessoaNoRegistroSchema } from './titulares.js';
 import { z } from './zod.js';
 
 export const SERVICOS = ['identidade', 'equipe', 'execucao', 'desenvolvimento'] as const;
@@ -91,3 +92,34 @@ export const dadosDeReativacaoConfirmadaSchema = z.object({
   reativadaEm: z.iso.datetime(),
 });
 export type DadosDeReativacaoConfirmada = z.infer<typeof dadosDeReativacaoConfirmadaSchema>;
+
+// ---------------------------------------------------------------- pedidos de titulares (identidade e todos)
+
+/**
+ * Eliminação a pedido da titular (LGPD, art. 18; docs/adr/0032-pedidos-de-titulares.md).
+ * - `titular.eliminacao_pedida` (identidade): a diretora registrou um pedido de eliminação ou uma oposição aceita.
+ *   Cada serviço com dado de titular só anota a pendência; a manutenção dele anonimiza ou apaga (ADR 0029).
+ * - `titular.eliminacao_concluida` (cada serviço): a parte dele terminou. A identidade marca o andamento do pedido
+ *   com a origem do envelope e as contagens.
+ * Só IDs e contagens: nenhum dado da pessoa trafega no barramento.
+ */
+export const EVENTOS_DE_TITULAR = {
+  eliminacaoPedida: 'titular.eliminacao_pedida',
+  eliminacaoConcluida: 'titular.eliminacao_concluida',
+} as const;
+export type TipoDeEventoDeTitular = (typeof EVENTOS_DE_TITULAR)[keyof typeof EVENTOS_DE_TITULAR];
+
+export const dadosDeEliminacaoPedidaSchema = z.object({
+  pedidoId: z.uuid(),
+  /** O tipo do pedido que elimina: vai para o registro de exclusões como motivo. */
+  motivo: z.enum(['eliminacao', 'oposicao']),
+  pessoa: pessoaNoRegistroSchema,
+});
+export type DadosDeEliminacaoPedida = z.infer<typeof dadosDeEliminacaoPedidaSchema>;
+
+export const dadosDeEliminacaoConcluidaSchema = z.object({
+  pedidoId: z.uuid(),
+  anonimizados: z.number().int().nonnegative(),
+  apagados: z.number().int().nonnegative(),
+});
+export type DadosDeEliminacaoConcluida = z.infer<typeof dadosDeEliminacaoConcluidaSchema>;

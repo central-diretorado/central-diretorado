@@ -55,12 +55,19 @@ topologia é a mesma, com credenciais do cofre de segredos. O motivo de cada ite
   aos backups quando eles vencem.
 - **Restaurar um backup refaz as exclusões feitas depois dele**, para que uma eliminação já feita não volte com o
   backup. Por isso, antes de o serviço restaurado voltar a receber tráfego:
-  1. reaplique as exclusões do registro de exclusões com data posterior à do backup;
-  2. rode a rotina de retenção do serviço;
-  3. só então devolva o serviço ao gateway.
+  1. refaça as eliminações da **lista de pedidos atendidos** com data posterior à do backup. Se o banco restaurado for
+     o da identidade, recrie também os pedidos dessa lista que voltaram ao estado antigo ou sumiram;
+  2. reaplique as exclusões do registro de exclusões com data posterior à do backup;
+  3. rode a rotina de retenção do serviço;
+  4. só então devolva o serviço ao gateway.
 
-  O registro de exclusões fica fora dos bancos, justamente para não voltar junto com eles
-  ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+  A lista de pedidos atendidos e o registro de exclusões ficam fora dos bancos, no armazenamento só de acréscimo do
+  operador, justamente para não voltarem junto com eles:
+  - **lista de pedidos atendidos:** o protocolo, a unidade, os IDs da pessoa e a data de cada pedido de eliminação ou
+    oposição aceita, por 5 anos ([ADR 0032](../adr/0032-pedidos-de-titulares.md#backups)). Sem ela, um backup da
+    identidade anterior ao pedido apagaria o próprio pedido;
+  - **registro de exclusões:** cada exclusão, por prazo ou a pedido, por 30 dias
+    ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
 
 ## Rotação de segredos
 

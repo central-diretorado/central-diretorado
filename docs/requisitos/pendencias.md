@@ -113,6 +113,11 @@ Fontes do levantamento (material não oficial):
 
 - [ ] **Exportação e eliminação** dos dados de uma pessoa em todos os serviços. Usam o mesmo mecanismo da rotina de
       retenção, com o prazo considerado vencido na hora ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+  - Decidido em 10/12/2026 no [ADR 0032](../adr/0032-pedidos-de-titulares.md), em 6 PRs. Os contratos (permissão
+    `titular`, eventos `titular.*`, pedido e exportação) são o primeiro.
+  - Falta: a exportação, o papel de manutenção, o consumidor de eventos, a eliminação de ponta a ponta com a tela e
+    a documentação final. A cópia do registro de acesso e a exclusão da conta na hora do pedido entram no PR da
+    eliminação; se ficarem para depois, viram um item próprio aqui.
 - [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade. O das
       consultoras é enviado antes da importação.
   - Texto: rascunho de 10/12/2026 em [aviso-de-privacidade.md](../seguranca/aviso-de-privacidade.md), com marcadores
@@ -137,6 +142,13 @@ Fontes do levantamento (material não oficial):
       pelo Marco Civil da Internet, art. 15.
 - [ ] **Reavaliar larga escala, alto risco e encarregado** quando o sistema atender muitas unidades. Quem reavalia é
       a empresa operadora ([lgpd.md](../seguranca/lgpd.md#alto-risco-e-larga-escala)).
+
+### Perguntas para o advogado
+
+- [ ] **Registro de acesso depois da eliminação.** Quando a titular pede a eliminação, a conta dela é apagada e o
+      registro de acesso (IP e horários das sessões) fica pelos 6 meses do Marco Civil, art. 15, ligado só ao ID da
+      conta, sem nome e sem e-mail ([ADR 0032](../adr/0032-pedidos-de-titulares.md#registro-de-acesso)). Isso basta
+      para atender a uma ordem judicial, ou o registro precisa guardar mais alguma coisa?
 
 ## Técnicas / operação
 
