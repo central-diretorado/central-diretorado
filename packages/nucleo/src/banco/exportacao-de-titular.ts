@@ -9,8 +9,13 @@ import { type SQL, sql } from 'drizzle-orm';
 import type { AlteracaoExportada, AssuntoDaExportacao, RegistroExportado, SecaoExportada } from '@central/contratos';
 import type { Transacao } from './banco.js';
 
-/** Campos que não são dado da titular: a unidade e os IDs de quem criou ou alterou o registro. */
-const CAMPOS_FORA_DA_EXPORTACAO = new Set(['unidadeId', 'criadoPor', 'atualizadoPor']);
+/**
+ * Campos que não são dado da titular: a unidade e quem criou, alterou ou registrou (`criadoPor`, `registradoPor`,
+ * `registradoPorNome`...). O nome e o ID de outra pessoa não precisam chegar à titular.
+ */
+function ficaForaDaExportacao(campo: string): boolean {
+  return campo === 'unidadeId' || campo.endsWith('Por') || campo.endsWith('PorNome');
+}
 
 /** Linhas de uma tabela, como o Drizzle devolve (campos em camelCase), com o `id` do registro. */
 export interface GrupoDeRegistros {
@@ -23,7 +28,7 @@ export interface GrupoDeRegistros {
 export interface LinhaDoHistorico {
   registro_id: string;
   operacao: string;
-  usuario_nome: string | null;
+  usuario_papel: string | null;
   dados_anteriores: unknown;
   dados_novos: unknown;
   ocorrido_em: Date | string;
@@ -42,7 +47,7 @@ export function paraDadosExportados(dados: unknown): RegistroExportado['dados'] 
   const saida: Record<string, unknown> = {};
   for (const [chave, valor] of Object.entries(dados)) {
     const nome = paraCamelCase(chave);
-    if (CAMPOS_FORA_DA_EXPORTACAO.has(nome)) continue;
+    if (ficaForaDaExportacao(nome)) continue;
     saida[nome] = valor === undefined ? null : valor;
   }
   // JSON.stringify converte Date em ISO 8601 (toJSON); o resultado é JSON puro, como o contrato pede.
@@ -53,7 +58,7 @@ export function paraAlteracaoExportada(linha: LinhaDoHistorico): AlteracaoExport
   return {
     operacao: linha.operacao as AlteracaoExportada['operacao'],
     ocorridoEm: new Date(linha.ocorrido_em).toISOString(),
-    autorNome: linha.usuario_nome,
+    autorPapel: linha.usuario_papel,
     dadosAnteriores: paraDadosExportados(linha.dados_anteriores),
     dadosNovos: paraDadosExportados(linha.dados_novos),
   };
@@ -72,7 +77,7 @@ async function lerHistorico(
     sql`, `,
   );
   const resultado = await tx.execute<LinhaDoHistorico & Record<string, unknown>>(sql`
-    select registro_id, operacao, usuario_nome, dados_anteriores, dados_novos, ocorrido_em
+    select registro_id, operacao, usuario_papel, dados_anteriores, dados_novos, ocorrido_em
       from registro_auditoria
      where unidade_id = ${unidadeId}
        and tabela = ${tabela}

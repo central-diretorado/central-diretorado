@@ -445,9 +445,11 @@ leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta
 - **Resposta:** `ExportacaoDoServico` traz `servico`, `geradoEm` e `secoes`, uma por assunto do serviço
   (`ASSUNTOS_POR_SERVICO`), mesmo vazia. Cada registro traz:
   - `id`;
-  - `dados`: os campos, em camelCase, sem `unidadeId`, `criadoPor` e `atualizadoPor`;
-  - `historico`: as alterações em ordem cronológica, com `operacao`, `ocorridoEm`, `autorNome` e o conteúdo
-    copiado (`dadosAnteriores` e `dadosNovos`).
+  - `dados`: os campos, em camelCase, sem `unidadeId` e sem quem criou, alterou ou registrou (campos terminados
+    em `Por` e `PorNome`, como `registradoPorNome`): o nome e o ID de outra pessoa não precisam chegar à titular;
+  - `historico`: as alterações em ordem cronológica, com `operacao`, `ocorridoEm`, `autorPapel` (o papel de
+    quem alterou, nunca o nome; vazio no histórico gravado antes do papel existir) e o conteúdo copiado
+    (`dadosAnteriores` e `dadosNovos`, com a mesma limpeza).
 - **O que cada serviço procura:**
   - equipe: a consultora pelo cadastro ou pela conta ligada a ele, a reativação dela, o potencial pelo cadastro ou
     pela consultora em que ele se converteu, e os contatos do potencial;

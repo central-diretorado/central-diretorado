@@ -169,8 +169,11 @@ export type ExportarDadosDoTitularQueryValidada = z.output<typeof exportarDadosD
 export const alteracaoExportadaSchema = z.object({
   operacao: z.enum(['INSERT', 'UPDATE', 'DELETE']),
   ocorridoEm: z.string(),
-  /** Nome de quem alterou, como gravado; "Conta removida" depois que a conta foi apagada. */
-  autorNome: z.string().nullable(),
+  /**
+   * Papel de quem alterou, no momento da alteração (diretora, administradora, consultora). O nome não vai: é de outra
+   * pessoa e não precisa chegar à titular. `null` no histórico gravado antes de o papel existir.
+   */
+  autorPapel: z.string().nullable(),
   dadosAnteriores: z.json().nullable(),
   dadosNovos: z.json().nullable(),
 });

@@ -84,14 +84,15 @@ describe('exportação da equipe', () => {
     });
     expect(cadastro?.dados).not.toHaveProperty('unidadeId');
     expect(cadastro?.dados).not.toHaveProperty('criadoPor');
-    // O histórico vem em ordem cronológica, com o conteúdo copiado e o nome de quem alterou.
+    // O histórico vem em ordem cronológica, com o conteúdo copiado e o PAPEL de quem alterou, nunca o nome.
     expect(cadastro?.historico.map((alteracao) => alteracao.operacao)).toEqual(['INSERT', 'UPDATE']);
     expect(cadastro?.historico[1]).toMatchObject({
-      autorNome: 'Diretora Teste',
+      autorPapel: 'diretora',
       dadosAnteriores: { observacoes: null },
       dadosNovos: { observacoes: 'Prefere contato à tarde' },
     });
     expect(cadastro?.historico[1]?.dadosNovos).not.toHaveProperty('unidadeId');
+    expect(JSON.stringify(exportacao)).not.toContain('Diretora Teste');
 
     // O potencial que virou esta consultora é o começo da história dela.
     const potenciais = secao(exportacao, 'cadastro_de_potencial').registros;
@@ -131,9 +132,9 @@ describe('recusas', () => {
     expect(exportacao.secoes.every((item) => item.registros.length === 0)).toBe(true);
   });
 
-  it('só a diretora exporta: administradora e consultora recebem 403', async () => {
+  it('só a diretora exporta: administrador(a) e consultora recebem 403', async () => {
     const consultora = await criarConsultora(diretora, { nome: 'Consultora Protegida' });
-    for (const papel of ['administradora', 'consultora']) {
+    for (const papel of ['administrador', 'consultora']) {
       const cliente = new Cliente(app, novoContexto(papel, diretora.contexto.unidadeId));
       const resposta = await cliente.get(`/api/titulares/equipe/dados?consultoraId=${consultora.id}`);
       expect(resposta.status, papel).toBe(403);

@@ -141,6 +141,9 @@ Requisito do PDF: "alterar um nome não pode apagar o histórico".
   `registro_auditoria` **na mesma transação**, com os dados antes/depois, o usuário e o **nome** dele no momento
   (vindos do token de contexto via variáveis da transação). Nenhuma alteração escapa por esquecimento.
 - **Somente acréscimo**: a aplicação pode inserir e ler, nunca alterar nem apagar.
+- Desde a migração 0007, o histórico guarda também o **papel** de quem alterou (`usuario_papel`), que a
+  exportação dos dados de uma titular mostra no lugar do nome ([ADR 0032](../adr/0032-pedidos-de-titulares.md)).
+  O histórico gravado antes fica com o papel vazio. Na execução e no desenvolvimento, a coluna veio na 0006.
 - `GET /api/consultoras/:id/historico` devolve as alterações com os campos que mudaram.
 - O cadastro de potenciais, a configuração da reativação e os acompanhamentos de reativação têm o mesmo gatilho. Os
   contatos (do funil e da reativação) não precisam: a tabela deles já é o histórico.

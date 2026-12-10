@@ -9,7 +9,6 @@ import {
 import {
   ASSUNTOS_DA_EXPORTACAO,
   ASSUNTOS_POR_SERVICO,
-  AUTOR_DE_CONTA_REMOVIDA,
   exportacaoDoServicoSchema,
   exportarDadosDoTitularQuerySchema,
   pedidoDeTitularSchema,
@@ -138,7 +137,7 @@ describe('exportacaoDoServicoSchema', () => {
                 {
                   operacao: 'UPDATE',
                   ocorridoEm: '2026-12-01T10:00:00.000Z',
-                  autorNome: AUTOR_DE_CONTA_REMOVIDA,
+                  autorPapel: 'diretora',
                   dadosAnteriores: { nome: 'Consultora' },
                   dadosNovos: { nome: 'Consultora Exemplo' },
                 },

@@ -42,11 +42,24 @@ describe('exportação de titular: conversão dos registros', () => {
     expect(paraDadosExportados([1, 2])).toBeNull();
   });
 
-  it('uma linha do histórico vira uma alteração válida no contrato', () => {
+  it('quem registrou ou alterou (ID e nome) fica fora: não é dado da titular', () => {
+    expect(
+      paraDadosExportados({
+        consente: true,
+        registradoEm: '2026-12-10T12:00:00.000Z',
+        registradoPor: randomUUID(),
+        registradoPorNome: 'Diretora Teste',
+        maioridade_confirmada_por_nome: 'Diretora Teste',
+        iniciadoraNome: '[teste] Iniciadora',
+      }),
+    ).toEqual({ consente: true, registradoEm: '2026-12-10T12:00:00.000Z', iniciadoraNome: '[teste] Iniciadora' });
+  });
+
+  it('uma linha do histórico vira uma alteração com o papel de quem alterou, sem o nome', () => {
     const alteracao = paraAlteracaoExportada({
       registro_id: randomUUID(),
       operacao: 'UPDATE',
-      usuario_nome: 'Diretora Teste',
+      usuario_papel: 'diretora',
       dados_anteriores: { nome: '[teste] Antes', unidade_id: randomUUID() },
       dados_novos: { nome: '[teste] Depois', unidade_id: randomUUID() },
       ocorrido_em: new Date('2026-02-01T09:30:00Z'),
@@ -55,7 +68,7 @@ describe('exportação de titular: conversão dos registros', () => {
     expect(alteracao).toEqual({
       operacao: 'UPDATE',
       ocorridoEm: '2026-02-01T09:30:00.000Z',
-      autorNome: 'Diretora Teste',
+      autorPapel: 'diretora',
       dadosAnteriores: { nome: '[teste] Antes' },
       dadosNovos: { nome: '[teste] Depois' },
     });

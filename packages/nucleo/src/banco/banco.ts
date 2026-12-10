@@ -6,6 +6,7 @@
  *   app.unidade_id   -> usado pelo RLS (cada unidade só enxerga as próprias linhas)
  *   app.usuario_id   -> usado pelo gatilho de auditoria (quem alterou)
  *   app.usuario_nome -> idem (nome no momento da alteração; o serviço não tem a tabela de usuários)
+ *   app.usuario_papel -> idem (papel no momento da alteração; é o que a exportação mostra à titular, ADR 0032)
  *
  * Fora de `naUnidade`, o banco devolve zero linhas e recusa gravações (falha fechada).
  * Decisão: docs/adr/0006-isolamento-por-unidade-com-rls.md.
@@ -25,6 +26,8 @@ export interface ContextoDaUnidade {
   unidadeId: string;
   usuarioId: string;
   nome: string;
+  /** Papel na unidade (diretora, administradora, consultora). Sem papel (rotinas internas), o histórico fica sem. */
+  papel?: string;
 }
 
 @Injectable()
@@ -38,7 +41,8 @@ export class Banco {
       await tx.execute(
         sql`select set_config('app.unidade_id', ${contexto.unidadeId}, true),
                    set_config('app.usuario_id', ${contexto.usuarioId}, true),
-                   set_config('app.usuario_nome', ${contexto.nome}, true)`,
+                   set_config('app.usuario_nome', ${contexto.nome}, true),
+                   set_config('app.usuario_papel', ${contexto.papel ?? ''}, true)`,
       );
       return trabalho(tx);
     });

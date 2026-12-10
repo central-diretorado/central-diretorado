@@ -57,6 +57,10 @@ o conteúdo dos eventos que falham (`nest_outbox.dead_letters`), inclusive o nom
 - A resposta (`exportacaoDoServicoSchema`) traz seções por assunto. Cada registro vem com os campos e com o
   histórico de alterações, inclusive o conteúdo copiado. Os registros de consentimento de ofertas entram todos,
   concessões e revogações.
+- **Quem alterou aparece pelo papel, não pelo nome.** O nome de quem dirige a unidade ou de outra pessoa da equipe
+  não precisa chegar à titular. Por isso o histórico guarda também o papel no momento da alteração
+  (`registro_auditoria.usuario_papel`, que `naUnidade` preenche a partir do token), e a exportação deixa de fora
+  os campos de quem registrou (`registradoPor`, `registradoPorNome` e semelhantes).
 - A web junta as quatro respostas e gera, no navegador:
   - `dados-<protocolo>.json`, legível por máquina (portabilidade, art. 18, V);
   - a declaração completa, para imprimir ou salvar em PDF. Ela traz os dados por assunto, com origem, finalidade,

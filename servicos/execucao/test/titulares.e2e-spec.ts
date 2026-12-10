@@ -109,6 +109,10 @@ describe('exportação da execução', () => {
     const consentimentos = registrosDe(exportacao, 'consentimentos_de_ofertas');
     expect(consentimentos.map((item) => item.dados['consente'])).toEqual([true, false]);
     expect(consentimentos[0]?.dados['texto']).toEqual(expect.stringContaining('Consultora Exemplo'));
+    // Quem registrou (ID e nome) é outra pessoa: fica fora da exportação.
+    expect(consentimentos[0]?.dados).not.toHaveProperty('registradoPor');
+    expect(consentimentos[0]?.dados).not.toHaveProperty('registradoPorNome');
+    expect(JSON.stringify(exportacao)).not.toContain('Diretora Teste');
     expect(registrosDe(exportacao, 'tarefas')).toEqual([]);
   });
 });
@@ -124,8 +128,8 @@ describe('recusas', () => {
     expect(exportacao.secoes.every((item) => item.registros.length === 0)).toBe(true);
   });
 
-  it('só a diretora exporta: administradora e consultora recebem 403', async () => {
-    for (const papel of ['administradora', 'consultora']) {
+  it('só a diretora exporta: administrador(a) e consultora recebem 403', async () => {
+    for (const papel of ['administrador', 'consultora']) {
       const cliente = new Cliente(app, novoContexto(papel, diretora.contexto.unidadeId));
       const resposta = await cliente.get(`/api/titulares/execucao/dados?clienteId=${randomUUID()}`);
       expect(resposta.status, papel).toBe(403);
