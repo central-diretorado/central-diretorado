@@ -34,6 +34,15 @@ O código compartilhado fica em `packages/contratos` (schemas Zod, permissões, 
 | `npm run infra:subir` → `npm run banco:migrar` → `npm run dev`        | Ambiente local.                                                          |
 | `npm run banco:gerar-migracao -w @central/<serviço> -- --name <nome>` | Gera migração a partir do `*.schema.ts`.                                 |
 
+### No Claude Code
+
+- `.claude/settings.json` liga um hook (`.claude/hooks/formatar.mjs`) que roda o Prettier do projeto no arquivo
+  recém-editado. Assim o `format:check` do `verificar` não falha por formatação. O hook usa o
+  `node_modules/.bin/prettier` local, sem `npx` e sem shell, e ignora arquivo fora do projeto.
+- `/abrir-pr` e `/merge-prs` (`.claude/skills/`) abrem um PR no padrão do repositório e fazem o merge por rebase
+  depois da CI verde. O modelo não os chama sozinho: só quem digita o comando.
+- `.claude/settings.local.json` e `.claude/handoff.md` são de cada pessoa e ficam fora do git.
+
 ## Padrões obrigatórios no código
 
 - Toda rota tem `@ExigePermissao({ recurso: ['acao'] })`, ou `@Publico()` com comentário do motivo.
