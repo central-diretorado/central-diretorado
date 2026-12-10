@@ -73,6 +73,14 @@ describe('papelTemPermissao', () => {
     expect(papelTemPermissao('consultora', { venda: ['ler'] })).toBe(false);
   });
 
+  it('só a diretora cuida dos pedidos de titulares; administradora e consultora não', () => {
+    expect(papelTemPermissao('diretora', { titular: ['ler', 'registrar'] })).toBe(true);
+    for (const papel of ['administrador', 'consultora']) {
+      expect(papelTemPermissao(papel, { titular: ['ler'] })).toBe(false);
+      expect(papelTemPermissao(papel, { titular: ['registrar'] })).toBe(false);
+    }
+  });
+
   it('não concede à consultora acesso aos dados da equipe', () => {
     expect(papelTemPermissao('consultora', { consultora: ['ler'] })).toBe(false);
     expect(papelTemPermissao('consultora', { potencial: ['ler'] })).toBe(false);

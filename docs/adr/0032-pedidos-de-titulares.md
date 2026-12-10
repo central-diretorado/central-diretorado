@@ -1,0 +1,167 @@
+# 0032 — Pedidos de titulares: exportação e eliminação em todos os serviços
+
+- Situação: Aceita
+- Data: 2026-12-10
+
+## Contexto
+
+A LGPD dá à titular o direito de acessar, copiar e eliminar os seus dados, e de se opor ao legítimo interesse (art.
+18). A resposta completa tem prazo de 15 dias (art. 19, II; decisão D8, aprovada em 10/12/2026). O
+[lgpd.md](../seguranca/lgpd.md#atendimento-a-titulares) marcava a exportação e a eliminação como "a construir", e
+as duas precisam estar prontas antes de importar dados reais.
+
+O [ADR 0029](0029-retencao-por-anonimizacao.md) já decidiu como se anonimiza: um papel de manutenção por serviço, a
+limpeza do histórico de alterações, a propagação por evento e um registro de exclusões fora dos bancos. Faltava
+decidir:
+
+- quem registra o pedido e onde fica a prova de que ele foi atendido, sem guardar o que foi apagado;
+- como identificar a mesma pessoa em quatro serviços, que se referem a ela só pelo ID
+  ([ADR 0021](0021-referencias-entre-servicos-por-id.md));
+- o formato da exportação;
+- o que fazer com a conta de acesso, cujas sessões guardam o registro de acesso que o Marco Civil (art. 15) manda
+  guardar por 6 meses. Hoje, apagar a conta apaga as sessões em cascata (`session.user_id` com `ON DELETE CASCADE`);
+- como uma restauração de backup não traz de volta um pedido já atendido.
+
+Hoje nenhum serviço consome eventos, a aplicação não tem permissão para apagar dado de negócio, e a mensageria guarda
+o conteúdo dos eventos que falham (`nest_outbox.dead_letters`), inclusive o nome e o código MK da consultora.
+
+## Decisão
+
+### Quem registra e o registro do pedido
+
+- **Só o papel diretora** registra pedidos e gera a exportação (`titular: ['ler', 'registrar']`). A administradora
+  não. Quem dirige a unidade responde por ela como controlador.
+- **Identidade confirmada:** a diretora confirma que quem pediu é a titular, pelo contato que já está no cadastro. O
+  pedido não é gravado sem essa confirmação.
+- **A pessoa é identificada só por IDs:** `consultoraId`, `potencialId`, `clienteId` e `contaId`, com ao menos um. A
+  mesma pessoa pode ter mais de um cadastro, como o potencial que virou consultora. A web oferece os cadastros
+  ligados, e a diretora escolhe.
+- **O pedido fica na identidade**, na tabela `pedido_de_titular`, com RLS por unidade. Guarda:
+  - o protocolo, o tipo (acesso, eliminação ou oposição aceita) e os IDs da pessoa;
+  - quando foi recebido, o prazo (15 dias corridos), a situação e quem registrou;
+  - o andamento de cada serviço, só com contagens de registros anonimizados e apagados;
+  - quando e por quem a resposta foi enviada.
+
+  Não guarda nome, contato nem texto livre, e fica 5 anos. O protocolo vai na resposta à titular: é ele que prova o
+  atendimento, sem guardar o que foi apagado.
+
+- **Lista de pedidos atendidos fora do backup comum.** Cada pedido que elimina grava também o protocolo, a unidade, os
+  IDs da pessoa e a data no armazenamento só de acréscimo do operador, o mesmo do registro de exclusões do ADR 0029.
+  Essa lista fica 5 anos.
+
+### Exportação
+
+- Cada serviço tem uma rota só de leitura, `GET /api/titulares/<serviço>/dados?consultoraId=...`. Ela roda com o
+  papel da aplicação, dentro de `naUnidade`, com filtro por `unidade_id`, e exige `titular:ler`. Um ID de outra
+  unidade não acha nada.
+- A resposta (`exportacaoDoServicoSchema`) traz seções por assunto. Cada registro vem com os campos e com o
+  histórico de alterações, inclusive o conteúdo copiado. Os registros de consentimento de ofertas entram todos,
+  concessões e revogações.
+- A web junta as quatro respostas e gera, no navegador:
+  - `dados-<protocolo>.json`, legível por máquina (portabilidade, art. 18, V);
+  - a declaração completa, para imprimir ou salvar em PDF. Ela traz os dados por assunto, com origem, finalidade,
+    base legal, prazo e compartilhamento, e o que fica por obrigação legal. Esses textos vêm de uma tabela fixa no
+    pacote de contratos, igual ao inventário do `lgpd.md`.
+- O servidor não guarda cópia, e as respostas saem com `Cache-Control: no-store`.
+- Texto livre pode citar outras pessoas. A tela pede que a diretora revise antes de enviar.
+
+### Eliminação (pedido de eliminação ou oposição aceita)
+
+1. **Na hora do pedido, na identidade**, numa só transação:
+   - se a pessoa tem conta só nesta unidade: copia o registro de acesso (ID da conta, IP e horários das sessões)
+     para a tabela `registro_de_acesso` e apaga a conta. A cascata leva as sessões, as credenciais e o vínculo com a
+     unidade. O login fica bloqueado e as sessões, revogadas na hora;
+   - se a conta também é de outra unidade, que é outro controlador: só remove o vínculo com esta unidade, o que já
+     corta o acesso na próxima requisição. A conta continua para a outra unidade;
+   - apaga os convites desta unidade para o e-mail da conta;
+   - grava o pedido e publica `titular.eliminacao_pedida`, só com IDs, pela caixa de saída.
+2. **Em cada serviço**, o consumidor roda com o papel da aplicação e só grava a pendência em `anonimizacao_pendente`,
+   junto com o registro de "já processado" (`OutboxInbox`). Serão os primeiros consumidores do sistema.
+3. **A manutenção do serviço** (`dist/manutencao/reter.js`, papel `<serviço>_manutencao`, ADR 0029) roda a cada 15
+   minutos, unidade a unidade. Ela:
+   - anonimiza ou apaga conforme a tabela abaixo;
+   - apaga o conteúdo copiado no histórico de alterações desses registros;
+   - troca o nome de autor da conta removida por "Conta removida" e mantém o ID;
+   - apaga as `dead_letters` que citam os IDs;
+   - grava o registro de exclusões;
+   - publica `titular.eliminacao_concluida` com as contagens.
+4. **A identidade** marca o andamento de cada serviço. O pedido fica pronto quando os quatro concluem.
+
+| Serviço         | O que acontece                                                                                                                                                                                                                                                                                                                                        |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Equipe          | **Consultora:** anonimizada. O nome vira "Consultora anonimizada"; código MK, telefone, e-mail, observações e o vínculo com a conta ficam vazios. **Reativação:** observações, próxima ação, motivo do encerramento e respostas ficam vazios. **Potencial:** apagado com os contatos. O potencial que virou consultora é anonimizado (exceção abaixo) |
+| Execução        | **Tarefas e compromissos ligados à pessoa:** título fixo; descrição, local e resultado vazios. **Cliente:** a ficha é anonimizada (nome fixo; contatos, opções e canal vazios). **Consentimentos de ofertas:** apagados. **Vendas e recebimentos:** ficam, apontando para a ficha anonimizada; eles só guardam o `cliente_id`                         |
+| Desenvolvimento | Observações e objetivos dos registros de curso e dos planos individuais, inclusive os de cada etapa, ficam vazios. Status e datas ficam. Metas e marcos são da unidade e não têm dado da pessoa                                                                                                                                                       |
+| Identidade      | A conta, as sessões, as credenciais e os convites, como no passo 1. O registro de acesso fica em `registro_de_acesso`                                                                                                                                                                                                                                 |
+| Todos           | Histórico de alterações sem o conteúdo copiado. Nome de autor da conta removida (`usuario_nome` e os `*_por_nome`) trocado por "Conta removida", com o ID mantido. Dead letters com os IDs apagadas                                                                                                                                                   |
+
+Sempre que um registro é anonimizado, o código MK sai junto: ele liga o registro ao cadastro oficial.
+
+**Exceção ao ADR 0029: o potencial que virou consultora é anonimizado, não apagado.** Apagar a linha mudaria os
+inícios do mês em aberto, que são contados a partir dos potenciais convertidos. Saem o nome, os contatos, as
+observações e as respostas dos contatos; ficam as datas, as etapas e o vínculo com a consultora.
+
+### Registro de acesso
+
+- A tabela `registro_de_acesso` (identidade) guarda o ID da conta, o IP e os horários de cada sessão (início, última
+  atividade e fim). Fica pelo menos 6 meses depois do fim da sessão (Marco Civil, art. 15) e depois sai pela rotina
+  de retenção.
+- O registro fica ligado só ao ID da conta, sem nome e sem e-mail. Se isso basta para atender a uma ordem judicial
+  é uma pergunta para o advogado ([pendências](../requisitos/pendencias.md#lgpd)).
+
+### Prazo e resposta
+
+- A confirmação de que há dados vai na hora, com um texto pronto na tela.
+- A declaração completa é gerada na hora. O prazo de 15 dias cobre só a confirmação de identidade e o envio.
+- O pedido mostra o prazo e entra no painel quando faltam 3 dias. "Registrar resposta" grava a data do envio.
+- A resposta segue um modelo na tela, com as datas do que fica por obrigação legal:
+  - registro de acesso: 6 meses depois do fim de cada sessão, só se a pessoa tinha login;
+  - logs da aplicação: 6 meses, sem dado pessoal;
+  - registro de incidentes: 5 anos, só com categorias e quantidades;
+  - registro do pedido: 5 anos, só com o protocolo, os IDs e as datas;
+  - backups: até 30 dias;
+  - vendas: sem identificação.
+
+### Backups
+
+- O dado apagado sai dos backups pela rotação de 30 dias.
+- Antes de um serviço restaurado voltar ao gateway, a restauração refaz as eliminações da lista de pedidos atendidos
+  com data posterior à do backup. Depois, aplica o registro de exclusões e roda a rotina.
+- Se o banco restaurado for o da identidade, a lista também recria os pedidos que voltaram com o backup antigo
+  ([deploy](../guias/deploy.md#backup-e-restauração)).
+
+## Alternativas consideradas
+
+- **Guardar o nome da titular no pedido para provar o atendimento:** guardaria justamente o dado que ela pediu para
+  apagar. O protocolo na resposta prova o atendimento sem isso.
+- **Registrar o pedido em cada serviço:** não haveria um lugar com o prazo e o andamento do pedido inteiro.
+- **Um serviço novo de privacidade:** seria mais um banco e mais um processo numa máquina de 7,8 GB. A identidade já é
+  dona das contas e da lista de unidades, que a manutenção usa.
+- **Gerar a exportação no servidor e guardá-la para download:** criaria mais uma cópia dos dados pessoais.
+- **O consumidor anonimizar com o papel da aplicação:** a aplicação ganharia UPDATE no histórico. Recusada pelo mesmo
+  motivo do ADR 0029.
+- **Apagar o potencial que virou consultora:** mudaria os inícios do mês em aberto.
+- **Manter a conta só bloqueada até o fim dos 6 meses:** guardaria nome e e-mail sem necessidade. Copiar o registro de
+  acesso permite apagar a conta na hora.
+- **Restaurar o backup e depender só do registro de exclusões de 30 dias:** se o banco da identidade voltasse a um
+  backup anterior ao pedido, o pedido sumiria junto. A lista de pedidos atendidos fora do backup cobre esse caso.
+
+## Consequências
+
+- **Ordem dos PRs:**
+  1. este ADR e os contratos (permissão `titular`, eventos `titular.*`, schemas do pedido e da exportação);
+  2. a exportação nos quatro serviços e na web;
+  3. o papel de manutenção, o comando `reter.js` e a verificação de partida dele (ADR 0029);
+  4. o consumidor de eventos no núcleo e a tabela `anonimizacao_pendente`;
+  5. o pedido na identidade, a eliminação de ponta a ponta, o registro de acesso, o registro de exclusões e a tela.
+     O teste de ponta a ponta prova que, depois da eliminação, não sobra nome, código MK, telefone nem e-mail nas
+     tabelas, no histórico nem nas dead letters;
+  6. a documentação: `lgpd.md`, guia da diretora e pendências.
+- **Gateway:** prefixos novos em `/api/titulares/` (pedidos e identidade na identidade; um por serviço para a
+  exportação).
+- **Infraestrutura:** uma fila e um usuário do RabbitMQ por serviço consumidor, com leitura só da própria fila. O
+  armazenamento só de acréscimo fica num volume próprio no ambiente local; em produção, depende da plataforma.
+- **Durante até 15 minutos** depois do pedido, os dados nos outros serviços ainda existem. O login, porém, já foi
+  bloqueado na hora.
+- **Risco aceito:** um texto livre sem vínculo com a pessoa que cita o nome dela (por exemplo, uma tarefa da unidade)
+  não é achado pelos IDs. O guia orienta a diretora a buscar o nome nas tarefas e na agenda antes de responder.

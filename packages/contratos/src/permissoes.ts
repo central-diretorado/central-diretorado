@@ -60,6 +60,12 @@ export const declaracoesDePermissao = {
    */
   produto: ['ler', 'criar', 'editar'],
   venda: ['ler', 'criar', 'editar'],
+  /**
+   * Pedidos de titulares (LGPD, art. 18; ADR 0032). Só o papel diretora, que responde pela unidade como controlador:
+   * "ler" vê os pedidos e gera a exportação dos dados de uma pessoa; "registrar" registra um pedido (inclusive de
+   * eliminação, que não tem volta) e o envio da resposta.
+   */
+  titular: ['ler', 'registrar'],
   auditoria: ['ler'],
   equipe: ['ler'],
 } as const;
@@ -72,7 +78,8 @@ export const controleDeAcesso: AccessControl<typeof declaracoesDePermissao> =
 /**
  * Papéis de um usuário DENTRO de uma unidade (um usuário pode ter papéis diferentes em unidades diferentes).
  * - diretora: dona da unidade. Tudo o que a administradora faz e, além disso, só ela dá ou tira o papel de
- *   diretora (regra do Better Auth). A unidade nunca fica sem diretora, e ninguém exclui a unidade.
+ *   diretora (regra do Better Auth) e só ela cuida dos pedidos de titulares (ADR 0032). A unidade nunca fica sem
+ *   diretora, e ninguém exclui a unidade.
  * - administrador: gestão da unidade: cadastros, equipe, convites, dados da unidade (ex.: o nome) e o papel
  *   das pessoas, exceto o de diretora. Confirmado em 02/12/2026 ("definir quem pode editar", do PDF).
  * - consultora: acesso individual limitado. Por enquanto não enxerga dados da equipe nem o funil de
@@ -95,6 +102,7 @@ export const papeis = {
     cliente: ['ler', 'criar', 'editar', 'configurar'],
     produto: ['ler', 'criar', 'editar'],
     venda: ['ler', 'criar', 'editar'],
+    titular: ['ler', 'registrar'],
     auditoria: ['ler'],
     equipe: ['ler'],
   }),

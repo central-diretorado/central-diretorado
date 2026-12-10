@@ -81,6 +81,11 @@ confirmado, só com ids e datas: é por ele que o serviço de metas vai contar o
 `reativacao.confirmada` (o status oficial de uma consultora em acompanhamento passou a ativo; leva ids, o status e a
 data, para metas e painel; [ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
 
+Contratos definidos, ainda sem publicador nem consumidor ([ADR 0032](../adr/0032-pedidos-de-titulares.md)):
+`titular.eliminacao_pedida` (identidade: a diretora registrou um pedido de eliminação ou uma oposição aceita) e
+`titular.eliminacao_concluida` (cada serviço: a parte dele terminou). Levam só IDs e contagens. Serão os primeiros
+eventos consumidos: cada serviço com dado de titular terá a sua fila.
+
 ## Como escrever o primeiro consumidor (serviço de desenvolvimento, por exemplo)
 
 1. Peça à infraestrutura: fila `desenvolvimento.eventos` ligada a `central.eventos` com os padrões que

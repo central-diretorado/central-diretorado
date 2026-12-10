@@ -144,6 +144,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **Aviso de privacidade** ([texto](docs/seguranca/aviso-de-privacidade.md)): rascunho para consultoras, potenciais e
   clientes, com marcadores no lugar do e-mail de privacidade, dos nomes e dos provedores. Aguarda a leitura do
   responsável pelo projeto e do advogado e a aprovação do diretor; a tela vem depois dela.
+- **Pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): contratos da exportação e da
+  eliminação dos dados de uma pessoa em todos os serviços. Entram a permissão `titular` (só o papel diretora), o
+  pedido identificado só por IDs, com protocolo e prazo de 15 dias, a exportação por assunto com o histórico de
+  alterações e os eventos `titular.eliminacao_pedida` e `titular.eliminacao_concluida`. Rotas e telas vêm nos
+  próximos PRs. O backup passa a ter uma lista de pedidos atendidos fora dos bancos, refeita na restauração
+  ([deploy](docs/guias/deploy.md#backup-e-restauração)).
 
 ### Mudou
 

@@ -36,6 +36,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0029](0029-retencao-por-anonimizacao.md)                        | Retenção por anonimização, com registro de exclusões fora do banco        | Aceita   |
 | [0030](0030-clientes-da-unidade-com-consentimento-de-ofertas.md) | Clientes da unidade; ficha sem texto livre; consentimento só de acréscimo | Aceita   |
 | [0031](0031-vendas-com-catalogo-e-recebimentos.md)               | Vendas sem edição: cancelar e registrar de novo; indicadores na hora      | Aceita   |
+| [0032](0032-pedidos-de-titulares.md)                             | Pedidos de titulares: exportação e eliminação em todos os serviços        | Aceita   |
 
 ## Como propor uma decisão
 

@@ -14,6 +14,7 @@ export * from './metas.js';
 export * from './trilhas.js';
 export * from './clientes.js';
 export * from './vendas.js';
+export * from './titulares.js';
 export * from './eventos.js';
 export {
   PAPEIS,
