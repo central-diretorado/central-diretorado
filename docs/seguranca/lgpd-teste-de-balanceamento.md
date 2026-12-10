@@ -1,7 +1,7 @@
 # Teste de balanceamento do legítimo interesse
 
-- **Situação:** redigido em 09/12/2026 a partir das recomendações D2 a D4 da [proposta](lgpd-proposta.md). Aguardando
-  aprovação por escrito da diretora, que, como controladora, confere e confirma antes de importar dados reais
+- **Situação:** redigido em 09/12/2026 a partir das recomendações D2 a D4 da [proposta](lgpd-proposta.md). Aprovado
+  por escrito em 10/12/2026 pelo diretor, que é o controlador desta unidade
   ([LGPD](lgpd.md#antes-de-importar-dados-reais)).
 - **Por que existe:** o art. 10 da LGPD só aceita o legítimo interesse com finalidade legítima, uso apenas dos dados
   necessários, transparência e salvaguardas. Pelos ajustes de 09/12/2026, essa avaliação fica por escrito.
@@ -18,16 +18,16 @@ Cada teste tem quatro partes:
 ## Consultoras (D2)
 
 1. **Finalidade:** acompanhar e apoiar a equipe da unidade: status oficial, reativação, cursos, metas, trilhas,
-   tarefas e agenda. É o trabalho da diretora, e a consultora também se beneficia do apoio.
+   tarefas e agenda. É o trabalho do diretor, e a consultora também se beneficia do apoio.
 2. **Necessidade:**
    - nome, código MK, telefone, e-mail, data de início, iniciadora, status oficial e observações;
    - o andamento em cursos, metas, trilhas e reativação.
 
    O sistema não guarda documento, endereço, dados bancários nem dados sensíveis. O consentimento não serve como
-   base, porque a consultora depende da diretora e ele dificilmente seria livre.
+   base, porque a consultora depende do diretor e ele dificilmente seria livre.
 
 3. **Balanceamento:**
-   - **Expectativa:** a consultora sabe que a diretora acompanha a equipe, e a diretora já faz isso hoje na Central
+   - **Expectativa:** a consultora sabe que o diretor acompanha a equipe, e ele já faz isso hoje na Central
      atual.
    - **Impacto:** baixo. Os riscos são a exposição do contato e o uso dos dados para cobrança excessiva.
 4. **Salvaguardas:**
@@ -35,7 +35,7 @@ Cada teste tem quatro partes:
    - isolamento por unidade, e a consultora não vê os dados das colegas;
    - histórico de alterações;
    - nenhum dado sensível;
-   - oposição avaliada pela diretora, com anonimização se ela prevalecer;
+   - oposição avaliada pelo diretor, com anonimização se ela prevalecer;
    - anonimização 12 meses depois da saída.
 
 **Conclusão:** com as salvaguardas, o legítimo interesse prevalece.

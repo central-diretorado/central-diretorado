@@ -2,22 +2,22 @@
 
 Itens que dependem do negócio ou da operação. Quando decidir, registre aqui (e em ADR, se for técnico).
 
-## Negócio (validar com a diretora)
+## Negócio (validar com o diretor)
 
-Em 02/12/2026 ficou decidido confirmar cada item com a diretora. As propostas abaixo vêm do PDF e de material
+Em 02/12/2026 ficou decidido confirmar cada item com o diretor. As propostas abaixo vêm do PDF e de material
 público da Mary Kay, que não é oficial e pode estar desatualizado. **Nenhuma proposta vira regra no código
 antes da confirmação.** O "Enquanto isso" diz como o sistema se comporta até lá.
 
-As respostas da diretora de 05/12/2026 estão em cada item. Só as regras vêm para cá: nomes, contatos, códigos e
+As respostas do diretor de 05/12/2026 estão em cada item. Só as regras vêm para cá: nomes, contatos, códigos e
 números de desempenho da unidade que vieram junto ficam fora do repositório.
 
-- [x] **Status oficiais das consultoras.** Decidido em 05/12/2026 pela diretora: A1, A2 e A3 = ativa; P1, P2 e
+- [x] **Status oficiais das consultoras.** Decidido em 05/12/2026 pelo diretor: A1, A2 e A3 = ativa; P1, P2 e
       P3 = inativa; T = terminada; N = nova. A1 é o mês do pedido, e A2 e A3 são os dois meses seguintes. O pedido
       mínimo para ficar ativa é de 225 pontos no mês. "Ativas" é a soma de A1, A2 e A3.
   - Como fica: o campo continua aceitando o código curto oficial (até 10 letras ou números) e mostra "A confirmar"
     quando vazio. O painel mostra ativas e A3, e a lista de consultoras filtra pelas ativas.
   - A confirmar: se a terminada vem só como "T" ou com número (item seguinte).
-- [x] **APN e quem entra na base de reativação.** Decidido em 05/12/2026 pela diretora: entram na base as inativas
+- [x] **APN e quem entra na base de reativação.** Decidido em 05/12/2026 pelo diretor: entram na base as inativas
       (P1, P2 e P3) e as terminadas (T), que também podem voltar; as ativas (A1, A2 e A3) confirmam a reativação.
       "APN" fica só como rótulo interno dessa base, porque a sigla não tem definição oficial confirmada.
   - Como fica: a regra vem preenchida na configuração da reativação e vale depois que a unidade salva
@@ -36,20 +36,20 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
 - [ ] **Os três grupos de vendas do passo a passo** (meta de 2 por grupo, por dia). O PDF pede para definir antes
       da implantação.
   - Resposta de 05/12/2026: esses grupos não são o 2 + 2 + 2, que é o pós-venda (item seguinte). Continuam sem
-    definição: falta a diretora dar nome a eles.
+    definição: falta o diretor dar nome a eles.
   - Enquanto isso: os grupos serão configuráveis (nome e regra).
-- [x] **O que é o 2 + 2 + 2.** Decidido em 05/12/2026 pela diretora: é o pós-venda, com contato com a cliente 2
+- [x] **O que é o 2 + 2 + 2.** Decidido em 05/12/2026 pelo diretor: é o pós-venda, com contato com a cliente 2
       dias, 2 semanas e 2 meses depois da compra. Não são os grupos de vendas do item anterior.
   - Como fica: entra com clientes e vendas (tela 05), que pode montar as listas do dia a partir das vendas
     registradas.
-- [x] **Papéis.** Decidido em 05/12/2026 pela diretora: só ela usa a área principal, e a unidade não tem
+- [x] **Papéis.** Decidido em 05/12/2026 pelo diretor: só ele usa a área principal, e a unidade não tem
       administradora. A consultora entra na área individual e vê só os próprios dados (trilha, cursos, agenda,
       tarefas, passo a passo e metas), nunca os das outras.
   - Como fica: o papel de administradora continua no sistema, decidido em 02/12/2026: altera os dados da unidade e
     muda o papel das pessoas, exceto o de diretora
     ([servicos/identidade.md](../servicos/identidade.md#quem-pode-editar)). Hoje a consultora não vê tarefas nem a
     agenda da unidade; a área dela cresce com cada módulo.
-- [ ] **Login da consultora.** Pedido da diretora em 05/12/2026: nome, código MK e senha própria, nunca a do Em
+- [ ] **Login da consultora.** Pedido do diretor em 05/12/2026: nome, código MK e senha própria, nunca a do Em
       Sintonia. Hoje o login é por e-mail e senha.
   - A confirmar: como entram as consultoras sem código MK (hoje 7 das 30 da unidade).
   - Antes de mudar: o nome não identifica ninguém, porque se repete e não é segredo. Quem identifica é o código
@@ -58,33 +58,33 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
       Qualificação = 10 ativas; Diretoria = 40 ativas e 40.000 pontos; Carro Rosa = 60.000 pontos por 6 meses,
       com data-alvo em 20/06/2027. Metas internas do PDF: 10.000 pontos e 10 inícios por mês; base-alvo de 50
       consultoras (preferência de 40 em A3).
-  - Resposta de 05/12/2026: não confirmados. O dado oficial que a diretora tem é o da qualificação para diretora
+  - Resposta de 05/12/2026: não confirmados. O dado oficial que o diretor tem é o da qualificação para diretora
     (DIQ): 30.000 pontos e 40 elegíveis. Falta ela mandar o regulamento mais recente (caderno de carreira).
   - Enquanto isso: metas editáveis; o sistema não calcula elegibilidade oficial (critério de aceite do PDF).
   - Implementado em 08/12/2026 ([ADR 0027](../adr/0027-metas-com-fechamento-mensal.md)): metas mensais editáveis,
     pontos digitados, fechamento do mês confirmado por quem fecha e marcos com o critério em texto. A lista de
     marcos começa vazia. Quando o regulamento chegar, os critérios confirmados entram nos marcos, e o cálculo da
     evolução (Diretoria, Carro Rosa) vira decisão nova.
-- [x] **Cursos da Universidade MK**: os 7 títulos estão no PDF. Categorias decididas em 05/12/2026 pela diretora:
+- [x] **Cursos da Universidade MK**: os 7 títulos estão no PDF. Categorias decididas em 05/12/2026 pelo diretor:
       Negócio, Produtos (dois cursos), Carreira, Digital, Liderança e Início. A lista com a categoria de cada curso
       está em [telas.md](telas.md).
   - Implementado em 08/12/2026 ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md)): os 7
-    cursos entram pelo botão do catálogo. Um curso novo usa uma das seis categorias; categoria nova é decisão da
-    diretora e muda o contrato.
+    cursos entram pelo botão do catálogo. Um curso novo usa uma das seis categorias; categoria nova é decisão do
+    diretor e muda o contrato.
 - [ ] **Trilha de 30 dias**: os temas estão no PDF; faltam o conteúdo, os links oficiais e a tarefa de cada dia.
-  - Resposta de 05/12/2026: a Central atual só tem os 8 primeiros dias (tema e tarefa), sem link oficial. A
-    diretora precisa mandar o conteúdo e os links de cada dia, inclusive dos dias 9 a 30, ou confirmar se vêm da
+  - Resposta de 05/12/2026: a Central atual só tem os 8 primeiros dias (tema e tarefa), sem link oficial. O
+    diretor precisa mandar o conteúdo e os links de cada dia, inclusive dos dias 9 a 30, ou confirmar se vêm da
     Universidade MK.
   - Desde 08/12/2026 a trilha é cadastrável na tela de Trilhas individuais
-    ([ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)): quando o conteúdo chegar, a diretora cadastra os
+    ([ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)): quando o conteúdo chegar, o diretor cadastra os
     dias, sem mudar o código. Os planos já criados mantêm a própria cópia.
 - [ ] **Importação do "Em Sintonia"** (portal oficial da Mary Kay para consultoras e diretoras): qual relatório
       exportar, formato do arquivo (planilha, CSV ou PDF) e colunas. Peça um arquivo de exemplo só com o
       cabeçalho, ou com linhas fictícias: dado pessoal real não deve circular para isso.
-  - Resposta de 05/12/2026: o formato só se confirma com a exportação do portal. Falta a diretora mandar a
+  - Resposta de 05/12/2026: o formato só se confirma com a exportação do portal. Falta o diretor mandar a
     primeira linha do arquivo, com os nomes das colunas.
-- [ ] **Migração da Central atual**: são 51 tarefas (não 77, como dizia o PDF) e 30 consultoras, segundo a
-      diretora em 05/12/2026. A Central atual não exporta; a diretora gera o arquivo com consultoras e tarefas
+- [ ] **Migração da Central atual**: são 51 tarefas (não 77, como dizia o PDF) e 30 consultoras, segundo o
+      diretor em 05/12/2026. A Central atual não exporta; o diretor gera o arquivo com consultoras e tarefas
       (com histórico e prioridade).
   - Antes de receber: combinar o formato com um exemplo só com o cabeçalho, ou com linhas fictícias. O arquivo
     real tem dado pessoal: não entra no repositório, em issue nem em PR, e o canal de envio precisa ser seguro.
@@ -102,44 +102,24 @@ Fontes do levantamento (material não oficial):
 - **De onde veio cada uma:** da [proposta](../seguranca/lgpd-proposta.md).
 - **O que fica aqui:** só o que está pendente. O primeiro bloco impede importar os dados reais da Central atual
   ([lista](../seguranca/lgpd.md#antes-de-importar-dados-reais)).
+- **Resolvido em 10/12/2026:**
+  - a aprovação por escrito do diretor das decisões D1 a D8, da ficha da cliente e do teste de balanceamento;
+  - a liberação, pela Mary Kay, do uso dos dados do Em Sintonia;
+  - o contrato de operador e a revisão jurídica.
+
+  As provas ficam fora do repositório.
 
 ### Bloqueiam a importação de dados reais
 
-- [ ] **Aprovação por escrito da diretora.** Ela precisa aprovar as escolhas dela:
-  - as bases legais, com o teste de balanceamento;
-  - os prazos de retenção;
-  - a ficha da cliente, com as listas de opções e o texto do consentimento de ofertas;
-  - o canal;
-  - o prazo de 15 dias para os titulares.
-
-  Hoje esses trechos dizem "aguardando aprovação por escrito da diretora" em quatro arquivos: `seguranca/lgpd.md`,
-  `lgpd-proposta.md`, `lgpd-teste-de-balanceamento.md` e o ADR 0029. As listas da ficha e o texto do consentimento
-  dizem "a confirmar por escrito com a diretora" em `servicos/execucao.md`, no ADR 0030 e em
-  `packages/contratos/src/clientes.ts`. Se ela mudar uma opção, a troca é a constante do contrato e uma migração nova
-  para o CHECK; mudar o texto não altera os já aceitos.
-
-  Quando ela aprovar:
-  1. guarde a aprovação fora do repositório (ela tem dados reais);
-  2. troque a frase pela data da aprovação nesses arquivos;
-  3. marque este item.
-
-  O que é exigência legal não depende dela e já está escrito com a norma: logs, registro e comunicação de incidentes.
-
-- [ ] **Confirmar com a Mary Kay** que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
-      ferramenta própria. Sem essa confirmação, não há importação.
 - [ ] **Exportação e eliminação** dos dados de uma pessoa em todos os serviços. Usam o mesmo mecanismo da rotina de
       retenção, com o prazo considerado vencido na hora ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
-- [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade da diretora. O
-      das consultoras é enviado antes da importação.
+- [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade. O das
+      consultoras é enviado antes da importação.
   - Texto: rascunho de 10/12/2026 em [aviso-de-privacidade.md](../seguranca/aviso-de-privacidade.md), com marcadores
-    no lugar do e-mail, dos nomes e dos provedores. Aguardando aprovação do diretor: é texto novo, fora do pacote de
-    aprovação (item anterior).
+    no lugar do e-mail, dos nomes e dos provedores. Aguardando aprovação do diretor: é texto novo, fora da aprovação
+    de 10/12/2026.
   - Falta: a aprovação, preencher os marcadores fora do repositório, a tela (depois da aprovação) e o envio às
     consultoras.
-- [ ] **Teste de balanceamento** conferido pela diretora
-      ([lgpd-teste-de-balanceamento.md](../seguranca/lgpd-teste-de-balanceamento.md)).
-- [ ] **Contrato de operador**, com a lista de suboperadores e o aviso de incidente em até 24 horas.
-- [ ] **Revisão jurídica** das bases legais e do aviso de privacidade.
 - [ ] **Tornar as colunas de maioridade NOT NULL antes de entrar dado real.** São `potencial.maioridade_confirmada_em`
       e `maioridade_confirmada_por` (serviço da equipe). Hoje ficam anuláveis porque o banco local é compartilhado e
       cadastros anteriores à regra não têm a confirmação. Uma migração nova, com o banco sem esses cadastros, troca o

@@ -4,14 +4,16 @@ Este documento traz as regras de LGPD do sistema. Ele orienta o time, mas não s
 
 - **De onde vêm as regras:** da [proposta](lgpd-proposta.md) de 09/12/2026, com os ajustes da revisão. O motivo de
   cada regra está na proposta.
-- **O que depende da diretora:** as escolhas dela estão **aguardando aprovação por escrito da diretora**. São elas:
-  - as bases legais;
+- **Aprovação:** as escolhas de quem dirige a unidade foram **aprovadas por escrito em 10/12/2026** pelo diretor, que
+  é o controlador desta unidade:
+  - as bases legais, com o teste de balanceamento;
   - os prazos de retenção;
   - a ficha da cliente;
   - o canal;
   - o prazo de 15 dias para os titulares.
 
-  Cada uma está marcada na sua seção. O que é exigência legal já vale, com a norma citada.
+  As provas ficam fora do repositório. O [aviso de privacidade](aviso-de-privacidade.md) é texto novo e aguarda a
+  aprovação do diretor. O que é exigência legal vale pela norma citada.
 
 - **O que ainda falta construir:** está em [pendências](../requisitos/pendencias.md#lgpd).
 - **Dados reais:** antes de importar os dados reais da Central atual, faça tudo o que a seção "Antes de importar
@@ -19,17 +21,17 @@ Este documento traz as regras de LGPD do sistema. Ele orienta o time, mas não s
 
 ## Papéis
 
-- **Controladora:** a diretora de cada unidade, porque é ela quem decide para que e como os dados são usados.
-  - Cada unidade é uma controladora separada.
+- **Controlador:** quem dirige cada unidade, porque é quem decide para que e como os dados são usados.
+  - Cada unidade é um controlador separado.
   - O isolamento por unidade ([ADR 0006](../adr/0006-isolamento-por-unidade-com-rls.md)) impede que uma unidade veja
     os dados da outra.
 - **Operador:** a empresa que hospeda e mantém o sistema.
-  - Só trata os dados conforme as instruções da controladora (art. 39).
-  - Tem um contrato de operador com a controladora, que define a finalidade, a segurança, o sigilo e a eliminação
+  - Só trata os dados conforme as instruções do controlador (art. 39).
+  - Tem um contrato de operador com o controlador, que define a finalidade, a segurança, o sigilo e a eliminação
     dos dados no fim do contrato.
-  - O contrato também traz a **lista de suboperadores** (hospedagem, e-mail, backup), mantida em dia e informada à
-    controladora.
-  - O operador **avisa a controladora de qualquer incidente em até 24 horas** depois de saber dele
+  - O contrato também traz a **lista de suboperadores** (hospedagem, e-mail, backup), mantida em dia e informada ao
+    controlador.
+  - O operador **avisa o controlador de qualquer incidente em até 24 horas** depois de saber dele
     ([resposta a incidentes](resposta-a-incidentes.md#incidente-com-dados-pessoais)).
 
 ## Dados pessoais tratados hoje
@@ -87,10 +89,10 @@ Uma meta com observação sobre uma consultora, se vier a existir, leva o aviso 
 
 ## Bases legais
 
-Situação: aguardando aprovação por escrito da diretora.
+Situação: aprovada em 10/12/2026.
 
 O consentimento fica só para o que é opcional, porque pode ser revogado a qualquer momento (art. 8º, § 5º). Ele
-também não serve entre a diretora e a consultora: a consultora depende da diretora, e um consentimento dado nessas
+também não serve entre quem dirige a unidade e a consultora: a consultora depende dele, e um consentimento dado nessas
 condições dificilmente é livre.
 
 O resto usa a execução de contrato ou o legítimo interesse (art. 7º). Cada uso do legítimo interesse tem o teste de
@@ -102,7 +104,7 @@ balanceamento por escrito que o art. 10 pede: [teste de balanceamento](lgpd-test
   trilhas, tarefas e agenda.
 - **Aviso de privacidade:** as consultoras recebem o [aviso](aviso-de-privacidade.md) **antes da importação** do
   cadastro da Central atual.
-- **Oposição:** a consultora pode se opor (art. 18, § 2º). A diretora avalia. Se a oposição prevalecer, o cadastro é
+- **Oposição:** a consultora pode se opor (art. 18, § 2º). Quem dirige a unidade avalia. Se a oposição prevalecer, o cadastro é
   arquivado e anonimizado na hora.
 
 ### Potenciais
@@ -176,7 +178,7 @@ Essas regras, sozinhas, não tiram a unidade do tratamento de alto risco
 
 ## Retenção
 
-Os prazos estão aguardando aprovação por escrito da diretora. A exceção são os que vêm de norma, que já valem:
+Os prazos foram aprovados em 10/12/2026. Os que vêm de norma valem por ela:
 
 - sessões e logs: Marco Civil da Internet, art. 15;
 - registro de incidentes: [Res. CD/ANPD nº 15/2024][res-15].
@@ -204,16 +206,16 @@ cadastro oficial e permitiria reidentificar a pessoa. A rotina que faz isso est�
 | Registro de incidentes                        | 5 anos                                    | Exigido pela [Res. CD/ANPD nº 15/2024][res-15]                                                                                |
 | Registro de pedidos de titulares              | 5 anos                                    | Prova de que o pedido foi atendido                                                                                            |
 
-Se a diretora usar as vendas da Central como comprovante fiscal, o prazo dos valores é definido pela contadora. Os
+Se quem dirige a unidade usar as vendas da Central como comprovante fiscal, o prazo dos valores é definido pela contadora. Os
 valores ficam; só a identificação sai.
 
 ## Encarregado e canal
 
-- **Encarregado:** a diretora é dispensada de indicar um encarregado, por ser agente de tratamento de pequeno porte
+- **Encarregado:** quem dirige a unidade é dispensado de indicar um encarregado, por ser agente de tratamento de pequeno porte
   ([Res. CD/ANPD nº 2/2022][res-2]). A dispensa só vale enquanto a unidade não fizer tratamento de alto risco
   ([Alto risco e larga escala](#alto-risco-e-larga-escala)).
-- **Canal:** a própria diretora é o contato, com um **e-mail exclusivo para privacidade**. Ele aparece no
-  [aviso de privacidade](aviso-de-privacidade.md) e no sistema. Aguardando aprovação por escrito da diretora.
+- **Canal:** o contato é quem dirige a unidade, com um **e-mail exclusivo para privacidade**. Ele aparece no
+  [aviso de privacidade](aviso-de-privacidade.md) e no sistema. Aprovado em 10/12/2026.
 
 ## Atendimento a titulares
 
@@ -224,13 +226,13 @@ valores ficam; só a identificação sai.
 4. **Prazos (art. 19):**
    - a confirmação de que há dados vai na hora, em formato simplificado;
    - a declaração completa (origem, critérios e finalidade) vai em até **15 dias**, mesmo que o pequeno porte tenha
-     prazo em dobro. Aguardando aprovação por escrito da diretora.
+     prazo em dobro. Aprovado em 10/12/2026.
 
 | Pedido (art. 18)                      | Como o sistema atende                                                                           |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Acesso e cópia (portabilidade)        | Exportação dos dados de uma pessoa em todos os serviços (**a construir**)                       |
 | Correção                              | Edição normal                                                                                   |
-| Oposição ao legítimo interesse        | A diretora avalia. Se aceitar, o cadastro é arquivado e anonimizado                             |
+| Oposição ao legítimo interesse        | Quem dirige a unidade avalia. Se aceitar, o cadastro é arquivado e anonimizado                  |
 | Revogação do consentimento de ofertas | Desmarcar na ficha, que guarda a data                                                           |
 | Eliminação                            | Anonimização na hora, inclusive o conteúdo do histórico, em todos os serviços (**a construir**) |
 
@@ -253,14 +255,19 @@ Prazos, comunicação e registro: [resposta a incidentes](resposta-a-incidentes.
 
 Nenhum dado real da Central atual entra no sistema antes de:
 
-- a **aprovação por escrito da diretora** das escolhas marcadas neste documento;
-- **confirmar com a Mary Kay que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
-  ferramenta própria.** Sem essa confirmação, não há importação;
 - a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços;
-- o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido enviado às consultoras, com o e-mail de
-  privacidade;
-- a diretora ter conferido o [teste de balanceamento](lgpd-teste-de-balanceamento.md);
-- o **contrato de operador** estar assinado, com a lista de suboperadores.
+- o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido aprovado pelo diretor e enviado às consultoras,
+  com o e-mail de privacidade.
+
+Já cumprido, conforme a atualização de 10/12/2026:
+
+- a aprovação por escrito do diretor das escolhas deste documento, com o
+  [teste de balanceamento](lgpd-teste-de-balanceamento.md);
+- a confirmação da Mary Kay de que os dados oficiais (status e pontos do Em Sintonia) podem ser usados numa
+  ferramenta própria;
+- o contrato de operador e a revisão jurídica.
+
+As provas ficam fora do repositório.
 
 ## Princípios aplicados
 
