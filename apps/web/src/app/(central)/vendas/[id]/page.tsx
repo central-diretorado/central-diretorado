@@ -186,7 +186,12 @@ export default async function PaginaVenda({ params }: PageProps<'/vendas/[id]'>)
           </table>
         </div>
         {podeEditar && venda.situacao === 'a_receber' ? (
-          <RegistroDeRecebimento vendaId={venda.id} saldoEmCentavos={venda.saldoEmCentavos} />
+          // A chave pelo saldo recria o formulário a cada pagamento: o valor sugerido passa a ser o novo saldo.
+          <RegistroDeRecebimento
+            key={venda.saldoEmCentavos}
+            vendaId={venda.id}
+            saldoEmCentavos={venda.saldoEmCentavos}
+          />
         ) : null}
       </section>
 
