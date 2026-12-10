@@ -21,6 +21,8 @@ minuto): é o preço de cada um funcionar sozinho.
 
 O `format:check` segue o `.gitignore` e o `.prettierignore`. Arquivo de cada pessoa, como o `.vscode/settings.json`
 e o `.claude/settings.local.json`, fica no `.gitignore`: assim ele não entra no git e o `verificar` não depende dele.
+O `.prettierignore` lista só arquivos gerados: saídas de build e de teste, o `package-lock.json` e o `drizzle/meta` das
+migrações. Arquivo que o Prettier não sabe formatar, como `.sql` e imagens, já fica de fora sem estar na lista.
 
 Regras de lint ligadas de propósito (não desligue sem ADR): `no-floating-promises`, `no-misused-promises`,
 `no-explicit-any`, `no-eval`, `no-implied-eval`, `no-new-func`, `react/no-danger`, `react/jsx-no-script-url`.

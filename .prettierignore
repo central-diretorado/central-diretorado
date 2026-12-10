@@ -1,11 +1,14 @@
-node_modules
+# Só arquivos gerados. Arquivo de cada pessoa (como o .vscode/settings.json) fica fora pelo .gitignore, não aqui
+# (docs/guias/qualidade.md). O node_modules o Prettier já ignora sozinho.
+
+# Saídas de build e de teste
 dist
+build
 .next
 .expo
 coverage
+apps/web/next-env.d.ts
+
+# Gerados pelo npm e pelo drizzle-kit (snapshots e journal das migrações)
 package-lock.json
 **/drizzle/meta
-**/drizzle/*.sql
-apps/web/next-env.d.ts
-*.png
-*.pdf
