@@ -90,6 +90,9 @@ describe('roteamento', () => {
       '/api/clientesX',
       '/api/produtosX',
       '/api/vendasX',
+      '/api/titulares',
+      '/api/titulares/identidade/dados',
+      '/api/titulares/equipeX/dados',
     ];
     for (const url of foraDaTabela) {
       const r = await gateway.inject({ method: 'GET', url });
@@ -355,6 +358,24 @@ describe('rotas protegidas (serviço de equipe)', () => {
     expect(recebida.cabecalhos['cookie']).toBeUndefined();
     expect(equipe.recebidas).toHaveLength(0);
     expect(execucao.recebidas).toHaveLength(0);
+  });
+
+  it('a exportação de titulares vai para cada serviço pelo próprio prefixo, como rota protegida', async () => {
+    const consulta = '?consultoraId=0190a7c4-0000-7000-8000-000000000001';
+    const servicos = { equipe, execucao, desenvolvimento };
+    for (const [nome, servico] of Object.entries(servicos)) {
+      const url = `/api/titulares/${nome}/dados${consulta}`;
+      expect((await gateway.inject({ method: 'GET', url })).statusCode, url).toBe(401);
+      const r = await gateway.inject({ method: 'GET', url, headers: { cookie: 'central.session_token=abc' } });
+      expect(r.statusCode, url).toBe(200);
+      const recebida = servico.recebidas.at(-1)!;
+      expect(recebida.url).toBe(url);
+      expect(recebida.cabecalhos['authorization']).toBe('Bearer token-de-contexto-simulado');
+      expect(recebida.cabecalhos['cookie']).toBeUndefined();
+    }
+    expect(equipe.recebidas).toHaveLength(1);
+    expect(execucao.recebidas).toHaveLength(1);
+    expect(desenvolvimento.recebidas).toHaveLength(1);
   });
 
   it('as clientes vão para o serviço de execução (e só para ele), como rota protegida', async () => {

@@ -230,6 +230,13 @@ Mesmo mecanismo da equipe ([servicos/equipe.md](equipe.md#histórico-de-alteraç
 token). Nas trilhas e nos planos, o registro guarda a lista de etapas inteira antes e depois. A aplicação só insere e
 lê o histórico, nunca altera nem apaga. Ainda não há rota para ler o histórico; ela entra quando a tela precisar.
 
+## Titulares
+
+`GET /api/titulares/desenvolvimento/dados` exporta os dados de uma consultora, só para a diretora
+([ADR 0032](../adr/0032-pedidos-de-titulares.md), [API](../api/referencia.md#titulares)). Exporta os registros de
+curso, com o título do curso, e os planos individuais, com o nome da trilha, cada um com o histórico de alterações
+completo. Metas e marcos são da unidade, não de uma pessoa, e não entram. A rota só lê.
+
 ## Variáveis de ambiente
 
 Ver [guias/configuracao.md](../guias/configuracao.md#desenvolvimento).

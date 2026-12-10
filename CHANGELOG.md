@@ -150,6 +150,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   alterações e os eventos `titular.eliminacao_pedida` e `titular.eliminacao_concluida`. Rotas e telas vêm nos
   próximos PRs. O backup passa a ter uma lista de pedidos atendidos fora dos bancos, refeita na restauração
   ([deploy](docs/guias/deploy.md#backup-e-restauração)).
+- **Exportação dos dados de uma titular (API)** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): a equipe, a
+  execução e o desenvolvimento respondem em `GET /api/titulares/<serviço>/dados`, só para a diretora. Cada registro
+  vem com os campos e o histórico de alterações completo, com o conteúdo copiado, sem cache e sem cópia no servidor.
+  É o que a declaração completa do art. 19 precisa. A tela da web vem no próximo PR, e a identidade entra com os
+  pedidos ([API](docs/api/referencia.md#titulares)).
 
 ### Mudou
 

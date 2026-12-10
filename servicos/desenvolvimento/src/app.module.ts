@@ -14,6 +14,7 @@ import { AMBIENTE, type Ambiente } from './ambiente.js';
 import * as esquema from './banco/esquema.js';
 import { CursosModule } from './cursos/cursos.module.js';
 import { MetasModule } from './metas/metas.module.js';
+import { TitularesModule } from './titulares/titulares.module.js';
 import { TrilhasModule } from './trilhas/trilhas.module.js';
 
 @Global()
@@ -58,6 +59,7 @@ export class AppModule {
         CursosModule,
         MetasModule,
         TrilhasModule,
+        TitularesModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

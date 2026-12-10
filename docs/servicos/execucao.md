@@ -310,6 +310,18 @@ aplicação só insere e lê essas tabelas. A aplicação só insere e lê o
 histórico, nunca altera nem apaga. Ainda não há rota para ler o histórico de uma tarefa ou de um compromisso; ela
 entra quando a tela precisar.
 
+## Titulares
+
+`GET /api/titulares/execucao/dados` exporta os dados de uma pessoa, só para a diretora
+([ADR 0032](../adr/0032-pedidos-de-titulares.md), [API](../api/referencia.md#titulares)):
+
+- as tarefas e os compromissos ligados à consultora ou ao potencial (pelo vínculo);
+- a ficha da cliente;
+- todos os registros de consentimento de ofertas, concessões e revogações, em ordem.
+
+A tarefa ou o compromisso sem vínculo não é achado, mesmo que o texto cite a pessoa. O guia da diretora vai orientar
+a busca pelo nome antes da resposta. Cada registro vem com o histórico de alterações completo. A rota só lê.
+
 ## Variáveis de ambiente
 
 Ver [guias/configuracao.md](../guias/configuracao.md#execução).

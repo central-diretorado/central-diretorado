@@ -146,6 +146,19 @@ Requisito do PDF: "alterar um nome não pode apagar o histórico".
   contatos (do funil e da reativação) não precisam: a tabela deles já é o histórico.
 - Retenção: pendente de definição (LGPD), pois o histórico guarda cópias dos dados.
 
+## Titulares
+
+`GET /api/titulares/equipe/dados` exporta os dados de uma pessoa, só para a diretora
+([ADR 0032](../adr/0032-pedidos-de-titulares.md), [API](../api/referencia.md#titulares)):
+
+- a consultora, pelo cadastro ou pela conta de acesso ligada a ele;
+- a reativação dela, com os contatos;
+- o potencial, pelo cadastro ou pela consultora em que ele se converteu;
+- os contatos do potencial.
+
+Cada registro vem com o histórico de alterações completo, lido da `registro_auditoria`. Os contatos vêm sem
+histórico, porque a tabela deles já é o histórico. A rota só lê: nada é gravado.
+
 ## Eventos publicados
 
 `consultora.criada`, `consultora.atualizada`, `consultora.arquivada`, `consultora.reativada` (desarquivamento) — sem

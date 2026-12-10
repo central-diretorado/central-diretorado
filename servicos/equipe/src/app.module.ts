@@ -16,6 +16,7 @@ import { ConsultorasModule } from './consultoras/consultoras.module.js';
 import { MensageriaModule } from './mensageria/mensageria.module.js';
 import { PotenciaisModule } from './potenciais/potenciais.module.js';
 import { ReativacaoModule } from './reativacao/reativacao.module.js';
+import { TitularesModule } from './titulares/titulares.module.js';
 
 @Global()
 @Module({})
@@ -61,6 +62,7 @@ export class AppModule {
         ConsultorasModule,
         PotenciaisModule,
         ReativacaoModule,
+        TitularesModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

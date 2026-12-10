@@ -150,7 +150,14 @@ observações e as respostas dos contatos; ficam as datas, as etapas e o víncul
 
 - **Ordem dos PRs:**
   1. este ADR e os contratos (permissão `titular`, eventos `titular.*`, schemas do pedido e da exportação);
-  2. a exportação nos quatro serviços e na web;
+  2. a exportação, em duas partes:
+     - a API nos três serviços de domínio, com a leitura do histórico em `@central/nucleo/banco`
+       (`montarSecaoExportada`);
+     - a tela da web e a tabela fixa da declaração.
+
+     A exportação da identidade (conta e registro de acesso) vai para o passo 5. Ela precisa de uma rota protegida
+     na identidade, que nasce com os pedidos, e a tabela `registro_de_acesso` também nasce lá;
+
   3. o papel de manutenção, o comando `reter.js` e a verificação de partida dele (ADR 0029);
   4. o consumidor de eventos no núcleo e a tabela `anonimizacao_pendente`;
   5. o pedido na identidade, a eliminação de ponta a ponta, o registro de acesso, o registro de exclusões e a tela.
