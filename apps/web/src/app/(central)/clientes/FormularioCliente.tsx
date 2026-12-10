@@ -23,6 +23,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Campo } from '../../../componentes/Campo';
+import { CampoDeTelefone } from '../../../componentes/CampoDeTelefone';
 import ui from '../../../componentes/ui.module.css';
 import { enviarParaApi } from '../../../lib/api-cliente';
 import { dadosDoFormularioDeCliente } from '../../../lib/clientes';
@@ -79,14 +80,7 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
       ) : null}
       <Campo nome="nome" rotulo="Nome" defaultValue={cliente?.nome} erro={erros['nome']} maxLength={120} required />
       <div className={ui.linhaDoFormulario}>
-        <Campo
-          nome="telefone"
-          rotulo="Telefone"
-          type="tel"
-          defaultValue={cliente?.telefone ?? ''}
-          erro={erros['telefone']}
-          maxLength={20}
-        />
+        <CampoDeTelefone nome="telefone" rotulo="Telefone" valorInicial={cliente?.telefone} erro={erros['telefone']} />
         <Campo
           nome="email"
           rotulo="E-mail"

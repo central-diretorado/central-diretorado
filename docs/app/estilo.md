@@ -17,7 +17,7 @@ Como rodar: [guias/como-rodar.md](../guias/como-rodar.md).
 | `lib/permissoes.ts`                       | `usePermissoes()`: o papel na unidade ativa, para decidir o que mostrar.                |
 | `lib/potenciais.ts`, `lib/consultoras.ts` | Carregamento do potencial da rota e das consultoras ativas para os campos de escolha.   |
 
-As regras de negócio, as mensagens e os formatos (datas, link do WhatsApp) vêm de `@central/contratos`, os
+As regras de negócio, as mensagens e os formatos (datas, telefone, link do WhatsApp) vêm de `@central/contratos`, os
 mesmos da API e da web.
 
 ## Regras
@@ -31,6 +31,8 @@ mesmos da API e da web.
   não há seletor de data nem caixa de seleção nativos: opções viram "chips" (`Opcoes`) e datas usam
   `CampoDeData`. O formulário guarda o texto digitado e converte ao enviar (`lerCampoDeData`): data incompleta
   vira erro no campo, nunca uma data errada.
+- **Telefone** tem a máscara "(11) 91234-5678" na digitação (`mascararTelefone`, a mesma da web) e aparece com
+  `formatarTelefone`. O schema guarda só os dígitos (10 ou 11).
 - **Ligar e WhatsApp** usam links montados só a partir do telefone no formato do contrato (`linkDeLigacao`,
   `linkDoWhatsApp`); telefone fora do formato não gera link.
 - **"Hoje" no fuso da unidade** com `hojeNoFuso`, que tem alternativa para aparelhos cujo motor JavaScript

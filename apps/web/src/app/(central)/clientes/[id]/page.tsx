@@ -2,6 +2,7 @@ import {
   aceitaOfertas,
   formatarDia,
   formatarReais,
+  formatarTelefone,
   ROTULOS_DAS_SITUACOES_DA_VENDA,
   ROTULOS_DAS_NECESSIDADES_DA_PELE,
   ROTULOS_DOS_CANAIS_DA_CLIENTE,
@@ -232,7 +233,7 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
           <dl className={ui.definicoes}>
             <div>
               <dt>Telefone</dt>
-              <dd>{cliente.telefone ?? '—'}</dd>
+              <dd>{cliente.telefone ? formatarTelefone(cliente.telefone) : '—'}</dd>
             </div>
             <div>
               <dt>E-mail</dt>

@@ -3,11 +3,13 @@ import { hojeNoFuso } from './comum.js';
 import {
   formatarDia,
   formatarReais,
+  formatarTelefone,
   lerDiaDigitado,
   lerReaisDigitados,
   linkDeLigacao,
   linkDoWhatsApp,
   mascararData,
+  mascararTelefone,
   somarDias,
 } from './formatos.js';
 
@@ -49,6 +51,50 @@ describe('links de contato', () => {
     expect(linkDeLigacao('11977776666')).toBe('tel:11977776666');
     expect(linkDeLigacao('+5511977776666')).toBe('tel:+5511977776666');
     expect(linkDeLigacao('javascript:alert(1)')).toBeNull();
+  });
+});
+
+describe('telefone', () => {
+  it('mascara enquanto a pessoa digita: (11) 91234-5678 com 11 dígitos e (11) 1234-5678 com 10', () => {
+    const digitado = '11912345678';
+    const passos = Array.from({ length: digitado.length }, (_, i) => mascararTelefone(digitado.slice(0, i + 1)));
+    expect(passos).toEqual([
+      '(1',
+      '(11',
+      '(11) 9',
+      '(11) 91',
+      '(11) 912',
+      '(11) 9123',
+      '(11) 9123-4',
+      '(11) 9123-45',
+      '(11) 9123-456',
+      '(11) 9123-4567',
+      '(11) 91234-5678',
+    ]);
+    expect(mascararTelefone('1134567890')).toBe('(11) 3456-7890');
+  });
+
+  it('ignora o que não é dígito, tira o +55 e devolve vazio sem dígitos', () => {
+    expect(mascararTelefone('(11) 9.1234 5678')).toBe('(11) 91234-5678');
+    expect(mascararTelefone('+55 11 91234-5678')).toBe('(11) 91234-5678');
+    // Sem "+", mais de 11 dígitos não são cortados: ficam sem máscara para o schema recusar.
+    expect(mascararTelefone('55 11 91234-5678')).toBe('5511912345678');
+    expect(mascararTelefone('1191234567899999999')).toBe('119123456789999');
+    expect(mascararTelefone('abc')).toBe('');
+    expect(mascararTelefone('')).toBe('');
+  });
+
+  it('o backspace apaga o dígito: a máscara não deixa separador pendurado no fim', () => {
+    // Apagar o último dígito de "(11) 9" deixa "(11) ", que volta a "(11".
+    expect(mascararTelefone('(11) ')).toBe('(11');
+    // Apagar o último dígito de "(11) 9123-4" deixa "(11) 9123-", que volta a "(11) 9123".
+    expect(mascararTelefone('(11) 9123-')).toBe('(11) 9123');
+  });
+
+  it('mostra o telefone guardado com a máscara; fora de 10 ou 11 dígitos, mostra como está', () => {
+    expect(formatarTelefone('11912345678')).toBe('(11) 91234-5678');
+    expect(formatarTelefone('1134567890')).toBe('(11) 3456-7890');
+    expect(formatarTelefone('+5511912345678')).toBe('+5511912345678');
   });
 });
 

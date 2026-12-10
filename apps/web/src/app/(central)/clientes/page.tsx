@@ -1,4 +1,4 @@
-import { aceitaOfertas, type Cliente, type Pagina } from '@central/contratos';
+import { aceitaOfertas, formatarTelefone, type Cliente, type Pagina } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -126,7 +126,9 @@ export default async function PaginaClientes({ searchParams }: PageProps<'/clien
                     ) : null}
                   </td>
                   <td className={`${ui.colunaOpcional} ${ui.textoLivre}`}>
-                    {[cliente.telefone, cliente.email].filter(Boolean).join(' · ') || '—'}
+                    {[cliente.telefone ? formatarTelefone(cliente.telefone) : null, cliente.email]
+                      .filter(Boolean)
+                      .join(' · ') || '—'}
                   </td>
                   <td>
                     {aceitaOfertas(cliente) ? (

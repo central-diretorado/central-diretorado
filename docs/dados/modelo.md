@@ -215,7 +215,7 @@ erDiagram
     uuid id PK "uuidv7()"
     uuid unidade_id "RLS"
     text nome "2 a 120"
-    text telefone "só dígitos, 10 a 15"
+    text telefone "só dígitos, 10 a 15 no banco; a API aceita 10 ou 11"
     text email "até 254"
     text tipo_de_pele "seca, normal, mista, oleosa"
     text_array necessidades "lista fechada do contrato"

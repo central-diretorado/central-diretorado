@@ -1,6 +1,6 @@
 /**
  * Formatos compartilhados por web e app, ligados aos formatos do contrato: datas sem hora como
- * "AAAA-MM-DD" e telefone só com dígitos ("+" opcional no início), como guarda o `telefoneSchema`.
+ * "AAAA-MM-DD" e telefone só com os dígitos (DDD + número, 10 ou 11), como guarda o `telefoneSchema`.
  * Funções puras e testadas (formatos.spec.ts): a mesma regra nas duas telas.
  */
 
@@ -46,6 +46,34 @@ export function linkDoWhatsApp(telefone: string): string | null {
 export function linkDeLigacao(telefone: string): string | null {
   const limpo = telefone.trim().replace(/[\s().-]/g, '');
   return /^\+?\d{10,15}$/.test(limpo) ? `tel:${limpo}` : null;
+}
+
+/**
+ * Máscara do campo de telefone: "11912345678" vira "(11) 91234-5678" enquanto a pessoa digita; com 10 dígitos,
+ * "(11) 1234-5678". Fica só com os dígitos e só põe um separador quando já há dígito depois dele: assim o backspace
+ * apaga o dígito, sem travar num ")" ou num "-". O que se grava são só os dígitos (`telefoneSchema`).
+ * Um "+55" no começo (colado de um contato) sai. Com mais de 11 dígitos, mostra só os dígitos, sem máscara e sem
+ * cortar: o schema recusa, e a pessoa corrige. Cortar transformaria "5511912345678" num número válido e errado.
+ */
+export function mascararTelefone(texto: string): string {
+  const semPais = texto.trim().startsWith('+55') ? texto.trim().slice(3) : texto;
+  const digitos = semPais.replace(/\D/g, '').slice(0, 15);
+  if (digitos.length === 0) return '';
+  if (digitos.length > 11) return digitos;
+  if (digitos.length <= 2) return `(${digitos}`;
+  const ddd = digitos.slice(0, 2);
+  const numero = digitos.slice(2);
+  if (numero.length <= 4) return `(${ddd}) ${numero}`;
+  const antesDoHifen = digitos.length === 11 ? 5 : 4;
+  return `(${ddd}) ${numero.slice(0, antesDoHifen)}-${numero.slice(antesDoHifen)}`;
+}
+
+/**
+ * Telefone guardado (só dígitos) para mostrar: "11912345678" -> "(11) 91234-5678". Fora do formato de 10 ou 11
+ * dígitos (um telefone antigo, com código do país), volta como está, para não esconder nem mudar o que foi gravado.
+ */
+export function formatarTelefone(telefone: string): string {
+  return /^\d{10,11}$/.test(telefone) ? mascararTelefone(telefone) : telefone;
 }
 
 /** Máscara do campo de data digitado: "02122026" vira "02/12/2026" enquanto a pessoa digita. */

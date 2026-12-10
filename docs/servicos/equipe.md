@@ -28,7 +28,7 @@ Tela 02 do PDF: "cadastro único que conecta todas as outras áreas".
 - **Arquivar em vez de excluir**: a consultora sai das listas (o padrão é `situacao=ativas`, o cadastro não
   arquivado; não confundir com as ativas do status oficial), mas cadastro, histórico e vínculos permanecem. A
   aplicação nem tem permissão de DELETE nessa tabela.
-- Telefone guardado só com dígitos; e-mail em minúsculas.
+- Telefone guardado só com dígitos, DDD + número (10 ou 11); e-mail em minúsculas.
 
 ### Permissões
 

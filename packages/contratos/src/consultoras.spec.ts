@@ -4,7 +4,24 @@ import {
   criarConsultoraSchema,
   listarConsultorasQuerySchema,
   MAXIMO_DE_STATUS_POR_LISTA,
+  telefoneOpcionalSchema,
+  telefoneSchema,
 } from './consultoras.js';
+
+describe('telefoneSchema', () => {
+  it('guarda só os dígitos de um telefone com 10 ou 11 dígitos, com ou sem máscara', () => {
+    expect(telefoneSchema.parse('(11) 91234-5678')).toBe('11912345678');
+    expect(telefoneSchema.parse('(11) 3456-7890')).toBe('1134567890');
+    expect(telefoneSchema.parse(' 11912345678 ')).toBe('11912345678');
+    expect(telefoneOpcionalSchema.parse('')).toBeNull();
+  });
+
+  it('recusa menos de 10 ou mais de 11 dígitos, código do país e letras', () => {
+    for (const valor of ['912345678', '119123456789', '+5511912345678', '5511912345678', '(11) 9123A-5678']) {
+      expect(telefoneSchema.safeParse(valor).success).toBe(false);
+    }
+  });
+});
 
 describe('criarConsultoraSchema', () => {
   it('normaliza os campos (código e status em maiúsculas, telefone só com dígitos, e-mail em minúsculas)', () => {
