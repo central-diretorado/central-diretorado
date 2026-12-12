@@ -262,6 +262,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- A imagem Docker da identidade não subia: faltava o `@better-auth/expo`. Como o app mobile usa o mesmo pacote, o
+  npm o instala dentro de `servicos/identidade/node_modules`, e a imagem final só copiava o `node_modules` da raiz. O
+  `servicos/Dockerfile` passa a copiar também o `node_modules` do próprio serviço (o `mkdir -p` garante a pasta nos
+  serviços que não têm dependência ali). A CI só constrói as imagens, sem executá-las, por isso não pegou; apareceu ao
+  subir a imagem para o ambiente de demonstração.
 - O `npm run verificar` não depende mais do `.vscode/settings.json`, que é de cada pessoa e não está no git. O
   `.gitignore` deixou de abrir exceção para ele, e o Prettier, que segue o `.gitignore`, deixou de conferi-lo. Só
   o `.vscode/extensions.json` continua podendo ser versionado.

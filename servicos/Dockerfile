@@ -39,7 +39,8 @@ RUN npm run build -w @central/contratos && npm run build -w @central/nucleo && n
 # ---- 3. Só dependências de produção --------------------------------------------------------------
 FROM manifestos AS dependencias-de-producao
 ARG SERVICO
-RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --omit=dev --ignore-scripts --no-audit --no-fund
+RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --omit=dev --ignore-scripts --no-audit --no-fund \
+    && mkdir -p servicos/${SERVICO}/node_modules
 
 # ---- 4. Imagem final: só o necessário para rodar --------------------------------------------------
 FROM ${IMAGEM_NODE} AS producao
@@ -49,6 +50,9 @@ WORKDIR /app
 # Arquivos pertencem ao root e o processo roda como "node": o próprio serviço não consegue se alterar.
 COPY --from=dependencias-de-producao /app/node_modules ./node_modules
 COPY --from=dependencias-de-producao /app/package.json ./
+# Dependências que o npm instala dentro do próprio serviço, e não na raiz, quando outro workspace usa o mesmo pacote
+# (ex.: @better-auth/expo, também no app mobile). Sem esta cópia, o serviço não acha o pacote e não sobe.
+COPY --from=dependencias-de-producao /app/servicos/${SERVICO}/node_modules servicos/${SERVICO}/node_modules
 COPY --from=compilacao /app/packages/contratos/package.json packages/contratos/
 COPY --from=compilacao /app/packages/contratos/dist packages/contratos/dist
 COPY --from=compilacao /app/packages/nucleo/package.json packages/nucleo/
