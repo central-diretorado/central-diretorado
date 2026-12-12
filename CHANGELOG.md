@@ -170,9 +170,16 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   responsável pelo projeto e do advogado. Ela pode ser impressa ou salva em PDF, sem o menu, e o arquivo JSON
   (portabilidade) é montado no navegador. Os textos fixos vêm de `DECLARACAO_DOS_ASSUNTOS`, nos contratos. A página
   pede que a diretora revise os textos livres antes de enviar, porque eles podem citar outras pessoas.
+- **`scripts/verificar.mjs`**: roda as mesmas etapas do `npm run verificar` (lidas do `package.json`), mostra só o
+  resumo e o final de cada falha, e grava a saída completa em `.claude/verificar.log`. Sem Docker, marca o test
+  como falha com a mensagem "Docker não está rodando", em vez do erro longo do Testcontainers.
 
 ### Mudou
 
+- A coordenação entre sessões do Claude Code passa a ser a issue fixada "Handoff" (#64)
+  ([AGENTS.md](AGENTS.md#no-claude-code)). O `.claude/handoff.md` existia só na worktree de quem o escrevia e não
+  chegava às outras máquinas. A issue vale para qualquer clone e não leva dado pessoal. O `.claude/handoff.md` segue
+  no `.gitignore` até todas as máquinas migrarem.
 - O `.prettierignore` passa a listar só arquivos gerados: saídas de build e de teste (agora também `build`), o
   `package-lock.json` e o `drizzle/meta`. Saem o `node_modules`, que o Prettier já ignora, e os `.sql`, `.png` e
   `.pdf`, que ele não formata ([qualidade](docs/guias/qualidade.md)).

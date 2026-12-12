@@ -41,7 +41,13 @@ O código compartilhado fica em `packages/contratos` (schemas Zod, permissões, 
   `node_modules/.bin/prettier` local, sem `npx` e sem shell, e ignora arquivo fora do projeto.
 - `/abrir-pr` e `/merge-prs` (`.claude/skills/`) abrem um PR no padrão do repositório e fazem o merge por rebase
   depois da CI verde. O modelo não os chama sozinho: só quem digita o comando.
-- `.claude/settings.local.json` e `.claude/handoff.md` são de cada pessoa e ficam fora do git.
+- Para verificar (mesmas etapas do `npm run verificar`), rodar `node scripts/verificar.mjs`: imprime só o resumo;
+  log completo em `.claude/verificar.log`.
+- `.claude/settings.local.json` é de cada pessoa e fica fora do git.
+- Coordenação entre sessões, em qualquer máquina: a issue fixada
+  [Handoff (#64)](https://github.com/central-diretorado/central-diretorado/issues/64). Ler no início da sessão
+  (`gh issue view 64 --comments`); ao terminar, atualizar o corpo com o estado atual e comentar o que mudou. Nada de
+  dado pessoal, segredo ou token na issue.
 
 ## Padrões obrigatórios no código
 
