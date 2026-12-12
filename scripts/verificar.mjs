@@ -14,7 +14,8 @@
 // Sai com código 1 se alguma etapa falhar. Continua nas etapas seguintes, para mostrar tudo o que quebrou de uma
 // vez. Sem dependências (só o Node).
 import { spawn } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 const LOG = '.claude/verificar.log';
 const LINHAS_DE_ERRO = 40;
@@ -29,11 +30,23 @@ const etapas = comando.split('&&').map((parte) => {
 mkdirSync('.claude', { recursive: true });
 writeFileSync(LOG, `verificar — ${new Date().toISOString()}\netapas: ${etapas.join(', ')}\n`);
 
-// shell: true para o Windows achar o npm.cmd. Os comandos vêm do package.json do próprio repo, que passou
-// pelo regex acima (só nomes de script), sem entrada de usuário.
-function rodar(linha, gravar = true) {
+// Roda o npm pelo próprio Node, sem shell, como o scripts/dev.mjs. No Windows, o `npm` é um `npm.cmd`, que o Node só
+// executa com shell (correção da CVE-2024-27980), e com shell a linha de comando passa a ser interpretada. Chamado
+// por `npm run`, o npm vem em `npm_execpath`; chamado direto (`node scripts/verificar.mjs`), é o npm que acompanha
+// este Node: ao lado do executável no Windows, em `lib/node_modules` no Linux e no macOS.
+const npm = [
+  process.env.npm_execpath,
+  join(dirname(process.execPath), 'node_modules/npm/bin/npm-cli.js'),
+  join(dirname(process.execPath), '../lib/node_modules/npm/bin/npm-cli.js'),
+].find((caminho) => caminho && existsSync(caminho));
+if (!npm) {
+  console.error('Não achei o npm deste Node. Rode com "npm run verificar".');
+  process.exit(1);
+}
+
+function rodar(programa, args, gravar = true) {
   return new Promise((resolver) => {
-    const filho = spawn(linha, { shell: true });
+    const filho = spawn(programa, args);
     let saida = '';
     const guardar = (pedaco) => {
       saida += pedaco;
@@ -41,6 +54,8 @@ function rodar(linha, gravar = true) {
     };
     filho.stdout.on('data', guardar);
     filho.stderr.on('data', guardar);
+    // Programa inexistente (ex.: docker não instalado) emite 'error' em vez de sair com código.
+    filho.on('error', (erro) => resolver({ codigo: 1, saida: String(erro) }));
     filho.on('close', (codigo) => resolver({ codigo, saida }));
   });
 }
@@ -50,11 +65,11 @@ for (const etapa of etapas) {
   appendFileSync(LOG, `\n===== ${etapa} =====\n`);
   const inicio = Date.now();
   let resultado;
-  if (etapa === 'test' && (await rodar('docker info', false)).codigo !== 0) {
+  if (etapa === 'test' && (await rodar('docker', ['info'], false)).codigo !== 0) {
     resultado = { codigo: 1, saida: 'Docker não está rodando', curta: true };
     appendFileSync(LOG, 'Docker não está rodando (docker info falhou); test não foi executado.\n');
   } else {
-    resultado = await rodar(`npm run ${etapa}`);
+    resultado = await rodar(process.execPath, [npm, 'run', etapa]);
   }
   const segundos = ((Date.now() - inicio) / 1000).toFixed(1);
   resultados.push({ etapa, ok: resultado.codigo === 0, segundos, ...resultado });
