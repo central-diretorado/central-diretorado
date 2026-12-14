@@ -45,7 +45,7 @@
     "rxjs": "7.8.2",
     "zod": "4.6.7",
     "@central/nucleo": "0.1.0",
-    "jose": "6.2.19"
+    "jose": "6.3.0"
   },
   "devDependencies": {
     "@nestjs/cli": "12.0.15",

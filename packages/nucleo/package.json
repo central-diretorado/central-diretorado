@@ -54,7 +54,7 @@
     "test": "vitest run --dir src"
   },
   "dependencies": {
-    "jose": "6.2.19",
+    "jose": "6.3.0",
     "amqp-connection-manager": "5.0.1",
     "amqplib": "2.4.3"
   },
