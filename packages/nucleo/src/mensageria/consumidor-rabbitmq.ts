@@ -99,14 +99,24 @@ export class ConsumidorRabbitMq implements OnApplicationBootstrap, BeforeApplica
   iniciar(): void {
     const { fila, prefetch = 1 } = this.opcoes;
     this.conexao = amqp.connect([this.opcoes.url], { heartbeatIntervalInSeconds: 15, reconnectTimeInSeconds: 5 });
-    this.canal = this.conexao.createChannel({ name: `consumidor-${fila}` });
+    this.canal = this.conexao.createChannel({
+      name: `consumidor-${fila}`,
+      // Canal só de consumo: não publica, então não precisa de confirmação.
+      confirm: false,
+      // O prefetch vai na preparação do canal, que a biblioteca espera e cujo erro ela emite como 'error'. Pela opção
+      // `prefetch` do consume, ela não espera a resposta do broker: se o canal fecha antes (ex.: o serviço desliga
+      // logo depois de subir), fica uma rejeição sem tratamento.
+      setup: async (canal: { prefetch(quantidade: number): Promise<unknown> }) => {
+        await canal.prefetch(prefetch);
+      },
+    });
     // Sem ouvinte, o 'error' do canal derruba o processo (ex.: a fila não existe). Aqui só registra: a biblioteca
     // refaz o canal e o consumo na próxima conexão.
     this.canal.on('error', (erro: unknown) => {
       this.logger.warn('Falha no canal do RabbitMQ', { fila, ...descreverErroParaLog(erro) });
     });
     this.canal
-      .consume(fila, (mensagem) => this.aoReceber(mensagem), { prefetch, noAck: false })
+      .consume(fila, (mensagem) => this.aoReceber(mensagem), { noAck: false })
       .catch((erro: unknown) => {
         this.logger.warn('Falha ao começar a consumir', { fila, ...descreverErroParaLog(erro) });
       });

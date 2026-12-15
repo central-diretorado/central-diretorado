@@ -4,10 +4,12 @@
  * pedido; o que não vem da identidade ou foge do contrato vai para a fila de mortos.
  */
 import { randomUUID } from 'node:crypto';
+import { ConsumidorRabbitMq } from '@central/nucleo/mensageria';
+import { Logger } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import amqp from 'amqplib';
 import pg from 'pg';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import { subirEquipe } from './utilitarios.js';
 
 const FILA_DE_MORTOS = 'equipe.eventos.dlq';
@@ -245,5 +247,55 @@ describe('permissões do serviço no RabbitMQ', () => {
     } finally {
       await conexao.close().catch(() => undefined);
     }
+  });
+});
+
+describe('ciclo de vida do consumidor', () => {
+  it('prefetch que falha na preparação do canal não deixa rejeição sem tratamento', async () => {
+    // Se o serviço desliga logo depois de subir, o canal fecha antes da resposta do prefetch, e a promessa dele rejeita.
+    // A falha é forçada aqui, para o teste não depender de acertar essa janela de cerca de 1 ms.
+    const avisos = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const canal = await conexaoAdmin.createChannel();
+    // Fila durável com nome: o RabbitMQ 4 recusa fila temporária não exclusiva, e a exclusiva só a própria conexão lê.
+    const { queue } = await canal.assertQueue('teste.ciclo-de-vida', { durable: true });
+    // Substituto à mão, e não vi.spyOn: o espião acompanha a promessa que devolve, e assim a rejeição deixaria de ficar
+    // sem tratamento.
+    const prototipo: unknown = Object.getPrototypeOf(canal);
+    const original = Object.getOwnPropertyDescriptor(prototipo, 'prefetch');
+    if (!original) throw new Error('prefetch fora do protótipo do canal');
+    let chamadas = 0;
+    Object.defineProperty(prototipo, 'prefetch', {
+      ...original,
+      value: () => {
+        chamadas++;
+        return Promise.reject(new Error('Channel ended, no reply will be forthcoming'));
+      },
+    });
+    const rejeicoes: unknown[] = [];
+    const ouvir = (erro: unknown) => void rejeicoes.push(erro);
+    process.on('unhandledRejection', ouvir);
+    const consumidor = new ConsumidorRabbitMq({
+      url: inject('mensageriaUrlAdmin'),
+      fila: queue,
+      consumidor: 'teste',
+      banco: {} as never,
+      caixaDeEntrada: {} as never,
+      tratadores: [],
+    });
+    try {
+      consumidor.iniciar();
+      await vi.waitFor(() => expect(chamadas).toBeGreaterThan(0), { timeout: 10_000 });
+      await new Promise((r) => setTimeout(r, 200));
+    } finally {
+      await consumidor.fechar();
+      process.off('unhandledRejection', ouvir);
+      Object.defineProperty(prototipo, 'prefetch', original);
+      vi.restoreAllMocks();
+      await canal.deleteQueue(queue);
+      await canal.close();
+    }
+    expect(rejeicoes).toEqual([]);
+    // A falha não some: vai para o log do canal.
+    expect(avisos).toHaveBeenCalledWith('Falha no canal do RabbitMQ', expect.objectContaining({ fila: queue }));
   });
 });
