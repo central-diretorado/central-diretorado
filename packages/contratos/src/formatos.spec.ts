@@ -74,14 +74,34 @@ describe('telefone', () => {
     expect(mascararTelefone('1134567890')).toBe('(11) 3456-7890');
   });
 
-  it('ignora o que não é dígito, tira o +55 e devolve vazio sem dígitos', () => {
+  it('ignora o que não é dígito e devolve vazio sem dígitos', () => {
     expect(mascararTelefone('(11) 9.1234 5678')).toBe('(11) 91234-5678');
-    expect(mascararTelefone('+55 11 91234-5678')).toBe('(11) 91234-5678');
-    // Sem "+", mais de 11 dígitos não são cortados: ficam sem máscara para o schema recusar.
-    expect(mascararTelefone('55 11 91234-5678')).toBe('5511912345678');
     expect(mascararTelefone('1191234567899999999')).toBe('119123456789999');
     expect(mascararTelefone('abc')).toBe('');
     expect(mascararTelefone('')).toBe('');
+  });
+
+  it('tira o código do país colado, com ou sem "+": 12 ou 13 dígitos começando por 55', () => {
+    expect(mascararTelefone('+55 11 91234-5678')).toBe('(11) 91234-5678');
+    expect(mascararTelefone('5511912345678')).toBe('(11) 91234-5678');
+    expect(mascararTelefone('55 11 91234-5678')).toBe('(11) 91234-5678');
+    expect(mascararTelefone('551134567890')).toBe('(11) 3456-7890');
+    expect(mascararTelefone('+55 11 3456-7890')).toBe('(11) 3456-7890');
+    // DDD 55 (RS): com 10 ou 11 dígitos é o próprio número; com o código do país, sai só um 55.
+    expect(mascararTelefone('55991234567')).toBe('(55) 99123-4567');
+    expect(mascararTelefone('5555991234567')).toBe('(55) 99123-4567');
+    // Fora da regra, mais de 11 dígitos não são cortados: ficam sem máscara para o schema recusar.
+    expect(mascararTelefone('119123456789')).toBe('119123456789');
+    expect(mascararTelefone('55119123456789')).toBe('55119123456789');
+  });
+
+  it('digitando tecla por tecla, o código do país também sai quando o número fica completo', () => {
+    // Como o campo faz: cada tecla é somada ao valor já mascarado. O "+" não é dígito e some no primeiro toque.
+    const digitar = (teclas: string) => teclas.split('').reduce((valor, tecla) => mascararTelefone(valor + tecla), '');
+    expect(digitar('5511912345678')).toBe('(11) 91234-5678');
+    expect(digitar('+55 11 91234-5678')).toBe('(11) 91234-5678');
+    expect(digitar('551134567890')).toBe('(11) 3456-7890');
+    expect(digitar('11912345678')).toBe('(11) 91234-5678');
   });
 
   it('o backspace apaga o dígito: a máscara não deixa separador pendurado no fim', () => {
