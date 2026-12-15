@@ -32,7 +32,9 @@ mesmos da API e da web.
   `CampoDeData`. O formulário guarda o texto digitado e converte ao enviar (`lerCampoDeData`): data incompleta
   vira erro no campo, nunca uma data errada.
 - **Telefone** tem a máscara "(11) 91234-5678" na digitação (`mascararTelefone`, a mesma da web) e aparece com
-  `formatarTelefone`. O schema guarda só os dígitos (10 ou 11).
+  `formatarTelefone`. O schema guarda só os dígitos (10 ou 11). O `TextInput` não tem evento de colagem: o código do
+  país só sai quando o número chega inteiro num campo vazio (`mascararTelefoneNoCampo`); na digitação nenhum dígito
+  sai.
 - **Ligar e WhatsApp** usam links montados só a partir do telefone no formato do contrato (`linkDeLigacao`,
   `linkDoWhatsApp`); telefone fora do formato não gera link.
 - **"Hoje" no fuso da unidade** com `hojeNoFuso`, que tem alternativa para aparelhos cujo motor JavaScript

@@ -52,17 +52,15 @@ export function linkDeLigacao(telefone: string): string | null {
  * Máscara do campo de telefone: "11912345678" vira "(11) 91234-5678" enquanto a pessoa digita; com 10 dígitos,
  * "(11) 1234-5678". Fica só com os dígitos e só põe um separador quando já há dígito depois dele: assim o backspace
  * apaga o dígito, sem travar num ")" ou num "-". O que se grava são só os dígitos (`telefoneSchema`).
- * O código do país no começo (colado de um contato) sai, com ou sem "+": 12 ou 13 dígitos começando por 55 são
- * 55 + DDD + número. Fora disso, com mais de 11 dígitos, mostra só os dígitos, sem máscara e sem cortar: o schema
- * recusa, e a pessoa corrige. Cortar o fim transformaria "5511912345678" num número válido e errado.
- * Com DDD 55 (RS), um dígito digitado a mais também cai na regra do código do país e muda o número; a máscara mostra
- * o resultado, e a pessoa confere antes de salvar.
+ * Na digitação nenhum dígito sai: com mais de 11 dígitos, mostra só os dígitos, sem máscara e sem cortar, e o schema
+ * recusa. Cortar ou tirar um 55 transformaria um dígito a mais num número válido e errado (com DDD 55, "55991234567"
+ * mais um "8" viraria "(99) 1234-5678"). Um "+55" no começo sai: só chega inteiro (colado ou preenchido pelo
+ * navegador), porque o "+" digitado não é dígito e some no primeiro toque. O 55 sem "+" sai só na colagem
+ * (`mascararTelefoneColado`).
  */
 export function mascararTelefone(texto: string): string {
-  const semMais = texto.trim().startsWith('+55') ? texto.trim().slice(3) : texto;
-  const todos = semMais.replace(/\D/g, '').slice(0, 15);
-  const comPais = (todos.length === 12 || todos.length === 13) && todos.startsWith('55');
-  const digitos = comPais ? todos.slice(2) : todos;
+  const semPais = texto.trim().startsWith('+55') ? texto.trim().slice(3) : texto;
+  const digitos = semPais.replace(/\D/g, '').slice(0, 15);
   if (digitos.length === 0) return '';
   if (digitos.length > 11) return digitos;
   if (digitos.length <= 2) return `(${digitos}`;
@@ -71,6 +69,27 @@ export function mascararTelefone(texto: string): string {
   if (numero.length <= 4) return `(${ddd}) ${numero}`;
   const antesDoHifen = digitos.length === 11 ? 5 : 4;
   return `(${ddd}) ${numero.slice(0, antesDoHifen)}-${numero.slice(antesDoHifen)}`;
+}
+
+/**
+ * Máscara do telefone colado inteiro (de um contato, por exemplo): o código do país sai, com ou sem "+", quando são
+ * 12 ou 13 dígitos começando por 55 (55 + DDD + número). "5511912345678" vira "(11) 91234-5678"; "55991234567"
+ * (DDD 55, 11 dígitos) é o próprio número e fica "(55) 99123-4567". Só para o valor que chega de uma vez: na
+ * digitação vale `mascararTelefone`, que não tira dígito.
+ */
+export function mascararTelefoneColado(texto: string): string {
+  const digitos = texto.replace(/\D/g, '');
+  const comPais = (digitos.length === 12 || digitos.length === 13) && digitos.startsWith('55');
+  return mascararTelefone(comPais ? digitos.slice(2) : texto);
+}
+
+/**
+ * Máscara para um campo sem evento de colagem (o `TextInput` do app): o valor conta como colado quando chega inteiro,
+ * de uma vez, num campo vazio (mais de um caractere numa só mudança). Digitando, cada mudança traz um caractere, e
+ * vale `mascararTelefone`. A web usa o evento de colagem (`CampoDeTelefone`).
+ */
+export function mascararTelefoneNoCampo(anterior: string, novo: string): string {
+  return anterior === '' && novo.length > 1 ? mascararTelefoneColado(novo) : mascararTelefone(novo);
 }
 
 /**
