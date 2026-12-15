@@ -290,6 +290,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   emite `error` no cliente em uso e no pool, e nenhum dos dois tinha ouvinte; o Node trata `error` sem ouvinte como
   exceção. Agora o `criarPool` (`packages/nucleo`) registra a queda no log (sem a URL, que tem a senha), a consulta
   em andamento falha com o próprio erro e o pool descarta a conexão e abre outra no próximo uso.
+- Os testes da equipe e o ponta a ponta falhavam quando o RabbitMQ levava mais de 30 s para subir, o limite fixo do
+  `RabbitMQContainer`. Agora esperam o healthcheck do container, que passa quando a porta AMQP aceita conexão, até o
+  limite de `TESTES_LIMITE_RABBITMQ_S` (padrão 120 s). O healthcheck testa a porta com `nc`: com o
+  `rabbitmq-diagnostics`, a CLI às vezes criava o cookie do Erlang antes do broker, e ele caía na partida
+  ([testes](docs/guias/testes.md#rabbitmq-nos-testes)).
 
 ### Segurança
 
