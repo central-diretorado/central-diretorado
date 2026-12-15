@@ -33,8 +33,10 @@ cartões de indicador, tabelas com cabeçalho rosa, chips de status, botões, fo
 - Mostrar/esconder ações por papel (`sessao.pode(...)`) é só conveniência: a API decide.
 
 - **Telefone** usa `componentes/CampoDeTelefone.tsx`: a máscara "(11) 91234-5678" aparece na digitação
-  (`mascararTelefone`, de `@central/contratos`, a mesma do app), e o schema guarda só os dígitos (10 ou 11). Para
-  mostrar um telefone guardado, use `formatarTelefone`.
+  (`mascararTelefone`, de `@central/contratos`, a mesma do app), e o schema guarda só os dígitos (10 ou 11). O código
+  do país ("5511912345678", "+55 11 ...") só sai na colagem do número inteiro, pelo evento `paste`
+  (`mascararTelefoneColado`); na digitação nenhum dígito sai. Para mostrar um telefone guardado, use
+  `formatarTelefone`.
 
 ## Acessibilidade
 

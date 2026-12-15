@@ -11,7 +11,7 @@ import {
   criarPotencialSchema,
   formatarDia,
   formatarTelefone,
-  mascararTelefone,
+  mascararTelefoneNoCampo,
   potencialSchema,
   type EtapaDoPotencial,
   type Potencial,
@@ -40,7 +40,8 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
   const editando = Boolean(potencial);
   const etapas = editando ? ETAPAS_EDITAVEIS : ETAPAS_EM_ANDAMENTO;
   const [nome, setNome] = useState(potencial?.nome ?? '');
-  // Mesma máscara da web, "(11) 91234-5678", na digitação; o schema guarda só os dígitos.
+  // Mesma máscara da web, "(11) 91234-5678", na digitação; o schema guarda só os dígitos. O TextInput não tem evento
+  // de colagem: o código do país só sai quando o número chega inteiro num campo vazio (mascararTelefoneNoCampo).
   const [telefone, setTelefone] = useState(potencial?.telefone ? formatarTelefone(potencial.telefone) : '');
   const [email, setEmail] = useState(potencial?.email ?? '');
   const [etapa, setEtapa] = useState<EtapaDoPotencial>(potencial?.etapa ?? 'novo_contato');
@@ -103,7 +104,7 @@ export function FormularioPotencial({ potencial, consultoras, aoSalvar }: Propri
       <CampoDeTexto
         rotulo="Telefone"
         value={telefone}
-        onChangeText={(texto) => setTelefone(mascararTelefone(texto))}
+        onChangeText={(texto) => setTelefone((anterior) => mascararTelefoneNoCampo(anterior, texto))}
         erro={erros['telefone']}
         keyboardType="phone-pad"
         placeholder="(11) 91234-5678"
