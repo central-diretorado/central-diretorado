@@ -44,35 +44,38 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 
 ## Equipe
 
-| Variável              | Obrigatória | Descrição                                                                                       |
-| --------------------- | :---------: | ----------------------------------------------------------------------------------------------- |
-| `BANCO_URL`           |     sim     | Papel `equipe_app`                                                                              |
-| `BANCO_URL_MIGRACAO`  | só migração | Papel `equipe_migrador`                                                                         |
-| `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                |
-| `MENSAGERIA_URL`      |     sim     | `amqp(s)://equipe:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção) |
-| `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)                                          |
+| Variável               |  Obrigatória  | Descrição                                                                                       |
+| ---------------------- | :-----------: | ----------------------------------------------------------------------------------------------- |
+| `BANCO_URL`            |      sim      | Papel `equipe_app`                                                                              |
+| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `equipe_migrador`                                                                         |
+| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `equipe_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)   |
+| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                |
+| `MENSAGERIA_URL`       |      sim      | `amqp(s)://equipe:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção) |
+| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                          |
 
 ## Execução
 
-| Variável              | Obrigatória | Descrição                                                        |
-| --------------------- | :---------: | ---------------------------------------------------------------- |
-| `BANCO_URL`           |     sim     | Papel `execucao_app`                                             |
-| `BANCO_URL_MIGRACAO`  | só migração | Papel `execucao_migrador`                                        |
-| `BANCO_POOL_MAXIMO`   |     não     | Padrão 10                                                        |
-| `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens) |
-| `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)           |
+| Variável               |  Obrigatória  | Descrição                                                                                       |
+| ---------------------- | :-----------: | ----------------------------------------------------------------------------------------------- |
+| `BANCO_URL`            |      sim      | Papel `execucao_app`                                                                            |
+| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `execucao_migrador`                                                                       |
+| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `execucao_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029) |
+| `BANCO_POOL_MAXIMO`    |      não      | Padrão 10                                                                                       |
+| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                |
+| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                          |
 
 Sem `MENSAGERIA_URL`: o serviço ainda não publica nem consome eventos ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
 
 ## Desenvolvimento
 
-| Variável              | Obrigatória | Descrição                                                        |
-| --------------------- | :---------: | ---------------------------------------------------------------- |
-| `BANCO_URL`           |     sim     | Papel `desenvolvimento_app`                                      |
-| `BANCO_URL_MIGRACAO`  | só migração | Papel `desenvolvimento_migrador`                                 |
-| `BANCO_POOL_MAXIMO`   |     não     | Padrão 10                                                        |
-| `IDENTIDADE_JWKS_URL` |     sim     | `http://identidade:3333/interno/jwks` (chave pública dos tokens) |
-| `ORIGENS_CONFIAVEIS`  |     não     | Mesma origem pública do gateway (CSRF em profundidade)           |
+| Variável               |  Obrigatória  | Descrição                                                                                              |
+| ---------------------- | :-----------: | ------------------------------------------------------------------------------------------------------ |
+| `BANCO_URL`            |      sim      | Papel `desenvolvimento_app`                                                                            |
+| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `desenvolvimento_migrador`                                                                       |
+| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `desenvolvimento_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029) |
+| `BANCO_POOL_MAXIMO`    |      não      | Padrão 10                                                                                              |
+| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                       |
+| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                 |
 
 Porta padrão 3337. Sem `MENSAGERIA_URL`: a Universidade MK, as metas e as trilhas não publicam nem consomem eventos
 ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md),
