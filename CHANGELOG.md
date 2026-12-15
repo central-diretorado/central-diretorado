@@ -178,8 +178,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   `.pdf`, que ele não formata ([qualidade](docs/guias/qualidade.md)).
 - **Telefone com máscara** na web (consultoras, potenciais e clientes) e no app (potenciais): "(11) 91234-5678"
   enquanto se digita, e as fichas mostram o telefone no mesmo formato. A API aceita só 10 ou 11 dígitos (DDD +
-  número) e guarda só os dígitos; código do país e "+" passam a ser recusados. Uma função só para a web e o app
-  (`mascararTelefone` e `formatarTelefone`, em `@central/contratos`), com testes.
+  número) e guarda só os dígitos; código do país e "+" passam a ser recusados. Na digitação, o código do país
+  colado de um contato sai, com ou sem "+" ("5511912345678" vira "(11) 91234-5678"): 12 ou 13 dígitos começando
+  por 55. Com DDD 55, um dígito a mais também cai nessa regra; a máscara mostra o resultado antes de salvar. Uma
+  função só para a web e o app (`mascararTelefone` e `formatarTelefone`, em `@central/contratos`), com testes.
 - **LGPD aprovada** (atualização de 10/12/2026): o diretor, controlador desta unidade, aprovou por escrito as
   decisões D1 a D8, a ficha da cliente e o teste de balanceamento. A Mary Kay liberou o uso dos dados do Em
   Sintonia, e o contrato de operador e a revisão jurídica foram concluídos. Os documentos gerais da LGPD, o ADR 0029

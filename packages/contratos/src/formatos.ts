@@ -52,12 +52,17 @@ export function linkDeLigacao(telefone: string): string | null {
  * Máscara do campo de telefone: "11912345678" vira "(11) 91234-5678" enquanto a pessoa digita; com 10 dígitos,
  * "(11) 1234-5678". Fica só com os dígitos e só põe um separador quando já há dígito depois dele: assim o backspace
  * apaga o dígito, sem travar num ")" ou num "-". O que se grava são só os dígitos (`telefoneSchema`).
- * Um "+55" no começo (colado de um contato) sai. Com mais de 11 dígitos, mostra só os dígitos, sem máscara e sem
- * cortar: o schema recusa, e a pessoa corrige. Cortar transformaria "5511912345678" num número válido e errado.
+ * O código do país no começo (colado de um contato) sai, com ou sem "+": 12 ou 13 dígitos começando por 55 são
+ * 55 + DDD + número. Fora disso, com mais de 11 dígitos, mostra só os dígitos, sem máscara e sem cortar: o schema
+ * recusa, e a pessoa corrige. Cortar o fim transformaria "5511912345678" num número válido e errado.
+ * Com DDD 55 (RS), um dígito digitado a mais também cai na regra do código do país e muda o número; a máscara mostra
+ * o resultado, e a pessoa confere antes de salvar.
  */
 export function mascararTelefone(texto: string): string {
-  const semPais = texto.trim().startsWith('+55') ? texto.trim().slice(3) : texto;
-  const digitos = semPais.replace(/\D/g, '').slice(0, 15);
+  const semMais = texto.trim().startsWith('+55') ? texto.trim().slice(3) : texto;
+  const todos = semMais.replace(/\D/g, '').slice(0, 15);
+  const comPais = (todos.length === 12 || todos.length === 13) && todos.startsWith('55');
+  const digitos = comPais ? todos.slice(2) : todos;
   if (digitos.length === 0) return '';
   if (digitos.length > 11) return digitos;
   if (digitos.length <= 2) return `(${digitos}`;
