@@ -12,6 +12,7 @@ import { migrarExecucao } from '@central/execucao/banco/migrar';
 import { migrarIdentidade } from '@central/identidade/banco/migrar';
 import amqp from 'amqplib';
 import pg from 'pg';
+import { Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
 
 declare module 'vitest' {
@@ -28,10 +29,38 @@ declare module 'vitest' {
 let banco: StartedPostgreSqlContainer | undefined;
 let mensageria: StartedRabbitMQContainer | undefined;
 
+/**
+ * O RabbitMQContainer espera a linha "Server startup complete" por no máximo 30 s, e numa máquina lenta o broker
+ * passa disso. Aqui a espera é por um healthcheck, até o limite de TESTES_LIMITE_RABBITMQ_S (padrão 120 s), e
+ * termina assim que a porta AMQP aceita conexão: o broker só abre a porta no fim da partida.
+ * O healthcheck testa a porta com o nc, e não com o rabbitmq-diagnostics: a CLI roda como root e, se chega antes do
+ * broker, cria o /var/lib/rabbitmq/.erlang.cookie como root; o broker não consegue lê-lo (eacces) e cai. Igual em
+ * servicos/equipe/test/preparar-ambiente.ts (guia: docs/guias/testes.md).
+ */
+function novoRabbitMq(): RabbitMQContainer {
+  const segundos = Number(process.env['TESTES_LIMITE_RABBITMQ_S'] ?? '120');
+  if (!Number.isFinite(segundos) || segundos <= 0) {
+    throw new Error('TESTES_LIMITE_RABBITMQ_S deve ser um número de segundos maior que zero.');
+  }
+  return (
+    new RabbitMQContainer('rabbitmq:4-management-alpine')
+      // As falhas dentro do startPeriod não contam: o container só fica "unhealthy" depois do limite.
+      .withHealthCheck({
+        test: ['CMD', 'nc', '-z', '-w', '1', '127.0.0.1', '5672'],
+        interval: 1_000,
+        timeout: 5_000,
+        retries: 3,
+        startPeriod: segundos * 1_000,
+      })
+      .withWaitStrategy(Wait.forHealthCheck())
+      .withStartupTimeout(segundos * 1_000)
+  );
+}
+
 export default async function preparar(projeto: TestProject) {
   [banco, mensageria] = await Promise.all([
     new PostgreSqlContainer('postgres:18-alpine').start(),
-    new RabbitMQContainer('rabbitmq:4-management-alpine').start(),
+    novoRabbitMq().start(),
   ]);
 
   const admin = new pg.Client({ connectionString: banco.getConnectionUri() });

@@ -34,3 +34,14 @@ quebrando na CI.
   meio da saída dos testes, e o 9 recusa a consulta. Quem faz isso é `test/recusar-consultas-simultaneas.ts`,
   no `setupFiles` do `vitest.config.ts`, igual em cada serviço. Serviço novo copia os dois.
 - Mudou a lista de rotas públicas? O teste de invariantes falha de propósito: atualize-o conscientemente.
+
+## RabbitMQ nos testes
+
+A equipe (`test/preparar-ambiente.ts`) e o ponta a ponta (`test/preparar-infraestrutura.ts`) esperam o RabbitMQ
+pelo healthcheck do container: ele passa quando a porta AMQP aceita conexão, o que o broker só faz no fim da
+partida. A espera termina assim que o broker sobe, até o limite de `TESTES_LIMITE_RABBITMQ_S` segundos (padrão 120).
+Numa máquina mais lenta, aumente o limite, por exemplo `TESTES_LIMITE_RABBITMQ_S=300 npm run verificar`.
+
+O healthcheck usa `nc -z`, não o `rabbitmq-diagnostics`. A CLI roda como root, e, se chega antes do broker, cria o
+`/var/lib/rabbitmq/.erlang.cookie` como root; o broker não consegue lê-lo (`eacces`) e cai na partida. O
+`RabbitMQContainer` sozinho esperava a mensagem "Server startup complete" por 30 s fixos.
