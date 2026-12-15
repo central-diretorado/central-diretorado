@@ -1,6 +1,7 @@
 /**
  * Eventos de consultora: saem pela caixa de saída e chegam ao RabbitMQ, com o contrato combinado,
- * sem dados pessoais desnecessários, e o usuário do serviço só consegue PUBLICAR.
+ * sem dados pessoais desnecessários, com o user-id do serviço (o consumidor confere quem publicou), e o usuário do
+ * serviço não consegue mexer na topologia.
  */
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { type Consultora, dadosDeConsultoraNoEventoSchema, envelopeDeEventoSchema } from '@central/contratos';
@@ -50,9 +51,11 @@ describe('eventos de consultora', () => {
     });
     // Minimização de dados: contato e observações NÃO trafegam no barramento.
     expect(JSON.stringify(doCriado.envelope)).not.toMatch(/988887777|beltrana@exemplo|anotação/);
-    // Propriedades AMQP: persistente, com id (para o consumidor descartar repetição) e tipo.
+    // Propriedades AMQP: persistente, com id (para o consumidor descartar repetição), tipo e user-id.
     expect(doCriado.propriedades.deliveryMode).toBe(2);
     expect(doCriado.propriedades.messageId).toBe(doCriado.envelope.id);
+    // user-id: o RabbitMQ confere com o login, e o consumidor confere com o dono do evento.
+    expect(doCriado.propriedades.userId).toBe('equipe');
     expect(doCriado.rota).toBe('consultora.criada');
 
     await diretora.patch(`/api/consultoras/${criada.id}`, { statusOficial: 'A3' });
@@ -80,7 +83,7 @@ describe('eventos de consultora', () => {
 });
 
 describe('permissões do serviço no RabbitMQ (menor privilégio)', () => {
-  it('o usuário do serviço de equipe não consegue criar filas nem consumir', async () => {
+  it('o usuário do serviço de equipe não consegue criar filas (a fila que ele lê vem da infraestrutura)', async () => {
     const conexao = await amqp.connect(inject('mensageriaUrl'));
     conexao.on('error', () => {});
     try {

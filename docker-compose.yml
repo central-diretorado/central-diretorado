@@ -176,7 +176,7 @@ services:
       mensageria: { condition: service_healthy }
       identidade: { condition: service_healthy }
 
-  # Tarefas (e, em seguida, agenda e passo a passo). Ainda não usa a mensageria (docs/servicos/execucao.md).
+  # Tarefas, agenda, clientes e vendas. Consome da fila execucao.eventos os pedidos de eliminação (ADR 0032).
   execucao:
     <<: *servico
     profiles: [completo]
@@ -187,13 +187,15 @@ services:
       PORTA: '3333'
       BANCO_URL: postgres://execucao_app:app-dev@banco:5432/central_execucao
       IDENTIDADE_JWKS_URL: http://identidade:3333/interno/jwks
+      MENSAGERIA_URL: amqp://execucao:execucao-dev@mensageria:5672/central
       ORIGENS_CONFIAVEIS: https://localhost:8443
     networks: [interna]
     depends_on:
       migracao-execucao: { condition: service_completed_successfully }
+      mensageria: { condition: service_healthy }
       identidade: { condition: service_healthy }
 
-  # Universidade MK (e, em seguida, trilhas e metas). Ainda não usa a mensageria (docs/servicos/desenvolvimento.md).
+  # Universidade MK, trilhas e metas. Consome da fila desenvolvimento.eventos os pedidos de eliminação (ADR 0032).
   desenvolvimento:
     <<: *servico
     profiles: [completo]
@@ -204,10 +206,12 @@ services:
       PORTA: '3333'
       BANCO_URL: postgres://desenvolvimento_app:app-dev@banco:5432/central_desenvolvimento
       IDENTIDADE_JWKS_URL: http://identidade:3333/interno/jwks
+      MENSAGERIA_URL: amqp://desenvolvimento:desenvolvimento-dev@mensageria:5672/central
       ORIGENS_CONFIAVEIS: https://localhost:8443
     networks: [interna]
     depends_on:
       migracao-desenvolvimento: { condition: service_completed_successfully }
+      mensageria: { condition: service_healthy }
       identidade: { condition: service_healthy }
 
   gateway:

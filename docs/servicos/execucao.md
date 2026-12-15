@@ -4,8 +4,11 @@ Código: `servicos/execucao`. Porta padrão: 3336. Banco: `central_execucao`. Á
 (tarefas, agenda, a ficha das clientes e as vendas; em seguida, o pós-venda e o passo a passo).
 
 Só atende requisições com **token de contexto** válido; cada rota exige uma permissão
-(`@ExigePermissao`). Ainda **não usa a mensageria**: nenhum outro serviço precisa reagir às tarefas, aos
-compromissos, às clientes nem às vendas, e o painel lê os resumos na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+(`@ExigePermissao`). Não publica eventos: nenhum outro serviço precisa reagir às tarefas, aos compromissos, às
+clientes nem às vendas, e o painel lê os resumos na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+Consome da fila `execucao.eventos` os pedidos de eliminação da identidade e só anota a pendência em
+`anonimizacao_pendente` ([ADR 0032](../adr/0032-pedidos-de-titulares.md);
+[arquitetura/eventos.md](../arquitetura/eventos.md#consumo)).
 
 ## Tarefas
 

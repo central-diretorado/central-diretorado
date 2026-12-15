@@ -1,7 +1,8 @@
 # 0032 — Pedidos de titulares: exportação e eliminação em todos os serviços
 
 - Situação: Aceita
-- Data: 2026-12-10 (atualizada em 2026-12-15: a lista de unidades da manutenção vem de cada serviço)
+- Data: 2026-12-10 (atualizada em 2026-12-15: a lista de unidades da manutenção vem de cada serviço, e o consumo dos
+  pedidos confere quem publicou)
 
 ## Contexto
 
@@ -141,6 +142,25 @@ lista "vinda da identidade", mas a identidade só aceita chamadas do gateway. De
 
 **Risco:** um PostgreSQL gerenciado pode não deixar criar papel com BYPASSRLS. A escolha da plataforma precisa
 conferir isso ([papéis do banco](../dados/papeis-do-banco.md)).
+
+### Consumo dos pedidos de eliminação (atualização de 15/12/2026)
+
+O passo 2 da eliminação apaga dados de verdade depois, na manutenção. Por isso o consumidor de
+`titular.eliminacao_pedida` ([arquitetura/eventos.md](../arquitetura/eventos.md#consumo)):
+
+- **Só aceita o pedido publicado pela identidade.** Confere o `user-id` da mensagem, que o RabbitMQ só aceita igual ao
+  login de quem publica, e a `origem` do envelope. Sem isso, qualquer serviço com permissão de publicar na troca
+  conseguiria apagar dados dos outros. O usuário da identidade no RabbitMQ tem de se chamar `identidade`.
+- **Anota uma pendência por pedido.** A tabela `anonimizacao_pendente` tem o `pedido_id` único, além do registro de
+  "já processado" por mensagem: a mesma mensagem entregue de novo, ou o pedido publicado outra vez, não vira outra
+  pendência. Ela só guarda IDs, e a aplicação só tem INSERT nela.
+- **Não perde o pedido se o banco cair.** Com o banco fora do ar, devolve a mensagem à fila depois de 5 s e para de
+  consumir até ele voltar. Os outros erros (pedido fora do contrato, restrição violada) vão para a fila de mortos do
+  serviço, e o pedido fica sem o andamento daquele serviço até alguém agir.
+
+**Alternativa recusada:** permissões de tópico do RabbitMQ, que limitariam as routing keys que cada usuário publica.
+Dependem de configuração do broker em cada ambiente, que o código não confere. O `user-id` é conferido no próprio
+consumidor e está nos testes. As duas coisas podem conviver depois.
 
 ### Registro de acesso
 

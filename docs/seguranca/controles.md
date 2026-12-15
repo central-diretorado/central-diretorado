@@ -95,18 +95,19 @@ e `text/plain` recebe 415.
 
 ## Configuração, cadeia de suprimentos e infraestrutura (A02/A06/A08)
 
-| Controle                                                                     | Onde                          | Teste                                      |
-| ---------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------ |
-| Ambiente validado na partida; configuração insegura em produção impede subir | `ambiente.ts` de cada serviço | `nucleo`/serviços (unidade)                |
-| Idade mínima de versões, scripts de instalação aprovados, sem git/URL        | `.npmrc`, `package.json`      | CI (`npm ci`)                              |
-| Lockfile: versão nova com 7+ dias e cada pacote no endereço do registro      | `verificar-lockfile.mjs`      | `verificar-lockfile.spec.mjs`, CI          |
-| `npm audit` alto/crítico em todas as dependências                            | `.github/workflows/ci.yml`    | CI                                         |
-| Alertas e correções de segurança do Dependabot                               | GitHub (configurações)        | CI (verificação do lockfile)               |
-| Análise estática de segurança (Semgrep CE); achado barra o PR                | `seguranca-estatica.yml`      | CI (PR, main e semanal)                    |
-| Ações por SHA, imagens por digest, Dependabot com espera                     | `.github`, Dockerfiles        | revisão                                    |
-| Containers sem root, só leitura, sem capacidades                             | Dockerfiles, compose          | revisão                                    |
-| Papel de banco sem DDL; RabbitMQ: serviço só publica                         | migrações, `infra/rabbitmq`   | `banco.e2e-spec.ts`, `eventos.e2e-spec.ts` |
-| Segredos fora do git; gerados por dev (`npm run configurar`)                 | `.gitignore`, `scripts/`      | revisão                                    |
+| Controle                                                                                                        | Onde                          | Teste                                                             |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------- |
+| Ambiente validado na partida; configuração insegura em produção impede subir                                    | `ambiente.ts` de cada serviço | `nucleo`/serviços (unidade)                                       |
+| Idade mínima de versões, scripts de instalação aprovados, sem git/URL                                           | `.npmrc`, `package.json`      | CI (`npm ci`)                                                     |
+| Lockfile: versão nova com 7+ dias e cada pacote no endereço do registro                                         | `verificar-lockfile.mjs`      | `verificar-lockfile.spec.mjs`, CI                                 |
+| `npm audit` alto/crítico em todas as dependências                                                               | `.github/workflows/ci.yml`    | CI                                                                |
+| Alertas e correções de segurança do Dependabot                                                                  | GitHub (configurações)        | CI (verificação do lockfile)                                      |
+| Análise estática de segurança (Semgrep CE); achado barra o PR                                                   | `seguranca-estatica.yml`      | CI (PR, main e semanal)                                           |
+| Ações por SHA, imagens por digest, Dependabot com espera                                                        | `.github`, Dockerfiles        | revisão                                                           |
+| Containers sem root, só leitura, sem capacidades                                                                | Dockerfiles, compose          | revisão                                                           |
+| Papel de banco sem DDL; RabbitMQ: serviço publica e lê só a própria fila                                        | migrações, `infra/rabbitmq`   | `banco.e2e-spec.ts`, `eventos.e2e-spec.ts`, `consumo.e2e-spec.ts` |
+| Consumidor confere quem publicou (`user-id` validado pelo broker) e a versão; o resto vai para a fila de mortos | `@central/nucleo/mensageria`  | `consumidor-rabbitmq.spec.ts`, `consumo.e2e-spec.ts`              |
+| Segredos fora do git; gerados por dev (`npm run configurar`)                                                    | `.gitignore`, `scripts/`      | revisão                                                           |
 
 ## Lacunas conhecidas (planejadas)
 

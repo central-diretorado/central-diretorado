@@ -1,3 +1,4 @@
+export { anonimizacaoPendente, anotarAnonimizacaoPendente } from './anonimizacao-pendente.js';
 export { Banco, DRIZZLE, POOL, type BancoDrizzle, type ContextoDaUnidade, type Transacao } from './banco.js';
 export { BancoModule, type OpcoesDoBancoModule } from './banco.module.js';
 export {

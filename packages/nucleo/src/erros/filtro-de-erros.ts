@@ -152,8 +152,15 @@ export function montarProblema(erro: unknown, requisicaoId: string): Problema {
 export function descreverErroParaLog(erro: unknown): Record<string, unknown> {
   const erroDoBanco = extrairErroDoBanco(erro);
   if (erroDoBanco) return { tipo: 'banco', ...erroDoBanco };
+  // Consulta do Drizzle que falhou sem SQLSTATE (ex.: a conexão caiu no meio): a mensagem traz o SQL e os parâmetros.
+  // Fica só a causa, que diz o que aconteceu.
+  if (ehConsultaQueFalhou(erro)) return { tipo: 'consulta', causa: descreverErroParaLog(erro.cause) };
   if (erro instanceof Error) return { tipo: erro.name, mensagem: erro.message, pilha: erro.stack };
   return { tipo: typeof erro };
+}
+
+function ehConsultaQueFalhou(erro: unknown): erro is Error & { cause: unknown } {
+  return erro instanceof Error && 'query' in erro && 'params' in erro;
 }
 
 @Catch()

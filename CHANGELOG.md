@@ -187,6 +187,25 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   Quem já tem o ambiente local: rode `npm run infra:atualizar-bancos` (cria os papéis novos) antes do
   `npm run banco:migrar`, e `npm run configurar` (acrescenta `BANCO_URL_MANUTENCAO` aos `.env`).
 
+- **Consumo dos pedidos de eliminação** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md#consumo-dos-pedidos-de-eliminação-atualização-de-15122026);
+  [eventos](docs/arquitetura/eventos.md#consumo)):
+  - **Consumidor no núcleo** (`ConsumidorRabbitMq`): confirmação manual, uma mensagem por vez. O efeito e o registro de
+    "já processado" ficam na mesma transação, com a unidade do envelope e sob o RLS. Ele só aceita o evento publicado
+    pelo serviço dono, conferido pelo `user-id` que o RabbitMQ valida. O que foge do contrato vai para a fila de
+    mortos; com o banco fora do ar, a mensagem volta para a fila;
+  - **`anonimizacao_pendente`** em equipe, execução e desenvolvimento: o tratador de `titular.eliminacao_pedida` só
+    anota quem anonimizar (só IDs, um por pedido). A aplicação só tem INSERT; a manutenção lê e apaga. A lista de
+    unidades da manutenção passa a incluí-la;
+  - **RabbitMQ:** filas `<serviço>.eventos` e `<serviço>.eventos.dlq` e usuários `execucao` e `desenvolvimento`,
+    cada um lendo só a própria fila. As mensagens publicadas passam a levar o `user-id` do serviço;
+  - **Execução e desenvolvimento** ganham a caixa de saída (`nest_outbox`) e a variável `MENSAGERIA_URL`;
+  - **Testes:** o RabbitMQ dos testes de integração carrega o `infra/rabbitmq/definicoes.json`, a mesma topologia do
+    ambiente local.
+
+  Quem já tem o ambiente local: `npm run configurar` (acrescenta `MENSAGERIA_URL` aos `.env` da execução e do
+  desenvolvimento), `docker compose restart mensageria` (carrega as filas e os usuários novos) e
+  `npm run banco:migrar`.
+
 ### Mudou
 
 - A coordenação entre sessões do Claude Code passa a ser a issue fixada "Handoff" (#64)
@@ -285,6 +304,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- **Log de consulta que falhou sem SQLSTATE** (por exemplo, a conexão caiu no meio): o `descreverErroParaLog`
+  registrava a mensagem do Drizzle, que traz o SQL e os parâmetros. Agora registra só a causa.
 - A imagem Docker da identidade não subia: faltava o `@better-auth/expo`. Como o app mobile usa o mesmo pacote, o
   npm o instala dentro de `servicos/identidade/node_modules`, e a imagem final só copiava o `node_modules` da raiz. O
   `servicos/Dockerfile` passa a copiar também o `node_modules` do próprio serviço (o `mkdir -p` garante a pasta nos
