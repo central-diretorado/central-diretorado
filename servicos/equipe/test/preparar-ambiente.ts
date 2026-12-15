@@ -16,6 +16,7 @@ declare module 'vitest' {
   export interface ProvidedContext {
     bancoUrl: string;
     bancoUrlMigracao: string;
+    bancoUrlManutencao: string;
     mensageriaUrl: string;
     mensageriaUrlAdmin: string;
   }
@@ -63,6 +64,12 @@ async function prepararBanco(projeto: TestProject) {
     await admin.query(
       `create role equipe_app login password 'app-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
     );
+    // Manutenção (ADR 0029 e 0032), como no infra/postgres/init: o papel do comando e o dono da lista de unidades.
+    await admin.query(
+      `create role equipe_manutencao login password 'manutencao-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
+    );
+    await admin.query(`create role equipe_lista_unidades nologin nosuperuser nocreatedb nocreaterole bypassrls`);
+    await admin.query(`grant equipe_lista_unidades to equipe_migrador with inherit false, set true`);
     await admin.query('create database central_equipe owner equipe_migrador');
   } finally {
     await admin.end();
@@ -72,6 +79,7 @@ async function prepararBanco(projeto: TestProject) {
   await migrarEquipe(bancoUrlMigracao);
   projeto.provide('bancoUrl', `postgres://equipe_app:app-teste@${base}`);
   projeto.provide('bancoUrlMigracao', bancoUrlMigracao);
+  projeto.provide('bancoUrlManutencao', `postgres://equipe_manutencao:manutencao-teste@${base}`);
 }
 
 async function prepararMensageria(projeto: TestProject) {

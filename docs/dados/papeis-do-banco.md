@@ -9,7 +9,27 @@ Cada serviço tem **dois papéis** no PostgreSQL. Por quê: menor privilégio e 
 | `<servico>_app`      | O serviço em execução (`BANCO_URL`) | Ler/gravar dados conforme os `GRANT` de cada tabela          | DDL; ignorar RLS; ser dono de tabela; apagar histórico ou cadastros |
 
 O serviço **se recusa a subir** se o papel conectado for superusuário, tiver `BYPASSRLS`, for dono de alguma
-tabela, ou se existir tabela com `unidade_id` sem RLS ligado e forçado (`verificarSegurancaDoBanco`).
+tabela, ou se existir tabela com `unidade_id` sem RLS ligado e forçado (`verificarSegurancaDoBanco`). Também
+recusa o papel que pode apagar linhas do histórico de alterações (`registro_auditoria`) ou alterar alguma coluna
+dele.
+
+## Papéis da manutenção (equipe, execução e desenvolvimento)
+
+Os serviços que guardam dado pessoal têm mais dois papéis, para a rotina de retenção
+([ADR 0029](../adr/0029-retencao-por-anonimizacao.md);
+[ADR 0032](../adr/0032-pedidos-de-titulares.md#lista-de-unidades-da-manutenção-atualização-de-15122026)):
+
+| Papel                      | Quem usa                                                                     | Pode                                                                                          | Não pode                                               |
+| -------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `<servico>_manutencao`     | O comando de manutenção (`BANCO_URL_MANUTENCAO`, `dist/manutencao/reter.js`) | Executar `manutencao.unidades_com_dados()`; ler as tabelas que a retenção percorre, sob o RLS | Ignorar RLS; DDL; ser dono de tabela; apagar histórico |
+| `<servico>_lista_unidades` | Ninguém conecta: é só o dono da função que lista as unidades                 | Ler a coluna `unidade_id` dessas tabelas, ignorando o RLS (BYPASSRLS), de dentro da função    | Fazer login; ler qualquer outra coluna                 |
+
+- A função `manutencao.unidades_com_dados()` é `SECURITY DEFINER` e devolve só IDs de unidade.
+  `REVOKE EXECUTE ... FROM PUBLIC`: só o papel de manutenção a executa.
+- O comando de manutenção passa pela mesma verificação de partida da API. A única diferença é que ele pode alterar
+  as colunas `dados_anteriores` e `dados_novos` do histórico, para apagar o conteúdo copiado ao anonimizar.
+- As permissões de anonimizar (UPDATE nas colunas pessoais, DELETE onde o prazo elimina) entram nas migrações das
+  tarefas que as usam.
 
 ## Criar os papéis (produção)
 
@@ -22,12 +42,21 @@ CREATE ROLE equipe_app      LOGIN PASSWORD '<segredo>' NOSUPERUSER NOCREATEDB NO
 CREATE DATABASE central_equipe OWNER equipe_migrador;
 REVOKE ALL ON DATABASE central_equipe FROM PUBLIC;
 GRANT CONNECT ON DATABASE central_equipe TO equipe_app;
+
+-- Manutenção (só equipe, execução e desenvolvimento). BYPASSRLS exige superusuário: num PostgreSQL gerenciado,
+-- confira se a plataforma permite antes de escolhê-la.
+CREATE ROLE equipe_manutencao     LOGIN PASSWORD '<segredo>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE equipe_lista_unidades NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE BYPASSRLS;
+GRANT equipe_lista_unidades TO equipe_migrador WITH INHERIT FALSE, SET TRUE; -- a migração cria a função em nome dele
+GRANT CONNECT ON DATABASE central_equipe TO equipe_manutencao;
 ```
 
 Em desenvolvimento isso já vem pronto: `infra/postgres/init/01-papeis-e-bancos.sql` (senhas públicas, só local),
 para todos os serviços da lista no topo do arquivo. Ele roda sozinho quando o volume do PostgreSQL é criado e é
 **idempotente**: num volume que já existe, `npm run infra:atualizar-bancos` cria só o que falta (serviço novo)
-sem apagar dados. Serviço novo com banco: acrescente o nome na lista do arquivo.
+sem apagar dados. Serviço novo com banco: acrescente o nome na lista do arquivo (e na lista da manutenção, se ele
+guardar dado pessoal). Depois de puxar uma mudança que cria papel novo, rode `npm run infra:atualizar-bancos` antes
+do `npm run banco:migrar`: a migração para com uma mensagem clara se o papel não existir.
 
 ## Permissões por tabela (hoje)
 

@@ -173,6 +173,19 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - **`scripts/verificar.mjs`**: roda as mesmas etapas do `npm run verificar` (lidas do `package.json`), mostra só o
   resumo e o final de cada falha, e grava a saída completa em `.claude/verificar.log`. Sem Docker, marca o test
   como falha com a mensagem "Docker não está rodando", em vez do erro longo do Testcontainers.
+- **Base da manutenção dos dados pessoais** ([ADR 0029](docs/adr/0029-retencao-por-anonimizacao.md),
+  [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#lista-de-unidades-da-manutenção-atualização-de-15122026)):
+  - **Papéis:** a equipe, a execução e o desenvolvimento ganham o `<serviço>_manutencao`, sujeito ao RLS, e o
+    `<serviço>_lista_unidades`, sem login e com BYPASSRLS;
+  - **Lista de unidades:** sai da função `manutencao.unidades_com_dados()` do próprio banco, e não da identidade.
+    O dono dela é o `_lista_unidades`, que só lê a coluna `unidade_id`. Ela devolve só IDs, e só o papel de
+    manutenção a executa;
+  - **`npm run manutencao:reter`** (`dist/manutencao/reter.js`) confere a segurança do banco, como a API na
+    partida, e roda as tarefas unidade a unidade, sob o RLS. As tarefas de anonimização entram nos próximos PRs;
+  - **Partida dos serviços:** agora recusa o papel que pode apagar ou alterar o histórico de alterações.
+
+  Quem já tem o ambiente local: rode `npm run infra:atualizar-bancos` (cria os papéis novos) antes do
+  `npm run banco:migrar`, e `npm run configurar` (acrescenta `BANCO_URL_MANUTENCAO` aos `.env`).
 
 ### Mudou
 

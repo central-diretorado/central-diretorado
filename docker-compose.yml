@@ -103,6 +103,42 @@ services:
     depends_on: { banco: { condition: service_healthy } }
     restart: 'no'
 
+  # ---- Manutenção (ADR 0029 e 0032): roda uma vez e termina; não sobe com o `up` --------------------
+  # Mesma imagem do serviço, com o papel <serviço>_manutencao (sujeito ao RLS). Em produção, a plataforma agenda o
+  # comando a cada 15 minutos. Local: docker compose run --rm manutencao-equipe
+  manutencao-equipe:
+    profiles: [manutencao]
+    image: central-do-diretorado/equipe:local
+    pull_policy: never
+    command: ['node', 'dist/manutencao/reter.js']
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://equipe_manutencao:manutencao-dev@banco:5432/central_equipe
+    networks: [interna]
+    depends_on: { banco: { condition: service_healthy } }
+    restart: 'no'
+
+  manutencao-execucao:
+    profiles: [manutencao]
+    image: central-do-diretorado/execucao:local
+    pull_policy: never
+    command: ['node', 'dist/manutencao/reter.js']
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://execucao_manutencao:manutencao-dev@banco:5432/central_execucao
+    networks: [interna]
+    depends_on: { banco: { condition: service_healthy } }
+    restart: 'no'
+
+  manutencao-desenvolvimento:
+    profiles: [manutencao]
+    image: central-do-diretorado/desenvolvimento:local
+    pull_policy: never
+    command: ['node', 'dist/manutencao/reter.js']
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://desenvolvimento_manutencao:manutencao-dev@banco:5432/central_desenvolvimento
+    networks: [interna]
+    depends_on: { banco: { condition: service_healthy } }
+    restart: 'no'
+
   identidade:
     <<: *servico
     profiles: [completo]

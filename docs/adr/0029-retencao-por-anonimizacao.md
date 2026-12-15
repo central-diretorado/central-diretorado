@@ -51,7 +51,9 @@ Hoje nada disso é possível, por quatro motivos:
   - O papel da aplicação não muda.
 - **O RLS continua valendo.** O papel de manutenção não tem BYPASSRLS. A rotina percorre as unidades uma a uma, com a
   lista vinda da identidade. Cada unidade é tratada numa transação com o mesmo contexto de unidade que a aplicação
-  usa, de modo que um erro na rotina não atinge outra unidade.
+  usa, de modo que um erro na rotina não atinge outra unidade. (Atualizado em 15/12/2026: a lista vem de cada
+  serviço, e não da identidade; veja o
+  [ADR 0032](0032-pedidos-de-titulares.md#lista-de-unidades-da-manutenção-atualização-de-15122026).)
 - **Limpar o histórico depois de anonimizar.** Na mesma transação, depois de anonimizar o registro, a rotina apaga o
   conteúdo copiado (`dados_anteriores` e `dados_novos`) de todas as linhas do histórico daquele registro. Isso inclui a
   linha que o próprio gatilho acabou de gravar. Ficam quem fez, quando e qual operação.

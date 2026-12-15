@@ -22,7 +22,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "banco:gerar-migracao": "drizzle-kit generate",
-    "banco:migrar": "node --env-file-if-exists=.env dist/banco/migrar.js"
+    "banco:migrar": "node --env-file-if-exists=.env dist/banco/migrar.js",
+    "manutencao:reter": "node --env-file-if-exists=.env dist/manutencao/reter.js"
   },
   "dependencies": {
     "@central/contratos": "0.1.0",

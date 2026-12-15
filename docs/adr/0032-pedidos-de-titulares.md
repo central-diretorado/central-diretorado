@@ -1,7 +1,7 @@
 # 0032 — Pedidos de titulares: exportação e eliminação em todos os serviços
 
 - Situação: Aceita
-- Data: 2026-12-10
+- Data: 2026-12-10 (atualizada em 2026-12-15: a lista de unidades da manutenção vem de cada serviço)
 
 ## Contexto
 
@@ -105,6 +105,43 @@ Sempre que um registro é anonimizado, o código MK sai junto: ele liga o regist
 inícios do mês em aberto, que são contados a partir dos potenciais convertidos. Saem o nome, os contatos, as
 observações e as respostas dos contatos; ficam as datas, as etapas e o vínculo com a consultora.
 
+### Lista de unidades da manutenção (atualização de 15/12/2026)
+
+A manutenção percorre as unidades uma a uma, sob o RLS e sem BYPASSRLS (ADR 0029). Sem unidade definida na
+transação, porém, o RLS não mostra nenhuma linha, e a manutenção não tem de onde tirar a lista. O ADR 0029 previa a
+lista "vinda da identidade", mas a identidade só aceita chamadas do gateway. Decisão do responsável pelo projeto:
+
+- **A lista sai do banco de cada serviço.** A função `manutencao.unidades_com_dados()` devolve só os IDs das
+  unidades com dados nas tabelas que a retenção percorre (`UNION` das colunas `unidade_id`). Ela é
+  `SECURITY DEFINER`, com `search_path` fixo.
+- **O dono da função é o papel `<serviço>_lista_unidades`:**
+  - não tem login e tem BYPASSRLS;
+  - só tem SELECT na coluna `unidade_id` dessas tabelas (GRANT por coluna);
+  - nasce na infraestrutura, porque só superusuário concede BYPASSRLS. A migração confere que ele existe, sem
+    login e com BYPASSRLS, e cria a função em nome dele (`SET ROLE`).
+  - O migrador é membro dele, mas sem herdar os privilégios (`INHERIT FALSE`).
+- **Só o `<serviço>_manutencao` executa a função** (`REVOKE EXECUTE ... FROM PUBLIC`). Ele continua sem
+  BYPASSRLS. Para cada unidade, define o contexto com o mesmo `naUnidade` da aplicação e roda a retenção sob o RLS.
+
+**Por quê:**
+
+- **Sem rede e sem segredo novo.** O comando não depende de a identidade estar no ar. Não ganha uma chave para
+  chamá-la, e nenhuma rota nova fica exposta.
+- **O BYPASSRLS fica preso numa função de uma linha.** Ela só devolve IDs, que não são dado pessoal, e o papel que
+  ignora o RLS não faz login nem lê outra coluna.
+- **A lista é a que importa para a retenção:** as unidades que têm dados naquele serviço. Uma unidade sem dados
+  não tem o que reter.
+
+**Alternativas recusadas:**
+
+- **Rota interna na identidade com um segredo da manutenção:** mais um segredo e uma dependência de rede no comando.
+- **Tabela de unidades conhecidas em cada serviço, preenchida pela aplicação:** uma gravação a mais por transação e
+  uma cópia que pode divergir.
+- **Ler só as pendências de anonimização:** não serve à retenção por prazo do ADR 0029, que olha todas as unidades.
+
+**Risco:** um PostgreSQL gerenciado pode não deixar criar papel com BYPASSRLS. A escolha da plataforma precisa
+conferir isso ([papéis do banco](../dados/papeis-do-banco.md)).
+
 ### Registro de acesso
 
 - A tabela `registro_de_acesso` (identidade) guarda o ID da conta, o IP e os horários de cada sessão (início, última
@@ -140,7 +177,8 @@ observações e as respostas dos contatos; ficam as datas, as etapas e o víncul
   apagar. O protocolo na resposta prova o atendimento sem isso.
 - **Registrar o pedido em cada serviço:** não haveria um lugar com o prazo e o andamento do pedido inteiro.
 - **Um serviço novo de privacidade:** seria mais um banco e mais um processo numa máquina de 7,8 GB. A identidade já é
-  dona das contas e da lista de unidades, que a manutenção usa.
+  dona das contas e da lista de unidades. (A manutenção acabou tirando a lista de cada serviço: veja a atualização de
+  15/12/2026.)
 - **Gerar a exportação no servidor e guardá-la para download:** criaria mais uma cópia dos dados pessoais.
 - **O consumidor anonimizar com o papel da aplicação:** a aplicação ganharia UPDATE no histórico. Recusada pelo mesmo
   motivo do ADR 0029.
