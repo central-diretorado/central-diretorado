@@ -12,6 +12,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import type pg from 'pg';
 import { AMBIENTE, type Ambiente } from './ambiente.js';
 import * as esquema from './banco/esquema.js';
+import { MensageriaModule } from './mensageria/mensageria.module.js';
 import { CursosModule } from './cursos/cursos.module.js';
 import { MetasModule } from './metas/metas.module.js';
 import { TitularesModule } from './titulares/titulares.module.js';
@@ -60,6 +61,7 @@ export class AppModule {
         MetasModule,
         TrilhasModule,
         TitularesModule,
+        MensageriaModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

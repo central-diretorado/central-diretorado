@@ -11,17 +11,24 @@ Decisão: [ADR 0015](../adr/0015-mensageria-rabbitmq-outbox.md).
 | ------------------------------ | --------------------- | --------------------------------------------------------------- |
 | `central.eventos`              | troca _topic_         | Todos os eventos. A routing key é o tipo (`consultora.criada`). |
 | `central.eventos.nao-roteados` | troca _fanout_ + fila | Evento que nenhuma fila assinou fica aqui (no máx. 10 000).     |
-| `<servico>.eventos` (futuro)   | fila durável          | Uma por serviço consumidor, ligada aos padrões que ele assina.  |
+| `<servico>.eventos`            | fila durável          | Uma por serviço consumidor, ligada aos tipos que ele trata.     |
+| `<servico>.eventos.dlq`        | fila durável          | Fila de mortos: o que o consumidor recusa vai para cá.          |
 
 Tudo é criado pela **infraestrutura** ([infra/rabbitmq/definicoes.json](../../infra/rabbitmq/definicoes.json)),
 não pelos serviços. Cada serviço tem **usuário próprio** com o mínimo de permissão:
 
-| Usuário  | configure | write (publicar)     | read (consumir)     |
-| -------- | --------- | -------------------- | ------------------- |
-| `equipe` | nada      | `^central\.eventos$` | nada (por enquanto) |
+| Usuário           | configure | write (publicar)     | read (consumir)              |
+| ----------------- | --------- | -------------------- | ---------------------------- |
+| `equipe`          | nada      | `^central\.eventos$` | `^equipe\.eventos$`          |
+| `execucao`        | nada      | `^central\.eventos$` | `^execucao\.eventos$`        |
+| `desenvolvimento` | nada      | `^central\.eventos$` | `^desenvolvimento\.eventos$` |
 
-Um serviço comprometido não consegue criar filas, apagar a topologia nem ler eventos que não são dele
-(teste: `servicos/equipe/test/eventos.e2e-spec.ts`).
+Um serviço comprometido não consegue criar filas, apagar a topologia nem ler a fila de outro serviço (testes:
+`servicos/equipe/test/eventos.e2e-spec.ts` e `servicos/*/test/consumo.e2e-spec.ts`). Hoje as três filas
+recebem só `titular.eliminacao_pedida`. A identidade ganha o usuário dela quando passar a publicar os pedidos (ADR 0032).
+
+Os testes de integração carregam o mesmo `definicoes.json` no RabbitMQ do Testcontainers: o que eles testam é a
+topologia do ambiente local.
 
 ## Publicação sem perder evento: caixa de saída
 
@@ -71,7 +78,8 @@ Definido em `packages/contratos/src/eventos.ts`:
 }
 ```
 
-Propriedades AMQP: `persistent`, `messageId` = `id`, `type` = `tipo`, `appId` = origem.
+Propriedades AMQP: `persistent`, `messageId` = `id`, `type` = `tipo`, `appId` = origem e `userId` = usuário do
+serviço no RabbitMQ. O broker recusa a publicação cujo `userId` não é o do login, então ele prova quem publicou.
 
 **Minimização de dados (LGPD):** telefone, e-mail e observações **não** trafegam no barramento.
 
@@ -81,27 +89,54 @@ confirmado, só com ids e datas: é por ele que o serviço de metas vai contar o
 `reativacao.confirmada` (o status oficial de uma consultora em acompanhamento passou a ativo; leva ids, o status e a
 data, para metas e painel; [ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
 
-Contratos definidos, ainda sem publicador nem consumidor ([ADR 0032](../adr/0032-pedidos-de-titulares.md)):
-`titular.eliminacao_pedida` (identidade: a diretora registrou um pedido de eliminação ou uma oposição aceita) e
-`titular.eliminacao_concluida` (cada serviço: a parte dele terminou). Levam só IDs e contagens. Serão os primeiros
-eventos consumidos: cada serviço com dado de titular terá a sua fila.
+Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com IDs e contagens:
 
-## Como escrever o primeiro consumidor (serviço de desenvolvimento, por exemplo)
+- `titular.eliminacao_pedida` (identidade: a diretora registrou um pedido de eliminação ou uma oposição aceita). É o
+  primeiro evento consumido: equipe, execução e desenvolvimento anotam a pendência em `anonimizacao_pendente`. A
+  identidade passa a publicá-lo com o registro do pedido;
+- `titular.eliminacao_concluida` (cada serviço: a parte dele terminou), ainda sem publicador nem consumidor.
 
-1. Peça à infraestrutura: fila `desenvolvimento.eventos` ligada a `central.eventos` com os padrões que
-   interessam (ex.: `consultora.*`), fila de mortos `desenvolvimento.eventos.dlq` e usuário
-   `desenvolvimento` com `read` só na fila dele.
-2. Consuma com confirmação manual (prefetch baixo). Para cada mensagem:
-   - valide o envelope com `envelopeDeEventoSchema` e os `dados` com o schema do tipo;
-   - abra a transação **com a unidade do envelope** (`naUnidade`) e grave o efeito **junto** com o registro
-     de "já processado" (`OutboxInbox.processInTransaction(tx, consumidor, envelope.id, ...)` do
-     `@nestjs/outbox`): processamento exatamente uma vez para os dados do banco;
-   - confirme (ack) só depois do commit; erro inesperado → rejeite sem reenfileirar (vai para a DLQ).
-3. Versões: aceite as `versao` que você conhece; desconhecida → DLQ e alerta.
-4. Teste com RabbitMQ real (Testcontainers), incluindo a mesma mensagem entregue duas vezes.
+## Consumo
+
+`ConsumidorRabbitMq` (`packages/nucleo/src/mensageria/consumidor-rabbitmq.ts`) consome a fila do serviço com
+confirmação manual e uma mensagem por vez (prefetch 1). Para cada mensagem:
+
+1. valida o envelope com `envelopeDeEventoSchema`, acha o tratador do tipo e confere a versão;
+2. confere quem publicou: o `userId` da mensagem e a `origem` do envelope têm de ser o serviço dono do evento
+   (`titular.eliminacao_pedida`: só a identidade). O broker garante o `userId`, então um serviço comprometido não
+   consegue pedir eliminação em nome da identidade;
+3. valida os `dados` com o schema do tipo;
+4. abre a transação **com a unidade do envelope** (`naUnidade`, sob o RLS, autor "Consumidor de eventos") e grava o
+   efeito junto com o registro de "já processado" (`OutboxInbox.processInTransaction`, tabela `nest_outbox.inbox`):
+   efeito exatamente uma vez no banco;
+5. confirma (ack) só depois do commit.
+
+| O que deu errado                                                                 | O que acontece                                                 |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Envelope, tipo, versão, publicador ou dados fora do contrato                     | Rejeita sem devolver: a mensagem vai para a fila de mortos     |
+| Erro do banco que não passa sozinho (ex.: restrição violada, falta de permissão) | Idem                                                           |
+| Banco fora do ar ou conexão que caiu (SQLSTATE 08xxx, 57P01 a 57P03, conflito)   | Espera 5 s e devolve à fila; o consumo para até o banco voltar |
+
+O log diz o motivo, com o `id` e o `tipo` do evento. Os `dados` nunca vão para o log.
+
+O consumidor começa depois da verificação de partida do banco (`BancoModule`, global, roda antes) e para antes de o
+pool fechar. Mensagem em andamento no desligamento volta para a fila.
+
+**Tratar um evento novo:**
+
+1. no serviço dono, o contrato em `packages/contratos/src/eventos.ts`;
+2. no consumidor, um tratador com `definirTratador({ tipo, versoes, publicador, dados, tratar })`, na lista do
+   `ConsumidorRabbitMq` do `mensageria.module.ts`;
+3. a ligação da troca com a fila do serviço em `infra/rabbitmq/definicoes.json` (e no RabbitMQ de produção);
+4. um teste com o RabbitMQ real, incluindo a mesma mensagem entregue duas vezes e o publicador errado
+   (modelo: `servicos/equipe/test/consumo.e2e-spec.ts`).
 
 ## Operação
 
 - Painel do RabbitMQ local: http://localhost:15672 (`admin` / `admin-dev`, só desenvolvimento).
 - Eventos não publicados: `select count(*) from nest_outbox.messages` no banco do serviço.
-- Eventos mortos: `nest_outbox.dead_letters` (o pacote oferece `OutboxDeadLetters` para listar/reenfileirar).
+- Eventos mortos na publicação: `nest_outbox.dead_letters` (o pacote oferece `OutboxDeadLetters` para
+  listar/reenfileirar).
+- Mensagens recusadas no consumo: a fila `<servico>.eventos.dlq`, no painel do RabbitMQ. O log "Evento recusado" diz
+  o motivo. Corrigida a causa, mova a mensagem de volta para `<servico>.eventos` pelo painel.
+- "Já processado": `nest_outbox.inbox`, uma linha por evento consumido, ainda sem limpeza automática.

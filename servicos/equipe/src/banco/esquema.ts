@@ -7,3 +7,5 @@ export * from '../auditoria/auditoria.schema.js';
 export * from '../consultoras/consultoras.schema.js';
 export * from '../potenciais/potenciais.schema.js';
 export * from '../reativacao/reativacao.schema.js';
+// Pendência de anonimização dos pedidos de titulares: a mesma tabela nos serviços com dado de titular (ADR 0032).
+export { anonimizacaoPendente } from '@central/nucleo/banco';

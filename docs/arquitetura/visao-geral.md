@@ -93,8 +93,8 @@ Detalhes e ameaças consideradas: [seguranca-entre-servicos.md](seguranca-entre-
 3. **Um banco por serviço.** Um serviço nunca lê a tabela de outro; dados de outro domínio chegam por
    token (quem é o usuário) ou por evento. Ver [ADR 0014](../adr/0014-banco-por-servico.md).
 4. **Isolamento por unidade no banco** (RLS), além do filtro no código. Ver [ADR 0006](../adr/0006-isolamento-por-unidade-com-rls.md).
-5. **Menor privilégio** em tudo: papel de banco sem DDL, usuário de RabbitMQ que só publica, container
-   sem root e com sistema de arquivos só leitura.
+5. **Menor privilégio** em tudo: papel de banco sem DDL, usuário de RabbitMQ que publica e lê só a própria fila,
+   container sem root e com sistema de arquivos só leitura.
 6. **Falha fechada.** Rota sem regra de acesso é negada; sem unidade na transação, o banco não devolve
    nada; configuração insegura em produção impede o serviço de subir.
 

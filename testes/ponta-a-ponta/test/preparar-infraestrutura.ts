@@ -2,15 +2,16 @@
  * Infraestrutura dos testes ponta a ponta, montada como em produção:
  * - UM servidor PostgreSQL com UM BANCO POR SERVIÇO e papéis separados (dono x aplicação), migrações
  *   aplicadas pelo código de migração de cada serviço;
- * - RabbitMQ com a troca de eventos e o usuário do serviço de equipe (só publica).
+ * - RabbitMQ com a topologia de infra/rabbitmq/definicoes.json: a troca de eventos, a fila de cada serviço e os
+ *   usuários dos serviços (publicam na troca e leem só a própria fila).
  */
+import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { RabbitMQContainer, type StartedRabbitMQContainer } from '@testcontainers/rabbitmq';
 import { migrarDesenvolvimento } from '@central/desenvolvimento/banco/migrar';
 import { migrarEquipe } from '@central/equipe/banco/migrar';
 import { migrarExecucao } from '@central/execucao/banco/migrar';
 import { migrarIdentidade } from '@central/identidade/banco/migrar';
-import amqp from 'amqplib';
 import pg from 'pg';
 import { Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
@@ -22,6 +23,8 @@ declare module 'vitest' {
     execucaoBancoUrl: string;
     desenvolvimentoBancoUrl: string;
     mensageriaUrlEquipe: string;
+    mensageriaUrlExecucao: string;
+    mensageriaUrlDesenvolvimento: string;
     mensageriaUrlAdmin: string;
   }
 }
@@ -30,20 +33,28 @@ let banco: StartedPostgreSqlContainer | undefined;
 let mensageria: StartedRabbitMQContainer | undefined;
 
 /**
- * O RabbitMQContainer espera a linha "Server startup complete" por no máximo 30 s, e numa máquina lenta o broker
- * passa disso. Aqui a espera é por um healthcheck, até o limite de TESTES_LIMITE_RABBITMQ_S (padrão 120 s), e
- * termina assim que a porta AMQP aceita conexão: o broker só abre a porta no fim da partida.
- * O healthcheck testa a porta com o nc, e não com o rabbitmq-diagnostics: a CLI roda como root e, se chega antes do
- * broker, cria o /var/lib/rabbitmq/.erlang.cookie como root; o broker não consegue lê-lo (eacces) e cai. Igual em
- * servicos/equipe/test/preparar-ambiente.ts (guia: docs/guias/testes.md).
+ * RabbitMQ 4 com a topologia de infra/rabbitmq/definicoes.json, carregada na partida: a mesma do ambiente local, com a
+ * troca de eventos, a fila de cada serviço com a fila de mortos e os usuários com permissões mínimas.
+ *
+ * A espera é por um healthcheck, até TESTES_LIMITE_RABBITMQ_S (padrão 120 s), e termina quando a porta AMQP aceita
+ * conexão: o broker só abre a porta no fim da partida. O healthcheck usa o nc, e não o rabbitmq-diagnostics: a CLI roda
+ * como root e, se chega antes do broker, cria o cookie do Erlang como root, e o broker cai sem conseguir lê-lo.
  */
 function novoRabbitMq(): RabbitMQContainer {
   const segundos = Number(process.env['TESTES_LIMITE_RABBITMQ_S'] ?? '120');
   if (!Number.isFinite(segundos) || segundos <= 0) {
     throw new Error('TESTES_LIMITE_RABBITMQ_S deve ser um número de segundos maior que zero.');
   }
+  const definicoes = fileURLToPath(new URL('../../../infra/rabbitmq/definicoes.json', import.meta.url));
   return (
     new RabbitMQContainer('rabbitmq:4-management-alpine')
+      .withCopyFilesToContainer([{ source: definicoes, target: '/etc/rabbitmq/definicoes.json' }])
+      .withCopyContentToContainer([
+        {
+          content: 'load_definitions = /etc/rabbitmq/definicoes.json\n',
+          target: '/etc/rabbitmq/conf.d/90-definicoes.conf',
+        },
+      ])
       // As falhas dentro do startPeriod não contam: o container só fica "unhealthy" depois do limite.
       .withHealthCheck({
         test: ['CMD', 'nc', '-z', '-w', '1', '127.0.0.1', '5672'],
@@ -55,6 +66,11 @@ function novoRabbitMq(): RabbitMQContainer {
       .withWaitStrategy(Wait.forHealthCheck())
       .withStartupTimeout(segundos * 1_000)
   );
+}
+
+/** URL do vhost "central" com um usuário do definicoes.json (senhas públicas de desenvolvimento) ou de teste. */
+function urlDaMensageria(usuario: string, senha: string): string {
+  return `amqp://${usuario}:${senha}@${mensageria!.getHost()}:${mensageria!.getMappedPort(5672)}/central`;
 }
 
 export default async function preparar(projeto: TestProject) {
@@ -97,21 +113,10 @@ export default async function preparar(projeto: TestProject) {
   projeto.provide('execucaoBancoUrl', url('execucao', 'app', 'app-teste'));
   projeto.provide('desenvolvimentoBancoUrl', url('desenvolvimento', 'app', 'app-teste'));
 
-  const executar = async (comando: string[]) => {
-    const resultado = await mensageria!.exec(comando);
-    if (resultado.exitCode !== 0) throw new Error(`${comando.join(' ')}: ${resultado.output}`);
-  };
-  await executar(['rabbitmqctl', 'add_user', 'equipe', 'equipe-teste']);
-  await executar(['rabbitmqctl', 'set_permissions', '-p', '/', 'equipe', '^$', '^central\\.eventos$', '^$']);
-  const urlAdmin = mensageria.getAmqpUrl();
-  const conexao = await amqp.connect(urlAdmin);
-  await (await conexao.createChannel()).assertExchange('central.eventos', 'topic', { durable: true });
-  await conexao.close();
-  const urlEquipe = new URL(urlAdmin);
-  urlEquipe.username = 'equipe';
-  urlEquipe.password = 'equipe-teste';
-  projeto.provide('mensageriaUrlEquipe', urlEquipe.toString());
-  projeto.provide('mensageriaUrlAdmin', urlAdmin);
+  projeto.provide('mensageriaUrlEquipe', urlDaMensageria('equipe', 'equipe-dev'));
+  projeto.provide('mensageriaUrlExecucao', urlDaMensageria('execucao', 'execucao-dev'));
+  projeto.provide('mensageriaUrlDesenvolvimento', urlDaMensageria('desenvolvimento', 'desenvolvimento-dev'));
+  projeto.provide('mensageriaUrlAdmin', urlDaMensageria('admin', 'admin-dev'));
 
   return async () => {
     await Promise.all([banco?.stop(), mensageria?.stop()]);

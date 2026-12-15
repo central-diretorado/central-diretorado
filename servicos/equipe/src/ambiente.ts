@@ -21,7 +21,7 @@ const esquema = z
     BANCO_POOL_MAXIMO: z.coerce.number().int().min(1).max(100).default(10),
     /** Onde buscar a chave PÚBLICA que verifica os tokens de contexto (rota interna da identidade). */
     IDENTIDADE_JWKS_URL: urlHttp,
-    /** RabbitMQ com o usuário PRÓPRIO do serviço (só pode publicar na troca de eventos). */
+    /** RabbitMQ com o usuário PRÓPRIO do serviço: publica na troca de eventos e lê só a fila equipe.eventos. */
     MENSAGERIA_URL: z.url({ protocol: /^amqps?$/, error: 'deve ser uma URL amqp(s)://...' }),
     /** Mesmas origens públicas do gateway (proteção CSRF em profundidade). */
     ORIGENS_CONFIAVEIS: listaSeparadaPorVirgula.default([]),

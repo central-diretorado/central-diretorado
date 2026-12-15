@@ -14,6 +14,7 @@ import { AMBIENTE, type Ambiente } from './ambiente.js';
 import { AgendaModule } from './agenda/agenda.module.js';
 import { ClientesModule } from './clientes/clientes.module.js';
 import * as esquema from './banco/esquema.js';
+import { MensageriaModule } from './mensageria/mensageria.module.js';
 import { TarefasModule } from './tarefas/tarefas.module.js';
 import { VendasModule } from './vendas/vendas.module.js';
 import { TitularesModule } from './titulares/titulares.module.js';
@@ -62,6 +63,7 @@ export class AppModule {
         ClientesModule,
         VendasModule,
         TitularesModule,
+        MensageriaModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

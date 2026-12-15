@@ -1,5 +1,5 @@
 {
-  "_comentario": "SOMENTE DESENVOLVIMENTO. Topologia e usuários do RabbitMQ local (senhas públicas: admin-dev, equipe-dev). Produção: docs/guias/deploy.md#rabbitmq",
+  "_comentario": "SOMENTE DESENVOLVIMENTO. Topologia e usuários do RabbitMQ local (senhas públicas: admin-dev, equipe-dev, execucao-dev, desenvolvimento-dev). Cada serviço publica na troca de eventos e lê só a própria fila. Produção: docs/guias/deploy.md#rabbitmq",
   "rabbit_version": "4.0.0",
   "vhosts": [
     {
@@ -18,6 +18,18 @@
       "password_hash": "BQYHCDNxjZshJ0+9Lvol8qM9FOSGnH3oQQPC5pDqRFu3XnQt",
       "hashing_algorithm": "rabbit_password_hashing_sha256",
       "tags": []
+    },
+    {
+      "name": "execucao",
+      "password_hash": "jPXtWLZnht1m0n79pCJdWSoinysynlOzSj06+mZnIuFXgfzr",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
+    },
+    {
+      "name": "desenvolvimento",
+      "password_hash": "8ux3GAbgDlbG7r4V2CqQ8QyvkTToI4s+r0/CWLg2JxcCqObr",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
     }
   ],
   "permissions": [
@@ -33,7 +45,21 @@
       "vhost": "central",
       "configure": "^$",
       "write": "^central\\.eventos$",
-      "read": "^$"
+      "read": "^equipe\\.eventos$"
+    },
+    {
+      "user": "execucao",
+      "vhost": "central",
+      "configure": "^$",
+      "write": "^central\\.eventos$",
+      "read": "^execucao\\.eventos$"
+    },
+    {
+      "user": "desenvolvimento",
+      "vhost": "central",
+      "configure": "^$",
+      "write": "^central\\.eventos$",
+      "read": "^desenvolvimento\\.eventos$"
     }
   ],
   "exchanges": [
@@ -68,6 +94,57 @@
         "x-max-length": 10000,
         "x-overflow": "drop-head"
       }
+    },
+    {
+      "name": "equipe.eventos",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "equipe.eventos.dlq"
+      }
+    },
+    {
+      "name": "equipe.eventos.dlq",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "execucao.eventos",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "execucao.eventos.dlq"
+      }
+    },
+    {
+      "name": "execucao.eventos.dlq",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "desenvolvimento.eventos",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "desenvolvimento.eventos.dlq"
+      }
+    },
+    {
+      "name": "desenvolvimento.eventos.dlq",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
     }
   ],
   "bindings": [
@@ -77,6 +154,30 @@
       "destination": "central.eventos.nao-roteados",
       "destination_type": "queue",
       "routing_key": "",
+      "arguments": {}
+    },
+    {
+      "source": "central.eventos",
+      "vhost": "central",
+      "destination": "equipe.eventos",
+      "destination_type": "queue",
+      "routing_key": "titular.eliminacao_pedida",
+      "arguments": {}
+    },
+    {
+      "source": "central.eventos",
+      "vhost": "central",
+      "destination": "execucao.eventos",
+      "destination_type": "queue",
+      "routing_key": "titular.eliminacao_pedida",
+      "arguments": {}
+    },
+    {
+      "source": "central.eventos",
+      "vhost": "central",
+      "destination": "desenvolvimento.eventos",
+      "destination_type": "queue",
+      "routing_key": "titular.eliminacao_pedida",
       "arguments": {}
     }
   ]

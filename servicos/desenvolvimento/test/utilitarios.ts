@@ -31,6 +31,7 @@ export function ambienteDeTeste(sobrescrever: Record<string, string> = {}): Ambi
     BANCO_URL: inject('bancoUrl'),
     BANCO_POOL_MAXIMO: '4',
     IDENTIDADE_JWKS_URL: 'http://identidade.invalid/interno/jwks',
+    MENSAGERIA_URL: inject('mensageriaUrl'),
     ORIGENS_CONFIAVEIS: 'http://localhost:3000',
     LOG_NIVEL: 'error',
     ...sobrescrever,

@@ -19,15 +19,18 @@ Os serviços que guardam dado pessoal têm mais dois papéis, para a rotina de r
 ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md);
 [ADR 0032](../adr/0032-pedidos-de-titulares.md#lista-de-unidades-da-manutenção-atualização-de-15122026)):
 
-| Papel                      | Quem usa                                                                     | Pode                                                                                          | Não pode                                               |
-| -------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `<servico>_manutencao`     | O comando de manutenção (`BANCO_URL_MANUTENCAO`, `dist/manutencao/reter.js`) | Executar `manutencao.unidades_com_dados()`; ler as tabelas que a retenção percorre, sob o RLS | Ignorar RLS; DDL; ser dono de tabela; apagar histórico |
-| `<servico>_lista_unidades` | Ninguém conecta: é só o dono da função que lista as unidades                 | Ler a coluna `unidade_id` dessas tabelas, ignorando o RLS (BYPASSRLS), de dentro da função    | Fazer login; ler qualquer outra coluna                 |
+| Papel                      | Quem usa                                                                     | Pode                                                                                                                                 | Não pode                                               |
+| -------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `<servico>_manutencao`     | O comando de manutenção (`BANCO_URL_MANUTENCAO`, `dist/manutencao/reter.js`) | Executar `manutencao.unidades_com_dados()`; ler as tabelas que a retenção percorre e ler e apagar `anonimizacao_pendente`, sob o RLS | Ignorar RLS; DDL; ser dono de tabela; apagar histórico |
+| `<servico>_lista_unidades` | Ninguém conecta: é só o dono da função que lista as unidades                 | Ler a coluna `unidade_id` dessas tabelas, ignorando o RLS (BYPASSRLS), de dentro da função                                           | Fazer login; ler qualquer outra coluna                 |
 
 - A função `manutencao.unidades_com_dados()` é `SECURITY DEFINER` e devolve só IDs de unidade.
   `REVOKE EXECUTE ... FROM PUBLIC`: só o papel de manutenção a executa.
 - O comando de manutenção passa pela mesma verificação de partida da API. A única diferença é que ele pode alterar
   as colunas `dados_anteriores` e `dados_novos` do histórico, para apagar o conteúdo copiado ao anonimizar.
+- `anonimizacao_pendente` (pedidos de eliminação à espera da manutenção, ADR 0032): a aplicação só anota (INSERT,
+  pelo consumidor de `titular.eliminacao_pedida`); a manutenção lê e apaga a linha depois de anonimizar. A função da
+  lista também a percorre, para atender o pedido mesmo que os cadastros da pessoa sejam os últimos dados da unidade.
 - As permissões de anonimizar (UPDATE nas colunas pessoais, DELETE onde o prazo elimina) entram nas migrações das
   tarefas que as usam.
 
@@ -68,6 +71,7 @@ do `npm run banco:migrar`: a migração para com uma mensagem clara se o papel n
 | equipe          | `interacao_potencial`      | SELECT, INSERT (somente acréscimo)                                                         |
 | equipe          | `registro_auditoria`       | SELECT, INSERT (somente acréscimo)                                                         |
 | equipe          | `nest_outbox.*`            | SELECT/INSERT/UPDATE/DELETE em `messages`, `dead_letters`, `inbox`; SELECT em `migrations` |
+| equipe          | `anonimizacao_pendente`    | INSERT (só anota o pedido de eliminação; sem SELECT nem DELETE)                            |
 | execução        | `tarefa`                   | SELECT, INSERT, UPDATE (sem DELETE: quem desiste cancela)                                  |
 | execução        | `compromisso`              | SELECT, INSERT, UPDATE (sem DELETE: quem desiste cancela)                                  |
 | execução        | `cliente`                  | SELECT, INSERT, UPDATE (sem DELETE: a ficha é arquivada)                                   |
@@ -78,6 +82,8 @@ do `npm run banco:migrar`: a migração para com uma mensagem clara se o papel n
 | execução        | `item_da_venda`            | SELECT, INSERT (o item não muda depois do registro)                                        |
 | execução        | `movimento_da_venda`       | SELECT, INSERT, UPDATE só em `removido_*` (recebimento lançado por engano)                 |
 | execução        | `registro_auditoria`       | SELECT, INSERT (somente acréscimo)                                                         |
+| execução        | `nest_outbox.*`            | Como na equipe                                                                             |
+| execução        | `anonimizacao_pendente`    | INSERT (como na equipe)                                                                    |
 | desenvolvimento | `curso`                    | SELECT, INSERT, UPDATE (sem DELETE: o curso é arquivado)                                   |
 | desenvolvimento | `registro_de_curso`        | SELECT, INSERT, UPDATE (sem DELETE: volta a "sem registro")                                |
 | desenvolvimento | `mes_de_metas`             | SELECT, INSERT, UPDATE (sem DELETE: o mês é reaberto)                                      |
@@ -85,5 +91,7 @@ do `npm run banco:migrar`: a migração para com uma mensagem clara se o papel n
 | desenvolvimento | `trilha`                   | SELECT, INSERT, UPDATE (sem DELETE: a trilha é arquivada)                                  |
 | desenvolvimento | `plano_individual`         | SELECT, INSERT, UPDATE (sem DELETE: o plano é arquivado)                                   |
 | desenvolvimento | `registro_auditoria`       | SELECT, INSERT (somente acréscimo)                                                         |
+| desenvolvimento | `nest_outbox.*`            | Como na equipe                                                                             |
+| desenvolvimento | `anonimizacao_pendente`    | INSERT (como na equipe)                                                                    |
 
 Tabela nova sem `GRANT` fica **inacessível** para o serviço: o erro aparece nos testes (falha segura).

@@ -3,12 +3,14 @@
 Código: `servicos/desenvolvimento`. Porta padrão: 3337. Banco: `central_desenvolvimento`. Área do PDF:
 **desenvolvimento** (Universidade MK, metas e trilhas individuais).
 
-Só atende requisições com **token de contexto** válido; cada rota exige uma permissão (`@ExigePermissao`). Ainda
-**não usa a mensageria**: a Universidade MK e as trilhas não precisam reagir a eventos, as metas leem os números da
-equipe na hora, e o painel lê os resumos na hora
+Só atende requisições com **token de contexto** válido; cada rota exige uma permissão (`@ExigePermissao`). Não
+publica eventos: a Universidade MK e as trilhas não precisam reagir a eventos, as metas leem os números da equipe na
+hora, e o painel lê os resumos na hora
 ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md),
 [ADR 0027](../adr/0027-metas-com-fechamento-mensal.md) e
-[ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)).
+[ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)). Consome da fila `desenvolvimento.eventos` os
+pedidos de eliminação da identidade e só anota a pendência em `anonimizacao_pendente`
+([ADR 0032](../adr/0032-pedidos-de-titulares.md); [arquitetura/eventos.md](../arquitetura/eventos.md#consumo)).
 
 ## Universidade MK
 

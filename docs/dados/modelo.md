@@ -137,7 +137,13 @@ erDiagram
   `acompanhamento_reativacao_finalizado_imutavel`). Configuração e acompanhamentos não têm DELETE e passam pelo gatilho
   de auditoria; `interacao_reativacao` é somente acréscimo. Migrações 0004 e 0005 da equipe
   ([ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
-- Schema `nest_outbox` (caixa de saída de eventos): `messages`, `dead_letters`, `inbox`, `migrations`.
+- Schema `nest_outbox` (caixa de saída de eventos e registro de "já processado" do consumo): `messages`,
+  `dead_letters`, `inbox`, `migrations`. Execução e desenvolvimento têm o mesmo schema.
+- `anonimizacao_pendente` (a mesma tabela em equipe, execução e desenvolvimento, definida em
+  `@central/nucleo/banco`): os pedidos de eliminação à espera da manutenção ([ADR 0032](../adr/0032-pedidos-de-titulares.md)).
+  Só IDs: o pedido (único), o motivo (`eliminacao` ou `oposicao`) e os cadastros da pessoa, com ao menos um.
+  A aplicação só insere; a manutenção lê e apaga. Migrações 0009 e 0010 da equipe, 0010 e 0011 da execução, 0008 e
+  0009 do desenvolvimento.
 
 ## Execução
 

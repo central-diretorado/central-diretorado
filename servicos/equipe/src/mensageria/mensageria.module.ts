@@ -1,17 +1,20 @@
 /**
- * Publicação de eventos do serviço de equipe: caixa de saída (@nestjs/outbox) no PostgreSQL deste
- * serviço + transporte para o RabbitMQ com confirmação do broker. Como funciona: docs/arquitetura/eventos.md.
+ * Mensageria do serviço de equipe (docs/arquitetura/eventos.md):
+ * - publicação: caixa de saída (@nestjs/outbox) no PostgreSQL deste serviço + transporte para o RabbitMQ com
+ *   confirmação do broker;
+ * - consumo: a fila equipe.eventos, com o registro de "já processado" na mesma caixa (nest_outbox.inbox). Hoje só
+ *   `titular.eliminacao_pedida`, que anota a pendência de anonimização (ADR 0032).
  */
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
-import { DRIZZLE, type BancoDrizzle } from '@central/nucleo/banco';
-import { TransporteRabbitMq } from '@central/nucleo/mensageria';
-import { OutboxModule, OutboxStorage } from '@nestjs/outbox';
+import { Banco, DRIZZLE, type BancoDrizzle } from '@central/nucleo/banco';
+import { ConsumidorRabbitMq, TransporteRabbitMq, tratadorDaEliminacaoPedida } from '@central/nucleo/mensageria';
+import { OutboxInbox, OutboxModule, OutboxStorage } from '@nestjs/outbox';
 import { fromDrizzle, PostgresOutboxStore } from '@nestjs/outbox/postgres';
 import { AMBIENTE, type Ambiente } from '../ambiente.js';
 
 export const TRANSPORTE_RABBITMQ = Symbol('TRANSPORTE_RABBITMQ');
 
-/** Dono da conexão com o RabbitMQ: abre na partida e fecha no desligamento. */
+/** Dono da conexão de publicação com o RabbitMQ: abre na partida e fecha no desligamento. */
 @Global()
 @Module({
   providers: [
@@ -48,12 +51,26 @@ class ConexaoComRabbitMqModule implements OnApplicationShutdown {
   ],
   providers: [
     {
-      // Caixa de saída no banco do serviço. "migrate: false": quem cria as tabelas é a migração 0001,
-      // rodada com o papel dono; o serviço não tem permissão de DDL.
+      // Caixa de saída e registro de "já processado" no banco do serviço. "migrate: false": quem cria as tabelas é a
+      // migração, rodada com o papel dono; o serviço não tem permissão de DDL.
       provide: PostgresOutboxStore,
       inject: [DRIZZLE, OutboxStorage],
       useFactory: (db: BancoDrizzle, armazenamento: OutboxStorage) =>
         new PostgresOutboxStore({ executor: fromDrizzle(db), migrate: false }, armazenamento),
+    },
+    {
+      // Começa a consumir depois da verificação de partida do banco e para antes de o pool fechar.
+      provide: ConsumidorRabbitMq,
+      inject: [AMBIENTE, Banco, OutboxInbox],
+      useFactory: (ambiente: Ambiente, banco: Banco, caixaDeEntrada: OutboxInbox) =>
+        new ConsumidorRabbitMq({
+          url: ambiente.MENSAGERIA_URL,
+          fila: 'equipe.eventos',
+          consumidor: 'equipe',
+          banco,
+          caixaDeEntrada,
+          tratadores: [tratadorDaEliminacaoPedida()],
+        }),
     },
   ],
 })

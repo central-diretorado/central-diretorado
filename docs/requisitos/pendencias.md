@@ -119,9 +119,10 @@ Fontes do levantamento (material não oficial):
     `titular`, eventos `titular.*`, pedido e exportação) são o primeiro.
   - A exportação já existe: a API nos serviços de domínio e a página "Exportar dados (LGPD)", com as lacunas do
     item abaixo.
-  - Falta: o papel de manutenção, o consumidor de eventos, a eliminação de ponta a ponta com a tela e a documentação
-    final. A cópia do registro de acesso e a exclusão da conta na hora do pedido entram no PR da
-    eliminação; se ficarem para depois, viram um item próprio aqui.
+  - Já existem o papel de manutenção com o comando `reter.js` (PR 3) e o consumidor que anota a pendência de
+    anonimização (PR 4). Falta: a eliminação de ponta a ponta com a tela e a documentação final. A cópia do registro
+    de acesso e a exclusão da conta na hora do pedido entram no PR da eliminação; se ficarem para depois, viram um
+    item próprio aqui.
 - [ ] **A declaração completa ainda não traz tudo.** A exportação ([API](../api/referencia.md#titulares)) deixa de
       fora a conta de acesso e o registro de acesso, da identidade. Entram com os pedidos (PR 5 do ADR 0032), que
       criam a rota protegida da identidade e a tabela `registro_de_acesso`. As vendas e os recebimentos já entram,

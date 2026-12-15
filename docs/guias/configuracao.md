@@ -55,30 +55,34 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 
 ## Execução
 
-| Variável               |  Obrigatória  | Descrição                                                                                       |
-| ---------------------- | :-----------: | ----------------------------------------------------------------------------------------------- |
-| `BANCO_URL`            |      sim      | Papel `execucao_app`                                                                            |
-| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `execucao_migrador`                                                                       |
-| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `execucao_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029) |
-| `BANCO_POOL_MAXIMO`    |      não      | Padrão 10                                                                                       |
-| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                |
-| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                          |
+| Variável               |  Obrigatória  | Descrição                                                                                         |
+| ---------------------- | :-----------: | ------------------------------------------------------------------------------------------------- |
+| `BANCO_URL`            |      sim      | Papel `execucao_app`                                                                              |
+| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `execucao_migrador`                                                                         |
+| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `execucao_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)   |
+| `BANCO_POOL_MAXIMO`    |      não      | Padrão 10                                                                                         |
+| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                  |
+| `MENSAGERIA_URL`       |      sim      | `amqp(s)://execucao:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção) |
+| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                            |
 
-Sem `MENSAGERIA_URL`: o serviço ainda não publica nem consome eventos ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+A mensageria serve, por enquanto, só para consumir os pedidos de eliminação da fila `execucao.eventos`
+([ADR 0032](../adr/0032-pedidos-de-titulares.md)).
 
 ## Desenvolvimento
 
-| Variável               |  Obrigatória  | Descrição                                                                                              |
-| ---------------------- | :-----------: | ------------------------------------------------------------------------------------------------------ |
-| `BANCO_URL`            |      sim      | Papel `desenvolvimento_app`                                                                            |
-| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `desenvolvimento_migrador`                                                                       |
-| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `desenvolvimento_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029) |
-| `BANCO_POOL_MAXIMO`    |      não      | Padrão 10                                                                                              |
-| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                       |
-| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                 |
+| Variável               |  Obrigatória  | Descrição                                                                                                |
+| ---------------------- | :-----------: | -------------------------------------------------------------------------------------------------------- |
+| `BANCO_URL`            |      sim      | Papel `desenvolvimento_app`                                                                              |
+| `BANCO_URL_MIGRACAO`   |  só migração  | Papel `desenvolvimento_migrador`                                                                         |
+| `BANCO_URL_MANUTENCAO` | só manutenção | Papel `desenvolvimento_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)   |
+| `BANCO_POOL_MAXIMO`    |      não      | Padrão 10                                                                                                |
+| `IDENTIDADE_JWKS_URL`  |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                         |
+| `MENSAGERIA_URL`       |      sim      | `amqp(s)://desenvolvimento:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção) |
+| `ORIGENS_CONFIAVEIS`   |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                   |
 
-Porta padrão 3337. Sem `MENSAGERIA_URL`: a Universidade MK, as metas e as trilhas não publicam nem consomem eventos
-([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md),
+Porta padrão 3337. A mensageria serve, por enquanto, só para consumir os pedidos de eliminação da fila
+`desenvolvimento.eventos` ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). A Universidade MK, as metas e as trilhas
+não publicam nem consomem eventos ([ADR 0026](../adr/0026-universidade-mk-no-servico-de-desenvolvimento.md),
 [ADR 0027](../adr/0027-metas-com-fechamento-mensal.md) e
 [ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)).
 

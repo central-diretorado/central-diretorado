@@ -169,6 +169,12 @@ telefone, e-mail ou observações. `potencial.convertido` (início confirmado) l
 `reativacao.confirmada` leva ids, o status oficial que confirmou e a data. Contrato em
 `packages/contratos/src/eventos.ts`.
 
+## Eventos consumidos
+
+Da fila `equipe.eventos`: `titular.eliminacao_pedida`, publicado só pela identidade. O serviço só anota a pendência
+em `anonimizacao_pendente`; quem anonimiza é a manutenção ([ADR 0032](../adr/0032-pedidos-de-titulares.md);
+[arquitetura/eventos.md](../arquitetura/eventos.md#consumo)).
+
 ## Variáveis de ambiente
 
 Ver [guias/configuracao.md](../guias/configuracao.md#equipe).

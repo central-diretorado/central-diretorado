@@ -64,6 +64,20 @@
       "when": 1797350384254,
       "tag": "0008_manutencao",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797360021569,
+      "tag": "0009_anonimizacao_pendente",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797360044781,
+      "tag": "0010_seguranca_anonimizacao_pendente",
+      "breakpoints": true
     }
   ]
 }

@@ -95,4 +95,19 @@ describe('descreverErroParaLog', () => {
     expect(descricao).toEqual({ tipo: 'banco', codigo: '23505', restricao: 'user_email_unique', tabela: 'user' });
     expect(JSON.stringify(descricao)).not.toContain('fulana');
   });
+
+  it('de consulta que falhou sem SQLSTATE (conexão caiu) registra só a causa, sem SQL nem parâmetros', () => {
+    // Como o DrizzleQueryError: a mensagem junta o SQL e os parâmetros.
+    const erro = Object.assign(new Error('Failed query: update consultora set nome = $1\nparams: Fulana'), {
+      query: 'update consultora set nome = $1',
+      params: ['Fulana'],
+      cause: new Error('Connection terminated unexpectedly'),
+    });
+    const descricao = descreverErroParaLog(erro);
+    expect(descricao).toMatchObject({
+      tipo: 'consulta',
+      causa: { tipo: 'Error', mensagem: 'Connection terminated unexpectedly' },
+    });
+    expect(JSON.stringify(descricao)).not.toMatch(/Fulana|update consultora/);
+  });
 });

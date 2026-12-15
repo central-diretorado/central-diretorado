@@ -11,6 +11,9 @@
  *
  * O serviço NÃO declara filas nem trocas: a topologia é criada pela infraestrutura
  * (infra/rabbitmq/definicoes.json). O usuário do serviço só tem permissão de PUBLICAR na troca de eventos.
+ *
+ * Cada mensagem leva o `user-id` do login. O RabbitMQ recusa a publicação cujo `user-id` não é o de quem publica, e é
+ * por ele que o consumidor confere quem publicou (consumidor-rabbitmq.ts).
  */
 import type { CargaDeEvento, EnvelopeDeEvento, Servico } from '@central/contratos';
 import { OutboxTransport, type OutboxMessage } from '@nestjs/outbox';
@@ -43,9 +46,12 @@ export function montarEnvelope(mensagem: OutboxMessage, origem: Servico): Envelo
 export class TransporteRabbitMq extends OutboxTransport {
   private readonly conexao: AmqpConnectionManager;
   private readonly canal: ChannelWrapper;
+  /** Usuário do login no RabbitMQ: vai em cada mensagem como `user-id`. */
+  private readonly usuario: string;
 
   constructor(private readonly opcoes: OpcoesDoTransporteRabbitMq) {
     super();
+    this.usuario = decodeURIComponent(new URL(opcoes.url).username);
     this.conexao = amqp.connect([opcoes.url], { heartbeatIntervalInSeconds: 15, reconnectTimeInSeconds: 5 });
     this.canal = this.conexao.createChannel({
       name: `publicador-${opcoes.origem}`,
@@ -67,6 +73,7 @@ export class TransporteRabbitMq extends OutboxTransport {
         messageId: mensagem.id,
         type: mensagem.topic,
         appId: this.opcoes.origem,
+        ...(this.usuario ? { userId: this.usuario } : {}),
         timestamp: Math.floor(mensagem.createdAt / 1000),
       },
     );
