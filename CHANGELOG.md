@@ -285,6 +285,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 - `npm run banco:migrar` funciona num clone novo. Ele compilava só os serviços, mas eles importam
   `@central/contratos` e `@central/nucleo`, que exportam a pasta `dist/`, inexistente antes da primeira compilação
   ("Cannot find module '@central/nucleo/http'"). Agora compila os pacotes antes, como o `npm test` já fazia.
+- Um serviço caía quando o PostgreSQL encerrava uma das conexões do pool: a transação esquecida aberta por mais de
+  30 s (`idle_in_transaction_session_timeout`), um reinício do banco ou um `pg_terminate_backend`. O node-postgres
+  emite `error` no cliente em uso e no pool, e nenhum dos dois tinha ouvinte; o Node trata `error` sem ouvinte como
+  exceção. Agora o `criarPool` (`packages/nucleo`) registra a queda no log (sem a URL, que tem a senha), a consulta
+  em andamento falha com o próprio erro e o pool descarta a conexão e abre outra no próximo uso.
 
 ### Segurança
 
