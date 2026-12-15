@@ -123,10 +123,9 @@ Fontes do levantamento (material não oficial):
     final. A cópia do registro de acesso e a exclusão da conta na hora do pedido entram no PR da
     eliminação; se ficarem para depois, viram um item próprio aqui.
 - [ ] **A declaração completa ainda não traz tudo.** A exportação ([API](../api/referencia.md#titulares)) deixa de
-      fora:
-  - a conta de acesso e o registro de acesso, da identidade. Entram com os pedidos (PR 5 do ADR 0032), que criam a
-    rota protegida da identidade e a tabela `registro_de_acesso`;
-  - as vendas e os recebimentos. As vendas já estão no sistema; entram na exportação da execução num PR próprio.
+      fora a conta de acesso e o registro de acesso, da identidade. Entram com os pedidos (PR 5 do ADR 0032), que
+      criam a rota protegida da identidade e a tabela `registro_de_acesso`. As vendas e os recebimentos já entram,
+      pela execução.
 
   Até lá, a página avisa a diretora para pedir esses dados à empresa que opera o sistema antes de responder.
 

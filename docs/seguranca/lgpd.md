@@ -257,7 +257,7 @@ Prazos, comunicação e registro: [resposta a incidentes](resposta-a-incidentes.
 Nenhum dado real da Central atual entra no sistema antes de:
 
 - a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços. A declaração
-  completa ainda não traz a conta de acesso, o registro de acesso e as vendas
+  completa ainda não traz a conta de acesso e o registro de acesso
   ([pendências](../requisitos/pendencias.md#bloqueiam-a-importação-de-dados-reais));
 - o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido lido pelo advogado, aprovado pelo diretor e enviado
   às consultoras, com o e-mail de privacidade;

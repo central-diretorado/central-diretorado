@@ -77,8 +77,8 @@ export default async function PaginaExportacao({ searchParams }: PageProps<'/tit
           cópia desta declaração nem do arquivo.
         </p>
         <p className={ui.texto}>
-          Ainda não entram aqui a conta de acesso e o registro de acesso (para quem tem login) nem as vendas. Se a
-          pessoa tiver login ou compras, peça esses dados à empresa que opera o sistema antes de responder.
+          Ainda não entram aqui a conta de acesso e o registro de acesso (para quem tem login). Se a pessoa tiver login,
+          peça esses dados à empresa que opera o sistema antes de responder.
         </p>
       </div>
 
