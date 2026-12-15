@@ -178,8 +178,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 - A coordenação entre sessões do Claude Code passa a ser a issue fixada "Handoff" (#64)
   ([AGENTS.md](AGENTS.md#no-claude-code)). O `.claude/handoff.md` existia só na worktree de quem o escrevia e não
-  chegava às outras máquinas. A issue vale para qualquer clone e não leva dado pessoal. O `.claude/handoff.md` segue
-  no `.gitignore` até todas as máquinas migrarem.
+  chegava às outras máquinas. A issue vale para qualquer clone e não leva dado pessoal. O hook e a skill do handoff
+  passam a morar no repositório (`.claude/hooks/load-handoff.mjs` e `.claude/skills/handoff/`), para todas as
+  máquinas rodarem o mesmo código. O hook injeta o corpo da issue e só os comentários dos donos do repositório:
+  comentário de outra conta não entra no contexto do modelo. Sem a issue, ou se o `gh` falhar, ele lê o
+  `.claude/handoff.md`, que por isso continua no `.gitignore`. Testes em `npm run test:scripts`.
 - O `.prettierignore` passa a listar só arquivos gerados: saídas de build e de teste (agora também `build`), o
   `package-lock.json` e o `drizzle/meta`. Saem o `node_modules`, que o Prettier já ignora, e os `.sql`, `.png` e
   `.pdf`, que ele não formata ([qualidade](docs/guias/qualidade.md)).
