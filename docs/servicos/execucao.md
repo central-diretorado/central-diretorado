@@ -296,8 +296,8 @@ Rotas: [api/referencia.md](../api/referencia.md#vendas).
 
 - O pós-venda 2+2+2, a reposição e as indicações (próximo PR). As mensagens de pós-venda não levam ofertas para quem
   não deu o consentimento.
-- Vendas e recebimentos na exportação e na eliminação a pedido da titular
-  ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+- Vendas e recebimentos na eliminação a pedido da titular ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)).
+  Na exportação, já entram ([Titulares](#titulares)).
 - A entrega, se a unidade precisar dela.
 
 ## Histórico de alterações
@@ -317,10 +317,15 @@ entra quando a tela precisar.
 
 - as tarefas e os compromissos ligados à consultora ou ao potencial (pelo vínculo);
 - a ficha da cliente;
-- todos os registros de consentimento de ofertas, concessões e revogações, em ordem.
+- todos os registros de consentimento de ofertas, concessões e revogações, em ordem;
+- as compras da cliente (seção `vendas`), inclusive as canceladas, com os itens e os recebimentos e estornos,
+  inclusive os removidos. O item vai sem o custo unitário: é quanto a consultora pagou pelo produto, segredo
+  comercial dela e não dado da cliente (LGPD, art. 19, II). Os campos do item saem de uma lista fechada no
+  `titulares.repository.ts`: campo novo só entra se for acrescentado lá.
 
 A tarefa ou o compromisso sem vínculo não é achado, mesmo que o texto cite a pessoa. O guia da diretora vai orientar
-a busca pelo nome antes da resposta. Cada registro vem com o histórico de alterações completo. A rota só lê.
+a busca pelo nome antes da resposta. Cada registro vem com o histórico de alterações completo (o item da venda não
+muda e não tem histórico). A rota só lê.
 
 ## Variáveis de ambiente
 

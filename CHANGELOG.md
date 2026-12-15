@@ -158,6 +158,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   administradora, consultora), nunca pelo nome, e os campos de quem registrou ficam de fora: o nome de outra pessoa
   não precisa chegar à titular. Para isso, o histórico de alterações dos três serviços passa a guardar o papel no
   momento da alteração (`usuario_papel`).
+- **Vendas na exportação da titular** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): a execução passa a
+  exportar a seção `vendas`, com as compras da cliente (também as canceladas), os itens e os recebimentos e estornos
+  (também os removidos), cada um com o histórico. O custo unitário dos itens fica de fora: é quanto a consultora pagou
+  pelo produto, segredo comercial dela e não dado da cliente (LGPD, art. 19, II). Os campos do item saem de uma lista
+  fechada, para um campo novo não vazar sem revisão ([execução](docs/servicos/execucao.md#titulares)).
 
 ### Mudou
 
