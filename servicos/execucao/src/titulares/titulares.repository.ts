@@ -1,15 +1,33 @@
 /**
  * Exportação dos dados de uma titular na execução (ADR 0032): tarefas e compromissos ligados à consultora ou ao
- * potencial, a ficha da cliente e todos os registros de consentimento de ofertas (concessões e revogações).
+ * potencial, a ficha da cliente, todos os registros de consentimento de ofertas (concessões e revogações) e as compras
+ * da cliente, com os itens e os recebimentos e estornos.
  * Só leitura, dentro de `naUnidade` e com filtro por `unidade_id` em toda consulta. Um ID de outra unidade não acha nada.
  */
 import { Injectable } from '@nestjs/common';
-import { and, eq, getTableName, or, type SQL } from 'drizzle-orm';
+import { and, eq, getTableName, inArray, or, type SQL } from 'drizzle-orm';
 import type { ExportarDadosDoTitularQueryValidada, SecaoExportada } from '@central/contratos';
 import { Banco, type ContextoDaUnidade, montarSecaoExportada } from '@central/nucleo/banco';
 import { compromisso } from '../agenda/agenda.schema.js';
 import { cliente, consentimentoDeOfertas } from '../clientes/clientes.schema.js';
 import { tarefa } from '../tarefas/tarefas.schema.js';
+import { itemDaVenda, movimentoDaVenda, venda } from '../vendas/vendas.schema.js';
+
+/**
+ * Campos do item que vão para a titular, em lista fechada: campo novo só entra se for acrescentado aqui. O custo
+ * unitário fica de fora: é quanto a consultora pagou pelo produto, segredo comercial dela e não dado da cliente
+ * (LGPD, art. 19, II). O item não muda depois da venda e não tem gatilho de auditoria, então o custo também não
+ * aparece num histórico.
+ */
+const CAMPOS_DO_ITEM_EXPORTADOS = {
+  id: itemDaVenda.id,
+  vendaId: itemDaVenda.vendaId,
+  produtoId: itemDaVenda.produtoId,
+  posicao: itemDaVenda.posicao,
+  nomeDoProduto: itemDaVenda.nomeDoProduto,
+  quantidade: itemDaVenda.quantidade,
+  precoUnitarioEmCentavos: itemDaVenda.precoUnitarioEmCentavos,
+};
 
 type TabelaComVinculo = typeof tarefa | typeof compromisso;
 
@@ -68,6 +86,34 @@ export class TitularesRepository {
               .orderBy(consentimentoDeOfertas.registradoEm, consentimentoDeOfertas.id)
           : [];
 
+      // Todas as compras da cliente, também as canceladas e as que substituem outra: o histórico de cada uma vem junto.
+      const vendas =
+        fichas.length > 0
+          ? await tx
+              .select()
+              .from(venda)
+              .where(and(eq(venda.unidadeId, unidadeId), eq(venda.clienteId, fichas[0]!.id)))
+              .orderBy(venda.data, venda.id)
+          : [];
+      const idsDasVendas = vendas.map((compra) => compra.id);
+      const itens =
+        idsDasVendas.length > 0
+          ? await tx
+              .select(CAMPOS_DO_ITEM_EXPORTADOS)
+              .from(itemDaVenda)
+              .where(and(eq(itemDaVenda.unidadeId, unidadeId), inArray(itemDaVenda.vendaId, idsDasVendas)))
+              .orderBy(itemDaVenda.vendaId, itemDaVenda.posicao)
+          : [];
+      // Recebimentos e estornos, também os removidos (lançados por engano), que continuam no histórico da compra.
+      const movimentos =
+        idsDasVendas.length > 0
+          ? await tx
+              .select()
+              .from(movimentoDaVenda)
+              .where(and(eq(movimentoDaVenda.unidadeId, unidadeId), inArray(movimentoDaVenda.vendaId, idsDasVendas)))
+              .orderBy(movimentoDaVenda.registradoEm, movimentoDaVenda.id)
+          : [];
+
       // Uma seção de cada vez: nada de consultas paralelas na mesma transação.
       return [
         await montarSecaoExportada(tx, unidadeId, 'tarefas', [{ tabela: getTableName(tarefa), linhas: tarefas }]),
@@ -79,6 +125,11 @@ export class TitularesRepository {
         ]),
         await montarSecaoExportada(tx, unidadeId, 'consentimentos_de_ofertas', [
           { tabela: getTableName(consentimentoDeOfertas), linhas: consentimentos },
+        ]),
+        await montarSecaoExportada(tx, unidadeId, 'vendas', [
+          { tabela: getTableName(venda), linhas: vendas },
+          { tabela: getTableName(itemDaVenda), linhas: itens },
+          { tabela: getTableName(movimentoDaVenda), linhas: movimentos },
         ]),
       ];
     });

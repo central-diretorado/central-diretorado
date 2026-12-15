@@ -453,8 +453,9 @@ leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta
 - **O que cada serviço procura:**
   - equipe: a consultora pelo cadastro ou pela conta ligada a ele, a reativação dela, o potencial pelo cadastro ou
     pela consultora em que ele se converteu, e os contatos do potencial;
-  - execução: tarefas e compromissos ligados à consultora ou ao potencial, a ficha da cliente e todos os
-    consentimentos de ofertas, concessões e revogações;
+  - execução: tarefas e compromissos ligados à consultora ou ao potencial, a ficha da cliente, todos os
+    consentimentos de ofertas, concessões e revogações, e as compras da cliente na seção `vendas`: as vendas
+    (também as canceladas), os itens, sem o custo unitário, e os recebimentos e estornos (também os removidos);
   - desenvolvimento: registros de curso, com o título do curso, e planos individuais, com o nome da trilha.
 - **Outra unidade:** um ID de outra unidade não acha nada, e as seções vêm vazias.
 - **Cache:** a resposta sai com `Cache-Control: no-store`, e o servidor não guarda cópia.

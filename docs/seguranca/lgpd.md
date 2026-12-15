@@ -62,7 +62,8 @@ módulo novo com dado pessoal entra nela.
 | Nome, código, status (sem contato)                                                         | Consultoras              | eventos no RabbitMQ      | Integração entre serviços            | Legítimo interesse                     |
 
 O pós-venda, a reposição e as indicações (tela 05) entram nesta tabela quando forem construídos, com as regras
-abaixo. As vendas e os recebimentos entram na exportação e na eliminação a pedido da titular, com a cliente
+abaixo. As vendas e os recebimentos entram na exportação a pedido da titular, com a cliente, sem o custo unitário
+dos itens, que é segredo comercial da consultora (art. 19, II). Na eliminação, entram com o PR da eliminação
 ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)); o dia da última compra é o que conta os 24 meses da
 anonimização.
 

@@ -150,13 +150,12 @@ export type AssuntoDaExportacao = (typeof ASSUNTOS_DA_EXPORTACAO)[number];
 /**
  * Assuntos que cada serviço exporta, na ordem da declaração. Cada serviço devolve todas as suas seções, mesmo
  * vazias, para a declaração dizer "nenhum registro" em vez de omitir o assunto.
- * - identidade: entra com a rota protegida da identidade (PR 5 do ADR 0032);
- * - vendas: entra na execução junto com as vendas (tela 05).
+ * A identidade entra com a rota protegida dela (PR 5 do ADR 0032).
  */
 export const ASSUNTOS_POR_SERVICO = {
   identidade: [],
   equipe: ['cadastro_de_consultora', 'reativacao', 'cadastro_de_potencial', 'contatos_de_potencial'],
-  execucao: ['tarefas', 'compromissos', 'ficha_da_cliente', 'consentimentos_de_ofertas'],
+  execucao: ['tarefas', 'compromissos', 'ficha_da_cliente', 'consentimentos_de_ofertas', 'vendas'],
   desenvolvimento: ['registros_de_curso', 'planos_individuais'],
 } as const satisfies Record<ServicoComDadosDeTitular, readonly AssuntoDaExportacao[]>;
 
