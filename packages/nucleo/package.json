@@ -35,6 +35,10 @@
       "types": "./dist/mensageria/index.d.ts",
       "default": "./dist/mensageria/index.js"
     },
+    "./registro-imutavel": {
+      "types": "./dist/registro-imutavel/index.d.ts",
+      "default": "./dist/registro-imutavel/index.js"
+    },
     "./saude": {
       "types": "./dist/saude/index.d.ts",
       "default": "./dist/saude/index.js"

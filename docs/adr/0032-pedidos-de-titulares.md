@@ -191,6 +191,34 @@ consumidor e está nos testes. As duas coisas podem conviver depois.
 - Se o banco restaurado for o da identidade, a lista também recria os pedidos que voltaram com o backup antigo
   ([deploy](../guias/deploy.md#backup-e-restauração)).
 
+### Armazenamento só de acréscimo: S3 com Object Lock (atualização de 17/12/2026)
+
+A lista de pedidos atendidos e o registro de exclusões (ADR 0029) ficam num bucket S3 com **Object Lock em modo
+compliance**.
+
+- **Por quê:** o armazenamento precisa sobreviver à restauração dos bancos, que é justamente quando ele é lido. Fora
+  dos bancos e sem permissão de alterar ou apagar, um backup antigo não leva junto o que foi eliminado depois dele. Em
+  modo compliance, nem a conta raiz do provedor apaga ou encurta a retenção de um objeto gravado.
+- **Porta e adaptador:** a porta `RegistroImutavel` (`@central/nucleo/registro-imutavel`) grava, lista a partir de
+  uma data e confere o bloqueio. O adaptador `RegistroImutavelS3` fala S3 assinado (SigV4) com `node:crypto`, sem o
+  SDK da AWS: são cinco operações, e o SDK traria mais de cem pacotes ao lockfile.
+- **Cada registro é um objeto novo**, com `If-None-Match: *` (nunca sobrescreve). A chave é
+  `<coleção>/<dia>/<momento>-<uuid>.json`. O conteúdo tem só protocolo, IDs da pessoa, tipo e datas; nunca nome ou
+  contato.
+- **Retenção, por objeto:** 5 anos na lista de pedidos atendidos; 30 dias no registro de exclusões (ADR 0029).
+- **O bucket nasce com versionamento e bloqueio** (o bloqueio só liga na criação), por um passo de preparação com
+  credencial de administração. A aplicação só grava, lê e lista. O serviço que grava confere o bloqueio na partida e
+  não sobe sem ele, como na verificação de segurança do banco.
+- **Desenvolvimento, testes e demonstração:** um servidor S3 local com Object Lock (MinIO) no compose e no
+  Testcontainers. Desde outubro de 2025 o MinIO não publica mais imagem da edição comunitária (`minio/minio` e
+  `quay.io/minio/minio` recusam o pull), e o projeto está só em manutenção. A imagem usada é a da Chainguard
+  (`cgr.dev/chainguard/minio`), compilada do código do MinIO e fixada por digest com 7+ dias. A Chainguard só
+  mantém a etiqueta `latest` aberta: para atualizar, escolha um digest antigo na lista do registro (as etiquetas
+  `sha256-*.sig`) e confira a data. Só fora de produção: em produção é o S3 do provedor.
+- **Se o provedor não tiver Object Lock:** um PostgreSQL em instância separada da dos serviços, com backup próprio, em
+  que a aplicação só tem `INSERT` (sem `UPDATE`, `DELETE` nem `TRUNCATE`) e a limpeza depois da retenção roda com outro
+  papel. É mais fraco: quem administra a instância consegue apagar.
+
 ## Alternativas consideradas
 
 - **Guardar o nome da titular no pedido para provar o atendimento:** guardaria justamente o dado que ela pediu para
@@ -207,6 +235,10 @@ consumidor e está nos testes. As duas coisas podem conviver depois.
   acesso permite apagar a conta na hora.
 - **Restaurar o backup e depender só do registro de exclusões de 30 dias:** se o banco da identidade voltasse a um
   backup anterior ao pedido, o pedido sumiria junto. A lista de pedidos atendidos fora do backup cobre esse caso.
+- **Guardar a lista de pedidos atendidos numa tabela do banco da identidade:** voltaria ao estado antigo junto com o
+  backup restaurado, que é quando ela é lida.
+- **Arquivo num volume do servidor:** quem tem acesso ao servidor apaga ou edita; o bloqueio do S3 em modo compliance
+  não tem quem ignore.
 
 ## Consequências
 

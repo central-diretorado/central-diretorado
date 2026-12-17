@@ -8,6 +8,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Registro imutável** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): a porta `RegistroImutavel`
+  (`@central/nucleo/registro-imutavel`) e o adaptador S3, para a lista de pedidos atendidos e o registro de exclusões
+  ficarem fora dos bancos e sobreviverem à restauração de um backup. Cada registro é um objeto novo, gravado com Object
+  Lock em modo compliance (nem a conta raiz apaga antes do fim da retenção) e sem sobrescrever. A assinatura das
+  requisições (SigV4) usa `node:crypto`, sem o SDK da AWS, e confere com os vetores de teste da AWS e com um servidor S3
+  de verdade.
 - **Arquitetura de microsserviços** ([ADR 0005](docs/adr/0005-microsservicos.md)): gateway, identidade e
   equipe em NestJS 12 (Fastify), cada um com banco próprio no PostgreSQL 18, e eventos pelo RabbitMQ 4 com
   caixa de saída transacional.
