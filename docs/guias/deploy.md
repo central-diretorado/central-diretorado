@@ -64,8 +64,17 @@ topologia é a mesma, com credenciais do cofre de segredos. O motivo de cada ite
   3. rode a rotina de retenção do serviço;
   4. só então devolva o serviço ao gateway.
 
-  A lista de pedidos atendidos e o registro de exclusões ficam fora dos bancos, no armazenamento só de acréscimo do
-  operador, justamente para não voltarem junto com eles:
+  A lista de pedidos atendidos e o registro de exclusões ficam fora dos bancos, num bucket S3 com Object Lock em modo
+  compliance ([ADR 0032](../adr/0032-pedidos-de-titulares.md#armazenamento-só-de-acréscimo-s3-com-object-lock-atualização-de-17122026)),
+  justamente para não voltarem junto com eles. Os passos 1 e 2 leem desse bucket os registros gravados a partir da
+  data do backup (`RegistroImutavel.listar(coleção, dataDoBackup)`, em ordem de gravação), cada um com o protocolo, os
+  IDs e as datas, e aplicam de novo cada eliminação ou exclusão. O bucket:
+  - nasce com versionamento e bloqueio, no passo de preparação, com uma credencial de administração
+    (`RegistroImutavelS3.prepararBucket()`); o bloqueio não se liga depois;
+  - tem backup próprio, separado dos bancos (a replicação do provedor serve);
+  - é acessado pela aplicação com uma credencial que só grava, lê e lista (sem apagar nem mudar a configuração).
+
+  O que fica nele:
   - **lista de pedidos atendidos:** o protocolo, a unidade, os IDs da pessoa e a data de cada pedido de eliminação ou
     oposição aceita, por 5 anos ([ADR 0032](../adr/0032-pedidos-de-titulares.md#backups)). Sem ela, um backup da
     identidade anterior ao pedido apagaria o próprio pedido;
