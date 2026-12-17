@@ -1,12 +1,12 @@
 # Ambiente de DEMONSTRAÇÃO, temporário (docs/guias/demonstracao.md, ADR 0033). NÃO é produção.
 #
-# Usado só junto com o docker-compose.yml da raiz, pelo infra/demo/subir.sh:
+# Usado só junto com o docker-compose.yml da raiz, pelo infra/demo/subir-local.sh:
 #   docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo \
 #     --profile completo --profile tunel up -d --build --wait
 #
 # O que muda em relação ao perfil "completo":
-# - NENHUMA porta publicada no host (`ports: !reset []`): a entrada é só o túnel da Cloudflare, que sai do servidor
-#   para a Cloudflare. Porta publicada pelo Docker passaria por cima do firewall (UFW) do host.
+# - NENHUMA porta publicada no host (`ports: !reset []`): a entrada é só o túnel da Cloudflare, que sai do computador
+#   para a Cloudflare. Porta publicada pelo Docker ficaria aberta na rede do computador.
 # - Senhas novas (infra/demo/gerar-segredos.mjs) no lugar das públicas do desenvolvimento.
 # - Serviços com seed (identidade, equipe, execucao, desenvolvimento) usam o alvo "demo" do servicos/Dockerfile.
 # - AMBIENTE=demo: a web mostra o aviso fixo de dados fictícios e os seeds aceitam rodar.
@@ -49,7 +49,7 @@ services:
     environment:
       BANCO_URL_MIGRACAO: postgres://desenvolvimento_migrador:${SENHA_DESENVOLVIMENTO_MIGRADOR:?}@banco:5432/central_desenvolvimento
 
-  # Manutenção (ADR 0029 e 0032): o cron que o infra/demo/subir.sh instala roda cada uma a cada 15 minutos.
+  # Manutenção (ADR 0029 e 0032): roda à mão, com docker compose run (guia, "Manutenção dos dados pessoais").
   manutencao-equipe:
     image: central-demo/equipe:demo
     environment:
@@ -125,7 +125,7 @@ services:
     image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     command: ['tunnel', '--no-autoupdate', 'run']
     environment:
-      # Sem ":?" porque o compose interpola até serviço fora do perfil ativo; o subir.sh confere o token antes.
+      # Sem ":?" porque o compose interpola até serviço fora do perfil ativo; o subir-local.sh confere o token antes.
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     read_only: true
     tmpfs: [/tmp]
