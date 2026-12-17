@@ -336,6 +336,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
+- **Repositório público** desde 17/12/2026, por decisão do responsável ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)):
+  - o **gitleaks** roda na CI e varre o histórico inteiro atrás de segredos; as exceções ficam no `.gitleaks.toml`,
+    presas a um arquivo e a um valor ([docs/guias/qualidade.md](docs/guias/qualidade.md#gitleaks));
+  - o hook do handoff injeta só os comentários da conta do responsável na issue #64: com o repositório público,
+    qualquer conta pode comentar, e comentário vira contexto do modelo. Antes valia qualquer dono da organização;
+  - o README diz que não há licença de uso (todos os direitos reservados), e o SECURITY.md manda relatar
+    vulnerabilidade pelo relato privado do GitHub.
 - `cross-spawn` forçado na versão 7.1.2, que corrige duas falhas de injeção de comando no Windows
   (GHSA-ghv9-86vm-4v8m, crítica; GHSA-w3gc-668g-rf8f, alta). A 7.1.0, forçada antes, só corrigia a primeira.
   A exceção temporária à idade mínima de pacotes, que permitiu instalar a correção antes dos 7 dias, saiu quando a

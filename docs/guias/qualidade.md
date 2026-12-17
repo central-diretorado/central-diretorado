@@ -52,6 +52,22 @@ Decisão e limites: [ADR 0023](../adr/0023-semgrep.md). Qualquer achado barra o 
 - **Limite conhecido**: parte das regras de Node não reconhece o módulo importado com o prefixo `node:`, que é
   a forma que o projeto usa. Por isso, comando de sistema só com argumentos em lista e sem shell.
 
+## gitleaks
+
+Varre o histórico inteiro do git atrás de segredos, no mesmo workflow do Semgrep. O repositório é público desde
+17/12/2026: segredo que entrou num commit antigo continua visível, mesmo apagado depois. Motivo e limites:
+[ADR 0022](../adr/0022-seguranca-da-ci.md). Qualquer achado barra o PR.
+
+- **Achado de verdade**: o segredo já vazou. Troque-o (revogue e gere outro) **antes** de mexer no histórico, e
+  avise o responsável. Reescrever o histórico não desfaz o vazamento.
+- **Falso positivo**: uma exceção no `.gitleaks.toml`, limitada ao arquivo (`paths`) **e** ao valor ou à linha
+  (`regexes`, com `condition = "AND"`), com o motivo num comentário. Não desligue regra.
+- **Rodar na sua máquina** (Docker), na raiz do repositório: copie o `docker run` do passo do workflow. No Git Bash
+  do Windows, ponha `MSYS_NO_PATHCONV=1` na frente e troque `$PWD` por `$(pwd -W)`.
+- **Atualizar a versão**: como no Semgrep, versão com 7+ dias nas
+  [versões do gitleaks](https://github.com/gitleaks/gitleaks/releases) e digest da imagem
+  `ghcr.io/gitleaks/gitleaks` dessa versão.
+
 ## Ao abrir um PR
 
 Siga o checklist do modelo de PR (`.github/pull_request_template.md`).
