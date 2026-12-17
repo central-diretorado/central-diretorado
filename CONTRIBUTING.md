@@ -28,9 +28,11 @@ Bem-vindo(a) ao time. Este guia explica **como** trabalhamos e **por quê**. Lei
 4. Abra o PR preenchendo o modelo (`.github/pull_request_template.md`), inclusive o checklist de
    segurança. PRs pequenos são revisados melhor e mais rápido.
 5. Para fazer merge: aprovação de outra pessoa e CI verde. Ninguém faz merge do próprio PR sem revisão.
-   Com o repositório público, a proteção da `main` (ruleset) passa a barrar o merge com a CI vermelha
-   ([ADR 0022](docs/adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)). Até ela ser ligada,
-   a regra vale por combinação ([pendências](docs/requisitos/pendencias.md)).
+   A regra "Proteção da `main`" do GitHub (ruleset, ligada em 17/12/2026) barra push direto, push forçado e
+   exclusão da `main`, e barra o merge enquanto um dos 9 checks não estiver verde: os jobs da CI, o Semgrep e o
+   gitleaks. Ela vale para todo mundo, administradores inclusive
+   ([ADR 0022](docs/adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)). A regra não
+   exige um número mínimo de aprovações: a revisão continua combinada.
 
 ## Onde documentar cada mudança
 

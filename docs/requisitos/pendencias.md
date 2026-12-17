@@ -208,9 +208,10 @@ Vão juntas, numa só consulta:
 - [x] Repositório remoto no GitHub, criado em 02/12/2026. Desde 03/12/2026 fica na organização
       `central-diretorado`, no plano Free; **público desde 17/12/2026**, sem licença de uso
       ([ADR 0022](../adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)).
-- [ ] Configurações do GitHub para o repositório público (ADR 0022): ruleset na `main` (PR obrigatório, CI e
-      Semgrep verdes, sem push forçado nem exclusão); secret scanning com push protection; aprovação de toda
-      execução de workflow vinda de fork; relato privado de vulnerabilidade. Bloqueia a importação de dados reais.
+- [x] Configurações do GitHub para o repositório público, ligadas em 17/12/2026
+      ([ADR 0022](../adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)): ruleset na `main`
+      (PR obrigatório, CI, Semgrep e gitleaks verdes, sem push forçado nem exclusão); secret scanning com push
+      protection; aprovação de toda execução de workflow vinda de fork; relato privado de vulnerabilidade.
 - [ ] Prazos de resposta a relatos de vulnerabilidade ([SECURITY.md](../../SECURITY.md)).
 - [ ] **Fuso escrito direto em telas da web.** O `formatoDeMomento` de `consultoras/[id]`, `equipe`,
       `potenciais/[id]` e `tarefas/[id]` (e o de `agenda/[id]`, que chega com o PR #30) fixa `'America/Sao_Paulo'`
