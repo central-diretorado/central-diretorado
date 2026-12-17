@@ -55,7 +55,10 @@ const contas = [1, 2].map((n) => ({
 }));
 if (!contas[0].email) falhar('Informe DEMO_CONTA_1_EMAIL.');
 for (const conta of contas.filter((c) => c.email)) {
-  if (!/^[^\s@'"]+@[^\s@'"]+\.[^\s@'"]+$/.test(conta.email)) falhar(`E-mail inválido: ${conta.email}`);
+  // Só caracteres que o shell não interpreta: o subir-local.sh lê o .env.demo com `source`.
+  if (!/^[a-z0-9._%+-]+@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(conta.email)) {
+    falhar(`E-mail inválido: ${conta.email}`);
+  }
   if (conta.nome.length < 2 || /['"\n$`\\]/.test(conta.nome)) falhar('Nome da conta: 2+ caracteres, sem aspas nem $.');
 }
 

@@ -48,8 +48,29 @@ passo 'Segredos novos (só neste computador, fora do git)'
 if [[ -f infra/demo/.env.demo ]]; then
   echo 'Já existem (infra/demo/.env.demo): mantidos, porque os bancos foram criados com eles.'
   # O seed precisa das contas; na segunda vez elas vêm do .env.demo, sem perguntar de novo.
+  token_informado="${CLOUDFLARE_TUNNEL_TOKEN:-}"
   # shellcheck source=/dev/null
   set -a && . infra/demo/.env.demo && set +a
+  if [[ "${SEM_TUNEL:-}" != 1 ]]; then
+    # O token passado agora vale mais que o do arquivo, que fica vazio se a primeira subida foi com SEM_TUNEL=1.
+    # Sem nenhum dos dois, o cloudflared subiria sem token e reiniciaria sem parar.
+    token_do_arquivo="${CLOUDFLARE_TUNNEL_TOKEN:-}"
+    CLOUDFLARE_TUNNEL_TOKEN="${token_informado:-$token_do_arquivo}"
+    perguntar CLOUDFLARE_TUNNEL_TOKEN 'Token do Cloudflare Tunnel (não aparece na tela)' '' secreto
+    [[ -n "$CLOUDFLARE_TUNNEL_TOKEN" ]] || falhar 'o token do túnel é obrigatório (ou SEM_TUNEL=1 para testar sem a Cloudflare).'
+    [[ "$CLOUDFLARE_TUNNEL_TOKEN" =~ ^[A-Za-z0-9_=+/.-]+$ ]] || falhar 'CLOUDFLARE_TUNNEL_TOKEN com caracteres inválidos.'
+    export CLOUDFLARE_TUNNEL_TOKEN
+    if [[ "$CLOUDFLARE_TUNNEL_TOKEN" != "$token_do_arquivo" ]]; then
+      # Grava no .env.demo (só o dono lê), para a próxima subida não pedir de novo.
+      (
+        umask 077
+        grep -v '^CLOUDFLARE_TUNNEL_TOKEN=' infra/demo/.env.demo >infra/demo/.env.demo.novo
+        printf 'CLOUDFLARE_TUNNEL_TOKEN=%s\n' "$CLOUDFLARE_TUNNEL_TOKEN" >>infra/demo/.env.demo.novo
+      )
+      mv infra/demo/.env.demo.novo infra/demo/.env.demo
+      echo 'Token do túnel gravado no infra/demo/.env.demo.'
+    fi
+  fi
 else
   perguntar DEMO_DOMINIO 'Subdomínio' 'central-demo.palaciosystems.com.br'
   if [[ "${SEM_TUNEL:-}" != 1 ]]; then

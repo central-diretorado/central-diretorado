@@ -124,7 +124,9 @@ done
 Na data combinada:
 
 1. `bash infra/demo/remover-local.sh` (pede para digitar `REMOVER`). Apaga a stack, os dados e os segredos da
-   demonstração, sem tocar no repositório nem nas imagens que a stack de desenvolvimento também usa.
+   demonstração, sem tocar no repositório nem nas imagens que a stack de desenvolvimento também usa. Funciona também
+   sem o `infra/demo/.env.demo` (apagado à mão ou por um `git clean`): apaga pelo projeto `central-demo` do compose e
+   só diz que terminou quando não sobra volume da demonstração no disco.
 2. A sua parte:
    - [ ] **Cloudflare Zero Trust:** apagar o túnel `central-demo` (Networks > Tunnels) e a aplicação
          `Central (demonstração)` (Access > Applications).

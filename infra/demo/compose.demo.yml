@@ -125,7 +125,8 @@ services:
     image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
     command: ['tunnel', '--no-autoupdate', 'run']
     environment:
-      # Sem ":?" porque o compose interpola até serviço fora do perfil ativo; o subir-local.sh confere o token antes.
+      # Sem ":?" porque o compose interpola até serviço fora do perfil ativo; o subir-local.sh confere o token antes,
+      # também na segunda subida (quando a primeira foi com SEM_TUNEL=1, ele pede o token e o grava no .env.demo).
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     read_only: true
     tmpfs: [/tmp]
