@@ -2,8 +2,8 @@
  * Preparação GLOBAL dos testes de integração do serviço de execução:
  * - PostgreSQL 18 com os papéis de produção (execucao_migrador dono, execucao_app aplicação, execucao_manutencao e
  *   execucao_lista_unidades) e as migrações aplicadas;
- * - RabbitMQ 4 com a topologia de infra/rabbitmq/definicoes.json e o usuário "identidade", que publica os pedidos de
- *   titulares.
+ * - RabbitMQ 4 com a topologia de infra/rabbitmq/definicoes.json, inclusive o usuário "identidade", que publica os
+ *   pedidos de titulares.
  */
 import { fileURLToPath } from 'node:url';
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
@@ -97,26 +97,11 @@ function urlDaMensageria(usuario: string, senha: string): string {
   return `amqp://${usuario}:${senha}@${mensageria!.getHost()}:${mensageria!.getMappedPort(5672)}/central`;
 }
 
-/**
- * Usuário "identidade", que publica os pedidos de titulares: só escreve na troca de eventos. Ainda não está no
- * definicoes.json porque a identidade ainda não publica; aqui o teste faz as vezes dela.
- */
-async function criarUsuarioDaIdentidade(): Promise<void> {
-  for (const comando of [
-    ['rabbitmqctl', 'add_user', 'identidade', 'identidade-teste'],
-    ['rabbitmqctl', 'set_permissions', '-p', 'central', 'identidade', '^$', '^central\\.eventos$', '^$'],
-  ]) {
-    const resultado = await mensageria!.exec(comando);
-    if (resultado.exitCode !== 0) throw new Error(`${comando.join(' ')}: ${resultado.output}`);
-  }
-}
-
 async function prepararMensageria(projeto: TestProject) {
   mensageria = await novoRabbitMq().start();
-  await criarUsuarioDaIdentidade();
   projeto.provide('mensageriaUrl', urlDaMensageria('execucao', 'execucao-dev'));
   projeto.provide('mensageriaUrlAdmin', urlDaMensageria('admin', 'admin-dev'));
-  projeto.provide('mensageriaUrlIdentidade', urlDaMensageria('identidade', 'identidade-teste'));
+  projeto.provide('mensageriaUrlIdentidade', urlDaMensageria('identidade', 'identidade-dev'));
 }
 
 export default async function preparar(projeto: TestProject) {

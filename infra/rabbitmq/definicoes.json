@@ -30,6 +30,12 @@
       "password_hash": "8ux3GAbgDlbG7r4V2CqQ8QyvkTToI4s+r0/CWLg2JxcCqObr",
       "hashing_algorithm": "rabbit_password_hashing_sha256",
       "tags": []
+    },
+    {
+      "name": "identidade",
+      "password_hash": "LGv60HSk8hO9f4RT7QHVvlNdOHyZkyZm2Tzxeyjg74gzKts2",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": []
     }
   ],
   "permissions": [
@@ -60,6 +66,13 @@
       "configure": "^$",
       "write": "^central\\.eventos$",
       "read": "^desenvolvimento\\.eventos$"
+    },
+    {
+      "user": "identidade",
+      "vhost": "central",
+      "configure": "^$",
+      "write": "^central\\.eventos$",
+      "read": "^$"
     }
   ],
   "exchanges": [

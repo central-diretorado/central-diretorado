@@ -29,6 +29,7 @@ declare module 'vitest' {
     mensageriaUrlDesenvolvimento: string;
     mensageriaUrlAdmin: string;
     registroEndereco: string;
+    mensageriaUrlIdentidade: string;
   }
 }
 
@@ -122,6 +123,7 @@ export default async function preparar(projeto: TestProject) {
   projeto.provide('mensageriaUrlExecucao', urlDaMensageria('execucao', 'execucao-dev'));
   projeto.provide('mensageriaUrlDesenvolvimento', urlDaMensageria('desenvolvimento', 'desenvolvimento-dev'));
   projeto.provide('registroEndereco', registro.endereco);
+  projeto.provide('mensageriaUrlIdentidade', urlDaMensageria('identidade', 'identidade-dev'));
   projeto.provide('mensageriaUrlAdmin', urlDaMensageria('admin', 'admin-dev'));
 
   return async () => {

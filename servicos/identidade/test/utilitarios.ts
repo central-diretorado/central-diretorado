@@ -43,6 +43,7 @@ export function ambienteDeTeste(sobrescrever: Record<string, string> = {}): Ambi
     LOG_NIVEL: 'error',
     CHAVE_DO_GATEWAY,
     CONTEXTO_CHAVE_PRIVADA: JSON.stringify(gerarChavePrivadaDeContexto('teste')),
+    MENSAGERIA_URL: inject('mensageriaUrl'),
     REGISTRO_ENDERECO: inject('registroEndereco'),
     REGISTRO_BUCKET: BUCKET_DO_REGISTRO,
     REGISTRO_CHAVE: APLICACAO_NO_S3.chave,

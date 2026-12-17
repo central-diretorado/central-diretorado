@@ -28,8 +28,9 @@ navegador ──HTTPS──> Cloudflare (Access: PIN por e-mail) ──túnel ci
   chaves da identidade e do gateway) são gerados no seu computador na hora da subida, fora do git, e não saem dele.
   Papel ou usuário novo entra no `infra/demo/gerar-segredos.mjs`: o `gerar-segredos.spec.mjs` compara as listas com
   o SQL de init, o `definicoes.json`, as URLs e as senhas de exemplo (`-dev`) do `docker-compose.yml`, e falha se
-  alguma ficaria com a senha pública. Um `.env.demo` de antes do registro imutável ganha as senhas dele na próxima
-  subida.
+  alguma ficaria com a senha pública. Um `.env.demo` antigo ganha na próxima subida as senhas do registro imutável e
+  as de usuário novo do RabbitMQ (`gerar-segredos.mjs --mensageria`, que regrava as definições do RabbitMQ e o
+  reinicia); as senhas que já existem ficam.
 - Os dados são inventados pelo seed: consultoras, potenciais, clientes, vendas, tarefas e metas de uma "Unidade
   Fictícia da Demonstração". Todas as telas mostram o aviso "Ambiente de demonstração: use só dados fictícios.".
 - **Não digite dado real**, nem para testar. O único dado pessoal são os e-mails das duas contas de acesso.

@@ -199,10 +199,12 @@ services:
       REGISTRO_BUCKET: central-registro
       REGISTRO_CHAVE: identidade
       REGISTRO_SEGREDO: identidade-registro-dev
+      MENSAGERIA_URL: amqp://identidade:identidade-dev@mensageria:5672/central
     networks: [interna]
     depends_on:
       migracao-identidade: { condition: service_completed_successfully }
       registro-preparar: { condition: service_completed_successfully }
+      mensageria: { condition: service_healthy }
 
   equipe:
     <<: *servico

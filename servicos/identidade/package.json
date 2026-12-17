@@ -45,7 +45,8 @@
     "rxjs": "7.8.2",
     "zod": "4.6.7",
     "@central/nucleo": "0.1.0",
-    "jose": "6.3.0"
+    "jose": "6.3.0",
+    "@nestjs/outbox": "1.0.0"
   },
   "devDependencies": {
     "@nestjs/cli": "12.0.15",
@@ -59,6 +60,7 @@
     "@testcontainers/postgresql": "12.2.2",
     "testcontainers": "12.2.2",
     "@types/pg": "8.23.1",
+    "amqplib": "2.4.3",
     "auth": "1.7.29",
     "drizzle-kit": "0.31.11"
   }

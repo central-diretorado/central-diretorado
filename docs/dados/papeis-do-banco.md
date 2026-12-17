@@ -66,6 +66,9 @@ do `npm run banco:migrar`: a migração para com uma mensagem clara se o papel n
 | Serviço         | Tabela                     | `_app` pode                                                                                |
 | --------------- | -------------------------- | ------------------------------------------------------------------------------------------ |
 | identidade      | tabelas do Better Auth     | SELECT, INSERT, UPDATE, DELETE                                                             |
+| identidade      | `pedido_de_titular`        | SELECT, INSERT; UPDATE só em `situacao`, `respondido_em` e `respondido_por` (sem DELETE)   |
+| identidade      | `registro_de_acesso`       | INSERT (só copia na eliminação; sem SELECT, UPDATE nem DELETE)                             |
+| identidade      | `nest_outbox.*`            | SELECT/INSERT/UPDATE/DELETE em `messages`, `dead_letters`, `inbox`; SELECT em `migrations` |
 | equipe          | `consultora`               | SELECT, INSERT, UPDATE (sem DELETE)                                                        |
 | equipe          | `potencial`                | SELECT, INSERT, UPDATE (sem DELETE: quem desiste é arquivado)                              |
 | equipe          | `interacao_potencial`      | SELECT, INSERT (somente acréscimo)                                                         |

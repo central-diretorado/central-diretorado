@@ -431,16 +431,20 @@ Erros específicos: `TRILHA_NAO_ENCONTRADA` (404), `TRILHA_DUPLICADA` (409), `TR
 
 ## Titulares
 
-Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). Por enquanto, só a exportação, que é só
-leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta as respostas na declaração completa.
+Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). Por enquanto, a lista de pedidos e a
+exportação, ambas só leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta as respostas na
+declaração completa.
 
 | Método e rota                                                                      | Permissão     | Resposta              |
 | ---------------------------------------------------------------------------------- | ------------- | --------------------- |
+| `GET /api/titulares/identidade/pedidos`                                            | `titular:ler` | `PedidoDeTitular[]`   |
 | `GET /api/titulares/equipe/dados?consultoraId=&potencialId=&clienteId=&contaId=`   | `titular:ler` | `ExportacaoDoServico` |
 | `GET /api/titulares/execucao/dados?consultoraId=&potencialId=&clienteId=&contaId=` | `titular:ler` | `ExportacaoDoServico` |
 | `GET /api/titulares/desenvolvimento/dados?...` (os mesmos parâmetros)              | `titular:ler` | `ExportacaoDoServico` |
 
-- **Consulta:** ao menos um dos IDs da pessoa. ID inválido ou parâmetro desconhecido dá 400. Só a diretora tem
+- **Pedidos:** os da unidade, do mais recente para o mais antigo (até 200), com `cache-control: no-store`. O
+  `andamento` traz um item por serviço só nos pedidos que eliminam (eliminação e oposição); nos de acesso vem vazio.
+- **Consulta da exportação:** ao menos um dos IDs da pessoa. ID inválido ou parâmetro desconhecido dá 400. Só a diretora tem
   `titular:ler`; a administradora e a consultora recebem 403.
 - **Resposta:** `ExportacaoDoServico` traz `servico`, `geradoEm` e `secoes`, uma por assunto do serviço
   (`ASSUNTOS_POR_SERVICO`), mesmo vazia. Cada registro traz:

@@ -8,6 +8,18 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Base dos pedidos de titulares na identidade** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)):
+  - `GET /api/titulares/identidade/pedidos`, a primeira rota protegida da identidade: o gateway troca a sessão pelo
+    token de contexto, e a identidade o confere com a própria chave pública. Só a diretora; só a unidade do contexto;
+  - tabelas `pedido_de_titular` (só IDs e datas; sem DELETE, e só a situação e a resposta mudam) e
+    `registro_de_acesso` (a aplicação só insere), com RLS e `FORCE`;
+  - caixa de saída (`nest_outbox`) e o usuário `identidade` no RabbitMQ, que só publica em `central.eventos`. Também
+    na demonstração, com senha gerada pelo `gerar-segredos`; um `.env.demo` antigo ganha essa senha na próxima subida,
+    sem mudar as outras.
+
+  Quem já tem o ambiente local: `npm run configurar` (acrescenta o `MENSAGERIA_URL` ao `.env` da identidade),
+  `docker compose restart mensageria` (carrega o usuário novo) e `npm run banco:migrar`.
+
 - **Registro imutável** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): a porta `RegistroImutavel`
   (`@central/nucleo/registro-imutavel`) e o adaptador S3, para a lista de pedidos atendidos e o registro de exclusões
   ficarem fora dos bancos e sobreviverem à restauração de um backup. Cada registro é um objeto novo, gravado com Object

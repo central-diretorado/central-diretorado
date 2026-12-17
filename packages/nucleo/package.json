@@ -67,7 +67,7 @@
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
     "zod": "^4.6.7",
-    "@nestjs/outbox": "^0.1.4"
+    "@nestjs/outbox": "1.0.0"
   },
   "devDependencies": {
     "@central/contratos": "0.1.0",
