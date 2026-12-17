@@ -108,6 +108,17 @@ passo 'Build e subida (o primeiro build leva alguns minutos)'
 if [[ -n "${reiniciar_mensageria:-}" && -n "$("${COMPOSE[@]}" ps -q mensageria)" ]]; then
   "${COMPOSE[@]}" restart mensageria
 fi
+# Uma imagem por vez, com até 3 tentativas. Com as seis em paralelo, cada uma com o seu npm ci, o Docker Desktop
+# perdeu conexões com o registro do npm e o build caiu depois de 30 min. Em série ainda caiu uma vez (ETIMEDOUT), e a
+# segunda tentativa passou: o cache do npm (--mount=type=cache no Dockerfile) guarda o que já foi baixado. O
+# `up --build` abaixo só reaproveita o que foi construído aqui.
+for servico in identidade equipe execucao desenvolvimento gateway web; do
+  for tentativa in 1 2 3; do
+    echo "Imagem: $servico (tentativa $tentativa de 3)"
+    "${COMPOSE[@]}" build "$servico" && continue 2
+  done
+  falhar "o build da imagem $servico falhou 3 vezes. Confira a rede e rode de novo (o que já baixou fica no cache)."
+done
 "${COMPOSE[@]}" up -d --build --wait --wait-timeout 600
 
 # ---- 4. Seed -----------------------------------------------------------------------------------------------------

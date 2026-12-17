@@ -262,6 +262,14 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 - **`titular.eliminacao_pedida` leva o protocolo do pedido** (obrigatório), guardado na pendência
   (`anonimizacao_pendente.protocolo`). A migração falha numa base local que ainda tenha pendências: apague-as antes.
+- As filas de mortos dos consumidores (`<serviço>.eventos.dlq`) descartam a mensagem depois de 30 dias, pela policy
+  `filas-de-mortos-30-dias` do `infra/rabbitmq/definicoes.json`. Um pedido de eliminação recusado leva os IDs da
+  pessoa, e a eliminação não alcança o RabbitMQ ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)). Policy, e não
+  argumento da fila, porque o RabbitMQ recusa redeclarar uma fila existente com outro argumento. Teste no
+  `servicos/equipe/test/consumo.e2e-spec.ts`.
+- O `infra/demo/subir-local.sh` constrói as imagens uma por vez, com até 3 tentativas cada. Com as seis em paralelo,
+  o Docker Desktop perdeu conexões com o registro do npm e o build caiu depois de 30 min
+  ([guia](docs/guias/demonstracao.md#problemas-comuns)).
 - A coordenação entre sessões do Claude Code passa a ser a issue fixada "Handoff" (#64)
   ([AGENTS.md](AGENTS.md#no-claude-code)). O `.claude/handoff.md` existia só na worktree de quem o escrevia e não
   chegava às outras máquinas. A issue vale para qualquer clone e não leva dado pessoal. O hook e a skill do handoff

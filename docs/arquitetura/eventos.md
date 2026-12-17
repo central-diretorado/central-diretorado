@@ -12,7 +12,7 @@ Decisão: [ADR 0015](../adr/0015-mensageria-rabbitmq-outbox.md).
 | `central.eventos`              | troca _topic_         | Todos os eventos. A routing key é o tipo (`consultora.criada`). |
 | `central.eventos.nao-roteados` | troca _fanout_ + fila | Evento que nenhuma fila assinou fica aqui (no máx. 10 000).     |
 | `<servico>.eventos`            | fila durável          | Uma por serviço consumidor, ligada aos tipos que ele trata.     |
-| `<servico>.eventos.dlq`        | fila durável          | Fila de mortos: o que o consumidor recusa vai para cá.          |
+| `<servico>.eventos.dlq`        | fila durável          | Fila de mortos: o que o consumidor recusa fica aqui 30 dias.    |
 
 Tudo é criado pela **infraestrutura** ([infra/rabbitmq/definicoes.json](../../infra/rabbitmq/definicoes.json)),
 não pelos serviços. Cada serviço tem **usuário próprio** com o mínimo de permissão:
@@ -143,5 +143,8 @@ pool fechar. Mensagem em andamento no desligamento volta para a fila.
 - Eventos mortos na publicação: `nest_outbox.dead_letters` (o pacote oferece `OutboxDeadLetters` para
   listar/reenfileirar).
 - Mensagens recusadas no consumo: a fila `<servico>.eventos.dlq`, no painel do RabbitMQ. O log "Evento recusado" diz
-  o motivo. Corrigida a causa, mova a mensagem de volta para `<servico>.eventos` pelo painel.
+  o motivo. Corrigida a causa, mova a mensagem de volta para `<servico>.eventos` pelo painel. A mensagem sai sozinha
+  depois de 30 dias (policy `filas-de-mortos-30-dias` do `definicoes.json`, ADR 0032): um pedido de eliminação
+  recusado leva os IDs da pessoa, e a fila não pode guardá-los para sempre. A policy, e não o argumento `x-message-ttl`
+  da fila, porque o RabbitMQ recusa redeclarar uma fila existente com outro argumento; a policy muda sem recriar a fila.
 - "Já processado": `nest_outbox.inbox`, uma linha por evento consumido, ainda sem limpeza automática.

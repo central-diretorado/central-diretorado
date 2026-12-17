@@ -85,7 +85,7 @@ Configuration Rules**, regra para o hostname, com os dois desligados). Sem isso,
 1. Se a stack de desenvolvimento estiver no perfil `completo`, derrube-a: as duas usam a mesma sub-rede de borda.
 2. No Git Bash, na raiz do repositório: `bash infra/demo/subir-local.sh`. Ele pergunta o subdomínio, o token do túnel
    (não aparece na tela), o seu e-mail e nome, e o e-mail e o nome do diretor. Depois gera segredos novos (fora do
-   git), constrói as imagens, sobe tudo, carrega os dados fictícios e mostra **o seu link secreto** para definir a
+   git), constrói as imagens uma por vez, sobe tudo, carrega os dados fictícios e mostra **o seu link secreto** para definir a
    senha, para você testar logo.
 
 Rodar o `subir-local.sh` de novo é seguro: mantém os segredos e os dados e não pergunta outra vez.
@@ -150,3 +150,4 @@ onde estavam.
 | "Link inválido ou vencido" ao definir senha | O link vale 1 hora e uma vez só: gere outro com o `link.sh`.                                                                                                                                                                                                              |
 | Serviço "não ficou saudável"                | Veja o log do serviço (`... logs <serviço>`). Rodar o `subir-local.sh` de novo é seguro: ele mantém segredos e dados.                                                                                                                                                     |
 | O build fica parado no `npm ci`, sem CPU    | Os containers do build sem rede (acontece atrás de VPN). Teste com `docker run --rm alpine wget -qO- https://registry.npmjs.org`. Se o DNS falha, ponha `"dns": ["1.1.1.1"]` em **Docker Desktop > Settings > Docker Engine**, aplique e rode o `subir-local.sh` de novo. |
+| `npm error network` ou `ETIMEDOUT` no build | Queda de conexão com o registro do npm. O `subir-local.sh` constrói uma imagem por vez e tenta cada uma até 3 vezes; o que já baixou fica no cache. Se ainda falhar, confira a rede e rode de novo.                                                                       |

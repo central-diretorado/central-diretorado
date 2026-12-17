@@ -20,6 +20,8 @@ declare module 'vitest' {
     mensageriaUrl: string;
     mensageriaUrlAdmin: string;
     mensageriaUrlIdentidade: string;
+    /** API HTTP de gerenciamento do RabbitMQ (usuário admin do definicoes.json), para conferir as policies. */
+    mensageriaHttpAdmin: string;
   }
 }
 
@@ -101,6 +103,7 @@ async function prepararMensageria(projeto: TestProject) {
   projeto.provide('mensageriaUrl', urlDaMensageria('equipe', 'equipe-dev'));
   projeto.provide('mensageriaUrlAdmin', urlDaMensageria('admin', 'admin-dev'));
   projeto.provide('mensageriaUrlIdentidade', urlDaMensageria('identidade', 'identidade-dev'));
+  projeto.provide('mensageriaHttpAdmin', `http://${mensageria.getHost()}:${mensageria.getMappedPort(15672)}`);
 }
 
 export default async function preparar(projeto: TestProject) {

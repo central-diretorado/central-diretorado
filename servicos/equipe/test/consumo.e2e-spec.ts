@@ -234,6 +234,20 @@ describe('o que não é um pedido válido da identidade vai para a fila de morto
   });
 });
 
+describe('fila de mortos', () => {
+  it('descarta a mensagem depois de 30 dias (policy do definicoes.json, ADR 0032)', async () => {
+    // A fila de mortos guarda pedidos de eliminação recusados (só IDs). A policy limita quanto tempo eles ficam, sem
+    // mudar os argumentos da fila, que o RabbitMQ não deixa trocar numa fila já declarada.
+    const resposta = await fetch(`${inject('mensageriaHttpAdmin')}/api/queues/central/${FILA_DE_MORTOS}`, {
+      headers: { authorization: `Basic ${Buffer.from('admin:admin-dev').toString('base64')}` },
+    });
+    expect(resposta.status).toBe(200);
+    const fila = (await resposta.json()) as { policy?: string; effective_policy_definition?: Record<string, unknown> };
+    expect(fila.policy).toBe('filas-de-mortos-30-dias');
+    expect(fila.effective_policy_definition?.['message-ttl']).toBe(30 * 24 * 60 * 60 * 1000);
+  });
+});
+
 describe('permissões do serviço no RabbitMQ', () => {
   it('o usuário do serviço não lê a fila de outro serviço nem cria filas', async () => {
     const conexao = await amqp.connect(inject('mensageriaUrl'));
