@@ -261,8 +261,8 @@ Nenhum dado real da Central atual entra no sistema antes de:
   ([pendências](../requisitos/pendencias.md#bloqueiam-a-importação-de-dados-reais));
 - o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido lido pelo advogado, aprovado pelo diretor e enviado
   às consultoras, com o e-mail de privacidade;
-- o **ambiente de produção** estar pronto: plataforma, backup com teste de restauração, MFA, proteção da `main` e
-  varredura das imagens. Dados reais só entram em produção
+- o **ambiente de produção** estar pronto: plataforma, backup com teste de restauração, MFA e varredura das imagens
+  (a proteção da `main` está ligada desde 17/12/2026). Dados reais só entram em produção
   ([pendências](../requisitos/pendencias.md#bloqueiam-a-importação-de-dados-reais)).
 
 Já cumprido, conforme a atualização de 10/12/2026:

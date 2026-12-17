@@ -348,7 +348,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   - o hook do handoff injeta só os comentários da conta do responsável na issue #64: com o repositório público,
     qualquer conta pode comentar, e comentário vira contexto do modelo. Antes valia qualquer dono da organização;
   - o README diz que não há licença de uso (todos os direitos reservados), e o SECURITY.md manda relatar
-    vulnerabilidade pelo relato privado do GitHub.
+    vulnerabilidade pelo relato privado do GitHub;
+  - ligados no GitHub em 17/12/2026: a regra "Proteção da main" (PR obrigatório, os 9 checks da CI, do Semgrep e do
+    gitleaks verdes, sem push forçado nem exclusão, sem exceção para ninguém), o secret scanning com push protection,
+    a aprovação de toda execução de workflow vinda de fork e o relato privado de vulnerabilidade. A regra de merge do
+    [CONTRIBUTING](CONTRIBUTING.md#fluxo-de-trabalho) deixa de valer só por combinação.
 - `cross-spawn` forçado na versão 7.1.2, que corrige duas falhas de injeção de comando no Windows
   (GHSA-ghv9-86vm-4v8m, crítica; GHSA-w3gc-668g-rf8f, alta). A 7.1.0, forçada antes, só corrigia a primeira.
   A exceção temporária à idade mínima de pacotes, que permitiu instalar a correção antes dos 7 dias, saiu quando a
