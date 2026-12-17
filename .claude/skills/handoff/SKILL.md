@@ -6,7 +6,7 @@ description: Atualiza o handoff do projeto com só o contexto que a próxima ses
 # Handoff
 
 O hook `.claude/hooks/load-handoff.mjs` injeta o handoff no início de cada sessão (startup, /clear, compact): o
-corpo da issue fixada "Handoff" e os 3 últimos comentários dos donos do repositório, até 6000 caracteres. Cada linha
+corpo da issue fixada "Handoff" e os 3 últimos comentários da conta do responsável, até 6000 caracteres. Cada linha
 custa tokens em toda sessão futura, de todas as máquinas.
 
 ## 1. Máquina e issue
@@ -28,8 +28,9 @@ custa tokens em toda sessão futura, de todas as máquinas.
    encerrada pode ser apagada.
 4. `gh issue edit N --body-file <scratchpad>/corpo-novo.md` e confira:
    `gh issue view N --json body --jq .body | diff - <scratchpad>/corpo-novo.md` (só pode sobrar linha em branco).
-5. `gh issue comment N --body "<1 a 3 frases: o que mudou e o próximo passo>"`. O hook só injeta comentário de
-   quem é dono do repositório (os owners da organização); o de outra conta fica na issue, mas não chega à sessão.
+5. `gh issue comment N --body "<1 a 3 frases: o que mudou e o próximo passo>"`. O hook só injeta comentário da
+   conta do responsável (`AUTORES_DO_HANDOFF` no hook); o de outra conta fica na issue, mas não chega à sessão.
+   Comente com a conta do responsável (a do `gh`), senão a outra máquina não recebe o comentário.
 6. Se existir um `.claude/handoff.md` antigo, junte na seção o que ainda vale e apague o arquivo.
 
 Modelo da seção (até ~3 KB, para o corpo inteiro caber nos 6000 caracteres):
