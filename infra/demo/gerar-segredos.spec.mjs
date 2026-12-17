@@ -92,7 +92,8 @@ describe('gerar-segredos', () => {
     const alterados = new Set(
       [...senhasSql.matchAll(/^ALTER ROLE "([\w]+)" PASSWORD '[\w-]{43}';$/gm)].map((m) => m[1]),
     );
-    assert.deepEqual([...alterados].sort(), [...comLogin].sort());
+    const emOrdem = (lista) => lista.toSorted((a, b) => a.localeCompare(b));
+    assert.deepEqual(emOrdem([...alterados]), emOrdem([...comLogin]));
     for (const papel of comLogin) assert.ok(ambiente[`SENHA_${papel.toUpperCase()}`], `sem SENHA_ para ${papel}`);
     for (const papel of semLogin) assert.ok(!alterados.has(papel), `${papel} é NOLOGIN e não deveria ter senha`);
   });
