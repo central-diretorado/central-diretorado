@@ -311,6 +311,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   `servicos/Dockerfile` passa a copiar também o `node_modules` do próprio serviço (o `mkdir -p` garante a pasta nos
   serviços que não têm dependência ali). A CI só constrói as imagens, sem executá-las, por isso não pegou; apareceu ao
   subir a imagem para o ambiente de demonstração.
+- Um serviço que publica eventos (hoje, a equipe) caía se o canal do RabbitMQ falhasse durante a conexão: o
+  `TransporteRabbitMq` não escutava o evento `error` do canal, e o Node trata `error` sem ouvinte como exceção. Agora a
+  falha vai para o log (sem a URL, que tem a senha) e a biblioteca refaz o canal. Apareceu num seed que terminava antes
+  de o canal conectar.
 - O `npm run verificar` não depende mais do `.vscode/settings.json`, que é de cada pessoa e não está no git. O
   `.gitignore` deixou de abrir exceção para ele, e o Prettier, que segue o `.gitignore`, deixou de conferi-lo. Só
   o `.vscode/extensions.json` continua podendo ser versionado.
