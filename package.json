@@ -18,8 +18,8 @@
   ],
   "scripts": {
     "configurar": "node scripts/configurar-ambiente.mjs",
-    "infra:subir": "docker compose up -d banco mensageria",
-    "infra:parar": "docker compose stop banco mensageria",
+    "infra:subir": "docker compose up -d banco mensageria registro registro-preparar",
+    "infra:parar": "docker compose stop banco mensageria registro",
     "infra:atualizar-bancos": "docker compose exec -T banco psql -U postgres -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/01-papeis-e-bancos.sql",
     "pacotes:compilar": "npm run build -w @central/contratos -w @central/nucleo",
     "servicos:compilar": "npm run build -w @central/identidade -w @central/equipe -w @central/execucao -w @central/desenvolvimento -w @central/gateway",

@@ -14,6 +14,15 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   Lock em modo compliance (nem a conta raiz apaga antes do fim da retenção) e sem sobrescrever. A assinatura das
   requisições (SigV4) usa `node:crypto`, sem o SDK da AWS, e confere com os vetores de teste da AWS e com um servidor S3
   de verdade.
+  - **No ambiente:** o MinIO entra no `docker-compose.yml` (`npm run infra:subir`), e o `infra/registro/preparar.sh`
+    cria o bucket com bloqueio, retenção padrão em compliance de 30 dias e um usuário da identidade que grava, lê e
+    lista, mas não apaga. Os testes da identidade e os de ponta a ponta sobem o mesmo MinIO com o mesmo script;
+  - **Partida da identidade:** confere o bloqueio e o versionamento do bucket e não sobe sem eles
+    ([deploy](docs/guias/deploy.md#registro-imutável)).
+
+  Quem já tem o ambiente local: `npm run configurar` (acrescenta as `REGISTRO_*` ao `.env` da identidade) e
+  `npm run infra:subir`.
+
 - **Arquitetura de microsserviços** ([ADR 0005](docs/adr/0005-microsservicos.md)): gateway, identidade e
   equipe em NestJS 12 (Fastify), cada um com banco próprio no PostgreSQL 18, e eventos pelo RabbitMQ 4 com
   caixa de saída transacional.

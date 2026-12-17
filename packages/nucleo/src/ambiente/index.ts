@@ -54,3 +54,18 @@ export function exigirEmProducao(
 ): void {
   if (emProducao && !condicao) ctx.addIssue({ code: 'custom', path: [variavel], message: mensagem });
 }
+
+/**
+ * Registro imutável (ADR 0032): bucket S3 com Object Lock. A credencial é a da APLICAÇÃO, que grava, lê e lista, mas
+ * não apaga nem muda a retenção; o bucket é criado antes, com a credencial de administração (docs/guias/deploy.md).
+ */
+export const camposDoRegistroImutavel = {
+  /** Endereço do S3, sem o bucket: https://s3.<região>.amazonaws.com, ou o MinIO local (http://localhost:9000). */
+  REGISTRO_ENDERECO: urlHttp,
+  REGISTRO_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, 'deve ser um nome de bucket S3 válido.'),
+  REGISTRO_REGIAO: z.string().min(1).default('us-east-1'),
+  /** 'caminho' (endereço/bucket/chave) no MinIO; 'subdominio' (bucket.endereço/chave) na AWS. */
+  REGISTRO_ESTILO: z.enum(['caminho', 'subdominio']).default('caminho'),
+  REGISTRO_CHAVE: z.string().min(3),
+  REGISTRO_SEGREDO: segredo(8),
+};

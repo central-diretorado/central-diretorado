@@ -21,6 +21,7 @@ o perfil `completo` do `docker-compose.yml` mostra a topologia de referência.
 
 - [ ] Papéis do banco criados por serviço (`_migrador`, `_app`) com senhas do cofre ([dados/papeis-do-banco.md](../dados/papeis-do-banco.md)): identidade, equipe, execução e desenvolvimento; conexões com TLS (`sslmode=verify-full`).
 - [ ] RabbitMQ configurado como na seção [RabbitMQ](#rabbitmq) abaixo.
+- [ ] Registro imutável: bucket S3 com Object Lock e a credencial só da aplicação, como na seção [Registro imutável](#registro-imutável). Sem o bloqueio, a identidade não sobe.
 - [ ] Segredos gerados para produção (nunca os de desenvolvimento): `BETTER_AUTH_SECRET`, `CHAVE_DO_GATEWAY`, `CONTEXTO_CHAVE_PRIVADA`.
 - [ ] `NODE_ENV=production` em tudo (ativa as recusas de configuração insegura, cookies `Secure`, HSTS).
 - [ ] `BETTER_AUTH_URL`/`WEB_URL`/`ORIGENS_CONFIAVEIS` com o domínio `https://` real; app com `centraldiretorado://`.
@@ -52,6 +53,49 @@ topologia é a mesma, com credenciais do cofre de segredos. O motivo de cada ite
 | Painel de gestão (porta 15672)                                                                                                                | Sem exposição pública                                                                                  | É a porta de administração do broker.                                                                                                                |
 | Alertas                                                                                                                                       | Fila de não roteados crescendo, mensagem em fila de mortos, fila de serviço parada, conexões recusadas | Sinal de evento sem consumidor, recusado, de banco fora do ar ou de credencial errada.                                                               |
 
+## Registro imutável
+
+Bucket S3 com Object Lock onde ficam a lista de pedidos atendidos e o registro de exclusões
+([ADR 0032](../adr/0032-pedidos-de-titulares.md#armazenamento-só-de-acréscimo-s3-com-object-lock-atualização-de-17122026)).
+No ambiente local é o MinIO do `docker-compose.yml`, preparado pelo `infra/registro/preparar.sh` (serviço
+`registro-preparar`). Em produção, no provedor:
+
+1. **Crie o bucket com Object Lock ligado na criação** (o versionamento vem junto). Não dá para ligar depois: um bucket
+   sem bloqueio precisa ser trocado por outro.
+2. **Retenção padrão do bucket em modo compliance, 30 dias.** A aplicação manda a retenção de cada objeto (30 dias a 5
+   anos); a padrão protege o que chegar sem ela. Não use o modo governance: nele, quem tem a permissão de ignorar a
+   retenção apaga.
+3. **Credencial só da aplicação**, separada da de administração, com esta política (troque `<bucket>`):
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["s3:PutObject", "s3:PutObjectRetention", "s3:GetObject"],
+         "Resource": ["arn:aws:s3:::<bucket>/*"]
+       },
+       {
+         "Effect": "Allow",
+         "Action": ["s3:ListBucket", "s3:GetBucketObjectLockConfiguration", "s3:GetBucketVersioning"],
+         "Resource": ["arn:aws:s3:::<bucket>"]
+       }
+     ]
+   }
+   ```
+
+   Sem `DeleteObject`, `DeleteObjectVersion`, `BypassGovernanceRetention` nem `PutBucket*`. É a mesma do
+   `preparar.sh`, que os testes conferem: a aplicação grava, lê e lista, e recebe 403 ao apagar.
+
+4. **Variáveis da identidade:** `REGISTRO_ENDERECO` com `https://`, `REGISTRO_BUCKET`, `REGISTRO_REGIAO`,
+   `REGISTRO_ESTILO=subdominio` na AWS e a credencial do passo 3 do cofre de segredos
+   ([configuração](configuracao.md#identidade)). Na partida, a identidade confere o bloqueio e o versionamento e não
+   sobe sem eles.
+5. **Backup próprio do bucket**, separado dos bancos (a replicação do provedor para outra região serve).
+
+Se o provedor não tiver Object Lock, a alternativa está no ADR 0032 (PostgreSQL em instância separada, só `INSERT`).
+
 ## Backup e restauração
 
 - **Rotação:** os backups de cada banco ficam por 30 dias. Uma exclusão feita por prazo ou a pedido da titular chega
@@ -70,7 +114,7 @@ topologia é a mesma, com credenciais do cofre de segredos. O motivo de cada ite
   data do backup (`RegistroImutavel.listar(coleção, dataDoBackup)`, em ordem de gravação), cada um com o protocolo, os
   IDs e as datas, e aplicam de novo cada eliminação ou exclusão. O bucket:
   - nasce com versionamento e bloqueio, no passo de preparação, com uma credencial de administração
-    (`RegistroImutavelS3.prepararBucket()`); o bloqueio não se liga depois;
+    ([Registro imutável](#registro-imutável)); o bloqueio não se liga depois;
   - tem backup próprio, separado dos bancos (a replicação do provedor serve);
   - é acessado pela aplicação com uma credencial que só grava, lê e lista (sem apagar nem mudar a configuração).
 

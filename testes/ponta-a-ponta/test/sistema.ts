@@ -13,6 +13,7 @@ import { criarApp as criarEquipe, lerAmbiente as lerAmbienteDaEquipe } from '@ce
 import { criarApp as criarExecucao, lerAmbiente as lerAmbienteDaExecucao } from '@central/execucao/app';
 import { criarApp as criarGateway, lerAmbiente as lerAmbienteDoGateway } from '@central/gateway/app';
 import { criarApp as criarIdentidade, lerAmbiente as lerAmbienteDaIdentidade } from '@central/identidade/app';
+import { APLICACAO_NO_S3, BUCKET_DO_REGISTRO } from '../../../servicos/identidade/test/servidor-s3.js';
 import { criarUnidadeComDiretora } from '@central/identidade/scripts/criar-unidade';
 import { gerarChavePrivadaDeContexto } from '@central/nucleo/acesso';
 import { type BancoDrizzle, DRIZZLE } from '@central/nucleo/banco';
@@ -55,6 +56,10 @@ export async function subirSistema(): Promise<Sistema> {
     LOG_NIVEL: 'error',
     CHAVE_DO_GATEWAY: chaveDoGateway,
     CONTEXTO_CHAVE_PRIVADA: JSON.stringify(gerarChavePrivadaDeContexto()),
+    REGISTRO_ENDERECO: inject('registroEndereco'),
+    REGISTRO_BUCKET: BUCKET_DO_REGISTRO,
+    REGISTRO_CHAVE: APLICACAO_NO_S3.chave,
+    REGISTRO_SEGREDO: APLICACAO_NO_S3.segredo,
   };
   const ambienteDaIdentidade = lerAmbienteDaIdentidade(variaveisDaIdentidade);
   const identidade = await criarIdentidade(ambienteDaIdentidade, { logger: silencioso });

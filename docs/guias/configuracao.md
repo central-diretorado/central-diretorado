@@ -28,19 +28,24 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 
 ## Identidade
 
-| Variável                   | Obrigatória | Descrição                                                                                     |
-| -------------------------- | :---------: | --------------------------------------------------------------------------------------------- |
-| `BANCO_URL`                |     sim     | Papel `identidade_app`                                                                        |
-| `BANCO_URL_MIGRACAO`       | só migração | Papel `identidade_migrador`                                                                   |
-| `BANCO_POOL_MAXIMO`        |     não     | Padrão 10                                                                                     |
-| `BETTER_AUTH_SECRET`       |     sim     | Assina os cookies de sessão (32+). Trocar encerra todas as sessões                            |
-| `BETTER_AUTH_URL`          |     sim     | URL pública por onde o navegador acessa a autenticação (domínio da web). Produção: `https://` |
-| `WEB_URL`                  |     sim     | URL pública da web (links de convite e de senha)                                              |
-| `ORIGENS_CONFIAVEIS`       |     não     | Extras: `centraldiretorado://` (app); `exp://**` só em desenvolvimento                        |
-| `EMAIL_TRANSPORTE`         |     não     | `desativado` (padrão) ou `console` (só desenvolvimento; proibido em produção)                 |
-| `VERIFICAR_SENHAS_VAZADAS` |     não     | Padrão: ligado em produção, desligado fora dela                                               |
-| `CHAVE_DO_GATEWAY`         |     sim     | Mesma do gateway                                                                              |
-| `CONTEXTO_CHAVE_PRIVADA`   |     sim     | JWK Ed25519 (com `kid`) que assina os tokens de contexto                                      |
+| Variável                              | Obrigatória | Descrição                                                                                                                                   |
+| ------------------------------------- | :---------: | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BANCO_URL`                           |     sim     | Papel `identidade_app`                                                                                                                      |
+| `BANCO_URL_MIGRACAO`                  | só migração | Papel `identidade_migrador`                                                                                                                 |
+| `BANCO_POOL_MAXIMO`                   |     não     | Padrão 10                                                                                                                                   |
+| `BETTER_AUTH_SECRET`                  |     sim     | Assina os cookies de sessão (32+). Trocar encerra todas as sessões                                                                          |
+| `BETTER_AUTH_URL`                     |     sim     | URL pública por onde o navegador acessa a autenticação (domínio da web). Produção: `https://`                                               |
+| `WEB_URL`                             |     sim     | URL pública da web (links de convite e de senha)                                                                                            |
+| `ORIGENS_CONFIAVEIS`                  |     não     | Extras: `centraldiretorado://` (app); `exp://**` só em desenvolvimento                                                                      |
+| `EMAIL_TRANSPORTE`                    |     não     | `desativado` (padrão) ou `console` (só desenvolvimento; proibido em produção)                                                               |
+| `VERIFICAR_SENHAS_VAZADAS`            |     não     | Padrão: ligado em produção, desligado fora dela                                                                                             |
+| `CHAVE_DO_GATEWAY`                    |     sim     | Mesma do gateway                                                                                                                            |
+| `CONTEXTO_CHAVE_PRIVADA`              |     sim     | JWK Ed25519 (com `kid`) que assina os tokens de contexto                                                                                    |
+| `REGISTRO_ENDERECO`                   |     sim     | Endereço do S3 do registro imutável, sem o bucket ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). Local: `http://localhost:9000` (MinIO) |
+| `REGISTRO_BUCKET`                     |     sim     | Bucket com Object Lock e versionamento. Sem eles, a identidade não sobe                                                                     |
+| `REGISTRO_REGIAO`                     |     não     | Padrão `us-east-1`                                                                                                                          |
+| `REGISTRO_ESTILO`                     |     não     | `caminho` (padrão; MinIO) ou `subdominio` (AWS)                                                                                             |
+| `REGISTRO_CHAVE` / `REGISTRO_SEGREDO` |     sim     | Credencial da APLICAÇÃO: grava, lê e lista; não apaga ([deploy](deploy.md#registro-imutável))                                               |
 
 ## Equipe
 
