@@ -17,6 +17,15 @@ if [[ -f infra/demo/.env.demo ]]; then
   docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo \
     --profile completo --profile tunel down --volumes --remove-orphans
 fi
+# Sem o .env.demo (apagado à mão ou por um git clean), o compose não interpola os arquivos, mas os volumes continuam
+# no disco com os dados das contas. Apaga pelo rótulo do projeto, que o compose põe em tudo o que cria.
+filtro=label=com.docker.compose.project=central-demo
+docker ps -aq --filter "$filtro" | xargs -r docker rm -f >/dev/null
+docker volume ls -q --filter "$filtro" | xargs -r docker volume rm >/dev/null
+docker network ls -q --filter "$filtro" | xargs -r docker network rm >/dev/null
+# Não diz "limpo" com dado da demonstração ainda no disco.
+[[ -z "$(docker volume ls -q --filter "$filtro")" ]] ||
+  { echo 'ERRO: ainda há volumes da demonstração (docker volume ls). Nada foi dado como limpo.' >&2; exit 1; }
 for imagem in identidade equipe execucao desenvolvimento gateway web; do
   docker rmi "central-demo/$imagem:demo" >/dev/null 2>&1 || true
 done

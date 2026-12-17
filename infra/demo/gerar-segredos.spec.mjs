@@ -127,6 +127,27 @@ describe('gerar-segredos', () => {
     assert.ok(urls >= 10, 'leitura do docker-compose.yml falhou');
   });
 
+  it('recusa e-mail com caractere que o shell interpreta (o .env.demo é lido com source)', () => {
+    const outra = mkdtempSync(join(tmpdir(), 'gerar-segredos-email-'));
+    try {
+      mkdirSync(join(outra, 'infra/demo'), { recursive: true });
+      cpSync(join(raiz, 'infra/demo/gerar-segredos.mjs'), join(outra, 'infra/demo/gerar-segredos.mjs'));
+      for (const email of ['a$1@exemplo.com', 'a;b@exemplo.com', 'a`b`@exemplo.com', 'a|b@exemplo.com', 'a(b)@x.com']) {
+        assert.throws(
+          () =>
+            execFileSync(process.execPath, [join(outra, 'infra/demo/gerar-segredos.mjs')], {
+              env: { PATH: process.env.PATH, DEMO_DOMINIO: 'demo.exemplo.com.br', DEMO_CONTA_1_EMAIL: email },
+              stdio: 'pipe',
+            }),
+          /E-mail inválido/,
+          email,
+        );
+      }
+    } finally {
+      rmSync(outra, { recursive: true, force: true });
+    }
+  });
+
   it('toda variável obrigatória do compose.demo.yml sai no .env.demo', () => {
     const obrigatorias = new Set(
       [...ler('infra/demo/compose.demo.yml').matchAll(/\$\{([A-Z][A-Z0-9_]*):\?\}/g)].map((m) => m[1]),
