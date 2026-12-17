@@ -33,9 +33,20 @@ export interface OpcoesDoRegistroImutavelS3 {
   readonly limiteMs?: number;
 }
 
+// Uma expressão literal por tag lida das respostas do S3 (nada montado em tempo de execução). O matchAll copia a
+// expressão, então o lastIndex da compartilhada não muda.
+const TAGS_DO_S3 = {
+  Code: /<Code>([^<]*)<\/Code>/g,
+  IsTruncated: /<IsTruncated>([^<]*)<\/IsTruncated>/g,
+  Key: /<Key>([^<]*)<\/Key>/g,
+  NextContinuationToken: /<NextContinuationToken>([^<]*)<\/NextContinuationToken>/g,
+  ObjectLockEnabled: /<ObjectLockEnabled>([^<]*)<\/ObjectLockEnabled>/g,
+  Status: /<Status>([^<]*)<\/Status>/g,
+} as const;
+
 /** Valores de uma tag num XML do S3 (respostas pequenas e de formato fixo), com as entidades decodificadas. */
-export function valoresDaTag(xml: string, tag: string): string[] {
-  return [...xml.matchAll(new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g'))].map(([, valor]) =>
+export function valoresDaTag(xml: string, tag: keyof typeof TAGS_DO_S3): string[] {
+  return [...xml.matchAll(TAGS_DO_S3[tag])].map(([, valor]) =>
     valor!
       .replace(/&lt;/g, '<')
       .replace(/&gt;/g, '>')
