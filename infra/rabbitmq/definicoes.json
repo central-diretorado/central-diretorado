@@ -193,5 +193,17 @@
       "routing_key": "titular.eliminacao_pedida",
       "arguments": {}
     }
+  ],
+  "policies": [
+    {
+      "vhost": "central",
+      "name": "filas-de-mortos-30-dias",
+      "pattern": "^(equipe|execucao|desenvolvimento)\\.eventos\\.dlq$",
+      "apply-to": "queues",
+      "priority": 0,
+      "definition": {
+        "message-ttl": 2592000000
+      }
+    }
   ]
 }

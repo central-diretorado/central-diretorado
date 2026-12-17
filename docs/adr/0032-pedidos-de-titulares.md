@@ -162,6 +162,13 @@ O passo 2 da eliminação apaga dados de verdade depois, na manutenção. Por is
 Dependem de configuração do broker em cada ambiente, que o código não confere. O `user-id` é conferido no próprio
 consumidor e está nos testes. As duas coisas podem conviver depois.
 
+**Fila de mortos (atualização de 17/12/2026).** Um pedido recusado pelo consumidor fica na fila de mortos do
+serviço (`<serviço>.eventos.dlq`), no RabbitMQ, fora dos bancos: a eliminação não o alcança. Decisão do responsável
+pelo projeto: aceitar, porque a mensagem só tem IDs, e limitar o tempo. A policy `filas-de-mortos-30-dias` do
+`infra/rabbitmq/definicoes.json` descarta a mensagem depois de 30 dias, o mesmo prazo da rotação dos backups (ADR
+0029). Policy, e não o argumento `x-message-ttl` da fila, porque o RabbitMQ recusa redeclarar uma fila existente com
+outro argumento, e a policy muda sem recriar a fila. Em produção, a mesma policy ([deploy](../guias/deploy.md#rabbitmq)).
+
 ### Eliminação na manutenção (atualização de 18/12/2026)
 
 O passo 5 da ordem dos PRs foi dividido em três:
