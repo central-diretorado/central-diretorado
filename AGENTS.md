@@ -47,8 +47,9 @@ O código compartilhado fica em `packages/contratos` (schemas Zod, permissões, 
 - Coordenação entre sessões, em qualquer máquina: a issue fixada
   [Handoff (#64)](https://github.com/central-diretorado/central-diretorado/issues/64), com uma seção por sessão
   (`## Sessão <assunto> (<máquina>)`). O hook `.claude/hooks/load-handoff.mjs` a injeta no início da sessão: o corpo
-  e os 3 últimos comentários dos donos do repositório (os owners da organização), até 6000 caracteres. Comentário de
-  outra conta não entra, porque vira contexto do modelo. Sem a issue, ou se o `gh` falhar em 4 s, ele lê o
+  e os 3 últimos comentários da conta do responsável (lista `AUTORES_DO_HANDOFF` no hook), até 6000 caracteres.
+  Comentário de outra conta não entra, nem de outra administradora: o repositório é público, e comentário vira
+  contexto do modelo. Sem a issue, ou se o `gh` falhar em 4 s, ele lê o
   `.claude/handoff.md`. Ao terminar, a skill `handoff` (`.claude/skills/handoff/`) reescreve só a seção da sessão e
   comenta o que mudou. O rótulo da máquina fica em `git config --global handoff.maquina`. Nada de dado pessoal,
   segredo ou token na issue. Quem tem um hook de handoff em `~/.claude` deve pular repositórios com
