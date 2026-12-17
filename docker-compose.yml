@@ -1,15 +1,16 @@
 # Ambiente LOCAL. Guia: docs/guias/como-rodar.md
 #
-#   npm run infra:subir                    -> PostgreSQL + RabbitMQ (o caso comum: serviços e web rodam com npm run dev)
+#   npm run infra:subir                    -> PostgreSQL + RabbitMQ + registro imutável (MinIO), o caso comum: serviços
+#                                             e web rodam com npm run dev
 #   npm run configurar                     -> gera os .env (segredos aleatórios) para os serviços e para este compose
 #   docker compose --profile completo up --build -d
 #                                          -> TUDO em containers, como em produção: Caddy + web + gateway + serviços
 #
 # Redes (segmentação, docs/arquitetura/visao-geral.md):
 #   borda   -> proxy, web e gateway. É de onde o gateway aceita X-Forwarded-For.
-#   interna -> gateway, serviços, banco e mensageria. Proxy e web NÃO alcançam os serviços nem o banco.
+#   interna -> gateway, serviços, banco, mensageria e registro imutável. Proxy e web NÃO alcançam os serviços nem o banco.
 #
-# Nada aqui é configuração de produção: senhas de banco/mensageria são de exemplo, públicas.
+# Nada aqui é configuração de produção: senhas de banco, mensageria e registro são de exemplo, públicas.
 
 name: central-do-diretorado
 
@@ -56,6 +57,45 @@ services:
       interval: 10s
       timeout: 10s
       retries: 20
+
+  # Registro imutável (ADR 0032): S3 com Object Lock, onde fica a lista de pedidos atendidos. Em produção é o S3 do
+  # provedor. Imagem do MinIO compilada pela Chainguard (o MinIO não publica mais a sua), fixada por digest com 7+
+  # dias; a mesma dos testes (servicos/identidade/test/servidor-s3.ts). Só linux/amd64.
+  registro:
+    image: cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218
+    restart: unless-stopped
+    entrypoint: [/usr/bin/minio]
+    command: [server, /data, --address, ':9000']
+    environment:
+      MINIO_ROOT_USER: admin-registro # administração local; a identidade usa o usuário próprio (registro-preparar)
+      MINIO_ROOT_PASSWORD: admin-registro-dev
+      MINIO_BROWSER: 'off'
+    ports:
+      - '127.0.0.1:9000:9000'
+    volumes:
+      - dados-registro:/data
+    networks: [interna]
+    healthcheck:
+      test: ['CMD-SHELL', 'MC_CONFIG_DIR=/tmp/mc MC_HOST_local=http://localhost:9000 mc ready local']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Cria o bucket com Object Lock e o usuário da identidade, que grava, lê e lista, mas não apaga. Pode rodar de novo.
+  registro-preparar:
+    image: cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218
+    entrypoint: [/bin/sh, /preparar.sh]
+    environment:
+      REGISTRO_ENDERECO: http://registro:9000
+      REGISTRO_BUCKET: central-registro
+      REGISTRO_ADMIN_CHAVE: admin-registro
+      REGISTRO_ADMIN_SEGREDO: admin-registro-dev
+      REGISTRO_APP_CHAVE: identidade
+      REGISTRO_APP_SEGREDO: identidade-registro-dev
+    volumes:
+      - ./infra/registro/preparar.sh:/preparar.sh:ro
+    networks: [interna]
+    depends_on: { registro: { condition: service_healthy } }
 
   # ---- Perfil "completo": mesma topologia de produção -------------------------------------------
   migracao-identidade:
@@ -155,8 +195,14 @@ services:
       VERIFICAR_SENHAS_VAZADAS: 'false'
       CHAVE_DO_GATEWAY: ${CHAVE_DO_GATEWAY:?execute npm run configurar}
       CONTEXTO_CHAVE_PRIVADA: ${CONTEXTO_CHAVE_PRIVADA:?execute npm run configurar}
+      REGISTRO_ENDERECO: http://registro:9000
+      REGISTRO_BUCKET: central-registro
+      REGISTRO_CHAVE: identidade
+      REGISTRO_SEGREDO: identidade-registro-dev
     networks: [interna]
-    depends_on: { migracao-identidade: { condition: service_completed_successfully } }
+    depends_on:
+      migracao-identidade: { condition: service_completed_successfully }
+      registro-preparar: { condition: service_completed_successfully }
 
   equipe:
     <<: *servico
@@ -269,3 +315,4 @@ networks:
 volumes:
   dados-postgres:
   dados-rabbitmq:
+  dados-registro:

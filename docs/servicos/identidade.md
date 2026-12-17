@@ -9,6 +9,8 @@ Decisões: [ADR 0007](../adr/0007-autenticacao-better-auth.md), [ADR 0008](../ad
 - Cadastro por convite (`POST /api/convites/:id/cadastro`).
 - Emissão do **token de contexto** (`POST /interno/contexto`) e publicação da chave pública (`GET /interno/jwks`).
 - Script de criação de unidade (`npm run cli:criar-unidade`, ver [guias/primeiro-acesso.md](../guias/primeiro-acesso.md)).
+- Registro imutável ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): onde vai a lista de pedidos atendidos. Na
+  partida, confere que o bucket tem Object Lock e versionamento e não sobe sem eles, como na verificação do banco.
 
 **Só o gateway chama este serviço** (chave do gateway). Exceções sem chave: `/api/saude*` e `/interno/jwks`.
 

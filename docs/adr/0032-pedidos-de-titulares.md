@@ -210,7 +210,10 @@ compliance**.
   credencial de administração. A aplicação só grava, lê e lista. O serviço que grava confere o bloqueio na partida e
   não sobe sem ele, como na verificação de segurança do banco.
 - **Desenvolvimento, testes e demonstração:** um servidor S3 local com Object Lock (MinIO) no compose e no
-  Testcontainers. Desde outubro de 2025 o MinIO não publica mais imagem da edição comunitária (`minio/minio` e
+  Testcontainers, preparado pelo mesmo script (`infra/registro/preparar.sh`): bucket com bloqueio, retenção padrão
+  em compliance de 30 dias e um usuário da aplicação que grava, lê e lista, mas não apaga. Os testes conferem essa
+  política e que a identidade não sobe sem o bloqueio. Em produção, o equivalente no provedor
+  ([deploy](../guias/deploy.md#registro-imutável)). Desde outubro de 2025 o MinIO não publica mais imagem da edição comunitária (`minio/minio` e
   `quay.io/minio/minio` recusam o pull), e o projeto está só em manutenção. A imagem usada é a da Chainguard
   (`cgr.dev/chainguard/minio`), compilada do código do MinIO e fixada por digest com 7+ dias. A Chainguard só
   mantém a etiqueta `latest` aberta: para atualizar, escolha um digest antigo na lista do registro (as etiquetas

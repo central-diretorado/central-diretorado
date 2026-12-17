@@ -15,6 +15,8 @@ import { migrarIdentidade } from '@central/identidade/banco/migrar';
 import pg from 'pg';
 import { Wait } from 'testcontainers';
 import type { TestProject } from 'vitest/node';
+// O mesmo MinIO dos testes da identidade, preparado pelo infra/registro/preparar.sh: a identidade não sobe sem ele.
+import { type ServidorS3, subirServidorS3 } from '../../../servicos/identidade/test/servidor-s3.js';
 
 declare module 'vitest' {
   export interface ProvidedContext {
@@ -26,10 +28,12 @@ declare module 'vitest' {
     mensageriaUrlExecucao: string;
     mensageriaUrlDesenvolvimento: string;
     mensageriaUrlAdmin: string;
+    registroEndereco: string;
   }
 }
 
 let banco: StartedPostgreSqlContainer | undefined;
+let registro: ServidorS3 | undefined;
 let mensageria: StartedRabbitMQContainer | undefined;
 
 /**
@@ -74,9 +78,10 @@ function urlDaMensageria(usuario: string, senha: string): string {
 }
 
 export default async function preparar(projeto: TestProject) {
-  [banco, mensageria] = await Promise.all([
+  [banco, mensageria, registro] = await Promise.all([
     new PostgreSqlContainer('postgres:18-alpine').start(),
     novoRabbitMq().start(),
+    subirServidorS3(),
   ]);
 
   const admin = new pg.Client({ connectionString: banco.getConnectionUri() });
@@ -116,9 +121,10 @@ export default async function preparar(projeto: TestProject) {
   projeto.provide('mensageriaUrlEquipe', urlDaMensageria('equipe', 'equipe-dev'));
   projeto.provide('mensageriaUrlExecucao', urlDaMensageria('execucao', 'execucao-dev'));
   projeto.provide('mensageriaUrlDesenvolvimento', urlDaMensageria('desenvolvimento', 'desenvolvimento-dev'));
+  projeto.provide('registroEndereco', registro.endereco);
   projeto.provide('mensageriaUrlAdmin', urlDaMensageria('admin', 'admin-dev'));
 
   return async () => {
-    await Promise.all([banco?.stop(), mensageria?.stop()]);
+    await Promise.all([banco?.stop(), mensageria?.stop(), registro?.container.stop()]);
   };
 }

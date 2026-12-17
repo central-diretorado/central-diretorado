@@ -3,7 +3,7 @@
 ## Requisitos
 
 - Node **26** (veja `.nvmrc`; com nvm: `nvm use`) e npm **11.20+** (o `engine-strict` recusa outras versões).
-- Docker (PostgreSQL, RabbitMQ e os testes de integração).
+- Docker (PostgreSQL, RabbitMQ, o registro imutável e os testes de integração).
 - Telemetria desligada (uma vez por máquina): `npx next telemetry disable` e `EXPO_NO_TELEMETRY=1` no ambiente.
 
 ## Primeira vez
@@ -11,7 +11,7 @@
 ```bash
 npm ci                # instala exatamente o lockfile
 npm run configurar    # cria os .env com segredos aleatórios SEUS (nunca copie de colega)
-npm run infra:subir   # PostgreSQL 18 (5432) e RabbitMQ 4 (5672, painel 15672) só em 127.0.0.1
+npm run infra:subir   # PostgreSQL 18 (5432), RabbitMQ 4 (5672, painel 15672) e MinIO (9000), só em 127.0.0.1
 npm run banco:migrar  # compila pacotes e serviços e aplica as migrações (papel dono de cada banco)
 ```
 
@@ -68,13 +68,14 @@ continua parado.
 
 ## Problemas comuns
 
-| Sintoma                                                          | Causa provável                                                                                            |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `npm ci` falha com "install scripts not covered by allowScripts" | Dependência nova com script de instalação: veja [seguranca/dependencias.md](../seguranca/dependencias.md) |
-| `npm install` diz que não há versão                              | A versão pedida tem menos de 7 dias (`min-release-age`)                                                   |
-| Serviço não sobe: "Configuração inválida"                        | Variável faltando ou insegura; a mensagem lista quais. Rode `npm run configurar`                          |
-| Serviço não sobe: "papel ... é dono de tabelas"                  | `BANCO_URL` aponta para o papel de migração; use o `_app`                                                 |
-| 403 `UNIDADE_NAO_SELECIONADA`                                    | Usuário com várias unidades: escolha uma em `/selecionar-unidade`                                         |
-| Porta ocupada depois de parar o `npm run dev` no Windows         | Processo `node` órfão: `taskkill /PID <pid> /T /F` (PID via `netstat -ano`)                               |
-| `database "central_desenvolvimento" does not exist`              | O volume do banco é anterior ao serviço: `npm run infra:atualizar-bancos` (não apaga dados)               |
-| Recriar o banco local do zero                                    | `docker compose down -v && npm run infra:subir && npm run banco:migrar` (apaga os dados locais)           |
+| Sintoma                                                          | Causa provável                                                                                                                                |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm ci` falha com "install scripts not covered by allowScripts" | Dependência nova com script de instalação: veja [seguranca/dependencias.md](../seguranca/dependencias.md)                                     |
+| `npm install` diz que não há versão                              | A versão pedida tem menos de 7 dias (`min-release-age`)                                                                                       |
+| Serviço não sobe: "Configuração inválida"                        | Variável faltando ou insegura; a mensagem lista quais. Rode `npm run configurar`                                                              |
+| Serviço não sobe: "papel ... é dono de tabelas"                  | `BANCO_URL` aponta para o papel de migração; use o `_app`                                                                                     |
+| 403 `UNIDADE_NAO_SELECIONADA`                                    | Usuário com várias unidades: escolha uma em `/selecionar-unidade`                                                                             |
+| Porta ocupada depois de parar o `npm run dev` no Windows         | Processo `node` órfão: `taskkill /PID <pid> /T /F` (PID via `netstat -ano`)                                                                   |
+| `database "central_desenvolvimento" does not exist`              | O volume do banco é anterior ao serviço: `npm run infra:atualizar-bancos` (não apaga dados)                                                   |
+| Recriar o banco local do zero                                    | `docker compose down -v && npm run infra:subir && npm run banco:migrar` (apaga os dados locais)                                               |
+| Identidade não sobe: "sem Object Lock" ou erro 403 do registro   | O registro imutável não foi preparado: `npm run configurar` (acrescenta as `REGISTRO_*`) e `npm run infra:subir` (roda o `registro-preparar`) |

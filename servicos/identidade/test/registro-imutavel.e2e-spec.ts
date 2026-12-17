@@ -1,24 +1,29 @@
 /**
  * Registro imutável (ADR 0032) contra um servidor S3 de verdade, com Object Lock: o adaptador assina certo, grava,
- * lista a partir de uma data e confere o bloqueio; e o servidor recusa sobrescrever e apagar o que foi gravado.
+ * lista a partir de uma data e confere o bloqueio; o servidor recusa sobrescrever e apagar o que foi gravado; o usuário
+ * da aplicação criado pelo infra/registro/preparar.sh não apaga; e a identidade não sobe sem o bloqueio.
  */
 import { assinarRequisicaoS3, RegistroImutavelS3, RESUMO_DO_CORPO_VAZIO } from '@central/nucleo/registro-imutavel';
-import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, inject, it } from 'vitest';
+import { ADMIN_DO_S3, APLICACAO_NO_S3, BUCKET_DO_REGISTRO } from './servidor-s3.js';
+import { subirIdentidade } from './utilitarios.js';
 
-// Servidor S3 local: MinIO RELEASE.2026-12-07 compilado pela Chainguard (linux/amd64, publicado em 10/12/2026), fixado
-// por digest. O MinIO não publica mais imagem própria (ADR 0032). Credenciais só deste container de teste.
-const IMAGEM_S3 = 'cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218';
-const credenciais = { chave: 'registro-teste', segredo: 'registro-teste-segredo' };
+// O MinIO do setup global (preparar-banco.ts). Aqui com a credencial de ADMINISTRAÇÃO, em buckets próprios, para
+// provar que nem ela apaga; e com a da aplicação no bucket preparado pelo script.
+const endereco = inject('registroEndereco');
 const regiao = 'us-east-1';
+type Credenciais = { chave: string; segredo: string };
 
-let servidor: StartedTestContainer;
-let endereco: string;
-const registro = (bucket: string, segredo = credenciais.segredo) =>
-  new RegistroImutavelS3({ endereco, bucket, regiao, credenciais: { ...credenciais, segredo } });
+const registro = (bucket: string, credenciais: Credenciais = ADMIN_DO_S3) =>
+  new RegistroImutavelS3({ endereco, bucket, regiao, credenciais });
 
-/** Requisição assinada crua, para o que o adaptador de propósito não faz (apagar, sobrescrever). */
-async function requisitar(metodo: string, caminho: string, cabecalhos: Record<string, string> = {}) {
+/** Requisição assinada crua, para o que o adaptador de propósito não faz (apagar, sobrescrever, configurar). */
+async function requisitar(
+  metodo: string,
+  caminho: string,
+  cabecalhos: Record<string, string> = {},
+  credenciais: Credenciais = ADMIN_DO_S3,
+) {
   const url = new URL(caminho, endereco);
   const assinados = assinarRequisicaoS3(
     { metodo, url, cabecalhos, resumoDoCorpo: RESUMO_DO_CORPO_VAZIO, regiao, momento: new Date() },
@@ -31,18 +36,7 @@ async function requisitar(metodo: string, caminho: string, cabecalhos: Record<st
 const umAnoDepois = () => new Date(Date.now() + 365 * 24 * 3600 * 1000);
 
 beforeAll(async () => {
-  servidor = await new GenericContainer(IMAGEM_S3)
-    .withCommand(['server', '/tmp/dados'])
-    .withEnvironment({ MINIO_ROOT_USER: credenciais.chave, MINIO_ROOT_PASSWORD: credenciais.segredo })
-    .withExposedPorts(9000)
-    .withWaitStrategy(Wait.forHttp('/minio/health/ready', 9000))
-    .start();
-  endereco = `http://${servidor.getHost()}:${servidor.getMappedPort(9000)}`;
   await registro('pedidos').prepararBucket();
-});
-
-afterAll(async () => {
-  await servidor?.stop();
 });
 
 describe('registro imutável (S3 com Object Lock)', () => {
@@ -112,10 +106,56 @@ describe('registro imutável (S3 com Object Lock)', () => {
   });
 
   it('credencial errada vira erro com o código do S3, sem o segredo na mensagem', async () => {
-    const erro = await registro('pedidos', 'segredo-errado')
+    const erro = await registro('pedidos', { ...ADMIN_DO_S3, segredo: 'segredo-errado' })
       .gravar('pedidos-atendidos', { protocolo: 'x' }, { retencaoAte: umAnoDepois() })
       .catch((e: unknown) => e);
     expect(erro).toMatchObject({ name: 'ErroDoRegistroImutavel', status: 403, codigo: 'SignatureDoesNotMatch' });
-    expect(String((erro as Error).message)).not.toContain('segredo');
+    expect(String((erro as Error).message)).not.toContain('segredo-errado');
+  });
+});
+
+describe('usuário da aplicação (infra/registro/preparar.sh)', () => {
+  const daAplicacao = () => registro(BUCKET_DO_REGISTRO, APLICACAO_NO_S3);
+
+  it('grava, lista e confere o bloqueio', async () => {
+    const antes = new Date();
+    await expect(daAplicacao().verificarBloqueio()).resolves.toBeUndefined();
+    const chave = await daAplicacao().gravar(
+      'pedidos-atendidos',
+      { protocolo: '20261217-UVWXYZ', tipo: 'eliminacao' },
+      { retencaoAte: umAnoDepois() },
+    );
+    const lidos = [];
+    for await (const lido of daAplicacao().listar('pedidos-atendidos', antes)) lidos.push(lido.chave);
+    expect(lidos).toContain(chave);
+  });
+
+  it('não apaga, não muda o bloqueio do bucket nem usa outro bucket', async () => {
+    const chave = await daAplicacao().gravar('exclusoes', { id: 'y' }, { retencaoAte: umAnoDepois() });
+    const caminho = `/${BUCKET_DO_REGISTRO}/${chave}`;
+    expect((await requisitar('DELETE', caminho, {}, APLICACAO_NO_S3)).status).toBe(403);
+    expect((await requisitar('PUT', `/${BUCKET_DO_REGISTRO}?object-lock`, {}, APLICACAO_NO_S3)).status).toBe(403);
+    expect((await requisitar('PUT', '/outro-bucket-da-aplicacao', {}, APLICACAO_NO_S3)).status).toBe(403);
+    expect((await requisitar('GET', caminho, {}, APLICACAO_NO_S3)).status).toBe(200);
+  });
+});
+
+describe('partida da identidade', () => {
+  it('não sobe com um bucket sem Object Lock', async () => {
+    expect((await requisitar('PUT', '/identidade-sem-bloqueio')).status).toBe(200);
+    await expect(
+      subirIdentidade({
+        REGISTRO_BUCKET: 'identidade-sem-bloqueio',
+        REGISTRO_CHAVE: ADMIN_DO_S3.chave,
+        REGISTRO_SEGREDO: ADMIN_DO_S3.segredo,
+      }),
+    ).rejects.toThrow(/Object Lock/);
+  });
+
+  it('não sobe sem acesso ao bucket', async () => {
+    await expect(subirIdentidade({ REGISTRO_SEGREDO: 'segredo-errado-da-aplicacao' })).rejects.toMatchObject({
+      name: 'ErroDoRegistroImutavel',
+      status: 403,
+    });
   });
 });

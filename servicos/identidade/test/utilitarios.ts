@@ -14,6 +14,7 @@ import { user } from '../src/acesso/acesso.schema.js';
 import { AUTH } from '../src/acesso/acesso.tokens.js';
 import type { Auth } from '../src/acesso/auth.js';
 import { type Ambiente, criarApp, lerAmbiente } from '../src/app.js';
+import { APLICACAO_NO_S3, BUCKET_DO_REGISTRO } from './servidor-s3.js';
 
 export const ORIGEM_DA_WEB = 'http://localhost:3000';
 export const SENHA_PADRAO = 'senha-de-teste-bem-longa';
@@ -42,6 +43,10 @@ export function ambienteDeTeste(sobrescrever: Record<string, string> = {}): Ambi
     LOG_NIVEL: 'error',
     CHAVE_DO_GATEWAY,
     CONTEXTO_CHAVE_PRIVADA: JSON.stringify(gerarChavePrivadaDeContexto('teste')),
+    REGISTRO_ENDERECO: inject('registroEndereco'),
+    REGISTRO_BUCKET: BUCKET_DO_REGISTRO,
+    REGISTRO_CHAVE: APLICACAO_NO_S3.chave,
+    REGISTRO_SEGREDO: APLICACAO_NO_S3.segredo,
     ...sobrescrever,
   });
 }

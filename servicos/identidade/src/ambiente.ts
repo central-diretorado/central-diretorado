@@ -3,6 +3,7 @@
  */
 import {
   camposComuns,
+  camposDoRegistroImutavel,
   exigirEmProducao,
   listaSeparadaPorVirgula,
   porta,
@@ -56,6 +57,8 @@ const esquema = z
     CHAVE_DO_GATEWAY: segredo(32),
     /** Chave PRIVADA Ed25519 (JWK) que assina os tokens de contexto. Só este serviço a conhece. */
     CONTEXTO_CHAVE_PRIVADA: chavePrivadaEd25519,
+    /** Lista de pedidos atendidos (ADR 0032): o serviço não sobe sem o bucket com Object Lock. */
+    ...camposDoRegistroImutavel,
   })
   .superRefine((a, ctx) => {
     const emProducao = a.NODE_ENV === 'production';

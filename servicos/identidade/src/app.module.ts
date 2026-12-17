@@ -7,6 +7,7 @@ import { BancoModule } from '@central/nucleo/banco';
 import { provedoresGlobaisDoServico } from '@central/nucleo/http';
 import { SaudeModule } from '@central/nucleo/saude';
 import { POOL } from '@central/nucleo/banco';
+import { RegistroImutavelModule } from '@central/nucleo/registro-imutavel';
 import { ThrottlerModule } from '@nestjs/throttler';
 import type pg from 'pg';
 import { AcessoModule } from './acesso/acesso.module.js';
@@ -44,6 +45,13 @@ export class AppModule {
           maximo: ambiente.BANCO_POOL_MAXIMO,
           nomeDaAplicacao: 'identidade',
           esquema,
+        }),
+        RegistroImutavelModule.registrar({
+          endereco: ambiente.REGISTRO_ENDERECO,
+          bucket: ambiente.REGISTRO_BUCKET,
+          regiao: ambiente.REGISTRO_REGIAO,
+          estilo: ambiente.REGISTRO_ESTILO,
+          credenciais: { chave: ambiente.REGISTRO_CHAVE, segredo: ambiente.REGISTRO_SEGREDO },
         }),
         AcessoModule,
         SaudeModule.registrar({
