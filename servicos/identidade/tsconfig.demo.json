@@ -1,0 +1,12 @@
+{
+  // Só para o alvo "demo" do servicos/Dockerfile: compila o src e o seed (demo/) em dist-demo, fora do dist de produção.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "outDir": "./dist-demo",
+    "rootDir": ".",
+    "incremental": false,
+    "sourceMap": false
+  },
+  "include": ["src", "demo"],
+  "exclude": ["node_modules", "dist", "dist-demo", "test", "src/**/*.spec.ts"]
+}

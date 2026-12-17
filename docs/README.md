@@ -47,7 +47,7 @@ explicação de algo que existe no código, isso é um defeito de documentação
 - [Como rodar](guias/como-rodar.md) · [Configuração (variáveis)](guias/configuracao.md)
 - [Primeiro acesso (criar unidade)](guias/primeiro-acesso.md)
 - [Criar um serviço ou módulo](guias/criar-servico.md)
-- [Testes](guias/testes.md) · [Qualidade e CI](guias/qualidade.md) · [Deploy](guias/deploy.md)
+- [Testes](guias/testes.md) · [Qualidade e CI](guias/qualidade.md) · [Deploy](guias/deploy.md) · [Demonstração (temporária)](guias/demonstracao.md)
 - [Web: estilo e regras de tela](web/estilo.md) · [App: estrutura e regras de tela](app/estilo.md)
 
 ## Requisitos

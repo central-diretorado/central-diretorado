@@ -1,0 +1,123 @@
+# Ambiente de DEMONSTRAÇÃO, temporário (docs/guias/demonstracao.md, ADR 0033). NÃO é produção.
+#
+# Usado só junto com o docker-compose.yml da raiz, pelo infra/demo/subir.sh:
+#   docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo \
+#     --profile completo --profile tunel up -d --build --wait
+#
+# O que muda em relação ao perfil "completo":
+# - NENHUMA porta publicada no host (`ports: !reset []`): a entrada é só o túnel da Cloudflare, que sai do servidor
+#   para a Cloudflare. Porta publicada pelo Docker passaria por cima do firewall (UFW) do host.
+# - Senhas novas (infra/demo/gerar-segredos.mjs) no lugar das públicas do desenvolvimento.
+# - Serviços com seed (identidade, equipe, execucao, desenvolvimento) usam o alvo "demo" do servicos/Dockerfile.
+# - AMBIENTE=demo: a web mostra o aviso fixo de dados fictícios e os seeds aceitam rodar.
+# - O túnel aponta para o Caddy (sem HTTPS automático: o HTTPS termina na Cloudflare), que mantém o roteamento
+#   /api -> gateway e o resto -> web num domínio só (ADR 0010), o limite de 1 MB e o IP real do cliente.
+
+name: central-demo
+
+x-demo: &demo
+  AMBIENTE: demo
+
+services:
+  banco:
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?gere com infra/demo/gerar-segredos.mjs}
+    volumes:
+      # Mesmo destino do docker-compose.yml: substitui o SQL de senhas públicas pelo gerado (01 original + 02 senhas).
+      - ./infra/demo/gerado/postgres-init:/docker-entrypoint-initdb.d:ro
+
+  mensageria:
+    ports: !reset []
+    volumes:
+      - ./infra/demo/gerado/rabbitmq/definicoes.json:/etc/rabbitmq/definicoes.json:ro
+
+  migracao-identidade:
+    image: central-demo/identidade:demo
+    environment:
+      BANCO_URL_MIGRACAO: postgres://identidade_migrador:${SENHA_IDENTIDADE_MIGRADOR:?}@banco:5432/central_identidade
+  migracao-equipe:
+    image: central-demo/equipe:demo
+    environment:
+      BANCO_URL_MIGRACAO: postgres://equipe_migrador:${SENHA_EQUIPE_MIGRADOR:?}@banco:5432/central_equipe
+  migracao-execucao:
+    image: central-demo/execucao:demo
+    environment:
+      BANCO_URL_MIGRACAO: postgres://execucao_migrador:${SENHA_EXECUCAO_MIGRADOR:?}@banco:5432/central_execucao
+  migracao-desenvolvimento:
+    image: central-demo/desenvolvimento:demo
+    environment:
+      BANCO_URL_MIGRACAO: postgres://desenvolvimento_migrador:${SENHA_DESENVOLVIMENTO_MIGRADOR:?}@banco:5432/central_desenvolvimento
+
+  identidade:
+    image: central-demo/identidade:demo
+    build: { target: demo }
+    environment:
+      <<: *demo
+      BANCO_URL: postgres://identidade_app:${SENHA_IDENTIDADE_APP:?}@banco:5432/central_identidade
+      BETTER_AUTH_URL: https://${DEMO_DOMINIO:?}
+      WEB_URL: https://${DEMO_DOMINIO:?}
+      # Como em produção: recusa senha vazada (consulta anônima ao HIBP por k-anonimato).
+      VERIFICAR_SENHAS_VAZADAS: 'true'
+
+  equipe:
+    image: central-demo/equipe:demo
+    build: { target: demo }
+    environment:
+      <<: *demo
+      BANCO_URL: postgres://equipe_app:${SENHA_EQUIPE_APP:?}@banco:5432/central_equipe
+      MENSAGERIA_URL: amqp://equipe:${SENHA_MENSAGERIA_EQUIPE:?}@mensageria:5672/central
+      ORIGENS_CONFIAVEIS: https://${DEMO_DOMINIO:?}
+
+  execucao:
+    image: central-demo/execucao:demo
+    build: { target: demo }
+    environment:
+      <<: *demo
+      BANCO_URL: postgres://execucao_app:${SENHA_EXECUCAO_APP:?}@banco:5432/central_execucao
+      ORIGENS_CONFIAVEIS: https://${DEMO_DOMINIO:?}
+
+  desenvolvimento:
+    image: central-demo/desenvolvimento:demo
+    build: { target: demo }
+    environment:
+      <<: *demo
+      BANCO_URL: postgres://desenvolvimento_app:${SENHA_DESENVOLVIMENTO_APP:?}@banco:5432/central_desenvolvimento
+      ORIGENS_CONFIAVEIS: https://${DEMO_DOMINIO:?}
+
+  gateway:
+    image: central-demo/gateway:demo
+    environment:
+      <<: *demo
+      ORIGENS_CONFIAVEIS: https://${DEMO_DOMINIO:?}
+
+  web:
+    image: central-demo/web:demo
+    environment:
+      <<: *demo
+
+  proxy:
+    ports: !reset []
+    volumes:
+      - ./infra/demo/Caddyfile.demo:/etc/caddy/Caddyfile:ro
+
+  # Túnel da Cloudflare: conexão de SAÍDA do servidor para a Cloudflare; nada entra por porta do host. O destino
+  # (http://proxy:8080) e o domínio ficam na configuração do túnel, no painel (docs/guias/demonstracao.md).
+  # Perfil próprio para o teste local subir tudo sem token.
+  cloudflared:
+    profiles: [tunel]
+    image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      # Sem ":?" porque o compose interpola até serviço fora do perfil ativo; o subir.sh confere o token antes.
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ['no-new-privileges:true']
+    cap_drop: [ALL]
+    restart: unless-stopped
+    networks:
+      borda:
+        # IP fixo: é o único remetente em quem o Caddy confia para informar o IP do cliente (Caddyfile.demo).
+        ipv4_address: 172.28.0.250
+    depends_on: [proxy]

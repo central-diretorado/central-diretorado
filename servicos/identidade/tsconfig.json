@@ -14,5 +14,5 @@
     "sourceMap": true,
     "incremental": true
   },
-  "include": ["src", "test", "vitest.config.ts", "drizzle.config.ts"]
+  "include": ["src", "test", "demo", "vitest.config.ts", "drizzle.config.ts"]
 }

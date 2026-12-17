@@ -1,0 +1,13 @@
+/* Aviso do ambiente de demonstração (src/lib/ambiente.ts): fica no topo de todas as telas, inclusive ao rolar. */
+.avisoDoAmbiente {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 6px 12px;
+  background: #fff4d6;
+  border-bottom: 1px solid #e0b84a;
+  color: #5c4300;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}

@@ -1,0 +1,38 @@
+# Proxy do ambiente de DEMONSTRAÇÃO (docs/guias/demonstracao.md). Recebe só do túnel da Cloudflare (cloudflared,
+# 172.28.0.250), em HTTP dentro da rede de borda: o HTTPS termina na Cloudflare e o túnel já é cifrado até aqui.
+# Por que o Caddy e não o túnel direto na web: a web de produção não encaminha /api (só em desenvolvimento), e o
+# Caddy mantém o roteamento num domínio só, o limite de corpo e o IP real do cliente (ADR 0010 e ADR 0033).
+
+{
+	auto_https off
+	servers {
+		# Só o cloudflared pode informar o IP do cliente e o protocolo (X-Forwarded-For/-Proto, Cf-Connecting-IP).
+		# Assim o limite de tentativas de login conta por pessoa, não pelo IP do túnel. Requisição de qualquer outro
+		# remetente da rede tem esses cabeçalhos substituídos pelo IP da conexão.
+		trusted_proxies static 172.28.0.250/32
+		client_ip_headers Cf-Connecting-IP
+	}
+}
+
+:8080 {
+	encode zstd gzip
+
+	request_body {
+		max_size 1MB
+	}
+
+	handle /api/* {
+		reverse_proxy gateway:3333
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	header {
+		-Server
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		# Fora dos buscadores mesmo se alguém achar o endereço (a web já declara noindex nas páginas).
+		X-Robots-Tag "noindex, nofollow"
+	}
+}

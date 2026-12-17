@@ -3,6 +3,7 @@
 
 # Saídas de build e de teste
 dist
+dist-demo
 build
 .next
 .expo

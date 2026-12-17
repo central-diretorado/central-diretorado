@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Sobe o ambiente de DEMONSTRAÇÃO no seu computador (Docker Desktop), exposto pelo Cloudflare Tunnel com o Cloudflare
+# Access na frente. É a opção gratuita: sem servidor, sem porta aberta no roteador. O link só funciona com o computador
+# ligado e o Docker Desktop aberto. Guia: docs/guias/demonstracao.md ("Opção gratuita: no seu computador").
+#
+# Uso, no Git Bash, na raiz do repositório:   bash infra/demo/subir-local.sh
+#
+# Faz: confere o Docker e a rede, gera segredos novos (só na primeira vez), constrói e sobe a stack com o cloudflared,
+# carrega os dados fictícios e mostra o SEU link para definir a senha. O do diretor sai do link.sh na hora do uso.
+# Rodar de novo é seguro: mantém segredos e dados e só sobe o que estiver parado.
+#
+# Variáveis opcionais (para teste ou para não responder as perguntas):
+#   DEMO_DOMINIO, CLOUDFLARE_TUNNEL_TOKEN, DEMO_CONTA_1_EMAIL, DEMO_CONTA_1_NOME, DEMO_CONTA_2_EMAIL, DEMO_CONTA_2_NOME
+#   SEM_TUNEL=1   sobe sem o cloudflared (teste sem a Cloudflare)
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+
+passo() { printf '\n==> %s\n' "$*"; }
+falhar() { printf '\nERRO: %s\n' "$*" >&2; exit 1; }
+perguntar() { # perguntar VAR "texto" [padrão] [secreto]
+  local var="$1" texto="$2" padrao="${3:-}" secreto="${4:-}" valor
+  [[ -n "${!var:-}" ]] && return 0
+  # Sem terminal, o read -s não esconde nada: o segredo digitado apareceria na tela.
+  [[ -z "$secreto" || -t 0 ]] || falhar 'sem terminal para esconder o segredo: rode no Git Bash, direto.'
+  if [[ -n "$secreto" ]]; then read -rsp "$texto: " valor; echo; else read -rp "$texto${padrao:+ [$padrao]}: " valor; fi
+  printf -v "$var" '%s' "${valor:-$padrao}"
+  export "${var?}"
+}
+
+COMPOSE=(docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo --profile completo)
+[[ "${SEM_TUNEL:-}" == 1 ]] || COMPOSE+=(--profile tunel)
+
+# ---- 1. Pré-requisitos -------------------------------------------------------------------------------------------
+passo 'Docker e rede'
+docker info >/dev/null 2>&1 || falhar 'o Docker não responde. Abra o Docker Desktop e rode de novo.'
+command -v node >/dev/null || falhar 'o Node não está no PATH (é o mesmo do projeto).'
+# A rede de borda tem sub-rede fixa (172.28.0.0/24, docker-compose.yml): outra stack com ela impede a subida.
+for rede in $(docker network ls -q); do
+  nome=$(docker network inspect -f '{{.Name}}' "$rede")
+  [[ "$nome" == central-demo_* ]] && continue
+  if grep -q '172\.28\.0\.0/24' <<<"$(docker network inspect -f '{{range .IPAM.Config}}{{.Subnet}} {{end}}' "$rede")"; then
+    falhar "a rede $nome (outra stack) usa a mesma sub-rede da demonstração. Derrube-a antes (docker compose down)."
+  fi
+done
+
+# ---- 2. Segredos -------------------------------------------------------------------------------------------------
+passo 'Segredos novos (só neste computador, fora do git)'
+if [[ -f infra/demo/.env.demo ]]; then
+  echo 'Já existem (infra/demo/.env.demo): mantidos, porque os bancos foram criados com eles.'
+  # O seed precisa das contas; na segunda vez elas vêm do .env.demo, sem perguntar de novo.
+  # shellcheck source=/dev/null
+  set -a && . infra/demo/.env.demo && set +a
+else
+  perguntar DEMO_DOMINIO 'Subdomínio' 'central-demo.palaciosystems.com.br'
+  if [[ "${SEM_TUNEL:-}" != 1 ]]; then
+    perguntar CLOUDFLARE_TUNNEL_TOKEN 'Token do Cloudflare Tunnel (não aparece na tela)' '' secreto
+    [[ -n "$CLOUDFLARE_TUNNEL_TOKEN" ]] || falhar 'o token do túnel é obrigatório (ou SEM_TUNEL=1 para testar sem a Cloudflare).'
+  fi
+  perguntar DEMO_CONTA_1_EMAIL 'E-mail da conta 1 (a sua)'
+  perguntar DEMO_CONTA_1_NOME 'Nome da conta 1'
+  perguntar DEMO_CONTA_2_EMAIL 'E-mail da conta 2 (a do diretor; vazio = sem segunda conta)'
+  [[ -n "$DEMO_CONTA_2_EMAIL" ]] && perguntar DEMO_CONTA_2_NOME 'Nome da conta 2'
+  export DEMO_CONTA_2_NOME="${DEMO_CONTA_2_NOME:-}" CLOUDFLARE_TUNNEL_TOKEN="${CLOUDFLARE_TUNNEL_TOKEN:-}"
+  node infra/demo/gerar-segredos.mjs
+fi
+
+# ---- 3. Stack ----------------------------------------------------------------------------------------------------
+passo 'Build e subida (o primeiro build leva alguns minutos)'
+"${COMPOSE[@]}" up -d --build --wait --wait-timeout 600
+
+# ---- 4. Seed -----------------------------------------------------------------------------------------------------
+passo 'Dados fictícios'
+seed() { "${COMPOSE[@]}" run --rm --no-deps -T "$@" node dist-demo/demo/semear-demo.js; }
+saida_identidade=$(seed -e DEMO_CONTA_1_EMAIL -e DEMO_CONTA_1_NOME -e DEMO_CONTA_2_EMAIL -e DEMO_CONTA_2_NOME identidade)
+valor() { sed -n "s/^$1=//p" <<<"$saida_identidade" | head -1; }
+export DEMO_UNIDADE_ID DEMO_USUARIO_ID DEMO_USUARIO_NOME
+DEMO_UNIDADE_ID=$(valor DEMO_UNIDADE_ID)
+DEMO_USUARIO_ID=$(valor DEMO_USUARIO_ID)
+DEMO_USUARIO_NOME=$(valor DEMO_USUARIO_NOME)
+[[ -n "$DEMO_UNIDADE_ID" ]] || falhar "o seed da identidade não informou a unidade: $saida_identidade"
+for servico in equipe execucao desenvolvimento; do
+  seed -e DEMO_UNIDADE_ID -e DEMO_USUARIO_ID -e DEMO_USUARIO_NOME "$servico"
+done
+
+passo 'Pronto'
+echo "Endereço: https://${DEMO_DOMINIO} (com o túnel e o Access configurados, guia)."
+echo 'O seu link para definir a senha (SECRETO, uso único, vale 1 hora):'
+grep -A1 '^Link para ' <<<"$saida_identidade" || true
+if [[ -n "${DEMO_CONTA_2_EMAIL:-}" ]]; then
+  # O link do diretor não sai aqui: vale 1 hora e venceria antes do uso. É gerado na hora, por canal privado.
+  echo
+  echo 'Link do diretor: gere na hora em que ele for usar (vale 1 hora), e mande por canal privado:'
+  echo "  bash infra/demo/link.sh $DEMO_CONTA_2_EMAIL"
+fi
+echo
+echo 'Mantenha o computador ligado (sem suspensão) e o Docker Desktop aberto enquanto a demonstração estiver no ar.'
+echo 'Remoção (na data combinada): bash infra/demo/remover-local.sh'

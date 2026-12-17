@@ -93,10 +93,11 @@ não publicam nem consomem eventos ([ADR 0026](../adr/0026-universidade-mk-no-se
 
 ## Web
 
-| Variável                  | Descrição                                                               |
-| ------------------------- | ----------------------------------------------------------------------- |
-| `API_URL_INTERNA`         | URL do gateway vista pelo servidor do Next (ex.: `http://gateway:3333`) |
-| `NEXT_TELEMETRY_DISABLED` | `1`                                                                     |
+| Variável                  | Descrição                                                                                                                                                                                                  |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `API_URL_INTERNA`         | URL do gateway vista pelo servidor do Next (ex.: `http://gateway:3333`)                                                                                                                                    |
+| `NEXT_TELEMETRY_DISABLED` | `1`                                                                                                                                                                                                        |
+| `AMBIENTE`                | Só `demo` muda algo: mostra o aviso fixo de dados fictícios em todas as telas ([demonstração](demonstracao.md)). Fora da demonstração, não defina. Os seeds da demonstração também exigem `AMBIENTE=demo`. |
 
 ## App
 

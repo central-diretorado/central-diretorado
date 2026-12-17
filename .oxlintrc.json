@@ -89,6 +89,7 @@
   ],
   "ignorePatterns": [
     "**/dist/**",
+    "**/dist-demo/**",
     "**/.next/**",
     "**/node_modules/**",
     "**/*.d.ts",
