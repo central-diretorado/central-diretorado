@@ -49,6 +49,20 @@ services:
     environment:
       BANCO_URL_MIGRACAO: postgres://desenvolvimento_migrador:${SENHA_DESENVOLVIMENTO_MIGRADOR:?}@banco:5432/central_desenvolvimento
 
+  # Manutenção (ADR 0029 e 0032): o cron que o infra/demo/subir.sh instala roda cada uma a cada 15 minutos.
+  manutencao-equipe:
+    image: central-demo/equipe:demo
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://equipe_manutencao:${SENHA_EQUIPE_MANUTENCAO:?}@banco:5432/central_equipe
+  manutencao-execucao:
+    image: central-demo/execucao:demo
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://execucao_manutencao:${SENHA_EXECUCAO_MANUTENCAO:?}@banco:5432/central_execucao
+  manutencao-desenvolvimento:
+    image: central-demo/desenvolvimento:demo
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://desenvolvimento_manutencao:${SENHA_DESENVOLVIMENTO_MANUTENCAO:?}@banco:5432/central_desenvolvimento
+
   identidade:
     image: central-demo/identidade:demo
     build: { target: demo }
@@ -75,6 +89,7 @@ services:
     environment:
       <<: *demo
       BANCO_URL: postgres://execucao_app:${SENHA_EXECUCAO_APP:?}@banco:5432/central_execucao
+      MENSAGERIA_URL: amqp://execucao:${SENHA_MENSAGERIA_EXECUCAO:?}@mensageria:5672/central
       ORIGENS_CONFIAVEIS: https://${DEMO_DOMINIO:?}
 
   desenvolvimento:
@@ -83,6 +98,7 @@ services:
     environment:
       <<: *demo
       BANCO_URL: postgres://desenvolvimento_app:${SENHA_DESENVOLVIMENTO_APP:?}@banco:5432/central_desenvolvimento
+      MENSAGERIA_URL: amqp://desenvolvimento:${SENHA_MENSAGERIA_DESENVOLVIMENTO:?}@mensageria:5672/central
       ORIGENS_CONFIAVEIS: https://${DEMO_DOMINIO:?}
 
   gateway:

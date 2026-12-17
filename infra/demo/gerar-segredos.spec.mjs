@@ -1,0 +1,135 @@
+// Testes do gerar-segredos.mjs. Rodam com `node --test` (npm run test:scripts), sem dependências.
+//
+// Por quê: papel de banco ou usuário do RabbitMQ novo sem senha na demonstração fica com a senha pública do
+// repositório, ou o serviço não sobe. Aqui o script roda de verdade numa cópia temporária, e o resultado é conferido
+// com os papéis com LOGIN do SQL de init, os usuários do definicoes.json e as URLs do docker-compose.yml.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, before, describe, it } from 'node:test';
+
+const raiz = join(import.meta.dirname, '..', '..');
+const ler = (caminho) => readFileSync(join(raiz, caminho), 'utf8');
+
+/** Papéis criados pelo SQL de init: listas do \set vezes os sufixos de cada CREATE ROLE, separados por LOGIN. */
+function papeisDoInit(sql) {
+  const listas = Object.fromEntries(
+    [...sql.matchAll(/^\\set (\w+) '\{([^}]*)\}'/gm)].map(([, nome, itens]) => [nome, itens.split(',')]),
+  );
+  const papeis = { comLogin: new Set(), semLogin: new Set() };
+  for (const comando of sql.split('\\gexec')) {
+    const tipo = /CREATE ROLE %I (NO)?LOGIN/.exec(comando);
+    if (!tipo) continue;
+    const lista = /unnest\(:'(\w+)'::text\[\]\)/.exec(comando)?.[1];
+    assert.ok(lista && listas[lista], `CREATE ROLE sem lista conhecida: ${comando.trim().slice(0, 80)}`);
+    const sufixos = [...comando.matchAll(/servico \|\| '(_\w+)'/g)].map(([, sufixo]) => sufixo);
+    assert.ok(sufixos.length > 0, 'CREATE ROLE sem sufixo de papel');
+    for (const servico of listas[lista]) {
+      for (const sufixo of sufixos) (tipo[1] ? papeis.semLogin : papeis.comLogin).add(`${servico}${sufixo}`);
+    }
+  }
+  return papeis;
+}
+
+/** Variáveis de ambiente de cada serviço de um arquivo do compose (só o bloco environment, em formato de mapa). */
+function ambientesDoCompose(yaml) {
+  const servicos = {};
+  let servico;
+  let naSecaoDeServicos = false;
+  for (const linha of yaml.split('\n')) {
+    if (/^\S/.test(linha)) naSecaoDeServicos = linha.startsWith('services:');
+    const novo = /^ {2}([a-z][\w-]*):\s*$/.exec(linha);
+    if (naSecaoDeServicos && novo) servicos[(servico = novo[1])] = {};
+    const variavel = /^ {6}([A-Z][A-Z0-9_]*):\s*(.+)$/.exec(linha);
+    if (naSecaoDeServicos && servico && variavel) servicos[servico][variavel[1]] = variavel[2].trim();
+  }
+  return servicos;
+}
+
+let pasta;
+let ambiente;
+let senhasSql;
+let definicoesGeradas;
+
+before(() => {
+  pasta = mkdtempSync(join(tmpdir(), 'gerar-segredos-'));
+  for (const arquivo of [
+    'infra/demo/gerar-segredos.mjs',
+    'infra/postgres/init/01-papeis-e-bancos.sql',
+    'infra/rabbitmq/definicoes.json',
+  ]) {
+    mkdirSync(dirname(join(pasta, arquivo)), { recursive: true });
+    cpSync(join(raiz, arquivo), join(pasta, arquivo));
+  }
+  execFileSync(process.execPath, [join(pasta, 'infra/demo/gerar-segredos.mjs')], {
+    env: {
+      PATH: process.env.PATH,
+      DEMO_DOMINIO: 'demo.exemplo.com.br',
+      DEMO_CONTA_1_EMAIL: 'pessoa@exemplo.com.br',
+      DEMO_CONTA_1_NOME: 'Pessoa de Teste',
+    },
+    stdio: 'pipe',
+  });
+  ambiente = Object.fromEntries(
+    readFileSync(join(pasta, 'infra/demo/.env.demo'), 'utf8')
+      .split('\n')
+      .filter((linha) => /^[A-Z]/.test(linha))
+      .map((linha) => [linha.slice(0, linha.indexOf('=')), linha.slice(linha.indexOf('=') + 1)]),
+  );
+  senhasSql = readFileSync(join(pasta, 'infra/demo/gerado/postgres-init/02-senhas.sql'), 'utf8');
+  definicoesGeradas = JSON.parse(readFileSync(join(pasta, 'infra/demo/gerado/rabbitmq/definicoes.json'), 'utf8'));
+});
+
+after(() => rmSync(pasta, { recursive: true, force: true }));
+
+describe('gerar-segredos', () => {
+  it('troca a senha de todo papel com LOGIN do SQL de init, e de nenhum outro', () => {
+    const { comLogin, semLogin } = papeisDoInit(ler('infra/postgres/init/01-papeis-e-bancos.sql'));
+    assert.ok(comLogin.has('equipe_app') && comLogin.has('equipe_manutencao'), 'leitura do SQL de init falhou');
+    assert.ok(semLogin.has('equipe_lista_unidades'), 'leitura do SQL de init falhou');
+    const alterados = new Set(
+      [...senhasSql.matchAll(/^ALTER ROLE "([\w]+)" PASSWORD '[\w-]{43}';$/gm)].map((m) => m[1]),
+    );
+    assert.deepEqual([...alterados].sort(), [...comLogin].sort());
+    for (const papel of comLogin) assert.ok(ambiente[`SENHA_${papel.toUpperCase()}`], `sem SENHA_ para ${papel}`);
+    for (const papel of semLogin) assert.ok(!alterados.has(papel), `${papel} é NOLOGIN e não deveria ter senha`);
+  });
+
+  it('dá senha nova a todo usuário do definicoes.json', () => {
+    const originais = JSON.parse(ler('infra/rabbitmq/definicoes.json')).users;
+    assert.deepEqual(
+      definicoesGeradas.users.map((u) => u.name),
+      originais.map((u) => u.name),
+    );
+    for (const usuario of definicoesGeradas.users) {
+      const original = originais.find((u) => u.name === usuario.name);
+      assert.notEqual(usuario.password_hash, original.password_hash, `hash público mantido: ${usuario.name}`);
+      assert.ok(ambiente[`SENHA_MENSAGERIA_${usuario.name.toUpperCase()}`], `sem senha para ${usuario.name}`);
+    }
+  });
+
+  it('o compose.demo.yml troca toda URL com senha do docker-compose.yml por uma com senha gerada', () => {
+    const base = ambientesDoCompose(ler('docker-compose.yml'));
+    const demo = ambientesDoCompose(ler('infra/demo/compose.demo.yml'));
+    let urls = 0;
+    for (const [servico, variaveis] of Object.entries(base)) {
+      for (const [nome, valor] of Object.entries(variaveis)) {
+        if (!/^\w+:\/\/[^:/@\s]+:[^@\s]+@/.test(valor)) continue;
+        urls++;
+        const nova = demo[servico]?.[nome];
+        assert.ok(nova, `${servico}.${nome} fica com a senha pública na demonstração`);
+        assert.match(nova, /:\$\{SENHA_[A-Z_]+:\?\}@/, `${servico}.${nome} sem senha gerada`);
+      }
+    }
+    assert.ok(urls >= 10, 'leitura do docker-compose.yml falhou');
+  });
+
+  it('toda variável obrigatória do compose.demo.yml sai no .env.demo', () => {
+    const obrigatorias = new Set(
+      [...ler('infra/demo/compose.demo.yml').matchAll(/\$\{([A-Z][A-Z0-9_]*):\?\}/g)].map((m) => m[1]),
+    );
+    for (const nome of obrigatorias) assert.ok(nome in ambiente, `${nome} não sai no .env.demo`);
+  });
+});

@@ -229,6 +229,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   as telas o aviso "Ambiente de demonstração: use só dados fictícios.".
   Opção gratuita: `infra/demo/subir-local.sh` sobe a mesma stack no computador do responsável, com o mesmo túnel e
   Access, e `infra/demo/remover-local.sh` a apaga. O link do diretor é gerado na hora do uso (`infra/demo/link.sh`).
+  Os segredos cobrem todo papel do banco com login (inclusive o `<serviço>_manutencao`) e todo usuário do RabbitMQ,
+  conferidos por teste com o SQL de init, o `definicoes.json` e o `docker-compose.yml`. No Droplet, a manutenção
+  roda a cada 15 minutos por cron.
 
 ### Mudou
 
