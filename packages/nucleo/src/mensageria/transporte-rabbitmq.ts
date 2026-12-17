@@ -16,8 +16,10 @@
  * por ele que o consumidor confere quem publicou (consumidor-rabbitmq.ts).
  */
 import type { CargaDeEvento, EnvelopeDeEvento, Servico } from '@central/contratos';
+import { Logger } from '@nestjs/common';
 import { OutboxTransport, type OutboxMessage } from '@nestjs/outbox';
 import amqp, { type AmqpConnectionManager, type ChannelWrapper } from 'amqp-connection-manager';
+import { descreverErroParaLog } from '../erros/filtro-de-erros.js';
 
 export const TROCA_DE_EVENTOS = 'central.eventos';
 
@@ -44,6 +46,7 @@ export function montarEnvelope(mensagem: OutboxMessage, origem: Servico): Envelo
 }
 
 export class TransporteRabbitMq extends OutboxTransport {
+  private readonly logger = new Logger('Mensageria');
   private readonly conexao: AmqpConnectionManager;
   private readonly canal: ChannelWrapper;
   /** Usuário do login no RabbitMQ: vai em cada mensagem como `user-id`. */
@@ -57,6 +60,12 @@ export class TransporteRabbitMq extends OutboxTransport {
       name: `publicador-${opcoes.origem}`,
       confirm: true,
       publishTimeout: opcoes.tempoLimiteMs ?? 5_000,
+    });
+    // O canal emite 'error' quando a preparação falha (ex.: o broker fecha o canal enquanto ele conecta, ou o
+    // serviço encerra no meio da conexão). Sem ouvinte, o Node trata o evento como exceção e DERRUBA o processo.
+    // Aqui só registra: a biblioteca refaz o canal na próxima conexão, e o relay da caixa de saída tenta de novo.
+    this.canal.on('error', (erro: unknown) => {
+      this.logger.warn('Falha no canal do RabbitMQ', { origem: opcoes.origem, ...descreverErroParaLog(erro) });
     });
   }
 
