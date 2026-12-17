@@ -205,13 +205,13 @@ Vão juntas, numa só consulta:
       como binários por plataforma) e validar com `docker compose --profile completo up --build`.
 - [ ] Backup por banco e **teste de restauração** periódico. Bloqueia a importação de dados reais.
 - [ ] Domínio definitivo e identificadores do app (hoje `br.com.centraldodiretorado.app`, provisório); publicação nas lojas.
-- [x] Repositório remoto no GitHub (privado), criado em 02/12/2026. Desde 03/12/2026 fica na organização
-      `central-diretorado`, no plano Free ([ADR 0022](../adr/0022-seguranca-da-ci.md)).
-- [ ] Proteção da branch `main` (PR obrigatório + CI verde). No plano Free, repositório privado não tem proteção
-      de branch nem rulesets; na organização, exige o plano Team. Decidir antes de dar escrita no repositório a
-      outra pessoa. Bloqueia a importação de dados reais.
-- [ ] Canal privado para reporte de vulnerabilidades (e-mail de segurança) e prazos de resposta
-      ([SECURITY.md](../../SECURITY.md)).
+- [x] Repositório remoto no GitHub, criado em 02/12/2026. Desde 03/12/2026 fica na organização
+      `central-diretorado`, no plano Free; **público desde 17/12/2026**, sem licença de uso
+      ([ADR 0022](../adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)).
+- [ ] Configurações do GitHub para o repositório público (ADR 0022): ruleset na `main` (PR obrigatório, CI e
+      Semgrep verdes, sem push forçado nem exclusão); secret scanning com push protection; aprovação de toda
+      execução de workflow vinda de fork; relato privado de vulnerabilidade. Bloqueia a importação de dados reais.
+- [ ] Prazos de resposta a relatos de vulnerabilidade ([SECURITY.md](../../SECURITY.md)).
 - [ ] **Fuso escrito direto em telas da web.** O `formatoDeMomento` de `consultoras/[id]`, `equipe`,
       `potenciais/[id]` e `tarefas/[id]` (e o de `agenda/[id]`, que chega com o PR #30) fixa `'America/Sao_Paulo'`
       em vez de usar `FUSO_HORARIO_DA_UNIDADE`, de `@central/contratos`. Trocar todos de uma vez, para o fuso por

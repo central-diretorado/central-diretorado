@@ -94,3 +94,12 @@ Abra http://localhost:3000. Guia completo: [docs/guias/como-rodar.md](docs/guias
 
 Comece por [docs/README.md](docs/README.md). Para contribuir, leia [CONTRIBUTING.md](CONTRIBUTING.md);
 para reportar uma falha de segurança, [SECURITY.md](SECURITY.md).
+
+## Licença
+
+**Não há licença de uso. Todos os direitos reservados.** O repositório é público para consulta
+([ADR 0022](docs/adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)), mas o código não é
+aberto: sem autorização por escrito do responsável, ninguém pode copiar, modificar, distribuir nem usar este código,
+no todo ou em parte. Ver o código não dá nenhum desses direitos, além do mínimo que os Termos de Serviço do GitHub
+exigem de repositório público (ver e fazer fork dentro do próprio GitHub). As dependências de terceiros seguem as
+licenças delas.

@@ -12,11 +12,9 @@ O sistema ainda não foi lançado. Só a branch `main` recebe correções de seg
 **Não descreva a falha em issue pública, PR, commit ou grupo de mensagens.** Isso entrega o caminho do
 ataque a qualquer pessoa antes de a correção existir.
 
-Fale em particular com a pessoa responsável técnica pelo projeto. O relato privado pelo GitHub (aba
-**Security → Report a vulnerability**) só existe em repositório público, e este é privado: só a equipe tem
-acesso a ele.
-
-O canal definitivo (e-mail de segurança) e os prazos de resposta ainda serão definidos
+O repositório é público desde 17/12/2026 ([ADR 0022](docs/adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)),
+mas o código não é aberto. Reporte pelo **relato privado do GitHub**: aba **Security → Report a vulnerability**.
+Só quem administra o repositório vê o relato. Os prazos de resposta ainda serão definidos
 ([pendências](docs/requisitos/pendencias.md)).
 
 Inclua no relato:
@@ -29,8 +27,8 @@ Inclua no relato:
 ## O que acontece depois
 
 1. Confirmamos o recebimento e avaliamos a gravidade.
-2. A correção é feita no próprio repositório, que é privado, e entra com teste que reproduz a falha. O GitHub
-   Security Advisory, como o relato privado, só existe em repositório público.
+2. A correção é feita num **GitHub Security Advisory** do repositório, com fork privado temporário, e entra com
+   teste que reproduz a falha. Ela não aparece em PR público antes de estar pronta para entrar.
 3. Se houve exposição de segredo ou de dado, seguimos o roteiro de
    [resposta a incidentes](docs/seguranca/resposta-a-incidentes.md): troca de segredos e avaliação de
    comunicação à ANPD e aos titulares (LGPD, art. 48).
@@ -39,8 +37,8 @@ Inclua no relato:
 
 ## Regras para testar a segurança
 
-- Teste no **seu ambiente local** (`npm run dev` ou o compose completo). Produção só com autorização por
-  escrito.
+- Teste no **seu ambiente local** (`npm run dev` ou o compose completo). Produção e o ambiente de demonstração só
+  com autorização por escrito.
 - Não acesse, altere ou guarde dados de outras pessoas. Se encontrar dado pessoal, pare e reporte.
 - Sem negação de serviço, engenharia social ou tentativas contra contas de outras pessoas.
 

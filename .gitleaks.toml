@@ -1,0 +1,35 @@
+# Configuração do gitleaks (varredura de segredos no repositório e no histórico).
+# Usa as regras padrão do gitleaks; as exceções abaixo valem só onde estão descritas.
+
+[extend]
+useDefault = true
+
+# Credenciais de EXEMPLO publicadas pela AWS na documentação da assinatura SigV4. Não dão acesso a nada: servem de
+# vetor de teste da assinatura (packages/nucleo/src/registro-imutavel/assinatura-s3.ts). A exceção exige os dois:
+# o arquivo de teste E o valor de exemplo. As regras padrão (gitleaks 8.30) já ignoram chaves terminadas em EXAMPLE;
+# a exceção fica explícita para não depender disso.
+[[allowlists]]
+description = "Credenciais de exemplo da AWS nos vetores de teste da SigV4"
+condition = "AND"
+paths = ['''^packages/nucleo/src/registro-imutavel/assinatura-s3\.spec\.ts$''']
+regexes = ['''AKIAIOSFODNN7EXAMPLE''', '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''']
+
+# Texto de exemplo dos .env.exemplo ("troque-por-um-segredo-aleatorio-..."): não é segredo, é o lugar onde o
+# "npm run configurar" põe um valor aleatório no .env (que nunca é versionado). Vale só nos .env.exemplo e só para
+# valores que começam com "troque-por-".
+[[allowlists]]
+description = "Texto de exemplo dos .env.exemplo"
+condition = "AND"
+paths = ['''(^|/)\.env\.exemplo$''']
+regexes = ['''^troque-por-''']
+
+# Hashes das senhas de DESENVOLVIMENTO do RabbitMQ (as mesmas senhas *-dev do docker-compose.yml, públicas de
+# propósito). Na demonstração o infra/demo/gerar-segredos.mjs troca todos por hashes de senhas aleatórias, e em
+# produção as credenciais vêm do cofre de segredos (docs/guias/deploy.md, seção RabbitMQ). Vale só nesse arquivo e só
+# na linha do password_hash.
+[[allowlists]]
+description = "Hashes das senhas de desenvolvimento do RabbitMQ"
+condition = "AND"
+paths = ['''^infra/rabbitmq/definicoes\.json$''']
+regexTarget = "line"
+regexes = ['''"password_hash":''']

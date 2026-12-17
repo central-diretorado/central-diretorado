@@ -1,11 +1,15 @@
-# Análise estática de segurança com o Semgrep CE (ADR 0023): injeção, XSS, SSRF, segredos no código,
-# criptografia fraca, workflows do GitHub e Dockerfiles. Roda em PR, na main e toda semana (regra nova encontra
-# problema antigo). Qualquer achado barra. Exceção só com comentário `nosemgrep` e o motivo, revisada no PR.
+# Análise estática de segurança com o Semgrep CE (ADR 0023): injeção, XSS, SSRF, segredos no código, criptografia
+# fraca, workflows do GitHub e Dockerfiles. Varredura de segredos no histórico com o gitleaks (ADR 0022). Roda em PR,
+# na main e toda semana (regra nova encontra problema antigo). Qualquer achado barra. Exceção do Semgrep só com
+# comentário `nosemgrep` e o motivo, revisada no PR.
 #
 # Licenças: o motor é LGPL-2.1 (uso livre); as regras do registro do Semgrep podem ser usadas "só para fins
 # internos do próprio negócio", como aqui (não podem ser redistribuídas nem oferecidas como serviço).
 # A imagem é fixada por digest, numa versão com 7+ dias. O Dependabot não atualiza imagem usada em workflow:
-# atualize à mão (docs/guias/qualidade.md, seção "Semgrep").
+# atualize à mão (docs/guias/qualidade.md, seções "Semgrep" e "gitleaks").
+#
+# O gitleaks (licença MIT) varre o histórico inteiro, não só o diff: o repositório é público, e um segredo num commit
+# antigo continua visível. As exceções ficam no .gitleaks.toml, cada uma limitada a um arquivo e com o motivo.
 name: Segurança estática
 
 on:
@@ -19,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: semgrep-${{ github.ref }}
+  group: seguranca-estatica-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -43,3 +47,21 @@ jobs:
           --config p/react --config p/nextjs --config p/jwt --config p/secrets
           --config p/github-actions --config p/dockerfile --config p/docker-compose
           --config p/owasp-top-ten --config p/security-audit
+
+  gitleaks:
+    name: gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Histórico completo (fetch-depth: 0): segredo em commit antigo também barra.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Repositório montado só para leitura, com o usuário do runner. --redact: o log não mostra o valor achado.
+      - name: gitleaks (qualquer achado barra)
+        run: >-
+          docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/repo:ro" -w /repo
+          ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git --config .gitleaks.toml --redact --no-banner --exit-code 1 .

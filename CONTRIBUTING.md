@@ -28,9 +28,9 @@ Bem-vindo(a) ao time. Este guia explica **como** trabalhamos e **por quê**. Lei
 4. Abra o PR preenchendo o modelo (`.github/pull_request_template.md`), inclusive o checklist de
    segurança. PRs pequenos são revisados melhor e mais rápido.
 5. Para fazer merge: aprovação de outra pessoa e CI verde. Ninguém faz merge do próprio PR sem revisão.
-   Por enquanto, essa regra vale por combinação: no plano gratuito do GitHub, repositório privado não tem
-   proteção de branch, e nada impede o merge com a CI vermelha
-   ([ADR 0022](docs/adr/0022-seguranca-da-ci.md), [pendências](docs/requisitos/pendencias.md)).
+   Com o repositório público, a proteção da `main` (ruleset) passa a barrar o merge com a CI vermelha
+   ([ADR 0022](docs/adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)). Até ela ser ligada,
+   a regra vale por combinação ([pendências](docs/requisitos/pendencias.md)).
 
 ## Onde documentar cada mudança
 

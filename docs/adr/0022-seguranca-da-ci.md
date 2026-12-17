@@ -54,7 +54,8 @@ Além disso, a auditoria da CI rodava `npm audit --omit=dev`, que ignora as depe
   dependências. Exige organização no plano Team ou Enterprise, além da licença. Fica para quando o projeto
   justificar o custo.
 - **Tornar o repositório público**: o _code scanning_ e a proteção de branch são gratuitos em repositório
-  público, mas o código não é aberto. Descartada.
+  público, mas o código não é aberto. Descartada em 03/12/2026; adotada em 17/12/2026 por decisão do responsável
+  (atualização no fim desta ADR).
 - **Outra ferramenta de SAST de código aberto**, como o Semgrep CE (permitido em código privado): pode ocupar o
   lugar do CodeQL, com análise de fluxo mais limitada. Falta avaliar as regras, os falsos positivos e como fixar
   a versão, num PR próprio. Avaliado e adotado no [ADR 0023](0023-semgrep.md).
@@ -94,3 +95,37 @@ Além disso, a auditoria da CI rodava `npm audit --omit=dev`, que ignora as depe
   da ida para a organização ([dependências](../seguranca/dependencias.md#correções-de-segurança-do-dependabot)).
 - Para voltar ao CodeQL (com a licença, ou se o código for aberto), recupere o `codeql.yml` do histórico do git.
   Em repositório privado, o job precisa de `security-events: write` e `actions: read`.
+
+## Repositório público (atualização de 17/12/2026)
+
+Desde 17/12/2026 o repositório é **público**, por decisão do responsável. O código **não é aberto**: não há licença
+de uso, e todos os direitos ficam reservados ([README](../../README.md#licença)). A alternativa "tornar o
+repositório público", descartada acima, foi adotada por essa decisão; o motivo do descarte (o código não é aberto)
+continua valendo para o CodeQL, que fica fora da CI.
+
+O que muda (as configurações do GitHub ainda desligadas estão nas [pendências](../requisitos/pendencias.md)):
+
+- **Minutos do GitHub Actions:** gratuitos em repositório público.
+- **Proteção da `main`:** passa a existir no plano Free. Uma regra (ruleset) na `main` exige PR, a CI verde (os jobs
+  da CI, o Semgrep e o gitleaks) e proíbe push forçado e exclusão. A regra de merge do [CONTRIBUTING](../../CONTRIBUTING.md)
+  deixa de valer só por combinação.
+- **Secret scanning com push protection** do GitHub, gratuito em repositório público: recusa o push com segredo
+  conhecido. Além disso, o **gitleaks** roda como job da CI, com o `.gitleaks.toml` do repositório, e vale também
+  para PR de fork.
+- **Workflows de fora:** a CI e o Semgrep rodam só em `pull_request` (nunca `pull_request_target` nem
+  `workflow_run`), com `contents: read`, sem segredo e com `persist-credentials: false`: um PR de fork não recebe
+  segredo nem escrita. Mesmo assim, toda execução vinda de fork espera aprovação de quem administra o repositório
+  ("Require approval for all external contributors"), para ninguém usar os runners nem testar a CI sem revisão.
+- **Issues e PRs ficam públicos:** continua valendo a regra de nada de dado pessoal, segredo ou caminho da máquina
+  (a issue de handoff inclusive).
+- **Hooks do Claude Code filtrados por autor:** qualquer conta comenta numa issue pública, e o hook de handoff
+  injeta comentários no contexto do modelo. O hook do projeto e o global injetam só comentários de uma lista fixa
+  de autores (hoje, só o responsável), nem de outro admin da organização, e nunca um comentário ocultado
+  ([CLAUDE.md e AGENTS.md](../../AGENTS.md)).
+- **Relato privado de vulnerabilidade** (Security → Report a vulnerability) passa a existir e é o canal do
+  [SECURITY.md](../../SECURITY.md).
+- **Histórico:** logo depois de abrir, o histórico inteiro foi varrido atrás de segredos (chave privada, token, credencial
+  de nuvem, `.env`): nada encontrado. O gitleaks apontou 8 falsos positivos, todos valores públicos de propósito: o
+  texto "troque-por-..." dos `.env.exemplo` e os hashes das senhas de desenvolvimento do RabbitMQ. Viraram exceções
+  no `.gitleaks.toml`, cada uma presa ao arquivo e ao valor. Os e-mails de autor dos commits ficam visíveis; os próximos usam o endereço
+  `noreply` do GitHub.
