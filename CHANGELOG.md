@@ -228,8 +228,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   fica no alvo `demo` do `servicos/Dockerfile`, fora da imagem de produção. Com `AMBIENTE=demo`, a web mostra em todas
   as telas o aviso "Ambiente de demonstração: use só dados fictícios.".
   O link do diretor é gerado na hora do uso (`infra/demo/link.sh`).
-  Os segredos cobrem todo papel do banco com login (inclusive o `<serviço>_manutencao`) e todo usuário do RabbitMQ,
-  conferidos por teste com o SQL de init, o `definicoes.json` e o `docker-compose.yml`.
+  Os segredos cobrem todo papel do banco com login (inclusive o `<serviço>_manutencao`), todo usuário do RabbitMQ e o
+  registro imutável (MinIO), conferidos por teste com o SQL de init, o `definicoes.json` e o `docker-compose.yml`: o
+  teste também falha se uma senha de exemplo (`-dev`) ou uma porta publicada do compose sobrar na demonstração.
 
 ### Mudou
 

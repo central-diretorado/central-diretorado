@@ -48,6 +48,21 @@ function ambientesDoCompose(yaml) {
   return servicos;
 }
 
+/** Serviços de um arquivo do compose com a chave ports, e o valor dela (a primeira linha). */
+function portasDoCompose(yaml) {
+  const portas = {};
+  let servico;
+  let naSecaoDeServicos = false;
+  for (const linha of yaml.split('\n')) {
+    if (/^\S/.test(linha)) naSecaoDeServicos = linha.startsWith('services:');
+    const novo = /^ {2}([a-z][\w-]*):\s*$/.exec(linha);
+    if (naSecaoDeServicos && novo) servico = novo[1];
+    const porta = /^ {4}ports:\s*(.*)$/.exec(linha);
+    if (naSecaoDeServicos && servico && porta) portas[servico] = porta[1].trim();
+  }
+  return portas;
+}
+
 let pasta;
 let ambiente;
 let senhasSql;
@@ -125,6 +140,36 @@ describe('gerar-segredos', () => {
       }
     }
     assert.ok(urls >= 10, 'leitura do docker-compose.yml falhou');
+  });
+
+  it('o compose.demo.yml não publica nenhuma porta que o docker-compose.yml publica', () => {
+    const base = portasDoCompose(ler('docker-compose.yml'));
+    const demo = portasDoCompose(ler('infra/demo/compose.demo.yml'));
+    assert.ok(Object.keys(base).length >= 3, 'leitura do docker-compose.yml falhou');
+    for (const servico of Object.keys(base)) {
+      assert.equal(demo[servico], '!reset []', `${servico} publica porta na demonstração`);
+    }
+  });
+
+  it('o compose.demo.yml troca toda senha de exemplo (-dev) do docker-compose.yml por uma gerada', () => {
+    const base = ambientesDoCompose(ler('docker-compose.yml'));
+    const demo = ambientesDoCompose(ler('infra/demo/compose.demo.yml'));
+    let senhas = 0;
+    for (const [servico, variaveis] of Object.entries(base)) {
+      for (const [nome, valor] of Object.entries(variaveis)) {
+        if (!/-dev\b/.test(valor)) continue;
+        senhas++;
+        assert.match(
+          demo[servico]?.[nome] ?? '',
+          /\$\{[A-Z_]+:\?[^}]*\}/,
+          `${servico}.${nome} fica com a senha pública`,
+        );
+      }
+    }
+    assert.ok(senhas >= 15, 'leitura do docker-compose.yml falhou');
+    for (const nome of ['SENHA_REGISTRO_ADMIN', 'SENHA_REGISTRO_IDENTIDADE']) {
+      assert.match(ambiente[nome] ?? '', /^[A-Za-z0-9_-]{8,40}$/, `${nome}: o MinIO aceita de 8 a 40 caracteres`);
+    }
   });
 
   it('recusa e-mail com caractere que o shell interpreta (o .env.demo é lido com source)', () => {
