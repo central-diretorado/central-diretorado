@@ -25,7 +25,12 @@ import { join } from 'node:path';
 const raiz = join(import.meta.dirname, '..', '..');
 const destinoDoEnv = join(import.meta.dirname, '.env.demo');
 const gerado = join(import.meta.dirname, 'gerado');
+// Os papéis com LOGIN do infra/postgres/init/01-papeis-e-bancos.sql e os usuários do infra/rabbitmq/definicoes.json.
+// O <servico>_lista_unidades é NOLOGIN: não tem senha. O gerar-segredos.spec.mjs confere as listas com esses arquivos
+// e com o compose.demo.yml; papel ou usuário novo que faltar aqui quebra o teste.
 const SERVICOS_COM_BANCO = ['identidade', 'equipe', 'execucao', 'desenvolvimento'];
+const SERVICOS_COM_MANUTENCAO = ['equipe', 'execucao', 'desenvolvimento'];
+const USUARIOS_DA_MENSAGERIA = ['admin', 'equipe', 'execucao', 'desenvolvimento'];
 
 function falhar(mensagem) {
   console.error(`gerar-segredos: ${mensagem}`);
@@ -70,21 +75,23 @@ function hashDoRabbit(texto) {
 const { privateKey } = generateKeyPairSync('ed25519');
 const chavePrivada = { ...privateKey.export({ format: 'jwk' }), kid: `demo-${randomUUID()}`, alg: 'EdDSA', use: 'sig' };
 
-const senhasDoBanco = Object.fromEntries(
-  SERVICOS_COM_BANCO.flatMap((servico) => [
+const senhasDoBanco = Object.fromEntries([
+  ...SERVICOS_COM_BANCO.flatMap((servico) => [
     [`${servico}_app`, senha()],
     [`${servico}_migrador`, senha()],
   ]),
-);
-const senhasDaMensageria = { admin: senha(), equipe: senha() };
+  ...SERVICOS_COM_MANUTENCAO.map((servico) => [`${servico}_manutencao`, senha()]),
+]);
+const senhasDaMensageria = Object.fromEntries(USUARIOS_DA_MENSAGERIA.map((usuario) => [usuario, senha()]));
 
 const variaveis = {
   DEMO_DOMINIO: dominio,
   CLOUDFLARE_TUNNEL_TOKEN: tokenDoTunel,
   POSTGRES_PASSWORD: senha(),
   ...Object.fromEntries(Object.entries(senhasDoBanco).map(([papel, valor]) => [`SENHA_${papel.toUpperCase()}`, valor])),
-  SENHA_MENSAGERIA_EQUIPE: senhasDaMensageria.equipe,
-  SENHA_MENSAGERIA_ADMIN: senhasDaMensageria.admin,
+  ...Object.fromEntries(
+    Object.entries(senhasDaMensageria).map(([usuario, valor]) => [`SENHA_MENSAGERIA_${usuario.toUpperCase()}`, valor]),
+  ),
   BETTER_AUTH_SECRET: segredo(),
   CHAVE_DO_GATEWAY: segredo(),
   // Aspas simples: o valor é JSON (tem aspas duplas). O Docker Compose entende.

@@ -33,6 +33,7 @@ imagem_node=$(grep -oE 'node:26-alpine@sha256:[0-9a-f]{64}' servicos/Dockerfile 
 cd /
 rm -rf "$DESTINO"
 rm -f /root/.ssh/central_demo_deploy /root/.ssh/central_demo_deploy.pub
+rm -f /etc/cron.d/central-demo-manutencao
 
 cat <<'EOF'
 

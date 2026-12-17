@@ -23,8 +23,10 @@ navegador ──HTTPS──> Cloudflare (Access: PIN por e-mail) ──túnel ci
   deixa entrar SSH, e o compose da demonstração não publica nenhuma porta.
 - O HTTPS termina na Cloudflare. O túnel entrega ao Caddy, que separa `/api` (gateway) do resto (web), como em
   produção.
-- Os segredos (senhas do banco e do RabbitMQ, chaves da identidade e do gateway) são gerados no servidor na hora da
-  subida e não saem dele.
+- Os segredos (senhas de todo papel do banco com login, de todo usuário do RabbitMQ e chaves da identidade e do
+  gateway) são gerados no servidor na hora da subida e não saem dele. Papel ou usuário novo entra no
+  `infra/demo/gerar-segredos.mjs`: o `gerar-segredos.spec.mjs` compara as listas com o SQL de init, o
+  `definicoes.json` e as URLs do `docker-compose.yml`, e falha se alguma ficaria com a senha pública.
 - Os dados são inventados pelo seed: consultoras, potenciais, clientes, vendas, tarefas e metas de uma "Unidade
   Fictícia da Demonstração". Todas as telas mostram o aviso "Ambiente de demonstração: use só dados fictícios.".
 - **Não digite dado real**, nem para testar. O único dado pessoal são os e-mails das duas contas de acesso.
@@ -61,6 +63,10 @@ Passos:
    tocar no repositório nem nas imagens da stack de desenvolvimento) e a parte da Cloudflare da seção "Remoção".
 
 Rodar o `subir-local.sh` de novo é seguro: mantém os segredos e os dados e não pergunta outra vez.
+
+Na opção local não há agendamento da manutenção (o computador não fica ligado). Para rodá-la, na raiz do repositório:
+`docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo run --rm --no-deps manutencao-equipe`
+(e o mesmo com `manutencao-execucao` e `manutencao-desenvolvimento`).
 
 ## 1. DigitalOcean: conta, alerta de cobrança e Droplet
 
@@ -126,7 +132,10 @@ o token do túnel (não aparece na tela), o seu e-mail e nome, e o e-mail e o no
 3. **mostra uma chave pública e para.** Cadastre-a no GitHub: repositório > **Settings > Deploy keys > Add deploy
    key**, título `central-demo`, **sem** marcar "Allow write access". Volte e tecle Enter;
 4. clona o repositório em `/opt/central-demo`, gera os segredos, constrói as imagens e sobe tudo;
-5. carrega os dados fictícios e mostra **o seu link secreto** para definir a senha, para você testar logo.
+5. carrega os dados fictícios e mostra **o seu link secreto** para definir a senha, para você testar logo;
+6. agenda a manutenção dos dados pessoais (retenção e pedidos de titulares, ADR 0029 e 0032) a cada 15 minutos, em
+   `/etc/cron.d/central-demo-manutencao`. A saída vai para o syslog (`journalctl -t central-demo`), e o `remover.sh`
+   apaga o agendamento.
 
 O link é de **uso único e vale 1 hora**. Por isso o `subir.sh` **não** gera o do diretor: gerado na subida, venceria
 antes do uso. Gere-o **na hora em que ele for entrar** e mande por um canal privado (nunca em grupo):

@@ -212,6 +212,18 @@ for servico in equipe execucao desenvolvimento; do
   seed -e DEMO_UNIDADE_ID -e DEMO_USUARIO_ID -e DEMO_USUARIO_NOME "$servico"
 done
 
+# ---- 7. Manutenção ----------------------------------------------------------------------------------------------
+# A rotina de retenção e de pedidos de titulares (ADR 0029 e 0032) roda a cada 15 minutos, um serviço por vez, com o
+# papel <serviço>_manutencao. A saída (só códigos de erro, sem dado pessoal) vai para o syslog: journalctl -t central-demo.
+passo 'Manutenção a cada 15 minutos (cron)'
+manutencao="cd $DESTINO && docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo"
+{
+  echo '# Gerado por infra/demo/subir.sh. Sai com o infra/demo/remover.sh.'
+  echo 'SHELL=/bin/bash'
+  echo "*/15 * * * * root for s in equipe execucao desenvolvimento; do $manutencao run --rm --no-deps -T manutencao-\$s; done 2>&1 | logger -t central-demo"
+} >/etc/cron.d/central-demo-manutencao
+chmod 644 /etc/cron.d/central-demo-manutencao
+
 passo 'Pronto'
 echo "Endereço: https://${DEMO_DOMINIO} (só depois de configurar o túnel e o Access, guia)."
 echo 'O seu link para definir a senha (SECRETO, uso único, vale 1 hora):'
