@@ -222,16 +222,14 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   `npm run banco:migrar`.
 
 - **Ambiente de demonstração** ([guia](docs/guias/demonstracao.md), [ADR 0033](docs/adr/0033-ambiente-de-demonstracao.md)):
-  temporário, para mostrar o sistema pela web. Roda num Droplet com o compose do projeto, sem porta aberta além do
-  SSH, publicado por um túnel da Cloudflare e protegido pela Cloudflare Access. `infra/demo/subir.sh` prepara o
-  servidor, gera segredos novos, sobe a stack e carrega dados fictícios; `infra/demo/remover.sh` apaga tudo. O seed
+  temporário, para mostrar o sistema pela web. Roda no computador do responsável com o compose do projeto, sem porta
+  publicada, por um túnel da Cloudflare e protegido pela Cloudflare Access. `infra/demo/subir-local.sh` gera segredos
+  novos, sobe a stack e carrega dados fictícios; `infra/demo/remover-local.sh` apaga tudo. O seed
   fica no alvo `demo` do `servicos/Dockerfile`, fora da imagem de produção. Com `AMBIENTE=demo`, a web mostra em todas
   as telas o aviso "Ambiente de demonstração: use só dados fictícios.".
-  Opção gratuita: `infra/demo/subir-local.sh` sobe a mesma stack no computador do responsável, com o mesmo túnel e
-  Access, e `infra/demo/remover-local.sh` a apaga. O link do diretor é gerado na hora do uso (`infra/demo/link.sh`).
+  O link do diretor é gerado na hora do uso (`infra/demo/link.sh`).
   Os segredos cobrem todo papel do banco com login (inclusive o `<serviço>_manutencao`) e todo usuário do RabbitMQ,
-  conferidos por teste com o SQL de init, o `definicoes.json` e o `docker-compose.yml`. No Droplet, a manutenção
-  roda a cada 15 minutos por cron.
+  conferidos por teste com o SQL de init, o `definicoes.json` e o `docker-compose.yml`.
 
 ### Mudou
 

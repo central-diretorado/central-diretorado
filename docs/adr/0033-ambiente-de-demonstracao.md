@@ -1,4 +1,4 @@
-# 0033 — Ambiente de demonstração temporário: Droplet, túnel da Cloudflare e Access
+# 0033 — Ambiente de demonstração temporário: túnel da Cloudflare e Access
 
 - Situação: Aceita
 - Data: 2026-12-12
@@ -65,12 +65,21 @@ com o mesmo túnel e o mesmo Access: nada do desenho de segurança muda, só ond
 os dados ficam no Brasil; o preço é que o endereço só responde com o computador ligado e o Docker Desktop aberto. O
 caminho do Droplet continua documentado para quando o ambiente precisar ficar no ar sem depender dele.
 
+## Só a opção local (atualização de 17/12/2026)
+
+O responsável deixou de usar a DigitalOcean. O caminho do Droplet saiu do repositório (`infra/demo/subir.sh`,
+`infra/demo/remover.sh` e as seções do guia): a demonstração roda só no computador do responsável, pelo
+`subir-local.sh`. O desenho de segurança não muda (túnel de saída, Access na frente, nenhuma porta publicada, segredos
+novos). Sem servidor ligado o tempo todo, a manutenção dos dados pessoais roda à mão (guia). Se um dia a demonstração
+precisar ficar no ar sem o computador, o caminho de servidor volta numa nova atualização desta ADR, no provedor que
+for escolhido.
+
 ## Consequências
 
-- O ambiente sobe com um script (`infra/demo/subir.sh`) e é apagado com outro (`infra/demo/remover.sh`). Painel,
-  conta e cobrança ficam com o responsável, num checklist ([guia](../guias/demonstracao.md)).
-- Os e-mails das duas contas de acesso são os únicos dados pessoais da demonstração. Ficam no Droplet e na
+- O ambiente sobe com um script (`infra/demo/subir-local.sh`) e é apagado com outro (`infra/demo/remover-local.sh`).
+  O painel da Cloudflare fica com o responsável, num checklist ([guia](../guias/demonstracao.md)).
+- Os e-mails das duas contas de acesso são os únicos dados pessoais da demonstração. Ficam no computador do responsável e na
   Cloudflare Access e saem com a remoção ([LGPD](../seguranca/lgpd.md#ambiente-de-demonstração)).
-- A demonstração não envia e-mail. Um link vencido é refeito no servidor (`infra/demo/link.sh`).
+- A demonstração não envia e-mail. Um link vencido é refeito com o `infra/demo/link.sh`.
 - Os seeds dependem das assinaturas dos serviços de domínio: uma mudança nelas quebra o typecheck do seed, e o
   conserto vem no mesmo PR.

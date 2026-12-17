@@ -1,22 +1,22 @@
 /**
- * Gera os segredos do ambiente de DEMONSTRAÇÃO (docs/guias/demonstracao.md). Roda uma vez, no servidor, chamado
- * pelo infra/demo/subir.sh dentro de um container node de uso único (o servidor não precisa ter Node).
+ * Gera os segredos do ambiente de DEMONSTRAÇÃO (docs/guias/demonstracao.md). Roda uma vez, no computador que sobe a
+ * demonstração, chamado pelo infra/demo/subir-local.sh.
  *
  * Por que não reaproveita nada do desenvolvimento: as senhas de banco e de mensageria do repositório são públicas
  * (infra/postgres/init, infra/rabbitmq/definicoes.json, docker-compose.yml). A demonstração fica na internet, então
- * tudo é gerado na hora da subida, só no servidor, e nunca entra no git (.gitignore: .env.* e infra/demo/gerado/).
+ * tudo é gerado na hora da subida, só no computador, e nunca entra no git (.gitignore: .env.* e infra/demo/gerado/).
  *
  * Entrada (variáveis de ambiente): DEMO_DOMINIO, CLOUDFLARE_TUNNEL_TOKEN (pode ficar vazio no teste sem túnel),
  * DEMO_CONTA_1_EMAIL, DEMO_CONTA_1_NOME e, opcionais, DEMO_CONTA_2_EMAIL e DEMO_CONTA_2_NOME.
  *
- * Saída (o .env.demo com permissão 600; a pasta gerado/ com 700, só o root do servidor entra):
+ * Saída (o .env.demo com permissão 600; a pasta gerado/ com 700, só o dono entra):
  *   infra/demo/.env.demo                                   variáveis do compose (segredos, domínio, contas)
  *   infra/demo/gerado/postgres-init/01-papeis-e-bancos.sql cópia do original (cria papéis e bancos)
  *   infra/demo/gerado/postgres-init/02-senhas.sql          troca a senha pública de cada papel por uma nova
  *   infra/demo/gerado/rabbitmq/definicoes.json             topologia original com hashes de senhas novas
  *
  * Não sobrescreve um .env.demo existente (os bancos já foram criados com aquelas senhas); use --forcar só depois de
- * apagar os volumes (infra/demo/remover.sh).
+ * apagar os volumes (infra/demo/remover-local.sh).
  */
 import { createHash, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -102,7 +102,7 @@ const variaveis = {
   DEMO_CONTA_2_NOME: contas[1].email ? `'${contas[1].nome}'` : '',
 };
 
-/** Arquivo que só o root do servidor lê (o .env.demo, lido pelo docker compose). */
+/** Arquivo que só o dono lê (o .env.demo, lido pelo docker compose). */
 function gravarPrivado(caminho, conteudo) {
   writeFileSync(caminho, conteudo, { mode: 0o600 });
   chmodSync(caminho, 0o600); // o mode do writeFileSync não muda um arquivo que já existia
@@ -110,7 +110,7 @@ function gravarPrivado(caminho, conteudo) {
 
 /**
  * Arquivo montado num container que roda com outro usuário (postgres, rabbitmq): precisa ser legível por ele. O
- * sigilo no servidor vem da pasta gerado/ (0700, só o root entra); dentro do container, o bind mount dá acesso direto
+ * sigilo vem da pasta gerado/ (0700, só o dono entra); dentro do container, o bind mount dá acesso direto
  * às subpastas, sem passar pela de cima.
  */
 function gravarParaContainer(caminho, conteudo) {
@@ -153,7 +153,7 @@ gravarParaContainer(join(gerado, 'rabbitmq/definicoes.json'), `${JSON.stringify(
 gravarPrivado(
   destinoDoEnv,
   [
-    '# Gerado por infra/demo/gerar-segredos.mjs. SEGREDOS: não copie para fora deste servidor.',
+    '# Gerado por infra/demo/gerar-segredos.mjs. SEGREDOS: não copie para fora deste computador.',
     ...Object.entries(variaveis).map(([nome, valor]) => `${nome}=${valor}`),
     '',
   ].join('\n'),

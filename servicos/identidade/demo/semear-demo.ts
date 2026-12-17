@@ -138,7 +138,7 @@ async function executar(): Promise<void> {
   try {
     const resultado = await semearIdentidade(ambiente, criarDrizzle(pool, esquema), contas);
     const [primeira] = resultado.contas;
-    // Linhas lidas pelo infra/demo/subir.sh para chamar os seeds dos outros serviços.
+    // Linhas lidas pelo infra/demo/subir-local.sh para chamar os seeds dos outros serviços.
     console.log(`DEMO_UNIDADE_ID=${resultado.unidadeId}`);
     console.log(`DEMO_USUARIO_ID=${primeira!.usuarioId}`);
     console.log(`DEMO_USUARIO_NOME=${primeira!.nome}`);

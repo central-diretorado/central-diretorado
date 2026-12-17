@@ -258,16 +258,16 @@ O ambiente temporário que mostra o sistema ao diretor ([guia](../guias/demonstr
 [ADR 0033](../adr/0033-ambiente-de-demonstracao.md)) recebe **só dados fictícios**: consultoras, potenciais,
 clientes, vendas, tarefas e metas inventados pelo seed, com nomes claramente inventados, e-mails no domínio reservado
 `example.com` e telefones fictícios. Cada tela mostra o aviso "Ambiente de demonstração: use só dados fictícios.".
-Por isso, a DigitalOcean e a Cloudflare, onde ele roda, **não entram na lista de suboperadores**: não tratam dado
+Por isso, a Cloudflare, por onde ele passa, **não entram na lista de suboperadores**: não tratam dado
 pessoal do sistema.
 
 A exceção são os **e-mails das duas contas de acesso** (o do responsável pelo projeto e o do diretor):
 
-- ficam onde a stack roda (banco da identidade e o arquivo de segredos): no Droplet, fora do Brasil, ou, na opção
-  gratuita, no computador do responsável; e na Cloudflare Access, que manda o PIN de entrada;
+- ficam onde a stack roda (banco da identidade e o arquivo de segredos), no computador do responsável, no Brasil; e
+  na Cloudflare Access, que manda o PIN de entrada;
 - são dados dos próprios usuários, usados só para o login na demonstração;
-- saem com a remoção do ambiente: o Droplet é destruído (ou o `remover-local.sh` apaga os dados do computador) e a
-  aplicação do Access é apagada (checklist no guia).
+- saem com a remoção do ambiente: o `remover-local.sh` apaga os dados do computador e a aplicação do Access é
+  apagada (checklist no guia).
 
 Ninguém digita dado real na demonstração: nem de consultoras, nem de clientes, nem da unidade que vai usar o sistema.
 
