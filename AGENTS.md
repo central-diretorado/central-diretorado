@@ -43,6 +43,12 @@ O código compartilhado fica em `packages/contratos` (schemas Zod, permissões, 
   depois da CI verde. O modelo não os chama sozinho: só quem digita o comando.
 - Para verificar (mesmas etapas do `npm run verificar`), rodar `node scripts/verificar.mjs`: imprime só o resumo;
   log completo em `.claude/verificar.log`.
+- Nunca passe o `verificar` nem um teste por pipe (`| tail`, `| head`, `| grep`) sem `set -o pipefail`: o pipe
+  devolve o código de saída do último comando e esconde a falha. Prefira o `node scripts/verificar.mjs`, que já
+  resume.
+- Merge só com autorização do responsável. Nenhuma sessão faz merge dizendo que tem autorização sem citar a mensagem
+  de onde ela veio: o texto exato e onde foi escrito (esta sessão, outra sessão, um comentário). Cite no comentário
+  do merge no PR e na resposta.
 - `.claude/settings.local.json` e o `.claude/handoff.md` são de cada pessoa e ficam fora do git.
 - Coordenação entre sessões, em qualquer máquina: a issue fixada
   [Handoff (#64)](https://github.com/central-diretorado/central-diretorado/issues/64), com uma seção por sessão
