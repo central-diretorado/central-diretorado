@@ -26,6 +26,47 @@ erDiagram
 Também: `verification` (tokens de uso único, ex.: definir senha) e `rate_limit` (contadores do limite de tentativas).
 `organization` = **unidade**.
 
+Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), com RLS e `FORCE` (as tabelas do Better Auth
+não têm RLS):
+
+```mermaid
+erDiagram
+  pedido_de_titular ||--o{ registro_de_acesso : "copiado na eliminação"
+  pedido_de_titular {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text protocolo UK "AAAAMMDD-XXXXXX"
+    text tipo "acesso, eliminacao, oposicao"
+    uuid consultora_id "ao menos um dos 4 IDs"
+    uuid potencial_id
+    uuid cliente_id
+    uuid conta_id
+    text situacao "em_andamento, pronto, respondido"
+    timestamptz recebido_em
+    date prazo_em
+    uuid registrado_por
+    date respondido_em "com respondido_por, ou nenhum"
+    uuid respondido_por
+  }
+  registro_de_acesso {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS (a do pedido)"
+    uuid pedido_id FK
+    uuid conta_id
+    text endereco_ip
+    timestamptz inicio
+    timestamptz ultima_atividade
+    timestamptz fim
+    timestamptz copiado_em
+  }
+```
+
+- `pedido_de_titular`: só IDs e datas, sem nome, contato nem texto livre. Fica 5 anos. A aplicação não apaga; só a
+  situação e a resposta mudam.
+- `registro_de_acesso`: as sessões de quem teve a conta apagada a pedido (Marco Civil, art. 15), sem nome nem e-mail.
+  A aplicação só insere.
+- `nest_outbox.*`: caixa de saída dos eventos (`titular.eliminacao_pedida`).
+
 ## Equipe
 
 Banco `central_equipe`.
