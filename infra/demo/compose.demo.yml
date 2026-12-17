@@ -81,6 +81,7 @@ services:
       <<: *demo
       BANCO_URL: postgres://identidade_app:${SENHA_IDENTIDADE_APP:?}@banco:5432/central_identidade
       REGISTRO_SEGREDO: ${SENHA_REGISTRO_IDENTIDADE:?}
+      MENSAGERIA_URL: amqp://identidade:${SENHA_MENSAGERIA_IDENTIDADE:?}@mensageria:5672/central
       BETTER_AUTH_URL: https://${DEMO_DOMINIO:?}
       WEB_URL: https://${DEMO_DOMINIO:?}
       # Como em produção: recusa senha vazada (consulta anônima ao HIBP por k-anonimato).

@@ -4,3 +4,4 @@
  * contexto ou por eventos.
  */
 export * from '../acesso/acesso.schema.js';
+export * from '../titulares/titulares.schema.js';

@@ -3,6 +3,7 @@
  * Só é chamado pelo gateway (GuardaDoGateway). Arquitetura: docs/arquitetura/visao-geral.md.
  */
 import { type DynamicModule, Global, Module } from '@nestjs/common';
+import { AcessoPorContextoModule, verificadorPorJwksLocal, chavePublicaDe } from '@central/nucleo/acesso';
 import { BancoModule } from '@central/nucleo/banco';
 import { provedoresGlobaisDoServico } from '@central/nucleo/http';
 import { SaudeModule } from '@central/nucleo/saude';
@@ -15,6 +16,8 @@ import { CABECALHO_IP_DO_CLIENTE } from './acesso/auth.js';
 import { GuardaDoGateway } from './acesso/guarda-do-gateway.js';
 import { AMBIENTE, type Ambiente } from './ambiente.js';
 import * as esquema from './banco/esquema.js';
+import { MensageriaModule } from './mensageria/mensageria.module.js';
+import { TitularesModule } from './titulares/titulares.module.js';
 
 @Global()
 @Module({})
@@ -54,6 +57,13 @@ export class AppModule {
           credenciais: { chave: ambiente.REGISTRO_CHAVE, segredo: ambiente.REGISTRO_SEGREDO },
         }),
         AcessoModule,
+        // Rotas protegidas da própria identidade (pedidos de titulares): o gateway troca a sessão por um token de
+        // contexto, como nos outros serviços, e a identidade o confere com a PRÓPRIA chave pública, sem buscar o JWKS.
+        AcessoPorContextoModule.registrar({
+          verificador: verificadorPorJwksLocal({ keys: [chavePublicaDe(ambiente.CONTEXTO_CHAVE_PRIVADA)] }),
+        }),
+        TitularesModule,
+        MensageriaModule,
         SaudeModule.registrar({
           inject: [POOL],
           verificacoes: (pool: pg.Pool) => [{ nome: 'banco', verificar: () => pool.query('select 1') }],

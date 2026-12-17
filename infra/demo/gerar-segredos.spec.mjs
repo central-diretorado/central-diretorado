@@ -5,7 +5,8 @@
 // com os papéis com LOGIN do SQL de init, os usuários do definicoes.json e as URLs do docker-compose.yml.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -198,5 +199,46 @@ describe('gerar-segredos', () => {
       [...ler('infra/demo/compose.demo.yml').matchAll(/\$\{([A-Z][A-Z0-9_]*):\?\}/g)].map((m) => m[1]),
     );
     for (const nome of obrigatorias) assert.ok(nome in ambiente, `${nome} não sai no .env.demo`);
+  });
+  it('--mensageria: usuário novo do RabbitMQ ganha senha num .env.demo antigo, sem mudar as que já existem', () => {
+    const arquivoDoEnv = join(pasta, 'infra/demo/.env.demo');
+    const completo = readFileSync(arquivoDoEnv, 'utf8');
+    // Um .env.demo de antes do usuário da identidade no RabbitMQ.
+    const antigo = completo.replace(/^SENHA_MENSAGERIA_IDENTIDADE=.*\n/m, '');
+    assert.notEqual(antigo, completo);
+    writeFileSync(arquivoDoEnv, antigo);
+    const mensageria = () =>
+      execFileSync(process.execPath, [join(pasta, 'infra/demo/gerar-segredos.mjs'), '--mensageria'], {
+        env: { PATH: process.env.PATH },
+        stdio: 'pipe',
+      });
+    mensageria();
+    const depois = readFileSync(arquivoDoEnv, 'utf8');
+    assert.ok(depois.startsWith(antigo), 'as variáveis que já existiam mudaram');
+    const nova = /^SENHA_MENSAGERIA_IDENTIDADE=([\w-]{43})$/m.exec(depois)?.[1];
+    assert.ok(nova, 'sem senha nova para o usuário identidade');
+    assert.notEqual(nova, ambiente.SENHA_MENSAGERIA_IDENTIDADE);
+    assert.equal(depois, `${antigo}SENHA_MENSAGERIA_IDENTIDADE=${nova}\n`, 'só a senha que faltava entra');
+    const definicoes = JSON.parse(readFileSync(join(pasta, 'infra/demo/gerado/rabbitmq/definicoes.json'), 'utf8'));
+    const originais = JSON.parse(ler('infra/rabbitmq/definicoes.json')).users;
+    assert.deepEqual(
+      definicoes.users.map((u) => u.name),
+      originais.map((u) => u.name),
+    );
+    for (const usuario of definicoes.users) {
+      const original = originais.find((u) => u.name === usuario.name);
+      assert.notEqual(usuario.password_hash, original.password_hash, `hash público mantido: ${usuario.name}`);
+      // O hash é da senha do .env.demo: base64(sal de 4 bytes + sha256(sal + senha)).
+      const bruto = Buffer.from(usuario.password_hash, 'base64');
+      const senha = /^SENHA_MENSAGERIA_(\w+)=(.*)$/gm;
+      const daConta = [...depois.matchAll(senha)].find(([, nome]) => nome === usuario.name.toUpperCase())?.[2] ?? '';
+      const esperado = createHash('sha256')
+        .update(Buffer.concat([bruto.subarray(0, 4), Buffer.from(daConta, 'utf8')]))
+        .digest();
+      assert.deepEqual(bruto.subarray(4), esperado, `hash não confere com a senha do .env.demo: ${usuario.name}`);
+    }
+    // Sem usuário novo, o .env.demo fica como está.
+    mensageria();
+    assert.equal(readFileSync(arquivoDoEnv, 'utf8'), depois);
   });
 });

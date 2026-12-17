@@ -22,10 +22,11 @@ não pelos serviços. Cada serviço tem **usuário próprio** com o mínimo de p
 | `equipe`          | nada      | `^central\.eventos$` | `^equipe\.eventos$`          |
 | `execucao`        | nada      | `^central\.eventos$` | `^execucao\.eventos$`        |
 | `desenvolvimento` | nada      | `^central\.eventos$` | `^desenvolvimento\.eventos$` |
+| `identidade`      | nada      | `^central\.eventos$` | nada                         |
 
 Um serviço comprometido não consegue criar filas, apagar a topologia nem ler a fila de outro serviço (testes:
 `servicos/equipe/test/eventos.e2e-spec.ts` e `servicos/*/test/consumo.e2e-spec.ts`). Hoje as três filas
-recebem só `titular.eliminacao_pedida`. A identidade ganha o usuário dela quando passar a publicar os pedidos (ADR 0032).
+recebem só `titular.eliminacao_pedida`. A identidade só publica: não tem fila nem consome nada (ADR 0032).
 
 Os testes de integração carregam o mesmo `definicoes.json` no RabbitMQ do Testcontainers: o que eles testam é a
 topologia do ambiente local.

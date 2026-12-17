@@ -11,6 +11,12 @@ Decisões: [ADR 0007](../adr/0007-autenticacao-better-auth.md), [ADR 0008](../ad
 - Script de criação de unidade (`npm run cli:criar-unidade`, ver [guias/primeiro-acesso.md](../guias/primeiro-acesso.md)).
 - Registro imutável ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): onde vai a lista de pedidos atendidos. Na
   partida, confere que o bucket tem Object Lock e versionamento e não sobe sem eles, como na verificação do banco.
+- Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): `GET /api/titulares/identidade/pedidos`.
+  É a única rota **protegida** da identidade: além da chave do gateway, exige o token de contexto, conferido pela
+  `GuardaDeContexto` com a chave pública da própria identidade (o gateway troca a sessão pelo token, como faz para
+  os outros serviços). Só a diretora (`titular:*`).
+- Caixa de saída (`nest_outbox`) e usuário `identidade` no RabbitMQ, que só publica em `central.eventos`: é por
+  onde sai o `titular.eliminacao_pedida` ([eventos](../arquitetura/eventos.md)).
 
 **Só o gateway chama este serviço** (chave do gateway). Exceções sem chave: `/api/saude*` e `/interno/jwks`.
 
@@ -50,6 +56,14 @@ Tabelas do Better Auth (nomes em inglês, como a biblioteca espera): `user`, `se
 `verification`, `organization` (unidade), `member`, `invitation`, `rate_limit`. Sem RLS (o login precisa achar
 usuário por e-mail antes de existir unidade); acesso sempre pelas regras do Better Auth. Detalhes:
 [dados/modelo.md](../dados/modelo.md#identidade).
+
+Tabelas dos pedidos de titulares, com `unidade_id`, RLS com `FORCE` e `GRANT` mínimo
+([papéis do banco](../dados/papeis-do-banco.md#permissões-por-tabela-hoje)):
+
+- `pedido_de_titular`: o pedido, só com IDs e datas (sem nome, contato nem texto livre), guardado por 5 anos. Não se
+  apaga; só a situação e a resposta mudam;
+- `registro_de_acesso`: IDs da conta, IP e horários das sessões de quem teve a conta apagada a pedido (Marco Civil,
+  art. 15). A aplicação só insere.
 
 ## Variáveis de ambiente
 

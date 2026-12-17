@@ -17,6 +17,10 @@
  *
  * Não sobrescreve um .env.demo existente (os bancos já foram criados com aquelas senhas); use --forcar só depois de
  * apagar os volumes (infra/demo/remover-local.sh).
+ *
+ * --mensageria (com um .env.demo existente; o subir-local.sh chama a cada subida): regrava só o
+ * gerado/rabbitmq/definicoes.json a partir do definicoes.json atual. Usuário novo do RabbitMQ ganha senha, acrescentada
+ * ao .env.demo; as que já existem ficam. O RabbitMQ relê as definições quando reinicia.
  */
 import { createHash, generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,11 +34,51 @@ const gerado = join(import.meta.dirname, 'gerado');
 // e com o compose.demo.yml; papel ou usuário novo que faltar aqui quebra o teste.
 const SERVICOS_COM_BANCO = ['identidade', 'equipe', 'execucao', 'desenvolvimento'];
 const SERVICOS_COM_MANUTENCAO = ['equipe', 'execucao', 'desenvolvimento'];
-const USUARIOS_DA_MENSAGERIA = ['admin', 'equipe', 'execucao', 'desenvolvimento'];
+const USUARIOS_DA_MENSAGERIA = ['admin', 'identidade', 'equipe', 'execucao', 'desenvolvimento'];
 
 function falhar(mensagem) {
   console.error(`gerar-segredos: ${mensagem}`);
   process.exit(1);
+}
+
+/** Topologia do RabbitMQ do repositório, com o hash de uma senha gerada para cada usuário. */
+function gravarDefinicoesDaMensageria(senhasDaMensageria) {
+  const definicoes = JSON.parse(readFileSync(join(raiz, 'infra/rabbitmq/definicoes.json'), 'utf8'));
+  for (const usuario of definicoes.users) {
+    const nova = senhasDaMensageria[usuario.name];
+    if (!nova) falhar(`Usuário do RabbitMQ sem senha gerada: ${usuario.name}. Atualize este script.`);
+    usuario.password_hash = hashDoRabbit(nova);
+    usuario.hashing_algorithm = 'rabbit_password_hashing_sha256';
+  }
+  definicoes._comentario = 'Gerado por infra/demo/gerar-segredos.mjs a partir de infra/rabbitmq/definicoes.json.';
+  gravarParaContainer(join(gerado, 'rabbitmq/definicoes.json'), `${JSON.stringify(definicoes, null, 2)}\n`);
+}
+
+if (process.argv.includes('--mensageria')) {
+  if (!existsSync(destinoDoEnv))
+    falhar('--mensageria precisa do infra/demo/.env.demo (rode sem a opção na primeira vez).');
+  const existente = readFileSync(destinoDoEnv, 'utf8');
+  const variaveisAtuais = new Map(
+    existente
+      .split('\n')
+      .filter((linha) => linha.includes('='))
+      .map((linha) => [linha.slice(0, linha.indexOf('=')), linha.slice(linha.indexOf('=') + 1)]),
+  );
+  const senhas = {};
+  const novas = [];
+  for (const usuario of USUARIOS_DA_MENSAGERIA) {
+    const nome = `SENHA_MENSAGERIA_${usuario.toUpperCase()}`;
+    const atual = variaveisAtuais.get(nome) || undefined;
+    senhas[usuario] = atual ?? randomBytes(32).toString('base64url');
+    if (!atual) novas.push(`${nome}=${senhas[usuario]}`);
+  }
+  // Primeiro o .env.demo: se a gravação parar no meio, a senha nova não fica só no hash.
+  if (novas.length > 0) {
+    gravarPrivado(destinoDoEnv, `${existente.replace(/\n?$/, '\n')}${novas.join('\n')}\n`);
+    console.log(`Senhas novas do RabbitMQ gravadas no infra/demo/.env.demo: ${novas.length}.`);
+  }
+  gravarDefinicoesDaMensageria(senhas);
+  process.exit(0);
 }
 
 if (existsSync(destinoDoEnv) && !process.argv.includes('--forcar')) {
@@ -147,15 +191,7 @@ gravarParaContainer(
   ].join('\n'),
 );
 
-const definicoes = JSON.parse(readFileSync(join(raiz, 'infra/rabbitmq/definicoes.json'), 'utf8'));
-for (const usuario of definicoes.users) {
-  const nova = senhasDaMensageria[usuario.name];
-  if (!nova) falhar(`Usuário do RabbitMQ sem senha gerada: ${usuario.name}. Atualize este script.`);
-  usuario.password_hash = hashDoRabbit(nova);
-  usuario.hashing_algorithm = 'rabbit_password_hashing_sha256';
-}
-definicoes._comentario = 'Gerado por infra/demo/gerar-segredos.mjs a partir de infra/rabbitmq/definicoes.json.';
-gravarParaContainer(join(gerado, 'rabbitmq/definicoes.json'), `${JSON.stringify(definicoes, null, 2)}\n`);
+gravarDefinicoesDaMensageria(senhasDaMensageria);
 
 gravarPrivado(
   destinoDoEnv,

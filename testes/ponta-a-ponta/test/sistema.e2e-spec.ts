@@ -384,6 +384,20 @@ describe('eventos entre serviços', () => {
   });
 });
 
+describe('pedidos de titulares (identidade) pela porta da frente', () => {
+  it('o gateway troca a sessão pelo token de contexto; só a diretora lê os pedidos da unidade', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const lista = await diretora.get('/api/titulares/identidade/pedidos');
+    expect(lista.status).toBe(200);
+    expect(lista.cabecalhos['cache-control']).toBe('no-store');
+    expect(lista.json()).toEqual([]);
+
+    const { pessoa: administrador } = await convidar(sistema.gateway, diretora, unidadeId, 'administrador');
+    expect((await administrador.get('/api/titulares/identidade/pedidos')).status).toBe(403);
+    expect((await new Navegador(sistema.gateway).get('/api/titulares/identidade/pedidos')).status).toBe(401);
+  });
+});
+
 describe('app Expo pela porta da frente', () => {
   it('aceita a origem do app e recusa esquemas desconhecidos', async () => {
     const { email } = await sistema.criarUnidade();

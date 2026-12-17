@@ -57,6 +57,8 @@ const esquema = z
     CHAVE_DO_GATEWAY: segredo(32),
     /** Chave PRIVADA Ed25519 (JWK) que assina os tokens de contexto. Só este serviço a conhece. */
     CONTEXTO_CHAVE_PRIVADA: chavePrivadaEd25519,
+    /** RabbitMQ com o usuário PRÓPRIO do serviço: só publica na troca de eventos (titular.eliminacao_pedida). */
+    MENSAGERIA_URL: z.url({ protocol: /^amqps?$/, error: 'deve ser uma URL amqp(s)://...' }),
     /** Lista de pedidos atendidos (ADR 0032): o serviço não sobe sem o bucket com Object Lock. */
     ...camposDoRegistroImutavel,
   })
@@ -97,6 +99,13 @@ const esquema = z
       a.CHAVE_DO_GATEWAY !== a.BETTER_AUTH_SECRET,
       'CHAVE_DO_GATEWAY',
       'não reutilize o segredo da sessão como chave do gateway.',
+    );
+    exigirEmProducao(
+      ctx,
+      emProducao,
+      !a.MENSAGERIA_URL.includes('guest:guest'),
+      'MENSAGERIA_URL',
+      'não use o usuário guest do RabbitMQ em produção.',
     );
   })
   .transform((a) => ({

@@ -56,6 +56,7 @@ export async function subirSistema(): Promise<Sistema> {
     LOG_NIVEL: 'error',
     CHAVE_DO_GATEWAY: chaveDoGateway,
     CONTEXTO_CHAVE_PRIVADA: JSON.stringify(gerarChavePrivadaDeContexto()),
+    MENSAGERIA_URL: inject('mensageriaUrlIdentidade'),
     REGISTRO_ENDERECO: inject('registroEndereco'),
     REGISTRO_BUCKET: BUCKET_DO_REGISTRO,
     REGISTRO_CHAVE: APLICACAO_NO_S3.chave,

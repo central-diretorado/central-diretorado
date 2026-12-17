@@ -62,6 +62,12 @@ if [[ -f infra/demo/.env.demo ]]; then
     done
     echo 'Senhas do registro imutável geradas e gravadas no infra/demo/.env.demo.'
   fi
+  # Usuário novo no infra/rabbitmq/definicoes.json (ex.: o da identidade) ganha senha; as outras ficam. O RabbitMQ
+  # relê as definições na partida: reiniciado aqui, se já existir, antes de os serviços subirem.
+  node infra/demo/gerar-segredos.mjs --mensageria
+  # shellcheck source=/dev/null
+  set -a && . infra/demo/.env.demo && set +a
+  reiniciar_mensageria=1
   if [[ "${SEM_TUNEL:-}" != 1 ]]; then
     # O token passado agora vale mais que o do arquivo, que fica vazio se a primeira subida foi com SEM_TUNEL=1.
     # Sem nenhum dos dois, o cloudflared subiria sem token e reiniciaria sem parar.
@@ -98,6 +104,9 @@ fi
 
 # ---- 3. Stack ----------------------------------------------------------------------------------------------------
 passo 'Build e subida (o primeiro build leva alguns minutos)'
+if [[ -n "${reiniciar_mensageria:-}" && -n "$("${COMPOSE[@]}" ps -q mensageria)" ]]; then
+  "${COMPOSE[@]}" restart mensageria
+fi
 "${COMPOSE[@]}" up -d --build --wait --wait-timeout 600
 
 # ---- 4. Seed -----------------------------------------------------------------------------------------------------
