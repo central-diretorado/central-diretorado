@@ -32,6 +32,17 @@ services:
     volumes:
       - ./infra/demo/gerado/rabbitmq/definicoes.json:/etc/rabbitmq/definicoes.json:ro
 
+  # Registro imutável (MinIO): sem porta no host e com as senhas geradas no lugar das públicas do docker-compose.yml.
+  registro:
+    ports: !reset []
+    environment:
+      MINIO_ROOT_PASSWORD: ${SENHA_REGISTRO_ADMIN:?}
+
+  registro-preparar:
+    environment:
+      REGISTRO_ADMIN_SEGREDO: ${SENHA_REGISTRO_ADMIN:?}
+      REGISTRO_APP_SEGREDO: ${SENHA_REGISTRO_IDENTIDADE:?}
+
   migracao-identidade:
     image: central-demo/identidade:demo
     environment:
@@ -69,6 +80,7 @@ services:
     environment:
       <<: *demo
       BANCO_URL: postgres://identidade_app:${SENHA_IDENTIDADE_APP:?}@banco:5432/central_identidade
+      REGISTRO_SEGREDO: ${SENHA_REGISTRO_IDENTIDADE:?}
       BETTER_AUTH_URL: https://${DEMO_DOMINIO:?}
       WEB_URL: https://${DEMO_DOMINIO:?}
       # Como em produção: recusa senha vazada (consulta anônima ao HIBP por k-anonimato).

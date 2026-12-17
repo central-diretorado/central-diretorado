@@ -2,8 +2,8 @@
  * Gera os segredos do ambiente de DEMONSTRAÇÃO (docs/guias/demonstracao.md). Roda uma vez, no computador que sobe a
  * demonstração, chamado pelo infra/demo/subir-local.sh.
  *
- * Por que não reaproveita nada do desenvolvimento: as senhas de banco e de mensageria do repositório são públicas
- * (infra/postgres/init, infra/rabbitmq/definicoes.json, docker-compose.yml). A demonstração fica na internet, então
+ * Por que não reaproveita nada do desenvolvimento: as senhas de banco, de mensageria e do registro imutável do
+ * repositório são públicas (infra/postgres/init, infra/rabbitmq/definicoes.json, docker-compose.yml). A demonstração fica na internet, então
  * tudo é gerado na hora da subida, só no computador, e nunca entra no git (.gitignore: .env.* e infra/demo/gerado/).
  *
  * Entrada (variáveis de ambiente): DEMO_DOMINIO, CLOUDFLARE_TUNNEL_TOKEN (pode ficar vazio no teste sem túnel),
@@ -65,6 +65,8 @@ for (const conta of contas.filter((c) => c.email)) {
 // base64url: só [A-Za-z0-9_-], então a senha vai direto em URL de conexão, em literal SQL e no .env, sem escapar.
 const senha = () => randomBytes(32).toString('base64url');
 const segredo = () => randomBytes(48).toString('base64');
+// O MinIO recusa segredo com mais de 40 caracteres: 24 bytes dão 32 em base64url (192 bits).
+const senhaDoRegistro = () => randomBytes(24).toString('base64url');
 
 /** Hash do RabbitMQ (rabbit_password_hashing_sha256): base64(sal de 4 bytes + sha256(sal + senha)). */
 function hashDoRabbit(texto) {
@@ -95,6 +97,8 @@ const variaveis = {
   ...Object.fromEntries(
     Object.entries(senhasDaMensageria).map(([usuario, valor]) => [`SENHA_MENSAGERIA_${usuario.toUpperCase()}`, valor]),
   ),
+  SENHA_REGISTRO_ADMIN: senhaDoRegistro(),
+  SENHA_REGISTRO_IDENTIDADE: senhaDoRegistro(),
   BETTER_AUTH_SECRET: segredo(),
   CHAVE_DO_GATEWAY: segredo(),
   // Aspas simples: o valor é JSON (tem aspas duplas). O Docker Compose entende.

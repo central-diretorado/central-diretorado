@@ -20,13 +20,16 @@ navegador ──HTTPS──> Cloudflare (Access: PIN por e-mail) ──túnel ci
 ```
 
 - O `cloudflared` abre uma conexão **de saída** para a Cloudflare; nada entra por porta do computador nem do
-  roteador, e o compose da demonstração não publica nenhuma porta.
+  roteador, e o compose da demonstração não publica nenhuma porta. O `gerar-segredos.spec.mjs` falha se um serviço
+  que publica porta no `docker-compose.yml` não a zerar no `compose.demo.yml` (`ports: !reset []`).
 - O HTTPS termina na Cloudflare. O túnel entrega ao Caddy, que separa `/api` (gateway) do resto (web), como em
   produção.
-- Os segredos (senhas de todo papel do banco com login, de todo usuário do RabbitMQ e chaves da identidade e do
-  gateway) são gerados no seu computador na hora da subida, fora do git, e não saem dele. Papel ou usuário novo entra no
-  `infra/demo/gerar-segredos.mjs`: o `gerar-segredos.spec.mjs` compara as listas com o SQL de init, o
-  `definicoes.json` e as URLs do `docker-compose.yml`, e falha se alguma ficaria com a senha pública.
+- Os segredos (senhas de todo papel do banco com login, de todo usuário do RabbitMQ, do registro imutável (MinIO) e
+  chaves da identidade e do gateway) são gerados no seu computador na hora da subida, fora do git, e não saem dele.
+  Papel ou usuário novo entra no `infra/demo/gerar-segredos.mjs`: o `gerar-segredos.spec.mjs` compara as listas com
+  o SQL de init, o `definicoes.json`, as URLs e as senhas de exemplo (`-dev`) do `docker-compose.yml`, e falha se
+  alguma ficaria com a senha pública. Um `.env.demo` de antes do registro imutável ganha as senhas dele na próxima
+  subida.
 - Os dados são inventados pelo seed: consultoras, potenciais, clientes, vendas, tarefas e metas de uma "Unidade
   Fictícia da Demonstração". Todas as telas mostram o aviso "Ambiente de demonstração: use só dados fictícios.".
 - **Não digite dado real**, nem para testar. O único dado pessoal são os e-mails das duas contas de acesso.

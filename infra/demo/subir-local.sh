@@ -51,6 +51,17 @@ if [[ -f infra/demo/.env.demo ]]; then
   token_informado="${CLOUDFLARE_TUNNEL_TOKEN:-}"
   # shellcheck source=/dev/null
   set -a && . infra/demo/.env.demo && set +a
+  if [[ -z "${SENHA_REGISTRO_ADMIN:-}" || -z "${SENHA_REGISTRO_IDENTIDADE:-}" ]]; then
+    # .env.demo de antes do registro imutável: o MinIO ainda não subiu com ele, então gerar as senhas agora é seguro.
+    # 24 bytes em base64url (32 caracteres): o MinIO recusa segredo com mais de 40.
+    for var in SENHA_REGISTRO_ADMIN SENHA_REGISTRO_IDENTIDADE; do
+      [[ -n "${!var:-}" ]] && continue
+      valor=$(node -e "process.stdout.write(require('node:crypto').randomBytes(24).toString('base64url'))")
+      (umask 077 && printf '%s=%s\n' "$var" "$valor" >>infra/demo/.env.demo)
+      export "$var=$valor"
+    done
+    echo 'Senhas do registro imutável geradas e gravadas no infra/demo/.env.demo.'
+  fi
   if [[ "${SEM_TUNEL:-}" != 1 ]]; then
     # O token passado agora vale mais que o do arquivo, que fica vazio se a primeira subida foi com SEM_TUNEL=1.
     # Sem nenhum dos dois, o cloudflared subiria sem token e reiniciaria sem parar.
