@@ -91,7 +91,7 @@ describe('roteamento', () => {
       '/api/produtosX',
       '/api/vendasX',
       '/api/titulares',
-      '/api/titulares/identidade/dados',
+      '/api/titulares/identidadeX/pedidos',
       '/api/titulares/equipeX/dados',
     ];
     for (const url of foraDaTabela) {
