@@ -1,7 +1,7 @@
 // Hook SessionStart (startup, /clear e compact): injeta o handoff no contexto da sessão do Claude Code.
-// 1. Issue aberta e fixada com o título "Handoff": o corpo e os 3 últimos comentários dos donos do repositório
-//    (a pessoa dona, se o repositório é de uma pessoa; os owners, se é de uma organização). Comentário de outra
-//    conta ou ocultado não entra: o texto vira contexto do modelo.
+// 1. Issue aberta e fixada com o título "Handoff": o corpo e os 3 últimos comentários de AUTORES_DO_HANDOFF.
+//    O repositório é público: qualquer conta comenta na issue, e o texto vira contexto do modelo. Por isso só entra
+//    comentário de quem está na lista (nem de outro admin da organização), e nunca um ocultado.
 // 2. Sem a issue, ou se o gh falhar: o .claude/handoff.md do projeto.
 // Nunca trava a sessão: 4 s por chamada do gh, 8 s no total (o settings.json dá 10 s ao hook), e qualquer erro
 // termina com saída 0. O gh roda com nome fixo e sem shell. Testes: load-handoff.spec.mjs (npm run test:scripts).
@@ -16,10 +16,8 @@ const ORCAMENTO = 8000; // ms no total
 const ULTIMOS_COMENTARIOS = 3;
 const inicio = Date.now();
 
-// Owners de organização com mais de 100 membros podem ficar de fora: o comentário deles é omitido, nunca o contrário.
-const CONSULTA_DONOS =
-  'query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { owner { __typename login ' +
-  '... on Organization { membersWithRole(first: 100) { edges { role node { login } } } } } } }';
+// Contas cujos comentários na issue entram no contexto. Mudar esta lista é mudar quem fala com o modelo: só por PR.
+const AUTORES_DO_HANDOFF = new Set(['LuishPalacio']);
 
 function lerEntrada() {
   try {
@@ -51,17 +49,6 @@ function cortar(texto, limite, aviso) {
   return texto.slice(0, Math.max(0, limite - aviso.length)) + aviso;
 }
 
-function donos(dir) {
-  const resposta = gh(
-    ['api', 'graphql', '-F', 'owner={owner}', '-F', 'name={repo}', '-f', `query=${CONSULTA_DONOS}`],
-    dir,
-  );
-  const dono = resposta?.data?.repository?.owner;
-  if (dono?.__typename === 'User' && dono.login) return new Set([dono.login]);
-  const membros = dono?.membersWithRole?.edges ?? [];
-  return new Set(membros.filter((m) => m?.role === 'ADMIN' && m.node?.login).map((m) => m.node.login));
-}
-
 // Rótulo da máquina no título da seção (`## Sessão <assunto> (<máquina>)`), guardado fora do repositório.
 function maquina(dir) {
   if (restante() < 300) return '';
@@ -79,20 +66,13 @@ function maquina(dir) {
   }
 }
 
-function comentariosDosDonos(comentarios, dir) {
-  if (!comentarios.length) return '';
-  let permitidos;
-  try {
-    permitidos = donos(dir);
-  } catch {
-    return '\n\n[comentários omitidos: não deu para confirmar os donos do repositório]';
-  }
+function comentariosDosAutores(comentarios) {
   const escolhidos = comentarios
-    .filter((c) => !c?.isMinimized && permitidos.has(c?.author?.login))
+    .filter((c) => !c?.isMinimized && AUTORES_DO_HANDOFF.has(c?.author?.login))
     .slice(-ULTIMOS_COMENTARIOS);
   if (!escolhidos.length) return '';
   const texto =
-    '\n\n## Últimos comentários dos donos\n' +
+    '\n\n## Últimos comentários do responsável\n' +
     escolhidos.map((c) => `\n- ${String(c.createdAt ?? '').slice(0, 10)}: ${String(c.body ?? '').trim()}`).join('');
   return cortar(texto, MAX_COMENTARIOS, '\n[comentários truncados]');
 }
@@ -103,7 +83,7 @@ function daIssue(dir) {
   if (!issue || !Number.isInteger(issue.number)) return null;
 
   const { body, comments } = gh(['issue', 'view', String(issue.number), '--json', 'body,comments'], dir);
-  const blocoComentarios = comentariosDosDonos(Array.isArray(comments) ? comments : [], dir);
+  const blocoComentarios = comentariosDosAutores(Array.isArray(comments) ? comments : []);
   const rotulo = maquina(dir);
   const cabecalho =
     `# Handoff (issue #${issue.number}, fixada no GitHub)\n\n` +
