@@ -37,6 +37,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0030](0030-clientes-da-unidade-com-consentimento-de-ofertas.md) | Clientes da unidade; ficha sem texto livre; consentimento só de acréscimo | Aceita   |
 | [0031](0031-vendas-com-catalogo-e-recebimentos.md)               | Vendas sem edição: cancelar e registrar de novo; indicadores na hora      | Aceita   |
 | [0032](0032-pedidos-de-titulares.md)                             | Pedidos de titulares: exportação e eliminação em todos os serviços        | Aceita   |
+| [0033](0033-ambiente-de-demonstracao.md)                         | Ambiente de demonstração: Droplet, túnel da Cloudflare e Access           | Aceita   |
 
 ## Como propor uma decisão
 

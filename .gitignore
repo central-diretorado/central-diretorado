@@ -1,6 +1,7 @@
 # Dependências e saídas de build
 node_modules/
 dist/
+dist-demo/
 build/
 coverage/
 .next/
@@ -24,6 +25,8 @@ apps/mobile/ios/
 .env
 .env.*
 !.env.exemplo
+# Ambiente de demonstração: arquivos gerados no servidor com segredos (infra/demo/gerar-segredos.mjs).
+infra/demo/gerado/
 *.pem
 
 # Sistema / editores

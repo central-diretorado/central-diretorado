@@ -36,14 +36,22 @@ COPY servicos/${SERVICO} servicos/${SERVICO}
 RUN npm run build -w @central/contratos && npm run build -w @central/nucleo && npm run build -w @central/${SERVICO} \
     && mkdir -p servicos/${SERVICO}/drizzle
 
+# ---- 2b. Seed da demonstração: só para o alvo "demo" (docs/guias/demonstracao.md) -----------------
+# O seed (servicos/<serviço>/demo/) compila junto com o src numa pasta à parte (dist-demo), fora do dist. Este
+# estágio só é construído quando o alvo é "demo": a imagem de produção não leva o código do seed.
+FROM compilacao AS compilacao-demo
+ARG SERVICO
+RUN test -f "servicos/${SERVICO}/tsconfig.demo.json" || (echo "O serviço ${SERVICO} não tem seed de demonstração." && exit 1)
+RUN node node_modules/typescript/bin/tsc -p servicos/${SERVICO}/tsconfig.demo.json
+
 # ---- 3. Só dependências de produção --------------------------------------------------------------
 FROM manifestos AS dependencias-de-producao
 ARG SERVICO
 RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --omit=dev --ignore-scripts --no-audit --no-fund \
     && mkdir -p servicos/${SERVICO}/node_modules
 
-# ---- 4. Imagem final: só o necessário para rodar --------------------------------------------------
-FROM ${IMAGEM_NODE} AS producao
+# ---- 4. Base das imagens finais: só o necessário para rodar ---------------------------------------
+FROM ${IMAGEM_NODE} AS base-de-execucao
 ARG SERVICO
 ENV NODE_ENV=production
 WORKDIR /app
@@ -67,3 +75,11 @@ EXPOSE 3333
 HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
   CMD wget -q -O /dev/null "http://127.0.0.1:${PORTA:-3333}/api/saude" || exit 1
 CMD ["node", "dist/main.js"]
+
+# ---- 5. Demonstração: a imagem de produção + o seed (só com --target demo, no infra/demo/compose.demo.yml) -----
+FROM base-de-execucao AS demo
+ARG SERVICO
+COPY --from=compilacao-demo /app/servicos/${SERVICO}/dist-demo dist-demo
+
+# ---- 6. Produção: o ÚLTIMO estágio, que é o padrão do `docker build` sem --target (CI e compose) ----------
+FROM base-de-execucao AS producao

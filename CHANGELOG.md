@@ -221,6 +221,15 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   desenvolvimento), `docker compose restart mensageria` (carrega as filas e os usuários novos) e
   `npm run banco:migrar`.
 
+- **Ambiente de demonstração** ([guia](docs/guias/demonstracao.md), [ADR 0033](docs/adr/0033-ambiente-de-demonstracao.md)):
+  temporário, para mostrar o sistema pela web. Roda num Droplet com o compose do projeto, sem porta aberta além do
+  SSH, publicado por um túnel da Cloudflare e protegido pela Cloudflare Access. `infra/demo/subir.sh` prepara o
+  servidor, gera segredos novos, sobe a stack e carrega dados fictícios; `infra/demo/remover.sh` apaga tudo. O seed
+  fica no alvo `demo` do `servicos/Dockerfile`, fora da imagem de produção. Com `AMBIENTE=demo`, a web mostra em todas
+  as telas o aviso "Ambiente de demonstração: use só dados fictícios.".
+  Opção gratuita: `infra/demo/subir-local.sh` sobe a mesma stack no computador do responsável, com o mesmo túnel e
+  Access, e `infra/demo/remover-local.sh` a apaga. O link do diretor é gerado na hora do uso (`infra/demo/link.sh`).
+
 ### Mudou
 
 - A coordenação entre sessões do Claude Code passa a ser a issue fixada "Handoff" (#64)
