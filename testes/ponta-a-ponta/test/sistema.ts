@@ -21,6 +21,11 @@ import { inject } from 'vitest';
 
 export const ORIGEM_DA_WEB = 'http://localhost:3000';
 export const SENHA_PADRAO = 'senha-de-teste-bem-longa';
+/**
+ * O Docker sob carga (outra stack no ar, build de imagens) demora mais que os 5 s padrão para aceitar uma conexão nova com
+ * o PostgreSQL: o serviço respondia 503 (antes, 500) e o teste falhava sem defeito no código.
+ */
+const TEMPO_PARA_CONECTAR_AO_BANCO = '15000';
 const silencioso: LoggerService = {
   log: () => {},
   error: () => {},
@@ -46,6 +51,7 @@ export async function subirSistema(): Promise<Sistema> {
   const variaveisDaIdentidade = {
     NODE_ENV: 'test',
     BANCO_URL: inject('identidadeBancoUrl'),
+    BANCO_TEMPO_PARA_CONECTAR_MS: TEMPO_PARA_CONECTAR_AO_BANCO,
     BANCO_POOL_MAXIMO: '4',
     BETTER_AUTH_SECRET: randomBytes(32).toString('base64'),
     BETTER_AUTH_URL: ORIGEM_DA_WEB,
@@ -71,6 +77,7 @@ export async function subirSistema(): Promise<Sistema> {
     lerAmbienteDaEquipe({
       NODE_ENV: 'test',
       BANCO_URL: inject('equipeBancoUrl'),
+      BANCO_TEMPO_PARA_CONECTAR_MS: TEMPO_PARA_CONECTAR_AO_BANCO,
       BANCO_POOL_MAXIMO: '4',
       // Chave pública buscada na identidade REAL, como em produção.
       IDENTIDADE_JWKS_URL: `${urlDaIdentidade}/interno/jwks`,
@@ -86,6 +93,7 @@ export async function subirSistema(): Promise<Sistema> {
     lerAmbienteDaExecucao({
       NODE_ENV: 'test',
       BANCO_URL: inject('execucaoBancoUrl'),
+      BANCO_TEMPO_PARA_CONECTAR_MS: TEMPO_PARA_CONECTAR_AO_BANCO,
       BANCO_POOL_MAXIMO: '4',
       IDENTIDADE_JWKS_URL: `${urlDaIdentidade}/interno/jwks`,
       MENSAGERIA_URL: inject('mensageriaUrlExecucao'),
@@ -100,6 +108,7 @@ export async function subirSistema(): Promise<Sistema> {
     lerAmbienteDoDesenvolvimento({
       NODE_ENV: 'test',
       BANCO_URL: inject('desenvolvimentoBancoUrl'),
+      BANCO_TEMPO_PARA_CONECTAR_MS: TEMPO_PARA_CONECTAR_AO_BANCO,
       BANCO_POOL_MAXIMO: '4',
       IDENTIDADE_JWKS_URL: `${urlDaIdentidade}/interno/jwks`,
       MENSAGERIA_URL: inject('mensageriaUrlDesenvolvimento'),

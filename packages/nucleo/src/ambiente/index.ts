@@ -24,6 +24,12 @@ export const camposComuns = {
 
 export const porta = (padrao: number) => z.coerce.number().int().min(1).max(65_535).default(padrao);
 
+/**
+ * BANCO_TEMPO_PARA_CONECTAR_MS: quanto o pool espera para abrir uma conexão. Padrão 5 s (o valor fixo de antes). Os
+ * testes ponta a ponta usam mais: o Docker sob carga demora a aceitar conexões novas, e o teste falhava com 503.
+ */
+export const tempoParaConectarAoBanco = z.coerce.number().int().min(1_000).max(60_000).default(5_000);
+
 export const urlDoBanco = z.url({ protocol: /^postgres(ql)?$/, error: 'deve ser uma URL postgres://...' });
 
 export const urlHttp = z.url({ protocol: /^https?$/, error: 'deve ser uma URL http(s)://...' });

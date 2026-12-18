@@ -12,7 +12,14 @@ export interface OpcoesDoPool {
   maximo: number;
   /** Aparece em pg_stat_activity: identifica qual serviço está conectado. */
   nomeDaAplicacao: string;
+  /**
+   * Quanto esperar para abrir uma conexão (ou para conseguir uma do pool cheio). Passou disso, a requisição responde 503:
+   * o filtro de erros reconhece a falha de conexão (docs/api/erros.md).
+   */
+  tempoParaConectarMs?: number;
 }
+
+export const TEMPO_PADRAO_PARA_CONECTAR_MS = 5_000;
 
 export function criarPool(opcoes: OpcoesDoPool): pg.Pool {
   const pool = new pg.Pool({
@@ -22,7 +29,7 @@ export function criarPool(opcoes: OpcoesDoPool): pg.Pool {
     // Limites que protegem o banco de consultas presas ou lentas (e de abuso):
     statement_timeout: 15_000, // nenhuma consulta de serviço deveria passar de 15 s
     idle_in_transaction_session_timeout: 30_000, // transação esquecida aberta segura locks
-    connectionTimeoutMillis: 5_000,
+    connectionTimeoutMillis: opcoes.tempoParaConectarMs ?? TEMPO_PADRAO_PARA_CONECTAR_MS,
     idleTimeoutMillis: 30_000,
   });
   tratarErrosDasConexoes(pool, opcoes.nomeDaAplicacao);

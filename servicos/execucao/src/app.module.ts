@@ -50,6 +50,7 @@ export class AppModule {
         BancoModule.registrar({
           url: ambiente.BANCO_URL,
           maximo: ambiente.BANCO_POOL_MAXIMO,
+          tempoParaConectarMs: ambiente.BANCO_TEMPO_PARA_CONECTAR_MS,
           nomeDaAplicacao: 'execucao',
           esquema,
         }),

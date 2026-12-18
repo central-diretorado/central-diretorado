@@ -33,6 +33,8 @@ export function ambienteDeTeste(sobrescrever: Record<string, string> = {}): Ambi
   return lerAmbiente({
     NODE_ENV: 'test',
     BANCO_URL: inject('bancoUrl'),
+    // Docker sob carga demora a aceitar conexões novas: 5 s (o padrão) derrubava teste com 503.
+    BANCO_TEMPO_PARA_CONECTAR_MS: '15000',
     BANCO_POOL_MAXIMO: '4',
     BETTER_AUTH_SECRET: randomBytes(32).toString('base64'),
     BETTER_AUTH_URL: ORIGEM_DA_WEB,

@@ -342,6 +342,15 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- **Banco indisponível responde 503, não 500.** Quando o PostgreSQL recusa, derruba ou demora a abrir uma conexão
+  (fora do ar, reiniciando, sem conexões livres ou lento demais), o serviço responde 503 `INDISPONIVEL` com
+  `Retry-After: 5` e registra "Banco indisponível na requisição", em vez de 500 "Erro não tratado". O cliente sabe que
+  pode tentar de novo, e o alerta separa falha de operação de defeito do código. O tempo para abrir uma conexão, antes
+  fixo em 5 s, vira a variável opcional `BANCO_TEMPO_PARA_CONECTAR_MS` (padrão 5000).
+- **500 intermitente no ponta a ponta da agenda.** Com o Docker sob carga (outra stack no ar, build de imagens), abrir
+  uma conexão nova com o PostgreSQL dos testes passava dos 5 s, e a requisição que estivesse conectando falhava (às
+  vezes o `POST /api/agenda`, às vezes o `POST /api/consultoras`). Os testes de integração e o ponta a ponta usam
+  agora 15 s.
 - **Log de consulta que falhou sem SQLSTATE** (por exemplo, a conexão caiu no meio): o `descreverErroParaLog`
   registrava a mensagem do Drizzle, que traz o SQL e os parâmetros. Agora registra só a causa.
 - A imagem Docker da identidade não subia: faltava o `@better-auth/expo`. Como o app mobile usa o mesmo pacote, o

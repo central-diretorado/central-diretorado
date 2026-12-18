@@ -5,13 +5,17 @@
  * Regras de segurança (docs/api/erros.md):
  * - erro 5xx NUNCA expõe mensagem interna, stack trace, SQL ou nome de tabela ao cliente;
  * - o detalhe técnico vai para o log, identificado pelo requisicaoId;
- * - erros do banco conhecidos viram 4xx com mensagem genérica (sem dados).
+ * - erros do banco conhecidos viram 4xx com mensagem genérica (sem dados);
+ * - banco fora do ar ou lento para conectar vira 503 com `Retry-After`: a requisição pode ser repetida.
  */
 import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import type { Problema } from '@central/contratos';
 import { ThrottlerException } from '@nestjs/throttler';
 import type { FastifyReply, FastifyRequest } from 'fastify';
-import { extrairErroDoBanco, SQLSTATE } from './erro-do-banco.js';
+import { ehBancoIndisponivel, extrairErroDoBanco, SQLSTATE } from './erro-do-banco.js';
+
+/** Segundos sugeridos no `Retry-After` do 503: o pool reabre a conexão na próxima requisição. */
+export const SEGUNDOS_PARA_TENTAR_DE_NOVO = 5;
 
 const TITULOS: Record<number, string> = {
   400: 'Requisição inválida',
@@ -112,7 +116,9 @@ export function montarProblema(erro: unknown, requisicaoId: string): Problema {
   } else {
     const codigoFastify = (erro as { code?: unknown } | null)?.code;
     const erroDoBanco = extrairErroDoBanco(erro);
-    if (typeof codigoFastify === 'string' && codigoFastify in ERROS_DO_FASTIFY) {
+    if (ehBancoIndisponivel(erro)) {
+      status = 503;
+    } else if (typeof codigoFastify === 'string' && codigoFastify in ERROS_DO_FASTIFY) {
       status = ERROS_DO_FASTIFY[codigoFastify] ?? 400;
       detalhe = DETALHES_PADRAO[status];
     } else if (erroDoBanco?.codigo === SQLSTATE.TEXTO_INVALIDO_PARA_O_TIPO) {
@@ -132,7 +138,10 @@ export function montarProblema(erro: unknown, requisicaoId: string): Problema {
 
   // 5xx: resposta sempre genérica. O detalhe real fica só no log.
   if (status >= 500) {
-    detalhe = 'Ocorreu um erro inesperado. Se persistir, informe o código da requisição ao suporte.';
+    detalhe =
+      status === 503
+        ? 'O serviço está temporariamente indisponível. Tente de novo em instantes.'
+        : 'Ocorreu um erro inesperado. Se persistir, informe o código da requisição ao suporte.';
     codigo = CODIGOS_PADRAO[status] ?? 'ERRO_INTERNO';
     erros = undefined;
   }
@@ -182,6 +191,14 @@ export class FiltroDeErros implements ExceptionFilter {
         rota,
         status: problema.status,
       });
+    } else if (problema.status === 503) {
+      // Banco fora do ar ou lento para conectar: não é defeito do código, mas precisa ser visto (alerta de operação).
+      this.logger.error('Banco indisponível na requisição', {
+        requisicaoId: requisicao.id,
+        metodo: requisicao.method,
+        rota,
+        erro: descreverErroParaLog(erro),
+      });
     } else if (problema.status >= 500) {
       this.logger.error('Erro não tratado na requisição', {
         requisicaoId: requisicao.id,
@@ -201,6 +218,7 @@ export class FiltroDeErros implements ExceptionFilter {
       });
     }
 
+    if (problema.status === 503) void resposta.header('retry-after', String(SEGUNDOS_PARA_TENTAR_DE_NOVO));
     void resposta
       .status(problema.status)
       .header('content-type', 'application/problem+json; charset=utf-8')
