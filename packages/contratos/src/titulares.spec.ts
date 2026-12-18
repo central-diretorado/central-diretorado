@@ -162,11 +162,10 @@ describe('exportacaoDoServicoSchema', () => {
 });
 
 describe('ASSUNTOS_POR_SERVICO', () => {
-  it('cada assunto é de um só serviço; só faltam os da identidade, que entram depois', () => {
+  it('cada assunto é de um só serviço, e todos têm um', () => {
     const distribuidos = Object.values(ASSUNTOS_POR_SERVICO).flat();
     expect(new Set(distribuidos).size).toBe(distribuidos.length);
-    const faltando = ASSUNTOS_DA_EXPORTACAO.filter((assunto) => !(distribuidos as string[]).includes(assunto));
-    expect(faltando).toEqual(['conta_de_acesso', 'registro_de_acesso']);
+    expect([...distribuidos].sort()).toEqual([...ASSUNTOS_DA_EXPORTACAO].sort());
     expect(Object.keys(ASSUNTOS_POR_SERVICO).sort()).toEqual([...SERVICOS_COM_DADOS_DE_TITULAR].sort());
   });
 });

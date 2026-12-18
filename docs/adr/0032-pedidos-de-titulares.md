@@ -251,6 +251,18 @@ Decisão do responsável pelo projeto, no registro do pedido (`POST /api/titular
 - **A conta e os vínculos dela ficam travados** (`FOR UPDATE`) até o fim da transação: um convite aceito ao mesmo
   tempo não escapa da conferência de "só desta unidade".
 
+### Exportação da identidade e resposta (atualização de 18/12/2026)
+
+- **A conta só entra na exportação se for membro desta unidade.** A identidade usa só o `contaId`. Sem senha cifrada
+  nem token de sessão: não são dado a entregar e serviriam para entrar na conta.
+- **As sessões de uma conta que também é de outra unidade:** só as que estão nesta (`active_organization_id`). As da
+  outra unidade são de outro controlador. Uma conta só desta unidade leva todas.
+- **A web acha a conta pelo cadastro da consultora** (`usuarioId` da exportação da equipe) quando a diretora não a
+  escolhe, e só com uma consultora achada.
+- **"Registrar resposta" só no pedido pronto.** O de eliminação fica pronto quando os quatro serviços concluírem;
+  antes disso, a resposta diria que os dados saíram quando ainda não saíram. O dia vai do dia do pedido até hoje, no
+  fuso da unidade.
+
 ### Registro de acesso
 
 - A tabela `registro_de_acesso` (identidade) guarda o ID da conta, o IP e os horários de cada sessão (início, última

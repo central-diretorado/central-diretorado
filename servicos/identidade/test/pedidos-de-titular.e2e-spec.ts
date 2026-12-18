@@ -7,7 +7,9 @@
 import { randomUUID } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
+  ASSUNTOS_POR_SERVICO,
   type EnvelopeDeEvento,
+  exportacaoDoServicoSchema,
   hojeNoFuso,
   pedidoDeTitularSchema,
   type PedidoDeTitular,
@@ -312,5 +314,165 @@ describe('POST /api/titulares/identidade/pedidos: registro', () => {
     ]);
     expect(rows).toEqual([]);
     expect((await new Cliente(app).entrar(email)).status).toBe(200);
+  });
+});
+
+async function comToken(cliente: Cliente) {
+  return { authorization: `Bearer ${await tokenDe(cliente)}` };
+}
+
+async function exportar(cliente: Cliente, consulta: string) {
+  return cliente.get(`/api/titulares/identidade/dados?${consulta}`, await comToken(cliente));
+}
+
+describe('GET /api/titulares/identidade/dados (exportação da conta)', () => {
+  it('recusas: 401 sem token, 403 para a administradora, 400 sem IDs', async () => {
+    const unidade = await criarUnidade(app);
+    expect((await unidade.diretora.get(`/api/titulares/identidade/dados?contaId=${randomUUID()}`)).status).toBe(401);
+    const { cliente } = await convidarMembro(app, unidade, 'administrador');
+    expect((await exportar(cliente, `contaId=${randomUUID()}`)).status).toBe(403);
+    expect((await exportar(unidade.diretora, '')).status).toBe(400);
+  });
+
+  it('a conta da unidade: nome, e-mail, papel e as sessões, sem senha nem token', async () => {
+    const unidade = await criarUnidade(app);
+    const { cliente, email } = await convidarMembro(app, unidade, 'consultora', 'Consultora da Conta');
+    const contaId = await idDaConta(email);
+
+    const resposta = await exportar(unidade.diretora, `contaId=${contaId}`);
+    expect(resposta.status).toBe(200);
+    expect(resposta.cabecalhos['cache-control']).toBe('no-store');
+    const exportacao = exportacaoDoServicoSchema.parse(resposta.json());
+    expect(exportacao.servico).toBe('identidade');
+    expect(exportacao.secoes.map((s) => s.assunto)).toEqual([...ASSUNTOS_POR_SERVICO.identidade]);
+    const [conta, acessos] = exportacao.secoes;
+    expect(conta!.registros).toHaveLength(1);
+    expect(conta!.registros[0]).toMatchObject({
+      id: contaId,
+      dados: { nome: 'Consultora da Conta', email, emailVerificado: true, papelNaUnidade: 'consultora' },
+      historico: [],
+    });
+    expect(acessos!.registros.length).toBeGreaterThan(0);
+    expect(acessos!.registros.every((r) => r.dados['enderecoIp'] === cliente.ip)).toBe(true);
+
+    const { rows } = await dono.query<{ token: string; password: string | null }>(
+      `select s.token, a.password from session s join account a on a.user_id = s.user_id where s.user_id = $1`,
+      [contaId],
+    );
+    const texto = JSON.stringify(resposta.json());
+    const segredos = rows.flatMap((linha) => [linha.token, linha.password ?? '']).filter((s) => s !== '');
+    expect(segredos.length).toBeGreaterThan(0);
+    for (const segredo of segredos) expect(texto).not.toContain(segredo);
+  });
+
+  it('conta de outra unidade ou só o cadastro de consultora: as duas seções vazias', async () => {
+    const [a, b] = await Promise.all([criarUnidade(app), criarUnidade(app)]);
+    const { email } = await convidarMembro(app, b, 'consultora');
+    for (const consulta of [`contaId=${await idDaConta(email)}`, `consultoraId=${randomUUID()}`]) {
+      const exportacao = exportacaoDoServicoSchema.parse((await exportar(a.diretora, consulta)).json());
+      expect(
+        exportacao.secoes.every((s) => s.registros.length === 0),
+        consulta,
+      ).toBe(true);
+    }
+  });
+
+  it('conta também de outra unidade: só as sessões que estão nesta', async () => {
+    const [a, b] = await Promise.all([criarUnidade(app), criarUnidade(app)]);
+    const { cliente, email } = await convidarMembro(app, a, 'consultora');
+    const contaId = await idDaConta(email);
+    const convite = await b.diretora.post('/api/auth/organization/invite-member', {
+      email,
+      role: 'consultora',
+      organizationId: b.unidadeId,
+    });
+    await cliente.post('/api/auth/organization/accept-invitation', { invitationId: convite.json<{ id: string }>().id });
+    // Duas sessões: uma nesta unidade, outra na outra.
+    expect((await new Cliente(app).entrar(email)).status).toBe(200);
+    const { rows } = await dono.query<{ id: string }>('select id from session where user_id = $1 order by created_at', [
+      contaId,
+    ]);
+    expect(rows.length).toBeGreaterThanOrEqual(2);
+    await dono.query('update session set active_organization_id = $2 where user_id = $1', [contaId, b.unidadeId]);
+    await dono.query('update session set active_organization_id = $2 where id = $1', [rows[0]!.id, a.unidadeId]);
+
+    const exportacao = exportacaoDoServicoSchema.parse((await exportar(a.diretora, `contaId=${contaId}`)).json());
+    expect(exportacao.secoes[1]!.registros.map((r) => r.id)).toEqual([rows[0]!.id]);
+  });
+});
+
+describe('POST /api/titulares/identidade/pedidos/:id/resposta', () => {
+  async function responder(unidade: Unidade, id: string, respondidoEm: string) {
+    return unidade.diretora.post(`${ROTA}/${id}/resposta`, { respondidoEm }, await comToken(unidade.diretora));
+  }
+
+  async function pedidoDeAcesso(unidade: Unidade): Promise<PedidoDeTitular> {
+    const resposta = await registrar(unidade, {
+      tipo: 'acesso',
+      pessoa: { consultoraId: randomUUID() },
+      identidadeConfirmada: true,
+    });
+    return resposta.json<PedidoDeTitular>();
+  }
+
+  it('registra o dia do envio no pedido pronto; a segunda vez é recusada', async () => {
+    const unidade = await criarUnidade(app);
+    const pedido = await pedidoDeAcesso(unidade);
+    const hoje = hojeNoFuso();
+
+    const resposta = await responder(unidade, pedido.id, hoje);
+    expect(resposta.status).toBe(200);
+    expect(pedidoDeTitularSchema.parse(resposta.json())).toMatchObject({
+      id: pedido.id,
+      situacao: 'respondido',
+      respondidoEm: hoje,
+      respondidoPor: unidade.diretoraId,
+    });
+    const deNovo = await responder(unidade, pedido.id, hoje);
+    expect(deNovo.status).toBe(409);
+    expect(deNovo.json()).toMatchObject({ codigo: 'PEDIDO_JA_RESPONDIDO' });
+  });
+
+  it('data no futuro, data antes do pedido e data inválida são recusadas', async () => {
+    const unidade = await criarUnidade(app);
+    const pedido = await pedidoDeAcesso(unidade);
+    const hoje = hojeNoFuso();
+    expect((await responder(unidade, pedido.id, somarDias(hoje, 1))).json()).toMatchObject({
+      status: 422,
+      codigo: 'DATA_NO_FUTURO',
+    });
+    expect((await responder(unidade, pedido.id, somarDias(hoje, -1))).json()).toMatchObject({
+      status: 422,
+      codigo: 'DATA_ANTES_DO_PEDIDO',
+    });
+    expect((await responder(unidade, pedido.id, '18/12/2026')).status).toBe(400);
+  });
+
+  it('o pedido de eliminação ainda em andamento não recebe resposta', async () => {
+    const unidade = await criarUnidade(app);
+    const registrado = await registrar(unidade, {
+      tipo: 'eliminacao',
+      pessoa: { consultoraId: randomUUID() },
+      identidadeConfirmada: true,
+    });
+    const resposta = await responder(unidade, registrado.json<PedidoDeTitular>().id, hojeNoFuso());
+    expect(resposta.status).toBe(409);
+    expect(resposta.json()).toMatchObject({ codigo: 'PEDIDO_EM_ANDAMENTO' });
+  });
+
+  it('pedido de outra unidade: 404; ID inválido: 400; administradora: 403', async () => {
+    const [a, b] = await Promise.all([criarUnidade(app), criarUnidade(app)]);
+    const deB = await pedidoDeAcesso(b);
+    const resposta = await responder(a, deB.id, hojeNoFuso());
+    expect(resposta.status).toBe(404);
+    expect(resposta.json()).toMatchObject({ codigo: 'PEDIDO_NAO_ENCONTRADO' });
+    expect((await responder(a, 'nao-e-id', hojeNoFuso())).status).toBe(400);
+    const { cliente } = await convidarMembro(app, b, 'administrador');
+    const daAdministradora = await cliente.post(
+      `${ROTA}/${deB.id}/resposta`,
+      { respondidoEm: hojeNoFuso() },
+      await comToken(cliente),
+    );
+    expect(daAdministradora.status).toBe(403);
   });
 });

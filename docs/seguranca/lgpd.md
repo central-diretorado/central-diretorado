@@ -275,8 +275,8 @@ Ninguém digita dado real na demonstração: nem de consultoras, nem de clientes
 
 Nenhum dado real da Central atual entra no sistema antes de:
 
-- a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços. A declaração
-  completa ainda não traz a conta de acesso e o registro de acesso
+- a **exportação e a eliminação** dos dados de uma pessoa estarem prontas em todos os serviços. A exportação está
+  completa desde 18/12/2026; falta terminar a eliminação
   ([pendências](../requisitos/pendencias.md#bloqueiam-a-importação-de-dados-reais));
 - o **[aviso de privacidade](aviso-de-privacidade.md)** ter sido lido pelo advogado, aprovado pelo diretor e enviado
   às consultoras, com o e-mail de privacidade;

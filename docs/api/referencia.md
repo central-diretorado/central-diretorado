@@ -435,13 +435,15 @@ Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): a lista 
 identidade, e a exportação, só leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta as respostas na
 declaração completa.
 
-| Método e rota                                                                      | Permissão           | Resposta               |
-| ---------------------------------------------------------------------------------- | ------------------- | ---------------------- |
-| `GET /api/titulares/identidade/pedidos`                                            | `titular:ler`       | `PedidoDeTitular[]`    |
-| `POST /api/titulares/identidade/pedidos` (`RegistrarPedidoDeTitular`)              | `titular:registrar` | 201, `PedidoDeTitular` |
-| `GET /api/titulares/equipe/dados?consultoraId=&potencialId=&clienteId=&contaId=`   | `titular:ler`       | `ExportacaoDoServico`  |
-| `GET /api/titulares/execucao/dados?consultoraId=&potencialId=&clienteId=&contaId=` | `titular:ler`       | `ExportacaoDoServico`  |
-| `GET /api/titulares/desenvolvimento/dados?...` (os mesmos parâmetros)              | `titular:ler`       | `ExportacaoDoServico`  |
+| Método e rota                                                                       | Permissão           | Resposta               |
+| ----------------------------------------------------------------------------------- | ------------------- | ---------------------- |
+| `GET /api/titulares/identidade/pedidos`                                             | `titular:ler`       | `PedidoDeTitular[]`    |
+| `POST /api/titulares/identidade/pedidos/:id/resposta` (`RegistrarRespostaDoPedido`) | `titular:registrar` | 200, `PedidoDeTitular` |
+| `GET /api/titulares/identidade/dados?contaId=` (aceita os mesmos parâmetros)        | `titular:ler`       | `ExportacaoDoServico`  |
+| `POST /api/titulares/identidade/pedidos` (`RegistrarPedidoDeTitular`)               | `titular:registrar` | 201, `PedidoDeTitular` |
+| `GET /api/titulares/equipe/dados?consultoraId=&potencialId=&clienteId=&contaId=`    | `titular:ler`       | `ExportacaoDoServico`  |
+| `GET /api/titulares/execucao/dados?consultoraId=&potencialId=&clienteId=&contaId=`  | `titular:ler`       | `ExportacaoDoServico`  |
+| `GET /api/titulares/desenvolvimento/dados?...` (os mesmos parâmetros)               | `titular:ler`       | `ExportacaoDoServico`  |
 
 - **Pedidos:** os da unidade, do mais recente para o mais antigo (até 200), com `cache-control: no-store`. O
   `andamento` traz um item por serviço só nos pedidos que eliminam (eliminação e oposição); nos de acesso vem vazio.
@@ -457,6 +459,14 @@ declaração completa.
   Erros: `CONTA_INVALIDA` (422, a conta não é desta unidade), `CONTA_PROPRIA` (422, a diretora não elimina a própria
   conta; o pedido de acesso dela é aceito).
 
+- **Resposta do pedido:** grava o dia em que a diretora enviou a resposta à titular. Só no pedido `pronto` (o de
+  eliminação fica pronto quando os quatro serviços concluem). Erros: `PEDIDO_NAO_ENCONTRADO` (404, inclusive de outra
+  unidade), `PEDIDO_JA_RESPONDIDO` e `PEDIDO_EM_ANDAMENTO` (409), `DATA_ANTES_DO_PEDIDO` e `DATA_NO_FUTURO` (422).
+- **Exportação da identidade:** usa só o `contaId`; os outros IDs não acham nada nela. Seções `conta_de_acesso`
+  (nome, e-mail, e-mail confirmado, papel e data de entrada na unidade) e `registro_de_acesso` (IP, navegador e
+  horários de cada sessão). Sem a senha cifrada nem o token das sessões. Se a conta também é de outra unidade, vêm só
+  as sessões que estão nesta. Conta que não é desta unidade: as duas seções vazias. A web acha a conta pelo cadastro
+  da consultora (`usuarioId`) quando a diretora não a escolhe.
 - **Consulta da exportação:** ao menos um dos IDs da pessoa. ID inválido ou parâmetro desconhecido dá 400. Só a diretora tem
   `titular:ler`; a administradora e a consultora recebem 403.
 - **Resposta:** `ExportacaoDoServico` traz `servico`, `geradoEm` e `secoes`, uma por assunto do serviço

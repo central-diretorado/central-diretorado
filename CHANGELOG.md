@@ -8,6 +8,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Exportação da conta de acesso e resposta dos pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)):
+  - `GET /api/titulares/identidade/dados`: a conta de acesso (nome, e-mail, papel na unidade) e o registro de acesso
+    das sessões (IP, navegador e horários), sem senha nem token. A página de exportação junta agora os quatro serviços
+    e acha a conta pelo cadastro da consultora; o aviso de que esses dados faltavam saiu;
+  - `POST /api/titulares/identidade/pedidos/:id/resposta`: grava o dia em que a diretora enviou a resposta, só no
+    pedido pronto.
+
 - **Registro dos pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)):
   `POST /api/titulares/identidade/pedidos`, só para a diretora, com a identidade de quem pediu confirmada. O servidor
   gera o protocolo e o prazo de 15 dias. O pedido de eliminação ou de oposição faz tudo numa transação:

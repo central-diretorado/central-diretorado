@@ -13,6 +13,7 @@ import { exigirSessao } from '../../../../lib/sessao';
 import {
   arquivoDaExportacao,
   camposDaDeclaracao,
+  comContaDaConsultora,
   comPotencialDeOrigem,
   consultaDaPessoa,
   mudancasDaAlteracao,
@@ -32,7 +33,7 @@ export const metadata: Metadata = { title: 'Dados da titular' };
 
 /**
  * Exportação dos dados de uma titular (ADR 0032): a declaração completa (LGPD, art. 19, II), para imprimir ou salvar
- * em PDF, e o arquivo JSON (portabilidade). Só a diretora. Os três serviços são o assunto da página: se um falhar, a
+ * em PDF, e o arquivo JSON (portabilidade). Só a diretora. Os quatro serviços são o assunto da página: se um falhar, a
  * página não abre, porque uma declaração incompleta seria pior que nenhuma.
  */
 export default async function PaginaExportacao({ searchParams }: PageProps<'/titulares/exportacao'>) {
@@ -41,17 +42,18 @@ export default async function PaginaExportacao({ searchParams }: PageProps<'/tit
   const pessoaPedida = pessoaDosParametros(await searchParams);
   if (!pessoaPedida) notFound();
 
-  // A equipe primeiro: ela acha o potencial de origem da consultora, que a execução também precisa receber.
+  // A equipe primeiro: ela acha o potencial de origem e a conta de acesso da consultora, que os outros precisam receber.
   const equipe = await buscarNaApi<ExportacaoDoServico>(
     `/api/titulares/equipe/dados?${consultaDaPessoa(pessoaPedida)}`,
   );
-  const pessoa = comPotencialDeOrigem(pessoaPedida, equipe);
+  const pessoa = comContaDaConsultora(comPotencialDeOrigem(pessoaPedida, equipe), equipe);
   const consulta = consultaDaPessoa(pessoa);
-  const [execucao, desenvolvimento] = await Promise.all([
+  const [identidade, execucao, desenvolvimento] = await Promise.all([
+    buscarNaApi<ExportacaoDoServico>(`/api/titulares/identidade/dados?${consulta}`),
     buscarNaApi<ExportacaoDoServico>(`/api/titulares/execucao/dados?${consulta}`),
     buscarNaApi<ExportacaoDoServico>(`/api/titulares/desenvolvimento/dados?${consulta}`),
   ]);
-  const exportacoes = [equipe, execucao, desenvolvimento];
+  const exportacoes = [identidade, equipe, execucao, desenvolvimento];
   const geradoEm = new Date().toISOString();
   const nome = nomeDaTitular(exportacoes);
 
@@ -75,10 +77,6 @@ export default async function PaginaExportacao({ searchParams }: PageProps<'/tit
           <strong>Revise antes de enviar.</strong> Observações, descrições e outros textos livres podem citar outras
           pessoas: tire o que não for da titular. Envie só para o contato que já está no cadastro. O sistema não guarda
           cópia desta declaração nem do arquivo.
-        </p>
-        <p className={ui.texto}>
-          Ainda não entram aqui a conta de acesso e o registro de acesso (para quem tem login). Se a pessoa tiver login,
-          peça esses dados à empresa que opera o sistema antes de responder.
         </p>
       </div>
 

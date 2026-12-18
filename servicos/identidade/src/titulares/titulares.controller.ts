@@ -3,11 +3,17 @@
  * além da chave do gateway (guarda global da identidade), exigem o token de contexto, conferido pela
  * GuardaDeContexto com a chave pública da própria identidade. Só a diretora (`titular:*`). A unidade vem do contexto.
  */
-import { Body, Controller, Get, Header, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Header, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import {
+  type ExportacaoDoServico,
+  exportarDadosDoTitularQuerySchema,
+  type ExportarDadosDoTitularQueryValidada,
+  idSchema,
   type PedidoDeTitular,
   registrarPedidoDeTitularSchema,
   type RegistrarPedidoDeTitularValidado,
+  type RegistrarRespostaDoPedido,
+  registrarRespostaDoPedidoSchema,
 } from '@central/contratos';
 import { Contexto, type ContextoDaRequisicao, ExigePermissao, GuardaDeContexto } from '@central/nucleo/acesso';
 import { TitularesService } from './titulares.service.js';
@@ -33,5 +39,29 @@ export class TitularesController {
     @Body({ schema: registrarPedidoDeTitularSchema }) dados: RegistrarPedidoDeTitularValidado,
   ): Promise<PedidoDeTitular> {
     return this.titulares.registrar(contexto, dados);
+  }
+
+  /** "Registrar resposta": o dia em que a diretora enviou a resposta à titular. */
+  @Post('pedidos/:id/resposta')
+  @HttpCode(200)
+  @ExigePermissao({ titular: ['registrar'] })
+  @Header('cache-control', 'no-store')
+  registrarResposta(
+    @Contexto() contexto: ContextoDaRequisicao,
+    @Param('id', { schema: idSchema }) id: string,
+    @Body({ schema: registrarRespostaDoPedidoSchema }) dados: RegistrarRespostaDoPedido,
+  ): Promise<PedidoDeTitular> {
+    return this.titulares.registrarResposta(contexto, id, dados);
+  }
+
+  /** Exportação da conta de acesso e do registro de acesso (ADR 0032). Não fica guardada no servidor. */
+  @Get('dados')
+  @ExigePermissao({ titular: ['ler'] })
+  @Header('cache-control', 'no-store')
+  exportar(
+    @Contexto() contexto: ContextoDaRequisicao,
+    @Query({ schema: exportarDadosDoTitularQuerySchema }) pessoa: ExportarDadosDoTitularQueryValidada,
+  ): Promise<ExportacaoDoServico> {
+    return this.titulares.exportar(contexto, pessoa);
   }
 }

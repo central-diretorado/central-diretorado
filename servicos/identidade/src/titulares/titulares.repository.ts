@@ -1,7 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import {
+  type ExportarDadosDoTitularQueryValidada,
   type PedidoDeTitular,
   type PessoaNoRegistro,
+  type SecaoExportada,
   SERVICOS_COM_DADOS_DE_TITULAR,
   type SituacaoDoPedido,
   TIPOS_DE_PEDIDO_QUE_ELIMINAM,
@@ -10,7 +12,7 @@ import {
 import type { ContextoDaRequisicao } from '@central/nucleo/acesso';
 import { Banco, type Transacao } from '@central/nucleo/banco';
 import { and, desc, eq, sql } from 'drizzle-orm';
-import { invitation, member, user } from '../acesso/acesso.schema.js';
+import { invitation, member, session, user } from '../acesso/acesso.schema.js';
 import { pedidoDeTitular } from './titulares.schema.js';
 
 /** Quantos pedidos a lista traz: os mais recentes. Uma unidade recebe poucos por ano. */
@@ -24,6 +26,17 @@ export interface NovoPedido {
   pessoa: PessoaNoRegistro;
   situacao: SituacaoDoPedido;
   prazoEm: string;
+}
+
+/** Seções da identidade na exportação, sempre as duas (vazias quando a conta não é desta unidade). */
+function secoesDaConta(
+  conta: SecaoExportada['registros'] = [],
+  acessos: SecaoExportada['registros'] = [],
+): SecaoExportada[] {
+  return [
+    { assunto: 'conta_de_acesso', registros: conta },
+    { assunto: 'registro_de_acesso', registros: acessos },
+  ];
 }
 
 /** O que a eliminação fez com a conta: apagada (só era desta unidade) ou só desligada desta unidade. */
@@ -65,6 +78,110 @@ export class TitularesRepository {
       .returning();
     if (!linha) throw new Error('Pedido de titular não gravado.');
     return linha;
+  }
+
+  /** O pedido desta unidade, travado até o fim da transação (para registrar a resposta). RLS e filtro por unidade. */
+  async buscarParaAtualizar(tx: Transacao, unidadeId: string, id: string): Promise<LinhaDoPedido | undefined> {
+    const [linha] = await tx
+      .select()
+      .from(pedidoDeTitular)
+      .where(and(eq(pedidoDeTitular.id, id), eq(pedidoDeTitular.unidadeId, unidadeId)))
+      .for('update');
+    return linha;
+  }
+
+  /** Grava a resposta: só a situação, o dia e quem registrou (o GRANT de UPDATE da aplicação é só nessas colunas). */
+  async gravarResposta(
+    tx: Transacao,
+    contexto: ContextoDaRequisicao,
+    id: string,
+    respondidoEm: string,
+  ): Promise<LinhaDoPedido> {
+    const [linha] = await tx
+      .update(pedidoDeTitular)
+      .set({ situacao: 'respondido', respondidoEm, respondidoPor: contexto.usuarioId })
+      .where(and(eq(pedidoDeTitular.id, id), eq(pedidoDeTitular.unidadeId, contexto.unidadeId)))
+      .returning();
+    if (!linha) throw new Error('Resposta do pedido de titular não gravada.');
+    return linha;
+  }
+
+  /**
+   * Exportação da identidade (ADR 0032): a conta de acesso e o registro de acesso das sessões. Só a conta que é membro
+   * desta unidade; senão, as duas seções vêm vazias, como um ID de outra unidade nos outros serviços.
+   * - Sem a senha cifrada nem o token das sessões: não são dado a entregar e serviriam para entrar na conta.
+   * - Sessões: todas, se a conta é só desta unidade; se também é de outra (outro controlador), só as que estão nesta
+   *   unidade (`active_organization_id`).
+   * A identidade não tem histórico de alterações: `historico` vem vazio.
+   */
+  exportar(contexto: ContextoDaRequisicao, pessoa: ExportarDadosDoTitularQueryValidada): Promise<SecaoExportada[]> {
+    const contaId = pessoa.contaId;
+    if (!contaId) return Promise.resolve(secoesDaConta());
+    return this.banco.naUnidade(contexto, async (tx) => {
+      const vinculos = await tx
+        .select({ unidadeId: member.organizationId, papel: member.role, desde: member.createdAt })
+        .from(member)
+        .where(eq(member.userId, contaId));
+      const vinculo = vinculos.find((v) => v.unidadeId === contexto.unidadeId);
+      if (!vinculo) return secoesDaConta();
+      const [conta] = await tx
+        .select({
+          id: user.id,
+          nome: user.name,
+          email: user.email,
+          emailVerificado: user.emailVerified,
+          criadoEm: user.createdAt,
+          atualizadoEm: user.updatedAt,
+        })
+        .from(user)
+        .where(eq(user.id, contaId));
+      if (!conta) return secoesDaConta();
+      const soDestaUnidade = vinculos.every((v) => v.unidadeId === contexto.unidadeId);
+      const sessoes = await tx
+        .select({
+          id: session.id,
+          enderecoIp: session.ipAddress,
+          navegador: session.userAgent,
+          inicio: session.createdAt,
+          ultimaAtividade: session.updatedAt,
+          expiraEm: session.expiresAt,
+        })
+        .from(session)
+        .where(
+          soDestaUnidade
+            ? eq(session.userId, contaId)
+            : and(eq(session.userId, contaId), eq(session.activeOrganizationId, contexto.unidadeId)),
+        )
+        .orderBy(desc(session.createdAt));
+      return secoesDaConta(
+        [
+          {
+            id: conta.id,
+            dados: {
+              nome: conta.nome,
+              email: conta.email,
+              emailVerificado: conta.emailVerificado,
+              papelNaUnidade: vinculo.papel,
+              naUnidadeDesde: vinculo.desde.toISOString(),
+              criadoEm: conta.criadoEm.toISOString(),
+              atualizadoEm: conta.atualizadoEm.toISOString(),
+            },
+            historico: [],
+          },
+        ],
+        sessoes.map((s) => ({
+          id: s.id,
+          dados: {
+            enderecoIp: s.enderecoIp,
+            navegador: s.navegador,
+            inicio: s.inicio.toISOString(),
+            ultimaAtividade: s.ultimaAtividade.toISOString(),
+            expiraEm: s.expiraEm.toISOString(),
+          },
+          historico: [],
+        })),
+      );
+    });
   }
 
   /** A conta é membro desta unidade? Uma conta de fora não entra no pedido (não se apaga a conta de outra unidade). */

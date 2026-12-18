@@ -123,12 +123,8 @@ Fontes do levantamento (material não oficial):
     anonimização (PR 4). Falta: a eliminação de ponta a ponta com a tela e a documentação final. A cópia do registro
     de acesso e a exclusão da conta na hora do pedido entram no PR da eliminação; se ficarem para depois, viram um
     item próprio aqui.
-- [ ] **A declaração completa ainda não traz tudo.** A exportação ([API](../api/referencia.md#titulares)) deixa de
-      fora a conta de acesso e o registro de acesso, da identidade. Entram com os pedidos (PR 5 do ADR 0032), que
-      criam a rota protegida da identidade e a tabela `registro_de_acesso`. As vendas e os recebimentos já entram,
-      pela execução.
-
-  Até lá, a página avisa a diretora para pedir esses dados à empresa que opera o sistema antes de responder.
+- [x] **A declaração completa traz tudo** (18/12/2026): a identidade exporta a conta de acesso e o registro de acesso
+      das sessões ([API](../api/referencia.md#titulares)), e a página de exportação junta os quatro serviços.
 
 - [ ] **Aviso de privacidade** para consultoras, potenciais e clientes, com o e-mail de privacidade. O das
       consultoras é enviado antes da importação.
