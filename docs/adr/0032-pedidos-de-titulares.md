@@ -284,7 +284,8 @@ Decisão do responsável pelo projeto, no registro do pedido (`POST /api/titular
 
 ### Andamento e conclusão (atualização de 18/12/2026)
 
-Entrou no 5b-3, com o consumidor de `titular.eliminacao_concluida` na identidade. A restauração fica para depois.
+Entrou no 5b-3, com o consumidor de `titular.eliminacao_concluida` na identidade. A restauração está em
+[Backups](#backups).
 
 - **Uma linha por serviço** em `andamento_do_pedido` (identidade), com a data e as contagens, sem dado da pessoa. A
   aplicação só lê e insere: a conclusão de um serviço não muda depois. Uma conclusão repetida (a manutenção rodou de
@@ -334,6 +335,28 @@ Entrou no 5b-3, com o consumidor de `titular.eliminacao_concluida` na identidade
   com data posterior à do backup. Depois, aplica o registro de exclusões e roda a rotina.
 - Se o banco restaurado for o da identidade, a lista também recria os pedidos que voltaram com o backup antigo
   ([deploy](../guias/deploy.md#backup-e-restauração)).
+
+**O comando (atualização de 18/12/2026, decisão do responsável):** `manutencao:restaurar` na identidade, com a data
+do backup (`--desde`), o papel da aplicação e a credencial S3 da aplicação, a única que lê a lista. Para cada entrada
+"aceito" a partir da data do backup, menos um dia de margem, numa transação na unidade do pedido:
+
+1. se o pedido sumiu com o backup, recria-o com o mesmo ID, protocolo, tipo, pessoa e data, em andamento;
+2. se a conta ainda é desta unidade, elimina-a como no registro do pedido e anota o andamento da identidade;
+3. publica de novo `titular.eliminacao_pedida`, com um ID de evento novo. Cada serviço anota a pendência, e a
+   manutenção dele elimina e conclui de novo. O "pronto" e o "concluído" voltam pelo caminho do andamento.
+
+- **Um comando só, na identidade, em vez de um por serviço:** só a credencial da aplicação da identidade lê a lista,
+  e o resto já existe (consumidor, pendência, manutenção, andamento). A identidade precisa estar no ar, mesmo fora do
+  gateway, para o relay publicar.
+- **Quem registrou o pedido recriado:** a entrada "aceito" não guarda. Fica o ID nulo
+  (`00000000-0000-0000-0000-000000000000`), que marca o pedido recriado pela restauração.
+- **Limite conhecido, a data da resposta:** a lista não a guarda. Se a identidade voltar a antes da resposta, o pedido
+  volta a ficar pronto, e a diretora registra a resposta de novo.
+- **O evento vai para os três serviços**, inclusive os que não foram restaurados (a troca não escolhe um). Esses
+  refazem uma eliminação já feita: os dados não mudam, e o registro de exclusões e o andamento reconhecem a repetição.
+- **Rodar de novo não faz mal:** o pedido existente não é recriado, a conta já saiu, e o andamento repetido não muda.
+- **O registro de exclusões ainda não precisa ser reaplicado:** hoje toda exclusão vem de um pedido de titular, que
+  este comando refaz. Reaplicá-lo será preciso com a retenção por prazo (ADR 0029).
 
 ### Armazenamento só de acréscimo: S3 com Object Lock (atualização de 17/12/2026)
 
