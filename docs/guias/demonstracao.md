@@ -118,7 +118,7 @@ A rotina de retenção e de pedidos de titulares (ADR 0029 e 0032) não fica age
 ligado. Rode-a à mão, na raiz do repositório, depois de testar um pedido de eliminação:
 
 ```bash
-for s in equipe execucao desenvolvimento; do
+for s in identidade equipe execucao desenvolvimento; do
   docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo run --rm --no-deps manutencao-$s
 done
 ```

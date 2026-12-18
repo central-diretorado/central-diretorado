@@ -287,6 +287,10 @@ Decisão do responsável pelo projeto, no registro do pedido (`POST /api/titular
 - A tabela `registro_de_acesso` (identidade) guarda o ID da conta, o IP e os horários de cada sessão (início, última
   atividade e fim). Fica pelo menos 6 meses depois do fim da sessão (Marco Civil, art. 15) e depois sai pela rotina
   de retenção.
+- **A rotina (atualização de 18/12/2026):** a identidade ganhou o papel `identidade_manutencao` e o comando
+  `reter.js`, no molde dos outros serviços. Ele apaga o registro com `fim` mais antigo que 6 meses, unidade a unidade
+  e sob o RLS; o papel lê só `unidade_id` e `fim`. Não grava no registro de exclusões: o prazo é a regra, e a rotina
+  apaga de novo o que um backup restaurado trouxer.
 - O registro fica ligado só ao ID da conta, sem nome e sem e-mail. Se isso basta para atender a uma ordem judicial
   é uma pergunta para o advogado ([pendências](../requisitos/pendencias.md#lgpd)).
 

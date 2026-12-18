@@ -29,6 +29,13 @@
       "when": 1797528324593,
       "tag": "0003_seguranca_titulares",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797611163012,
+      "tag": "0004_manutencao",
+      "breakpoints": true
     }
   ]
 }

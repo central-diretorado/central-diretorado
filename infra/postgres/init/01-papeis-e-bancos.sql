@@ -44,7 +44,7 @@ SELECT format('REVOKE ALL ON DATABASE %I FROM PUBLIC', 'central_' || servico),
 --    concede: por isso nasce aqui, e não na migração. Ele só lê a coluna unidade_id (GRANT por coluna na migração).
 --    O migrador é membro dele SEM herdar os privilégios (INHERIT FALSE): pode criar a função em nome dele (SET ROLE),
 --    mas não a executa nem ignora o RLS sem um SET ROLE explícito.
-\set servicos_com_manutencao '{equipe,execucao,desenvolvimento}'
+\set servicos_com_manutencao '{identidade,equipe,execucao,desenvolvimento}'
 
 SELECT format('CREATE ROLE %I LOGIN PASSWORD %L NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS', papel, 'manutencao-dev')
   FROM unnest(:'servicos_com_manutencao'::text[]) AS servico,

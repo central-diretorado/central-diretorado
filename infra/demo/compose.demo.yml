@@ -64,6 +64,10 @@ services:
       BANCO_URL_MIGRACAO: postgres://desenvolvimento_migrador:${SENHA_DESENVOLVIMENTO_MIGRADOR:?}@banco:5432/central_desenvolvimento
 
   # Manutenção (ADR 0029 e 0032): roda à mão, com docker compose run (guia, "Manutenção dos dados pessoais").
+  manutencao-identidade:
+    image: central-demo/identidade:demo
+    environment:
+      BANCO_URL_MANUTENCAO: postgres://identidade_manutencao:${SENHA_IDENTIDADE_MANUTENCAO:?}@banco:5432/central_identidade
   manutencao-equipe:
     image: central-demo/equipe:demo
     environment:

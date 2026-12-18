@@ -13,7 +13,7 @@ tabela, ou se existir tabela com `unidade_id` sem RLS ligado e forçado (`verifi
 recusa o papel que pode apagar linhas do histórico de alterações (`registro_auditoria`) ou alterar alguma coluna
 dele.
 
-## Papéis da manutenção (equipe, execução e desenvolvimento)
+## Papéis da manutenção
 
 Os serviços que guardam dado pessoal têm mais dois papéis, para a rotina de retenção
 ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md);
@@ -35,6 +35,9 @@ Os serviços que guardam dado pessoal têm mais dois papéis, para a rotina de r
 - `anonimizacao_pendente` (pedidos de eliminação à espera da manutenção, ADR 0032): a aplicação só anota (INSERT,
   pelo consumidor de `titular.eliminacao_pedida`); a manutenção lê e apaga a linha depois de anonimizar. A função da
   lista também a percorre, para atender o pedido mesmo que os cadastros da pessoa sejam os últimos dados da unidade.
+- Na identidade (migração 0004), a manutenção só apaga o `registro_de_acesso` 6 meses depois do fim da sessão
+  (Marco Civil, art. 15). Para o filtro, lê só `unidade_id` e `fim`: o IP, os horários de uso e as tabelas da conta
+  ficam fora do alcance dela. A função da lista percorre só o `registro_de_acesso`.
 - As permissões de anonimizar (UPDATE nas colunas pessoais, DELETE onde o prazo elimina) entram nas migrações das
   tarefas que as usam. Na equipe, a migração 0012 (eliminação a pedido da titular) dá UPDATE só nas colunas que a
   eliminação limpa, DELETE no potencial e nos contatos dele, INSERT e o UPDATE por coluna no histórico e, na caixa de

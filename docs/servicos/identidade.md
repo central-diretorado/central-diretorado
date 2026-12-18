@@ -66,7 +66,8 @@ Tabelas dos pedidos de titulares, com `unidade_id`, RLS com `FORCE` e `GRANT` m�
 - `pedido_de_titular`: o pedido, só com IDs e datas (sem nome, contato nem texto livre), guardado por 5 anos. Não se
   apaga; só a situação e a resposta mudam;
 - `registro_de_acesso`: IDs da conta, IP e horários das sessões de quem teve a conta apagada a pedido (Marco Civil,
-  art. 15). A aplicação só insere.
+  art. 15). A aplicação só insere. A manutenção (`dist/manutencao/reter.js`, papel `identidade_manutencao`, a cada
+  15 minutos) apaga cada linha 6 meses depois do fim da sessão.
 
 ## Variáveis de ambiente
 
