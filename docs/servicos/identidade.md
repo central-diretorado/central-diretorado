@@ -18,8 +18,12 @@ Decisões: [ADR 0007](../adr/0007-autenticacao-better-auth.md), [ADR 0008](../ad
   a entrada "aceito" no registro imutável, tudo numa transação. São as únicas rotas **protegidas** da identidade: além da chave do gateway, exige o token de contexto, conferido pela
   `GuardaDeContexto` com a chave pública da própria identidade (o gateway troca a sessão pelo token, como faz para
   os outros serviços). Só a diretora (`titular:*`).
-- Caixa de saída (`nest_outbox`) e usuário `identidade` no RabbitMQ, que só publica em `central.eventos`: é por
-  onde sai o `titular.eliminacao_pedida` ([eventos](../arquitetura/eventos.md)).
+- Caixa de saída (`nest_outbox`) e usuário `identidade` no RabbitMQ, que publica em `central.eventos` (é por onde
+  sai o `titular.eliminacao_pedida`) e só lê a fila `identidade.eventos` ([eventos](../arquitetura/eventos.md)).
+- Andamento dos pedidos: a parte da identidade (a conta) termina com o pedido, e cada outro serviço avisa com
+  `titular.eliminacao_concluida`. A tabela `andamento_do_pedido` guarda a data e as contagens de cada serviço. Com os
+  quatro, o pedido fica pronto ("Registrar resposta" passa a valer) e a entrada "concluído" vai para a lista de
+  pedidos atendidos.
 
 **Só o gateway chama este serviço** (chave do gateway). Exceções sem chave: `/api/saude*` e `/interno/jwks`.
 

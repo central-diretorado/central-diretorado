@@ -2,9 +2,10 @@
  * Tabelas dos pedidos de titulares na identidade (ADR 0032). São as primeiras da identidade com dado de unidade: têm
  * `unidade_id`, RLS forçado (migração 0003) e só são lidas dentro de `banco.naUnidade(...)`.
  */
+import { SERVICOS_COM_DADOS_DE_TITULAR } from '@central/contratos';
 import { politicaDeIsolamentoPorUnidade } from '@central/nucleo/banco';
 import { sql } from 'drizzle-orm';
-import { check, date, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { check, date, index, integer, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
 
 /**
  * O pedido, só com IDs e datas: sem nome, contato nem texto livre. Fica 5 anos. O protocolo vai na resposta à titular
@@ -69,5 +70,36 @@ export const registroDeAcesso = pgTable(
   (t) => [
     index('registro_de_acesso_unidade_fim_idx').on(t.unidadeId, t.fim),
     politicaDeIsolamentoPorUnidade('registro_de_acesso'),
+  ],
+).enableRLS();
+
+/**
+ * O que cada serviço fez num pedido que elimina (ADR 0032): uma linha por serviço, só com a data e as contagens. A da
+ * identidade entra com o pedido; as outras, com `titular.eliminacao_concluida`. O pedido fica pronto quando os
+ * quatro serviços têm linha. A aplicação só insere: a conclusão não muda depois.
+ */
+export const andamentoDoPedido = pgTable(
+  'andamento_do_pedido',
+  {
+    id: uuid('id')
+      .primaryKey()
+      .default(sql`uuidv7()`),
+    unidadeId: uuid('unidade_id').notNull(),
+    pedidoId: uuid('pedido_id')
+      .notNull()
+      .references(() => pedidoDeTitular.id),
+    servico: text('servico').notNull(),
+    concluidoEm: timestamp('concluido_em', { withTimezone: true }).notNull().defaultNow(),
+    anonimizados: integer('anonimizados').notNull(),
+    apagados: integer('apagados').notNull(),
+  },
+  (t) => [
+    unique('andamento_do_pedido_servico_un').on(t.pedidoId, t.servico),
+    check(
+      'andamento_do_pedido_servico_valido',
+      sql`${t.servico} in (${sql.raw(SERVICOS_COM_DADOS_DE_TITULAR.map((s) => `'${s}'`).join(', '))})`,
+    ),
+    check('andamento_do_pedido_contagens_validas', sql`${t.anonimizados} >= 0 and ${t.apagados} >= 0`),
+    politicaDeIsolamentoPorUnidade('andamento_do_pedido'),
   ],
 ).enableRLS();

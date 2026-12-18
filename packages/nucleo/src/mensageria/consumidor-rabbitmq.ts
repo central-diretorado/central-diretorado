@@ -3,9 +3,9 @@
  *
  * Para cada mensagem da fila do serviço:
  *   1. valida o envelope (`envelopeDeEventoSchema`), acha o tratador do tipo e confere a versão;
- *   2. confere QUEM publicou: o `user-id` da mensagem tem de ser o usuário do serviço dono do evento, e a `origem` do
- *      envelope também. O RabbitMQ recusa a publicação cujo `user-id` não é o do login de quem publica, então um
- *      serviço não consegue se passar por outro (ex.: só a identidade pede eliminação);
+ *   2. confere QUEM publicou: o `user-id` da mensagem tem de ser o usuário de um dos serviços que publicam o evento, e
+ *      a `origem` do envelope, a mesma. O RabbitMQ recusa a publicação cujo `user-id` não é o do login de quem
+ *      publica, então um serviço não consegue se passar por outro (ex.: só a identidade pede eliminação);
  *   3. valida os `dados` com o schema do tipo;
  *   4. abre a transação COM A UNIDADE DO ENVELOPE (`naUnidade`, sob o RLS) e grava o efeito junto com o registro de
  *      "já processado" (`OutboxInbox.processInTransaction`): efeito exatamente uma vez no banco;
@@ -14,8 +14,8 @@
  * O que não dá certo:
  *   - envelope, tipo, versão, publicador ou dados inválidos, e erro do banco que não passa sozinho (ex.: violação de
  *     restrição): rejeita sem devolver, e a fila manda a mensagem para a fila de mortos (`<serviço>.eventos.dlq`);
- *   - banco fora do ar ou conexão que caiu: espera e devolve a mensagem à fila, para tentar de novo. Com prefetch 1,
- *     o consumo para enquanto o banco não volta.
+ *   - banco fora do ar, conexão que caiu ou registro imutável indisponível: espera e devolve a mensagem à fila, para
+ *     tentar de novo. Com prefetch 1, o consumo para enquanto não volta.
  *
  * O serviço NÃO declara filas: a topologia vem da infraestrutura (infra/rabbitmq/definicoes.json), e o usuário do
  * serviço só lê a própria fila.
@@ -29,6 +29,7 @@ import type { ConsumeMessage } from 'amqplib';
 import type { Banco, Transacao } from '../banco/banco.js';
 import { extrairErroDoBanco } from '../erros/erro-do-banco.js';
 import { descreverErroParaLog } from '../erros/filtro-de-erros.js';
+import { ErroDoRegistroImutavel } from '../registro-imutavel/registro-imutavel.js';
 
 /** Quem aparece como autor das gravações feitas por um evento (`app.usuario_nome` e `app.usuario_papel`). */
 export const AUTOR_DOS_EVENTOS = { nome: 'Consumidor de eventos', papel: 'eventos' } as const;
@@ -38,11 +39,18 @@ export interface TratadorDeEvento<D = unknown> {
   tipo: string;
   /** Versões de `dados` que o tratador entende. Outra versão vai para a fila de mortos. */
   versoes: readonly number[];
-  /** O único serviço que publica este tipo: é o usuário dele no RabbitMQ e a `origem` do envelope. */
-  publicador: Servico;
+  /**
+   * Quem publica este tipo: o usuário do RabbitMQ e a `origem` do envelope têm de ser o mesmo serviço, e ele tem de
+   * estar aqui. Uma lista quando o evento sai de mais de um serviço (ex.: `titular.eliminacao_concluida`).
+   */
+  publicador: Servico | readonly Servico[];
   dados: z.ZodType<D>;
   /** Roda dentro da transação da unidade do envelope. Erro aqui desfaz tudo, inclusive o "já processado". */
   tratar(tx: Transacao, envelope: EnvelopeDeEvento<D>): Promise<void>;
+}
+
+function publicadoresDe(tratador: TratadorDeEvento): readonly string[] {
+  return typeof tratador.publicador === 'string' ? [tratador.publicador] : tratador.publicador;
 }
 
 /** Ajuda o TypeScript a ligar o schema dos dados ao tipo do envelope do tratador. */
@@ -142,7 +150,7 @@ export class ConsumidorRabbitMq implements OnApplicationBootstrap, BeforeApplica
     const tratador = this.tratadores.get(envelope.tipo);
     if (!tratador) return this.recusar('tipo sem tratador', envelope);
     if (!tratador.versoes.includes(envelope.versao)) return this.recusar('versão desconhecida', envelope);
-    if (publicadoPor !== tratador.publicador || envelope.origem !== tratador.publicador) {
+    if (publicadoPor !== envelope.origem || !publicadoresDe(tratador).includes(envelope.origem)) {
       return this.recusar('publicador não autorizado', envelope);
     }
     const dados = tratador.dados.safeParse(envelope.dados);
@@ -165,7 +173,7 @@ export class ConsumidorRabbitMq implements OnApplicationBootstrap, BeforeApplica
         erro: descreverErroParaLog(erro),
       };
       if (ehErroPassageiro(erro)) {
-        this.logger.warn('Evento adiado: o banco não respondeu', contexto);
+        this.logger.warn('Evento adiado: o banco ou o registro imutável não respondeu', contexto);
         return 'adiada';
       }
       this.logger.error('Evento recusado: falha ao tratar', contexto);
@@ -225,8 +233,12 @@ const ERROS_DE_REDE = new Set(['ECONNREFUSED', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE
 /** Mensagens do node-postgres quando a conexão cai ou não abre (não têm SQLSTATE). */
 const QUEDA_DO_PG = /^(Connection terminated|timeout exceeded when trying to connect)/;
 
-/** Erro que tende a passar sozinho (banco fora do ar, conexão que caiu): vale tentar de novo depois. */
+/**
+ * Erro que tende a passar sozinho (banco fora do ar, conexão que caiu, registro imutável sem resposta ou com erro 5xx
+ * ou 429): vale tentar de novo depois. A recusa do registro (403, 412) não passa sozinha.
+ */
 export function ehErroPassageiro(erro: unknown): boolean {
+  if (erro instanceof ErroDoRegistroImutavel) return erro.passageiro;
   const doBanco = extrairErroDoBanco(erro);
   if (doBanco) return SQLSTATE_PASSAGEIRO.test(doBanco.codigo);
   let atual: unknown = erro;

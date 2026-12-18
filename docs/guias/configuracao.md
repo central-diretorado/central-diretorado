@@ -48,7 +48,7 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 | `REGISTRO_REGIAO`                     |      não      | Padrão `us-east-1`                                                                                                                              |
 | `REGISTRO_ESTILO`                     |      não      | `caminho` (padrão; MinIO) ou `subdominio` (AWS)                                                                                                 |
 | `REGISTRO_CHAVE` / `REGISTRO_SEGREDO` |      sim      | Credencial da APLICAÇÃO: grava, lê e lista; não apaga ([deploy](deploy.md#registro-imutável))                                                   |
-| `MENSAGERIA_URL`                      |      sim      | `amqp(s)://identidade:<senha>@host:5672/central` (só publica; `guest` proibido em produção)                                                     |
+| `MENSAGERIA_URL`                      |      sim      | `amqp(s)://identidade:<senha>@host:5672/central` (publica e lê só `identidade.eventos`; `guest` proibido)                                       |
 
 ## Equipe
 

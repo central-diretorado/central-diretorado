@@ -60,8 +60,15 @@ export class ErroDoRegistroImutavel extends Error {
     mensagem: string,
     readonly status?: number,
     readonly codigo?: string,
+    /** O armazenamento não respondeu (rede, tempo esgotado). */
+    readonly semResposta = false,
   ) {
     super(mensagem);
     this.name = 'ErroDoRegistroImutavel';
+  }
+
+  /** Tende a passar sozinho: sem resposta, erro do armazenamento (5xx) ou limite de requisições (429). */
+  get passageiro(): boolean {
+    return this.semResposta || (this.status !== undefined && (this.status >= 500 || this.status === 429));
   }
 }

@@ -5,6 +5,10 @@
  * O pedido que elimina (eliminação ou oposição aceita) faz tudo numa transação: grava o pedido, elimina a conta (se
  * veio), publica `titular.eliminacao_pedida` pela caixa de saída e grava a entrada "aceito" na lista de pedidos
  * atendidos do registro imutável. A gravação no registro é a última coisa antes do commit: se ela falha, nada fica.
+ * A parte da identidade (a conta) termina ali mesmo e já entra no andamento do pedido.
+ *
+ * Cada serviço avisa com `titular.eliminacao_concluida` quando termina a parte dele (`registrarConclusao`). Com os
+ * quatro, o pedido fica pronto e a lista de pedidos atendidos ganha a entrada "concluído".
  */
 import {
   ConflictException,
@@ -21,11 +25,15 @@ import {
   hojeNoFuso,
   type PedidoDeTitular,
   type PessoaNoRegistro,
+  type DadosDeEliminacaoConcluida,
   PRAZO_DO_PEDIDO_EM_DIAS,
   type RegistrarPedidoDeTitularValidado,
   type RegistrarRespostaDoPedido,
+  SERVICOS_COM_DADOS_DE_TITULAR,
+  type ServicoComDadosDeTitular,
   somarDias,
   TIPOS_DE_PEDIDO_QUE_ELIMINAM,
+  type TipoDePedido,
 } from '@central/contratos';
 import type { ContextoDaRequisicao } from '@central/nucleo/acesso';
 import { Banco, type Transacao } from '@central/nucleo/banco';
@@ -33,7 +41,13 @@ import { extrairErroDoBanco, SQLSTATE } from '@central/nucleo/erros';
 import { ErroDoRegistroImutavel, REGISTRO_IMUTAVEL, type RegistroImutavel } from '@central/nucleo/registro-imutavel';
 import { EventosDeTitular } from './eventos-de-titular.js';
 import { gerarProtocolo } from './protocolo.js';
-import { type EliminacaoDaConta, type LinhaDoPedido, paraPedido, TitularesRepository } from './titulares.repository.js';
+import {
+  type LinhaDoAndamento,
+  type LinhaDoPedido,
+  paraPedido,
+  type ResultadoDaEliminacaoDaConta,
+  TitularesRepository,
+} from './titulares.repository.js';
 
 /** A lista de pedidos atendidos fica 5 anos (ADR 0032), como o próprio pedido. */
 export const RETENCAO_DOS_PEDIDOS_ATENDIDOS_EM_ANOS = 5;
@@ -103,8 +117,44 @@ export class TitularesService {
           message: 'A data da resposta não pode estar no futuro.',
         });
       }
-      return paraPedido(await this.titulares.gravarResposta(tx, contexto, id, dados.respondidoEm));
+      const respondido = await this.titulares.gravarResposta(tx, contexto, id, dados.respondidoEm);
+      return paraPedido(respondido, await this.titulares.andamentosDe(tx, contexto.unidadeId, [id]));
     });
+  }
+
+  /**
+   * Um serviço concluiu a parte dele (`titular.eliminacao_concluida`, ADR 0032), na transação do consumidor. Anota o
+   * andamento; com os quatro serviços, o pedido fica pronto e a entrada "concluído" vai para a lista de pedidos
+   * atendidos, ainda dentro da transação: se o registro não grava, nada fica, e a mensagem volta à fila.
+   *
+   * O pedido fica travado até o fim: duas conclusões ao mesmo tempo não deixam de ver uma à outra. Pedido de outra
+   * unidade (o RLS esconde), que não existe ou que não elimina é erro, e a mensagem vai para a fila de mortos.
+   */
+  async registrarConclusao(
+    tx: Transacao,
+    unidadeId: string,
+    servico: ServicoComDadosDeTitular,
+    dados: DadosDeEliminacaoConcluida,
+  ): Promise<void> {
+    const pedido = await this.titulares.buscarParaAtualizar(tx, unidadeId, dados.pedidoId);
+    if (!pedido) throw new Error('Conclusão de eliminação de um pedido que não está nesta unidade.');
+    if (!TIPOS_DE_PEDIDO_QUE_ELIMINAM.includes(pedido.tipo as TipoDePedido)) {
+      throw new Error('Conclusão de eliminação de um pedido que não elimina.');
+    }
+    const anotado = await this.titulares.anotarAndamento(tx, unidadeId, pedido.id, servico, {
+      anonimizados: dados.anonimizados,
+      apagados: dados.apagados,
+    });
+    if (!anotado) {
+      this.logger.warn('Conclusão repetida de um serviço no pedido de titular', { pedidoId: pedido.id, servico });
+    }
+    if (pedido.situacao !== 'em_andamento') return;
+    const andamentos = await this.titulares.andamentosDe(tx, unidadeId, [pedido.id]);
+    if (!SERVICOS_COM_DADOS_DE_TITULAR.every((s) => andamentos.some((a) => a.servico === s))) return;
+
+    await this.titulares.marcarPronto(tx, unidadeId, pedido.id);
+    await this.gravarConclusao(pedido, andamentos);
+    this.logger.log('Pedido de titular pronto: eliminação concluída nos serviços', { pedidoId: pedido.id, unidadeId });
   }
 
   async registrar(contexto: ContextoDaRequisicao, dados: RegistrarPedidoDeTitularValidado): Promise<PedidoDeTitular> {
@@ -131,7 +181,8 @@ export class TitularesService {
       contaId: dados.pessoa.contaId ?? null,
     };
 
-    let eliminacaoDaConta: EliminacaoDaConta | undefined;
+    let eliminacaoDaConta: ResultadoDaEliminacaoDaConta | undefined;
+    let andamentos: LinhaDoAndamento[] = [];
     const linha = await this.banco.naUnidade(contexto, async (tx) => {
       if (pessoa.contaId) await this.conferirConta(tx, contexto, pessoa.contaId, elimina);
       const pedido = await this.titulares.inserirPedido(tx, contexto, {
@@ -146,6 +197,12 @@ export class TitularesService {
         if (pessoa.contaId) {
           eliminacaoDaConta = await this.titulares.eliminarConta(tx, contexto.unidadeId, pedido.id, pessoa.contaId);
         }
+        // A parte da identidade termina aqui: a conta (ou o vínculo) e os convites.
+        await this.titulares.anotarAndamento(tx, contexto.unidadeId, pedido.id, 'identidade', {
+          anonimizados: 0,
+          apagados: eliminacaoDaConta?.apagados ?? 0,
+        });
+        andamentos = await this.titulares.andamentosDe(tx, contexto.unidadeId, [pedido.id]);
         await this.eventos.registrarEliminacaoPedida(tx, contexto.unidadeId, {
           pedidoId: pedido.id,
           protocolo: pedido.protocolo,
@@ -162,9 +219,9 @@ export class TitularesService {
       pedidoId: linha.id,
       unidadeId: linha.unidadeId,
       tipo: linha.tipo,
-      ...(eliminacaoDaConta ? { conta: eliminacaoDaConta } : {}),
+      ...(eliminacaoDaConta ? { conta: eliminacaoDaConta.desfecho } : {}),
     });
-    return paraPedido(linha);
+    return paraPedido(linha, andamentos);
   }
 
   /**
@@ -198,8 +255,7 @@ export class TitularesService {
    * eliminação dela também, o que é o que a diretora pediu.
    */
   private async gravarAceite(pedido: LinhaDoPedido, pessoa: PessoaNoRegistro): Promise<void> {
-    const retencaoAte = new Date(pedido.recebidoEm);
-    retencaoAte.setUTCFullYear(retencaoAte.getUTCFullYear() + RETENCAO_DOS_PEDIDOS_ATENDIDOS_EM_ANOS);
+    const retencaoAte = retencaoDoPedidoAtendido(pedido);
     try {
       await this.registro.gravarUmaVez(
         'pedidos-atendidos',
@@ -227,6 +283,59 @@ export class TitularesService {
       throw new ServiceUnavailableException({ codigo: 'INDISPONIVEL', message: 'Serviço indisponível.' });
     }
   }
+
+  /**
+   * Entrada "concluído" na lista de pedidos atendidos (ADR 0032): o que cada serviço fez, só com datas e contagens. A
+   * chave é fixa (`<protocolo>-concluido`) e o momento é o do pedido, como na entrada "aceito": a mensagem que volta à
+   * fila depois de uma falha grava na mesma chave, e o registro reconhece a repetição. O erro do registro sobe para o
+   * consumidor, que devolve a mensagem à fila quando ele passa sozinho.
+   */
+  private async gravarConclusao(pedido: LinhaDoPedido, andamentos: readonly LinhaDoAndamento[]): Promise<void> {
+    try {
+      await this.registro.gravarUmaVez(
+        'pedidos-atendidos',
+        {
+          fase: 'concluido',
+          protocolo: pedido.protocolo,
+          pedidoId: pedido.id,
+          tipo: pedido.tipo,
+          unidadeId: pedido.unidadeId,
+          // O registro só guarda valores simples: uma chave por serviço e contagem.
+          ...Object.fromEntries(
+            SERVICOS_COM_DADOS_DE_TITULAR.flatMap((servico) => {
+              const feito = andamentos.find((a) => a.servico === servico)!;
+              return [
+                [`${servico}ConcluidoEm`, feito.concluidoEm.toISOString()],
+                [`${servico}Anonimizados`, feito.anonimizados],
+                [`${servico}Apagados`, feito.apagados],
+              ];
+            }),
+          ),
+        },
+        {
+          retencaoAte: retencaoDoPedidoAtendido(pedido),
+          momento: pedido.recebidoEm,
+          identificador: `${pedido.protocolo}-concluido`,
+        },
+      );
+    } catch (erro) {
+      if (erro instanceof ErroDoRegistroImutavel) {
+        this.logger.error('Registro imutável indisponível na conclusão do pedido de titular', {
+          pedidoId: pedido.id,
+          status: erro.status,
+          codigo: erro.codigo,
+        });
+      }
+      throw erro;
+    }
+  }
+}
+
+/** A lista de pedidos atendidos fica 5 anos a partir do pedido, como o próprio pedido. */
+function retencaoDoPedidoAtendido(pedido: LinhaDoPedido): Date {
+  const retencaoAte = new Date(pedido.recebidoEm);
+  retencaoAte.setUTCFullYear(retencaoAte.getUTCFullYear() + RETENCAO_DOS_PEDIDOS_ATENDIDOS_EM_ANOS);
+  return retencaoAte;
 }
 
 function ehProtocoloRepetido(erro: unknown): boolean {

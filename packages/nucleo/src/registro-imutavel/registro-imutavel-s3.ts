@@ -222,7 +222,7 @@ export class RegistroImutavelS3 implements RegistroImutavel {
         signal: AbortSignal.timeout(this.opcoes.limiteMs ?? 10_000),
       });
     } catch (erro) {
-      throw new ErroDoRegistroImutavel('Sem resposta do registro imutável.', undefined, (erro as Error).name);
+      throw new ErroDoRegistroImutavel('Sem resposta do registro imutável.', undefined, (erro as Error).name, true);
     }
     if (!resposta.ok) {
       const codigo = valoresDaTag(await resposta.text(), 'Code')[0];
