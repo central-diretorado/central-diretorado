@@ -431,19 +431,32 @@ Erros específicos: `TRILHA_NAO_ENCONTRADA` (404), `TRILHA_DUPLICADA` (409), `TR
 
 ## Titulares
 
-Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). Por enquanto, a lista de pedidos e a
-exportação, ambas só leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta as respostas na
+Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): a lista e o registro dos pedidos, na
+identidade, e a exportação, só leitura. Cada serviço exporta o que é dele, pelo próprio prefixo. A web junta as respostas na
 declaração completa.
 
-| Método e rota                                                                      | Permissão     | Resposta              |
-| ---------------------------------------------------------------------------------- | ------------- | --------------------- |
-| `GET /api/titulares/identidade/pedidos`                                            | `titular:ler` | `PedidoDeTitular[]`   |
-| `GET /api/titulares/equipe/dados?consultoraId=&potencialId=&clienteId=&contaId=`   | `titular:ler` | `ExportacaoDoServico` |
-| `GET /api/titulares/execucao/dados?consultoraId=&potencialId=&clienteId=&contaId=` | `titular:ler` | `ExportacaoDoServico` |
-| `GET /api/titulares/desenvolvimento/dados?...` (os mesmos parâmetros)              | `titular:ler` | `ExportacaoDoServico` |
+| Método e rota                                                                      | Permissão           | Resposta               |
+| ---------------------------------------------------------------------------------- | ------------------- | ---------------------- |
+| `GET /api/titulares/identidade/pedidos`                                            | `titular:ler`       | `PedidoDeTitular[]`    |
+| `POST /api/titulares/identidade/pedidos` (`RegistrarPedidoDeTitular`)              | `titular:registrar` | 201, `PedidoDeTitular` |
+| `GET /api/titulares/equipe/dados?consultoraId=&potencialId=&clienteId=&contaId=`   | `titular:ler`       | `ExportacaoDoServico`  |
+| `GET /api/titulares/execucao/dados?consultoraId=&potencialId=&clienteId=&contaId=` | `titular:ler`       | `ExportacaoDoServico`  |
+| `GET /api/titulares/desenvolvimento/dados?...` (os mesmos parâmetros)              | `titular:ler`       | `ExportacaoDoServico`  |
 
 - **Pedidos:** os da unidade, do mais recente para o mais antigo (até 200), com `cache-control: no-store`. O
   `andamento` traz um item por serviço só nos pedidos que eliminam (eliminação e oposição); nos de acesso vem vazio.
+- **Registro do pedido:** o corpo traz o tipo (`acesso`, `eliminacao` ou `oposicao`), os IDs da pessoa (ao menos um)
+  e `identidadeConfirmada: true`; nada de nome, contato ou protocolo (campo a mais dá 400). O servidor gera o
+  protocolo (`AAAAMMDD-XXXXXX`) e o prazo (15 dias corridos). O de acesso nasce `pronto`; o que elimina nasce
+  `em_andamento` e, numa só transação:
+  - se veio a conta: apaga os convites da unidade para o e-mail dela e, se ela é só desta unidade, copia o registro de
+    acesso das sessões e apaga a conta (login e sessões caem na hora); se também é de outra, só remove o vínculo;
+  - publica `titular.eliminacao_pedida` e grava a entrada "aceito" na lista de pedidos atendidos (registro imutável).
+    Se o registro imutável não responde, nada acontece e a resposta é 503 com `Retry-After`.
+
+  Erros: `CONTA_INVALIDA` (422, a conta não é desta unidade), `CONTA_PROPRIA` (422, a diretora não elimina a própria
+  conta; o pedido de acesso dela é aceito).
+
 - **Consulta da exportação:** ao menos um dos IDs da pessoa. ID inválido ou parâmetro desconhecido dá 400. Só a diretora tem
   `titular:ler`; a administradora e a consultora recebem 403.
 - **Resposta:** `ExportacaoDoServico` traz `servico`, `geradoEm` e `secoes`, uma por assunto do serviço

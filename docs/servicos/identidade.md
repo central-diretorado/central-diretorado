@@ -11,8 +11,10 @@ Decisões: [ADR 0007](../adr/0007-autenticacao-better-auth.md), [ADR 0008](../ad
 - Script de criação de unidade (`npm run cli:criar-unidade`, ver [guias/primeiro-acesso.md](../guias/primeiro-acesso.md)).
 - Registro imutável ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): onde vai a lista de pedidos atendidos. Na
   partida, confere que o bucket tem Object Lock e versionamento e não sobe sem eles, como na verificação do banco.
-- Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): `GET /api/titulares/identidade/pedidos`.
-  É a única rota **protegida** da identidade: além da chave do gateway, exige o token de contexto, conferido pela
+- Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)): `GET` e `POST
+/api/titulares/identidade/pedidos` (lista e registro). O pedido que elimina apaga a conta (ou só o vínculo com a
+  unidade) na hora, copia o registro de acesso para `registro_de_acesso`, publica `titular.eliminacao_pedida` e grava
+  a entrada "aceito" no registro imutável, tudo numa transação. São as únicas rotas **protegidas** da identidade: além da chave do gateway, exige o token de contexto, conferido pela
   `GuardaDeContexto` com a chave pública da própria identidade (o gateway troca a sessão pelo token, como faz para
   os outros serviços). Só a diretora (`titular:*`).
 - Caixa de saída (`nest_outbox`) e usuário `identidade` no RabbitMQ, que só publica em `central.eventos`: é por
