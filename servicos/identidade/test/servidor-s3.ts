@@ -1,7 +1,7 @@
 /**
  * Servidor S3 local dos testes (MinIO), com o registro imutável preparado pelo MESMO script do docker-compose
  * (infra/registro/preparar.sh): bucket com Object Lock, o usuário da aplicação, que não apaga, e o da manutenção da
- * equipe, que só grava o registro de exclusões.
+ * equipe, da execução e do desenvolvimento, que só gravam o registro de exclusões.
  */
 import { fileURLToPath } from 'node:url';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
@@ -16,8 +16,12 @@ export const IMAGEM_S3 =
 /** Credenciais só deste container de teste. */
 export const ADMIN_DO_S3 = { chave: 'admin-registro-teste', segredo: 'admin-registro-teste-segredo' };
 export const APLICACAO_NO_S3 = { chave: 'identidade-teste', segredo: 'identidade-registro-teste' };
-/** O usuário `equipe-manutencao`, também criado pelo script: só grava em `exclusoes/` (ADR 0032). */
-export const MANUTENCAO_DA_EQUIPE_NO_S3 = { chave: 'equipe-manutencao', segredo: 'equipe-manutencao-registro-teste' };
+/** Os usuários `<serviço>-manutencao`, também criados pelo script: só gravam em `exclusoes/` (ADR 0032). */
+export const MANUTENCAO_NO_S3 = {
+  equipe: { chave: 'equipe-manutencao', segredo: 'equipe-manutencao-registro-teste' },
+  execucao: { chave: 'execucao-manutencao', segredo: 'execucao-manutencao-registro-teste' },
+  desenvolvimento: { chave: 'desenvolvimento-manutencao', segredo: 'desenvolvimento-manutencao-registro-teste' },
+} as const;
 export const BUCKET_DO_REGISTRO = 'central-registro-teste';
 
 export interface ServidorS3 {
@@ -48,7 +52,9 @@ export async function subirServidorS3(): Promise<ServidorS3> {
       REGISTRO_ADMIN_SEGREDO: ADMIN_DO_S3.segredo,
       REGISTRO_APP_CHAVE: APLICACAO_NO_S3.chave,
       REGISTRO_APP_SEGREDO: APLICACAO_NO_S3.segredo,
-      REGISTRO_MANUTENCAO_EQUIPE_SEGREDO: MANUTENCAO_DA_EQUIPE_NO_S3.segredo,
+      REGISTRO_MANUTENCAO_EQUIPE_SEGREDO: MANUTENCAO_NO_S3.equipe.segredo,
+      REGISTRO_MANUTENCAO_EXECUCAO_SEGREDO: MANUTENCAO_NO_S3.execucao.segredo,
+      REGISTRO_MANUTENCAO_DESENVOLVIMENTO_SEGREDO: MANUTENCAO_NO_S3.desenvolvimento.segredo,
     },
   });
   if (preparo.exitCode !== 0) {

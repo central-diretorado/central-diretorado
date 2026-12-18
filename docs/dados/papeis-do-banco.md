@@ -38,7 +38,11 @@ Os serviços que guardam dado pessoal têm mais dois papéis, para a rotina de r
 - As permissões de anonimizar (UPDATE nas colunas pessoais, DELETE onde o prazo elimina) entram nas migrações das
   tarefas que as usam. Na equipe, a migração 0012 (eliminação a pedido da titular) dá UPDATE só nas colunas que a
   eliminação limpa, DELETE no potencial e nos contatos dele, INSERT e o UPDATE por coluna no histórico e, na caixa de
-  saída, INSERT em `nest_outbox.messages` e leitura e exclusão em `nest_outbox.dead_letters`.
+  saída, INSERT em `nest_outbox.messages` e leitura e exclusão em `nest_outbox.dead_letters`. A execução (migração 0013)
+  e o desenvolvimento (migração 0011) fazem o mesmo. Na execução, o UPDATE nos `*_por_nome` de consentimentos, vendas
+  e movimentos é só para trocar o nome da conta removida por "Conta removida", e o gatilho do histórico aceita essa
+  troca dentro da cópia (`so_troca_nome_de_conta`). No desenvolvimento, o UPDATE em `etapas` do plano vale para a
+  coluna inteira; a regra só esvazia as observações de cada etapa.
 
 ## Criar os papéis (produção)
 

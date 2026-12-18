@@ -168,7 +168,13 @@ describe('gerar-segredos', () => {
       }
     }
     assert.ok(senhas >= 15, 'leitura do docker-compose.yml falhou');
-    for (const nome of ['SENHA_REGISTRO_ADMIN', 'SENHA_REGISTRO_IDENTIDADE', 'SENHA_REGISTRO_MANUTENCAO_EQUIPE']) {
+    for (const nome of [
+      'SENHA_REGISTRO_ADMIN',
+      'SENHA_REGISTRO_IDENTIDADE',
+      'SENHA_REGISTRO_MANUTENCAO_EQUIPE',
+      'SENHA_REGISTRO_MANUTENCAO_EXECUCAO',
+      'SENHA_REGISTRO_MANUTENCAO_DESENVOLVIMENTO',
+    ]) {
       assert.match(ambiente[nome] ?? '', /^[A-Za-z0-9_-]{8,40}$/, `${nome}: o MinIO aceita de 8 a 40 caracteres`);
     }
   });

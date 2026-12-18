@@ -8,6 +8,17 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Eliminação a pedido da titular na manutenção da execução e do desenvolvimento** (PR 5b-2,
+  [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)):
+  - execução: tarefas e compromissos da consultora com título fixo e sem descrição, local e resultado; ficha da
+    cliente anonimizada e os consentimentos dela apagados, com as vendas mantidas; o nome da conta removida vira
+    "Conta removida" nas tabelas e dentro da cópia do histórico (o gatilho do histórico aceita só essa troca). O texto
+    aceito em consentimentos de outras clientes não muda;
+  - desenvolvimento: observações dos registros de curso, objetivo e observações do plano e de cada etapa vazios;
+  - migrações `0013` (execução) e `0011` (desenvolvimento) com o gatilho `registro_auditoria_so_limpeza` e os GRANTs
+    por coluna; usuários S3 `execucao-manutencao` e `desenvolvimento-manutencao` no Compose, na demonstração e nos
+    testes do registro imutável.
+
 - **Exportação da conta de acesso e resposta dos pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)):
   - `GET /api/titulares/identidade/dados`: a conta de acesso (nome, e-mail, papel na unidade) e o registro de acesso
     das sessões (IP, navegador e horários), sem senha nem token. A página de exportação junta agora os quatro serviços

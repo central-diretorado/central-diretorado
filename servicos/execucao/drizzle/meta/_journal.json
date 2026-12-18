@@ -92,6 +92,13 @@
       "when": 1797538315291,
       "tag": "0012_protocolo_na_pendencia",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797606443905,
+      "tag": "0013_eliminacao_de_titular",
+      "breakpoints": true
     }
   ]
 }

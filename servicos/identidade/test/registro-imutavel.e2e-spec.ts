@@ -6,7 +6,7 @@
  */
 import { assinarRequisicaoS3, RegistroImutavelS3, RESUMO_DO_CORPO_VAZIO } from '@central/nucleo/registro-imutavel';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
-import { ADMIN_DO_S3, APLICACAO_NO_S3, BUCKET_DO_REGISTRO, MANUTENCAO_DA_EQUIPE_NO_S3 } from './servidor-s3.js';
+import { ADMIN_DO_S3, APLICACAO_NO_S3, BUCKET_DO_REGISTRO, MANUTENCAO_NO_S3 } from './servidor-s3.js';
 import { subirIdentidade } from './utilitarios.js';
 
 // O MinIO do setup global (preparar-banco.ts). Aqui com a credencial de ADMINISTRAÇÃO, em buckets próprios, para
@@ -167,38 +167,39 @@ describe('gravação única (registro de exclusões)', () => {
   });
 });
 
-describe('usuário da manutenção (infra/registro/preparar.sh)', () => {
-  const daManutencao = () => registro(BUCKET_DO_REGISTRO, MANUTENCAO_DA_EQUIPE_NO_S3);
+describe.each(Object.entries(MANUTENCAO_NO_S3))(
+  'usuário da manutenção do serviço %s (infra/registro/preparar.sh)',
+  (servico, credenciais) => {
+    const daManutencao = () => registro(BUCKET_DO_REGISTRO, credenciais);
 
-  it('confere o bloqueio e grava o registro de exclusões', async () => {
-    await expect(daManutencao().verificarBloqueio()).resolves.toBeUndefined();
-    const { repetido } = await daManutencao().gravarUmaVez(
-      'exclusoes',
-      { servico: 'equipe' },
-      { retencaoAte: umAnoDepois(), momento: new Date(), identificador: '20261217-ABCDEF-equipe' },
-    );
-    expect(repetido).toBe(false);
-  });
+    it('confere o bloqueio e grava o registro de exclusões', async () => {
+      await expect(daManutencao().verificarBloqueio()).resolves.toBeUndefined();
+      const { repetido } = await daManutencao().gravarUmaVez(
+        'exclusoes',
+        { servico },
+        { retencaoAte: umAnoDepois(), momento: new Date(), identificador: `20261217-ABCDEF-${servico}` },
+      );
+      expect(repetido).toBe(false);
+    });
 
-  it('não grava fora de exclusoes/, não lê, não lista nem apaga', async () => {
-    const erro = await daManutencao()
-      .gravar('pedidos-atendidos', { protocolo: 'x' }, { retencaoAte: umAnoDepois() })
-      .catch((e: unknown) => e);
-    expect(erro).toMatchObject({ name: 'ErroDoRegistroImutavel', status: 403 });
+    it('não grava fora de exclusoes/, não lê, não lista nem apaga', async () => {
+      const erro = await daManutencao()
+        .gravar('pedidos-atendidos', { protocolo: 'x' }, { retencaoAte: umAnoDepois() })
+        .catch((e: unknown) => e);
+      expect(erro).toMatchObject({ name: 'ErroDoRegistroImutavel', status: 403 });
 
-    const { chave } = await daManutencao().gravarUmaVez(
-      'exclusoes',
-      { servico: 'equipe' },
-      { retencaoAte: umAnoDepois(), momento: new Date(), identificador: '20261217-GHJKLM-equipe' },
-    );
-    const caminho = `/${BUCKET_DO_REGISTRO}/${chave}`;
-    expect((await requisitar('GET', caminho, {}, MANUTENCAO_DA_EQUIPE_NO_S3)).status).toBe(403);
-    expect((await requisitar('GET', `/${BUCKET_DO_REGISTRO}?list-type=2`, {}, MANUTENCAO_DA_EQUIPE_NO_S3)).status).toBe(
-      403,
-    );
-    expect((await requisitar('DELETE', caminho, {}, MANUTENCAO_DA_EQUIPE_NO_S3)).status).toBe(403);
-  });
-});
+      const { chave } = await daManutencao().gravarUmaVez(
+        'exclusoes',
+        { servico },
+        { retencaoAte: umAnoDepois(), momento: new Date(), identificador: `20261217-GHJKLM-${servico}` },
+      );
+      const caminho = `/${BUCKET_DO_REGISTRO}/${chave}`;
+      expect((await requisitar('GET', caminho, {}, credenciais)).status).toBe(403);
+      expect((await requisitar('GET', `/${BUCKET_DO_REGISTRO}?list-type=2`, {}, credenciais)).status).toBe(403);
+      expect((await requisitar('DELETE', caminho, {}, credenciais)).status).toBe(403);
+    });
+  },
+);
 
 describe('partida da identidade', () => {
   it('não sobe com um bucket sem Object Lock', async () => {
