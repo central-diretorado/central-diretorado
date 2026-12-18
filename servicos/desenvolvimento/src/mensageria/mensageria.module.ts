@@ -7,7 +7,12 @@
  */
 import { Global, Inject, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { Banco, DRIZZLE, type BancoDrizzle } from '@central/nucleo/banco';
-import { ConsumidorRabbitMq, TransporteRabbitMq, tratadorDaEliminacaoPedida } from '@central/nucleo/mensageria';
+import {
+  ConsumidorRabbitMq,
+  LimpezaDaCaixaDeEntrada,
+  TransporteRabbitMq,
+  tratadorDaEliminacaoPedida,
+} from '@central/nucleo/mensageria';
 import { OutboxInbox, OutboxModule, OutboxStorage } from '@nestjs/outbox';
 import { fromDrizzle, PostgresOutboxStore } from '@nestjs/outbox/postgres';
 import { AMBIENTE, type Ambiente } from '../ambiente.js';
@@ -72,6 +77,12 @@ class ConexaoComRabbitMqModule implements OnApplicationShutdown {
           caixaDeEntrada,
           tratadores: [tratadorDaEliminacaoPedida()],
         }),
+    },
+    {
+      // Apaga o "já processado" com mais de 90 dias, a cada 6 horas (ADR 0015, atualização de 18/12/2026).
+      provide: LimpezaDaCaixaDeEntrada,
+      inject: [OutboxInbox],
+      useFactory: (caixaDeEntrada: OutboxInbox) => new LimpezaDaCaixaDeEntrada({ caixaDeEntrada }),
     },
   ],
 })

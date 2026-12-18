@@ -4,7 +4,7 @@
  * pedido; o que não vem da identidade ou foge do contrato vai para a fila de mortos.
  */
 import { randomUUID } from 'node:crypto';
-import { ConsumidorRabbitMq } from '@central/nucleo/mensageria';
+import { ConsumidorRabbitMq, LimpezaDaCaixaDeEntrada } from '@central/nucleo/mensageria';
 import { Logger } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import amqp from 'amqplib';
@@ -262,6 +262,24 @@ describe('permissões do serviço no RabbitMQ', () => {
     } finally {
       await conexao.close().catch(() => undefined);
     }
+  });
+});
+
+describe('limpeza do "já processado" (nest_outbox.inbox)', () => {
+  it('o serviço apaga, com o papel dele, só o que passou de 90 dias', async () => {
+    const dia = 24 * 60 * 60 * 1_000;
+    const [antigo, recente] = [randomUUID(), randomUUID()];
+    await migrador.query(
+      `insert into nest_outbox.inbox (consumer, message_id, processed_at) values ('teste-limpeza', $1, $2), ('teste-limpeza', $3, $4)`,
+      [antigo, Date.now() - 91 * dia, recente, Date.now() - 89 * dia],
+    );
+
+    await servico.get(LimpezaDaCaixaDeEntrada).limpar();
+
+    const { rows } = await migrador.query<{ message_id: string }>(
+      `select message_id from nest_outbox.inbox where consumer = 'teste-limpeza'`,
+    );
+    expect(rows.map((linha) => linha.message_id)).toEqual([recente]);
   });
 });
 
