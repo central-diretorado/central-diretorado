@@ -27,12 +27,18 @@ Os serviços que guardam dado pessoal têm mais dois papéis, para a rotina de r
 - A função `manutencao.unidades_com_dados()` é `SECURITY DEFINER` e devolve só IDs de unidade.
   `REVOKE EXECUTE ... FROM PUBLIC`: só o papel de manutenção a executa.
 - O comando de manutenção passa pela mesma verificação de partida da API. A única diferença é que ele pode alterar
-  as colunas `dados_anteriores` e `dados_novos` do histórico, para apagar o conteúdo copiado ao anonimizar.
+  três colunas do histórico: `dados_anteriores` e `dados_novos`, para apagar o conteúdo copiado ao anonimizar, e
+  `usuario_nome`, para trocar o autor de uma conta removida por "Conta removida". O GRANT só abre as colunas; o valor
+  é do gatilho `registro_auditoria_so_limpeza`, que só aceita NULL nos dados e "Conta removida" no nome, para
+  qualquer papel. A verificação de partida recusa o papel que pode alterar o histórico sem esse gatilho ligado
+  ([ADR 0032](../adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)).
 - `anonimizacao_pendente` (pedidos de eliminação à espera da manutenção, ADR 0032): a aplicação só anota (INSERT,
   pelo consumidor de `titular.eliminacao_pedida`); a manutenção lê e apaga a linha depois de anonimizar. A função da
   lista também a percorre, para atender o pedido mesmo que os cadastros da pessoa sejam os últimos dados da unidade.
 - As permissões de anonimizar (UPDATE nas colunas pessoais, DELETE onde o prazo elimina) entram nas migrações das
-  tarefas que as usam.
+  tarefas que as usam. Na equipe, a migração 0012 (eliminação a pedido da titular) dá UPDATE só nas colunas que a
+  eliminação limpa, DELETE no potencial e nos contatos dele, INSERT e o UPDATE por coluna no histórico e, na caixa de
+  saída, INSERT em `nest_outbox.messages` e leitura e exclusão em `nest_outbox.dead_letters`.
 
 ## Criar os papéis (produção)
 

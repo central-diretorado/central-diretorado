@@ -3,6 +3,7 @@ export {
   type ColecaoDoRegistro,
   type ConteudoDoRegistro,
   ErroDoRegistroImutavel,
+  type OpcoesDaGravacaoUnica,
   type RegistroGravado,
   type RegistroImutavel,
 } from './registro-imutavel.js';

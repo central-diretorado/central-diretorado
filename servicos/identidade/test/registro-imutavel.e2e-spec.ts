@@ -1,11 +1,12 @@
 /**
  * Registro imutável (ADR 0032) contra um servidor S3 de verdade, com Object Lock: o adaptador assina certo, grava,
  * lista a partir de uma data e confere o bloqueio; o servidor recusa sobrescrever e apagar o que foi gravado; o usuário
- * da aplicação criado pelo infra/registro/preparar.sh não apaga; e a identidade não sobe sem o bloqueio.
+ * da aplicação criado pelo infra/registro/preparar.sh não apaga; a gravação única reconhece a repetição; o usuário da
+ * manutenção só grava o registro de exclusões; e a identidade não sobe sem o bloqueio.
  */
 import { assinarRequisicaoS3, RegistroImutavelS3, RESUMO_DO_CORPO_VAZIO } from '@central/nucleo/registro-imutavel';
 import { beforeAll, describe, expect, inject, it } from 'vitest';
-import { ADMIN_DO_S3, APLICACAO_NO_S3, BUCKET_DO_REGISTRO } from './servidor-s3.js';
+import { ADMIN_DO_S3, APLICACAO_NO_S3, BUCKET_DO_REGISTRO, MANUTENCAO_DA_EQUIPE_NO_S3 } from './servidor-s3.js';
 import { subirIdentidade } from './utilitarios.js';
 
 // O MinIO do setup global (preparar-banco.ts). Aqui com a credencial de ADMINISTRAÇÃO, em buckets próprios, para
@@ -137,6 +138,65 @@ describe('usuário da aplicação (infra/registro/preparar.sh)', () => {
     expect((await requisitar('PUT', `/${BUCKET_DO_REGISTRO}?object-lock`, {}, APLICACAO_NO_S3)).status).toBe(403);
     expect((await requisitar('PUT', '/outro-bucket-da-aplicacao', {}, APLICACAO_NO_S3)).status).toBe(403);
     expect((await requisitar('GET', caminho, {}, APLICACAO_NO_S3)).status).toBe(200);
+  });
+});
+
+describe('gravação única (registro de exclusões)', () => {
+  const momento = new Date('2026-12-17T10:00:00.000Z');
+  const opcoes = (identificador: string) => ({ retencaoAte: umAnoDepois(), momento, identificador });
+
+  it('a mesma chave gravada de novo é reconhecida como repetição, sem sobrescrever', async () => {
+    const r = registro('pedidos');
+    const primeira = await r.gravarUmaVez('exclusoes', { versao: 1 }, opcoes('20261217-K7QX2M-equipe'));
+    expect(primeira).toEqual({ chave: expect.stringMatching(/^exclusoes\/2026-12-17\//), repetido: false });
+    expect(primeira.chave).toContain('20261217-K7QX2M-equipe');
+
+    const segunda = await r.gravarUmaVez('exclusoes', { versao: 2 }, opcoes('20261217-K7QX2M-equipe'));
+    expect(segunda).toEqual({ chave: primeira.chave, repetido: true });
+    const lido = await requisitar('GET', `/pedidos/${primeira.chave}`);
+    expect(await lido.json()).toEqual({ versao: 1 });
+
+    const outroServico = await r.gravarUmaVez('exclusoes', { versao: 1 }, opcoes('20261217-K7QX2M-execucao'));
+    expect(outroServico.repetido).toBe(false);
+  });
+
+  it('recusa um identificador que mudaria o caminho da chave', async () => {
+    await expect(registro('pedidos').gravarUmaVez('exclusoes', {}, opcoes('../pedidos-atendidos/x'))).rejects.toThrow(
+      /Identificador do registro fora do formato/,
+    );
+  });
+});
+
+describe('usuário da manutenção (infra/registro/preparar.sh)', () => {
+  const daManutencao = () => registro(BUCKET_DO_REGISTRO, MANUTENCAO_DA_EQUIPE_NO_S3);
+
+  it('confere o bloqueio e grava o registro de exclusões', async () => {
+    await expect(daManutencao().verificarBloqueio()).resolves.toBeUndefined();
+    const { repetido } = await daManutencao().gravarUmaVez(
+      'exclusoes',
+      { servico: 'equipe' },
+      { retencaoAte: umAnoDepois(), momento: new Date(), identificador: '20261217-ABCDEF-equipe' },
+    );
+    expect(repetido).toBe(false);
+  });
+
+  it('não grava fora de exclusoes/, não lê, não lista nem apaga', async () => {
+    const erro = await daManutencao()
+      .gravar('pedidos-atendidos', { protocolo: 'x' }, { retencaoAte: umAnoDepois() })
+      .catch((e: unknown) => e);
+    expect(erro).toMatchObject({ name: 'ErroDoRegistroImutavel', status: 403 });
+
+    const { chave } = await daManutencao().gravarUmaVez(
+      'exclusoes',
+      { servico: 'equipe' },
+      { retencaoAte: umAnoDepois(), momento: new Date(), identificador: '20261217-GHJKLM-equipe' },
+    );
+    const caminho = `/${BUCKET_DO_REGISTRO}/${chave}`;
+    expect((await requisitar('GET', caminho, {}, MANUTENCAO_DA_EQUIPE_NO_S3)).status).toBe(403);
+    expect((await requisitar('GET', `/${BUCKET_DO_REGISTRO}?list-type=2`, {}, MANUTENCAO_DA_EQUIPE_NO_S3)).status).toBe(
+      403,
+    );
+    expect((await requisitar('DELETE', caminho, {}, MANUTENCAO_DA_EQUIPE_NO_S3)).status).toBe(403);
   });
 });
 

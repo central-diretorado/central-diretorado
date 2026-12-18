@@ -51,10 +51,11 @@ if [[ -f infra/demo/.env.demo ]]; then
   token_informado="${CLOUDFLARE_TUNNEL_TOKEN:-}"
   # shellcheck source=/dev/null
   set -a && . infra/demo/.env.demo && set +a
-  if [[ -z "${SENHA_REGISTRO_ADMIN:-}" || -z "${SENHA_REGISTRO_IDENTIDADE:-}" ]]; then
-    # .env.demo de antes do registro imutável: o MinIO ainda não subiu com ele, então gerar as senhas agora é seguro.
+  if [[ -z "${SENHA_REGISTRO_ADMIN:-}" || -z "${SENHA_REGISTRO_IDENTIDADE:-}" || -z "${SENHA_REGISTRO_MANUTENCAO_EQUIPE:-}" ]]; then
+    # .env.demo de antes do registro imutável (o MinIO ainda não subiu com ele) ou do usuário da manutenção da equipe:
+    # gerar só as senhas que faltam é seguro, porque o registro-preparar cria o usuário com a senha nova na subida.
     # 24 bytes em base64url (32 caracteres): o MinIO recusa segredo com mais de 40.
-    for var in SENHA_REGISTRO_ADMIN SENHA_REGISTRO_IDENTIDADE; do
+    for var in SENHA_REGISTRO_ADMIN SENHA_REGISTRO_IDENTIDADE SENHA_REGISTRO_MANUTENCAO_EQUIPE; do
       [[ -n "${!var:-}" ]] && continue
       valor=$(node -e "process.stdout.write(require('node:crypto').randomBytes(24).toString('base64url'))")
       (umask 077 && printf '%s=%s\n' "$var" "$valor" >>infra/demo/.env.demo)

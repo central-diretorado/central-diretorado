@@ -10,11 +10,17 @@
  * 3. para cada unidade, abre uma transação com o mesmo contexto da aplicação (`naUnidade`) e roda as tarefas sob o
  *    RLS. Uma falha numa unidade desfaz só a transação dela, vai para o log e não impede as outras.
  *
- * As tarefas (anonimização a pedido da titular e por prazo) entram nos PRs seguintes do ADR 0032.
+ * Quem usa o registro imutável (o registro de exclusões da eliminação) passa `registroImutavel: true` na linha de
+ * comando: o comando lê REGISTRO_* e confere o bloqueio do bucket antes de qualquer unidade, como a verificação do banco.
  */
+import { z } from '@central/contratos';
 import { Logger } from '@nestjs/common';
+import { fromDrizzle, PostgresOutboxStore } from '@nestjs/outbox/postgres';
 import { sql } from 'drizzle-orm';
+import { camposDoRegistroImutavel } from '../ambiente/index.js';
 import { descreverErroParaLog } from '../erros/filtro-de-erros.js';
+import type { RegistroImutavel } from '../registro-imutavel/registro-imutavel.js';
+import { RegistroImutavelS3 } from '../registro-imutavel/registro-imutavel-s3.js';
 import { Banco, type BancoDrizzle, type ContextoDaUnidade, type Transacao } from './banco.js';
 import { criarDrizzle, criarPool } from './pool.js';
 import { verificarSegurancaDoBanco } from './verificacao-de-seguranca.js';
@@ -27,6 +33,13 @@ export interface TarefaDeManutencao {
   executar(tx: Transacao, unidadeId: string): Promise<number>;
 }
 
+/** O que as tarefas recebem para montar: a caixa de saída do serviço e, se configurado, o registro imutável. */
+export interface RecursosDaManutencao {
+  /** O schema nest_outbox do serviço, na conexão da manutenção: o relay do serviço no ar publica o que entrar aqui. */
+  caixaDeSaida: PostgresOutboxStore;
+  registro?: RegistroImutavel;
+}
+
 export interface OpcoesDaManutencao {
   /** Conexão com o papel `<serviço>_manutencao`. */
   url: string;
@@ -34,7 +47,9 @@ export interface OpcoesDaManutencao {
   nomeDaAplicacao: string;
   /** Todas as tabelas do serviço (o objeto exportado pelo esquema.ts dele). */
   esquema: Record<string, unknown>;
-  tarefas: readonly TarefaDeManutencao[];
+  tarefas: readonly TarefaDeManutencao[] | ((recursos: RecursosDaManutencao) => readonly TarefaDeManutencao[]);
+  /** Conferido na partida (bloqueio do bucket) e entregue às tarefas. */
+  registro?: RegistroImutavel;
 }
 
 export interface ResumoDaManutencao {
@@ -60,18 +75,25 @@ export async function rodarManutencao(opcoes: OpcoesDaManutencao): Promise<Resum
   const pool = criarPool({ url: opcoes.url, maximo: 1, nomeDaAplicacao: opcoes.nomeDaAplicacao });
   try {
     await verificarSegurancaDoBanco(pool, 'manutencao');
+    // O serviço que grava no registro imutável não roda sem o bloqueio do bucket (ADR 0032).
+    if (opcoes.registro) await opcoes.registro.verificarBloqueio();
     const drizzle = criarDrizzle(pool, opcoes.esquema);
     const banco = new Banco(drizzle);
+    const caixaDeSaida = new PostgresOutboxStore({ executor: fromDrizzle(drizzle), migrate: false });
+    const tarefas =
+      typeof opcoes.tarefas === 'function'
+        ? opcoes.tarefas({ caixaDeSaida, ...(opcoes.registro ? { registro: opcoes.registro } : {}) })
+        : opcoes.tarefas;
     const unidades = await listarUnidadesComDados(drizzle);
 
-    const registrosPorTarefa: Record<string, number> = Object.fromEntries(opcoes.tarefas.map((t) => [t.nome, 0]));
+    const registrosPorTarefa: Record<string, number> = Object.fromEntries(tarefas.map((t) => [t.nome, 0]));
     let unidadesComFalha = 0;
     for (const unidadeId of unidades) {
       const contexto: ContextoDaUnidade = { unidadeId, usuarioId: '', ...AUTOR_DA_MANUTENCAO };
       try {
         const contagens = await banco.naUnidade(contexto, async (tx) => {
           const porTarefa: [string, number][] = [];
-          for (const tarefa of opcoes.tarefas) porTarefa.push([tarefa.nome, await tarefa.executar(tx, unidadeId)]);
+          for (const tarefa of tarefas) porTarefa.push([tarefa.nome, await tarefa.executar(tx, unidadeId)]);
           return porTarefa;
         });
         for (const [nome, quantidade] of contagens)
@@ -95,7 +117,9 @@ export async function rodarManutencao(opcoes: OpcoesDaManutencao): Promise<Resum
  * Lê BANCO_URL_MANUTENCAO. Termina com código 1 se a configuração for insegura ou se alguma unidade falhar, para a
  * plataforma que agenda o comando avisar.
  */
-export async function rodarManutencaoPelaLinhaDeComando(opcoes: Omit<OpcoesDaManutencao, 'url'>): Promise<void> {
+export async function rodarManutencaoPelaLinhaDeComando(
+  opcoes: Omit<OpcoesDaManutencao, 'url' | 'registro'> & { registroImutavel?: boolean },
+): Promise<void> {
   const url = process.env['BANCO_URL_MANUTENCAO'];
   if (!url) {
     console.error(
@@ -103,8 +127,29 @@ export async function rodarManutencaoPelaLinhaDeComando(opcoes: Omit<OpcoesDaMan
     );
     process.exit(1);
   }
+  const { registroImutavel, ...demais } = opcoes;
+  let registro: RegistroImutavel | undefined;
+  if (registroImutavel) {
+    // Só os nomes das variáveis com problema: a mensagem do zod não leva o valor, mas o segredo nunca vai para o log.
+    const ambiente = z.object(camposDoRegistroImutavel).safeParse(process.env);
+    if (!ambiente.success) {
+      const variaveis = [...new Set(ambiente.error.issues.map((problema) => String(problema.path[0])))];
+      console.error(
+        `Configuração do registro imutável inválida: ${variaveis.join(', ')}. Ver docs/guias/configuracao.md.`,
+      );
+      process.exit(1);
+    }
+    const valores = ambiente.data;
+    registro = new RegistroImutavelS3({
+      endereco: valores.REGISTRO_ENDERECO,
+      bucket: valores.REGISTRO_BUCKET,
+      regiao: valores.REGISTRO_REGIAO,
+      estilo: valores.REGISTRO_ESTILO,
+      credenciais: { chave: valores.REGISTRO_CHAVE, segredo: valores.REGISTRO_SEGREDO },
+    });
+  }
   try {
-    const resumo = await rodarManutencao({ ...opcoes, url });
+    const resumo = await rodarManutencao({ ...demais, url, ...(registro ? { registro } : {}) });
     if (resumo.unidadesComFalha > 0) process.exit(1);
   } catch (erro) {
     // Descrição segura: do erro do banco, só o código. A mensagem do Drizzle traz o SQL e os parâmetros, e o erro

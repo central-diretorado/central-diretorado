@@ -11,11 +11,13 @@ import {
   verificarSegurancaDoBanco,
 } from '@central/nucleo/banco';
 import { Logger } from '@nestjs/common';
+import type { PostgresOutboxStore } from '@nestjs/outbox/postgres';
 import { sql } from 'drizzle-orm';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, inject, it, vi } from 'vitest';
 import * as esquema from '../src/banco/esquema.js';
-import { TAREFAS_DA_MANUTENCAO } from '../src/manutencao/reter.js';
+import { tarefasDaManutencao } from '../src/manutencao/reter.js';
+import { RegistroEmMemoria } from './registro-em-memoria.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -44,6 +46,19 @@ async function naUnidade<T>(pool: pg.Pool, unidade: string, trabalho: (c: pg.Poo
 
 function opcoesDaRotina(tarefas: readonly TarefaDeManutencao[]) {
   return { url: inject('bancoUrlManutencao'), nomeDaAplicacao: 'equipe-manutencao-teste', esquema, tarefas };
+}
+
+/** Uma linha do histórico, gravada pela aplicação (como o gatilho de auditoria faz), para as recusas do gatilho. */
+async function linhaDoHistorico(): Promise<string> {
+  const r = await naUnidade(app, unidadeA, (c) =>
+    c.query<{ id: string }>(
+      `insert into registro_auditoria (unidade_id, tabela, registro_id, operacao, usuario_id, usuario_nome, dados_novos)
+       values ($1, 'consultora', $2, 'INSERT', $3, 'Diretora de teste', '{"nome":"Consultora de teste"}')
+       returning id`,
+      [unidadeA, randomUUID(), randomUUID()],
+    ),
+  );
+  return r.rows[0]!.id;
 }
 
 beforeAll(async () => {
@@ -175,12 +190,27 @@ describe('rotina de manutenção (rodarManutencao)', () => {
     vi.restoreAllMocks();
   });
 
-  it('a rotina de hoje, ainda sem tarefas, confere o banco e termina sem falha', async () => {
-    vi.spyOn(Logger.prototype, 'log').mockImplementation(() => undefined);
-    const resumo = await rodarManutencao(opcoesDaRotina(TAREFAS_DA_MANUTENCAO));
-    expect(resumo.unidadesComFalha).toBe(0);
-    expect(resumo.unidades).toBeGreaterThanOrEqual(2);
+  it('confere o bloqueio do registro imutável antes de rodar qualquer tarefa', async () => {
+    const executar = vi.fn<TarefaDeManutencao['executar']>(async () => 0);
+    const registro = new RegistroEmMemoria();
+    vi.spyOn(registro, 'verificarBloqueio').mockRejectedValue(new Error('bucket sem Object Lock'));
+    await expect(rodarManutencao({ ...opcoesDaRotina([{ nome: 'nunca', executar }]), registro })).rejects.toThrow(
+      /Object Lock/,
+    );
+    expect(executar).not.toHaveBeenCalled();
     vi.restoreAllMocks();
+  });
+
+  // A rotina da equipe não roda aqui sobre todas as unidades: as pendências dos testes de consumo, que rodam em
+  // paralelo, seriam eliminadas. A eliminação tem o próprio teste (eliminacao.e2e-spec.ts), unidade a unidade.
+  it('a rotina da equipe monta a eliminação, e não monta sem o registro imutável', async () => {
+    const caixaDeSaida = { add: vi.fn<PostgresOutboxStore['add']>() } as unknown as PostgresOutboxStore;
+    const tarefas = tarefasDaManutencao({ caixaDeSaida, registro: new RegistroEmMemoria() });
+    expect(tarefas.map((t) => t.nome)).toEqual(['eliminacao-de-titular']);
+    expect(() => tarefasDaManutencao({ caixaDeSaida })).toThrow(/registro imutável/);
+    await expect(rodarManutencao({ ...opcoesDaRotina([]), tarefas: tarefasDaManutencao })).rejects.toThrow(
+      /registro imutável/,
+    );
   });
 });
 
@@ -200,19 +230,95 @@ describe('verificação de partida (histórico somente acréscimo)', () => {
     await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).resolves.toBeUndefined();
   });
 
-  it('a manutenção pode limpar o conteúdo copiado; a aplicação, não', async () => {
-    await comPermissao('update (dados_anteriores, dados_novos)', async () => {
-      await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).resolves.toBeUndefined();
-      await expect(verificarSegurancaDoBanco(manutencao, 'aplicacao')).rejects.toThrow(ConfiguracaoDoBancoInsegura);
-    });
+  it('a manutenção limpa o conteúdo copiado e o autor; o papel da aplicação, com essas permissões, é recusado', async () => {
+    await expect(verificarSegurancaDoBanco(manutencao, 'aplicacao')).rejects.toThrow(ConfiguracaoDoBancoInsegura);
+    await expect(verificarSegurancaDoBanco(manutencao, 'aplicacao')).rejects.toThrow(/usuario_nome/);
   });
 
   it('recusa quem pode alterar outra coluna do histórico ou apagar linhas', async () => {
-    await comPermissao('update (usuario_nome)', async () => {
-      await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).rejects.toThrow(/usuario_nome/);
+    await comPermissao('update (tabela)', async () => {
+      await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).rejects.toThrow(/pode alterar tabela/);
     });
     await comPermissao('delete', async () => {
       await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).rejects.toThrow(/apagar linhas/);
     });
+    await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).resolves.toBeUndefined();
+  });
+
+  it('recusa a manutenção com o gatilho de limpeza desligado', async () => {
+    await migrador.query('alter table registro_auditoria disable trigger registro_auditoria_so_limpeza');
+    try {
+      await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).rejects.toThrow(
+        /registro_auditoria_so_limpeza não existe ou está desligado/,
+      );
+    } finally {
+      await migrador.query('alter table registro_auditoria enable trigger registro_auditoria_so_limpeza');
+    }
+    await expect(verificarSegurancaDoBanco(manutencao, 'manutencao')).resolves.toBeUndefined();
+  });
+});
+
+describe('gatilho de limpeza do histórico (registro_auditoria_so_limpeza)', () => {
+  const recusa = { code: '23514', constraint: 'registro_auditoria_so_limpeza' };
+
+  it('recusa outro nome de autor, outro conteúdo e outra coluna', async () => {
+    const id = await linhaDoHistorico();
+    const tentativas = [
+      `update registro_auditoria set usuario_nome = 'Outra pessoa' where id = $1`,
+      `update registro_auditoria set usuario_nome = null where id = $1`,
+      `update registro_auditoria set dados_novos = '{"nome":"Outro nome"}' where id = $1`,
+      `update registro_auditoria set dados_anteriores = '{}' where id = $1`,
+    ];
+    for (const comando of tentativas) {
+      await expect(
+        naUnidade(manutencao, unidadeA, (c) => c.query(comando, [id])),
+        comando,
+      ).rejects.toMatchObject(recusa);
+    }
+    // Coluna fora do GRANT: nem chega ao gatilho.
+    await expect(
+      naUnidade(manutencao, unidadeA, (c) =>
+        c.query(`update registro_auditoria set tabela = 'potencial' where id = $1`, [id]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
+    // O migrador (dono) passa pelo GRANT, mas não pelo gatilho.
+    await expect(
+      naUnidade(migrador, unidadeA, (c) =>
+        c.query(`update registro_auditoria set tabela = 'potencial' where id = $1`, [id]),
+      ),
+    ).rejects.toMatchObject(recusa);
+  });
+
+  it('aceita "Conta removida" e o conteúdo apagado, e nada mais muda', async () => {
+    const id = await linhaDoHistorico();
+    const antes = await naUnidade(app, unidadeA, (c) =>
+      c.query('select * from registro_auditoria where id = $1', [id]),
+    );
+    await naUnidade(manutencao, unidadeA, (c) =>
+      c.query(
+        `update registro_auditoria
+            set usuario_nome = 'Conta removida', dados_anteriores = null, dados_novos = null
+          where id = $1`,
+        [id],
+      ),
+    );
+    const depois = await naUnidade(app, unidadeA, (c) =>
+      c.query('select * from registro_auditoria where id = $1', [id]),
+    );
+    expect(depois.rows[0]).toEqual({
+      ...antes.rows[0],
+      usuario_nome: 'Conta removida',
+      dados_anteriores: null,
+      dados_novos: null,
+    });
+  });
+
+  it('o papel da aplicação não altera o histórico', async () => {
+    const id = await linhaDoHistorico();
+    await expect(
+      naUnidade(app, unidadeA, (c) =>
+        c.query(`update registro_auditoria set usuario_nome = 'Conta removida' where id = $1`, [id]),
+      ),
+    ).rejects.toMatchObject({ code: '42501' });
   });
 });

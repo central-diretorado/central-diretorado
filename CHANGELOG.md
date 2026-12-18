@@ -8,6 +8,20 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Eliminação a pedido da titular na manutenção da equipe** (PR 5b-1,
+  [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)):
+  - tarefa comum no núcleo (`tarefaDeEliminacaoDeTitular`): aplica as regras do serviço, limpa o histórico, troca o
+    autor da conta removida por "Conta removida", apaga as dead letters que citam os IDs, grava o registro de
+    exclusões e grava `titular.eliminacao_concluida` na caixa de saída;
+  - regras da equipe: consultora e reativação anonimizadas; potencial apagado com os contatos, ou anonimizado se
+    virou consultora;
+  - histórico: a manutenção só altera `usuario_nome`, `dados_anteriores` e `dados_novos`, e o gatilho
+    `registro_auditoria_so_limpeza` só aceita "Conta removida" e NULL. A verificação de partida confere o gatilho;
+  - registro de exclusões gravado uma vez só, na chave do protocolo e do serviço (`gravarUmaVez`): a nova tentativa
+    depois de uma falha é reconhecida como repetição;
+  - usuário S3 da manutenção (`<serviço>-manutencao`), que só grava em `exclusoes/`, no `preparar.sh`, no compose
+    e na demonstração (senha gerada pelo `gerar-segredos`; um `.env.demo` antigo a ganha na próxima subida).
+
 - **Base dos pedidos de titulares na identidade** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)):
   - `GET /api/titulares/identidade/pedidos`, a primeira rota protegida da identidade: o gateway troca a sessão pelo
     token de contexto, e a identidade o confere com a própria chave pública. Só a diretora; só a unidade do contexto;
@@ -246,6 +260,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- **`titular.eliminacao_pedida` leva o protocolo do pedido** (obrigatório), guardado na pendência
+  (`anonimizacao_pendente.protocolo`). A migração falha numa base local que ainda tenha pendências: apague-as antes.
 - A coordenação entre sessões do Claude Code passa a ser a issue fixada "Handoff" (#64)
   ([AGENTS.md](AGENTS.md#no-claude-code)). O `.claude/handoff.md` existia só na worktree de quem o escrevia e não
   chegava às outras máquinas. A issue vale para qualquer clone e não leva dado pessoal. O hook e a skill do handoff

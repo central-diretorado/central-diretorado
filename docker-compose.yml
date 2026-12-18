@@ -81,7 +81,8 @@ services:
       timeout: 5s
       retries: 20
 
-  # Cria o bucket com Object Lock e o usuário da identidade, que grava, lê e lista, mas não apaga. Pode rodar de novo.
+  # Cria o bucket com Object Lock, o usuário da identidade (grava, lê e lista, mas não apaga) e o da manutenção da
+  # equipe (só grava o registro de exclusões). Pode rodar de novo.
   registro-preparar:
     image: cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218
     entrypoint: [/bin/sh, /preparar.sh]
@@ -92,6 +93,8 @@ services:
       REGISTRO_ADMIN_SEGREDO: admin-registro-dev
       REGISTRO_APP_CHAVE: identidade
       REGISTRO_APP_SEGREDO: identidade-registro-dev
+      # Usuário da manutenção da equipe (equipe-manutencao): só grava o registro de exclusões (ADR 0032).
+      REGISTRO_MANUTENCAO_EQUIPE_SEGREDO: equipe-manutencao-registro-dev
     volumes:
       - ./infra/registro/preparar.sh:/preparar.sh:ro
     networks: [interna]
@@ -153,8 +156,15 @@ services:
     command: ['node', 'dist/manutencao/reter.js']
     environment:
       BANCO_URL_MANUTENCAO: postgres://equipe_manutencao:manutencao-dev@banco:5432/central_equipe
+      # Registro de exclusões da eliminação a pedido da titular (ADR 0032): só grava no prefixo exclusoes/.
+      REGISTRO_ENDERECO: http://registro:9000
+      REGISTRO_BUCKET: central-registro
+      REGISTRO_CHAVE: equipe-manutencao
+      REGISTRO_SEGREDO: equipe-manutencao-registro-dev
     networks: [interna]
-    depends_on: { banco: { condition: service_healthy } }
+    depends_on:
+      banco: { condition: service_healthy }
+      registro-preparar: { condition: service_completed_successfully }
     restart: 'no'
 
   manutencao-execucao:

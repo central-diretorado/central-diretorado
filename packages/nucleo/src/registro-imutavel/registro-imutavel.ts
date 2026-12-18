@@ -21,9 +21,30 @@ export interface RegistroGravado {
   readonly conteudo: ConteudoDoRegistro;
 }
 
+/**
+ * Gravação que pode se repetir depois de uma falha (ADR 0032, registro de exclusões): a chave sai de `momento` e
+ * `identificador`, fixos para o mesmo registro, e não da hora da chamada. A segunda gravação cai na mesma chave.
+ */
+export interface OpcoesDaGravacaoUnica {
+  retencaoAte: Date;
+  /** O momento do fato registrado (ex.: quando a pendência chegou): dá o dia e a ordem na chave. */
+  momento: Date;
+  /** Letras, números e hífen (ex.: `<protocolo>-<serviço>`). Vai na chave no lugar do UUID aleatório. */
+  identificador: string;
+}
+
 export interface RegistroImutavel {
   /** Grava um registro novo, protegido até `retencaoAte`. Nunca sobrescreve: a chave é nova a cada chamada. */
   gravar(colecao: ColecaoDoRegistro, conteudo: ConteudoDoRegistro, opcoes: { retencaoAte: Date }): Promise<string>;
+  /**
+   * Grava o registro na chave fixa de `momento` e `identificador`. Se a chave já existe (a gravação anterior chegou ao
+   * armazenamento, mas a transação de quem gravou caiu), não sobrescreve e devolve `repetido: true`.
+   */
+  gravarUmaVez(
+    colecao: ColecaoDoRegistro,
+    conteudo: ConteudoDoRegistro,
+    opcoes: OpcoesDaGravacaoUnica,
+  ): Promise<{ chave: string; repetido: boolean }>;
   /** Os registros da coleção gravados a partir de `desde`, em ordem de gravação (para a restauração de backup). */
   listar(colecao: ColecaoDoRegistro, desde: Date): AsyncIterable<RegistroGravado>;
   /**

@@ -85,6 +85,13 @@
       "when": 1797360049201,
       "tag": "0011_seguranca_anonimizacao_pendente",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797538315291,
+      "tag": "0012_protocolo_na_pendencia",
+      "breakpoints": true
     }
   ]
 }

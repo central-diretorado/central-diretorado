@@ -17,6 +17,7 @@ import {
   type ColecaoDoRegistro,
   type ConteudoDoRegistro,
   ErroDoRegistroImutavel,
+  type OpcoesDaGravacaoUnica,
   type RegistroGravado,
   type RegistroImutavel,
 } from './registro-imutavel.js';
@@ -60,7 +61,13 @@ export function valoresDaTag(xml: string, tag: keyof typeof TAGS_DO_S3): string[
 const momentoNaChave = (momento: Date) => momento.toISOString().replace(/[-:.]/g, '');
 const diaNaChave = (momento: Date) => momento.toISOString().slice(0, 10);
 
-/** Chave do registro: <coleção>/<AAAA-MM-DD>/<momento>-<uuid>.json, em ordem de gravação na listagem. */
+/** Identificador fixo na chave (gravarUmaVez): nada de barra, ponto ou espaço. */
+const IDENTIFICADOR_NA_CHAVE = /^[A-Za-z0-9-]{1,100}$/;
+
+/**
+ * Chave do registro: <coleção>/<AAAA-MM-DD>/<momento>-<id>.json, em ordem de gravação na listagem. O id é um UUID
+ * aleatório; na gravação única, o identificador fixo de quem grava.
+ */
 export function chaveDoRegistro(colecao: ColecaoDoRegistro, momento: Date, id: string = randomUUID()): string {
   return `${colecao}/${diaNaChave(momento)}/${momentoNaChave(momento)}-${id}.json`;
 }
@@ -78,10 +85,30 @@ export class RegistroImutavelS3 implements RegistroImutavel {
 
   async gravar(colecao: ColecaoDoRegistro, conteudo: ConteudoDoRegistro, opcoes: { retencaoAte: Date }) {
     const agora = new Date();
-    if (!(opcoes.retencaoAte.getTime() > agora.getTime())) {
+    const chave = chaveDoRegistro(colecao, agora);
+    await this.gravarNaChave(chave, conteudo, opcoes.retencaoAte, agora);
+    return chave;
+  }
+
+  async gravarUmaVez(colecao: ColecaoDoRegistro, conteudo: ConteudoDoRegistro, opcoes: OpcoesDaGravacaoUnica) {
+    if (!IDENTIFICADOR_NA_CHAVE.test(opcoes.identificador)) {
+      throw new ErroDoRegistroImutavel('Identificador do registro fora do formato (letras, números e hífen).');
+    }
+    const chave = chaveDoRegistro(colecao, opcoes.momento, opcoes.identificador);
+    try {
+      await this.gravarNaChave(chave, conteudo, opcoes.retencaoAte, new Date());
+      return { chave, repetido: false };
+    } catch (erro) {
+      // If-None-Match: * recusa com 412 quando a chave já existe: a gravação anterior chegou. Nada é sobrescrito.
+      if (erro instanceof ErroDoRegistroImutavel && erro.status === 412) return { chave, repetido: true };
+      throw erro;
+    }
+  }
+
+  private async gravarNaChave(chave: string, conteudo: ConteudoDoRegistro, retencaoAte: Date, agora: Date) {
+    if (!(retencaoAte.getTime() > agora.getTime())) {
       throw new ErroDoRegistroImutavel('A retenção do registro precisa terminar no futuro.');
     }
-    const chave = chaveDoRegistro(colecao, agora);
     const corpo = Buffer.from(JSON.stringify(conteudo), 'utf8');
     await this.requisitar('PUT', chave, {
       corpo,
@@ -91,10 +118,9 @@ export class RegistroImutavelS3 implements RegistroImutavel {
         'content-md5': createHash('md5').update(corpo).digest('base64'),
         'if-none-match': '*',
         'x-amz-object-lock-mode': 'COMPLIANCE',
-        'x-amz-object-lock-retain-until-date': opcoes.retencaoAte.toISOString(),
+        'x-amz-object-lock-retain-until-date': retencaoAte.toISOString(),
       },
     });
-    return chave;
   }
 
   async *listar(colecao: ColecaoDoRegistro, desde: Date): AsyncIterable<RegistroGravado> {
