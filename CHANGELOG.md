@@ -8,6 +8,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Retenção do registro de acesso na identidade** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): o papel
+  `identidade_manutencao` e o comando `reter.js` (`npm run manutencao:reter -w @central/identidade`) apagam o
+  registro de acesso 6 meses depois do fim de cada sessão (Marco Civil, art. 15). O SQL de init, o compose (perfil
+  `manutencao`), a demonstração e o `gerar-segredos` ganharam o papel; ambiente local já criado precisa de
+  `npm run infra:atualizar-bancos` antes de `npm run banco:migrar`.
+
 - **Eliminação a pedido da titular na manutenção da execução e do desenvolvimento** (PR 5b-2,
   [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)):
   - execução: tarefas e compromissos da consultora com título fixo e sem descrição, local e resultado; ficha da

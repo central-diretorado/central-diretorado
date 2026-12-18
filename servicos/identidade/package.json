@@ -27,6 +27,7 @@
     "test": "vitest run",
     "banco:gerar-migracao": "drizzle-kit generate",
     "banco:migrar": "node --env-file-if-exists=.env dist/banco/migrar.js",
+    "manutencao:reter": "node --env-file-if-exists=.env dist/manutencao/reter.js",
     "auth:gerar-schema": "auth generate --adapter drizzle --dialect postgresql --config src/acesso/auth.cli.ts --output src/acesso/acesso.schema.gerado.ts --yes",
     "cli:criar-unidade": "node --env-file-if-exists=.env dist/scripts/criar-unidade.js"
   },

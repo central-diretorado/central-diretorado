@@ -98,7 +98,7 @@ export default async function preparar(projeto: TestProject) {
       await admin.query(`create database central_${servico} owner ${servico}_migrador`);
     }
     // Manutenção (ADR 0029 e 0032), como no infra/postgres/init: o papel do comando e o dono da lista de unidades.
-    for (const servico of ['equipe', 'execucao', 'desenvolvimento']) {
+    for (const servico of ['identidade', 'equipe', 'execucao', 'desenvolvimento']) {
       await admin.query(
         `create role ${servico}_manutencao login password 'manutencao-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
       );

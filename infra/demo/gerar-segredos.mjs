@@ -33,7 +33,7 @@ const gerado = join(import.meta.dirname, 'gerado');
 // O <servico>_lista_unidades é NOLOGIN: não tem senha. O gerar-segredos.spec.mjs confere as listas com esses arquivos
 // e com o compose.demo.yml; papel ou usuário novo que faltar aqui quebra o teste.
 const SERVICOS_COM_BANCO = ['identidade', 'equipe', 'execucao', 'desenvolvimento'];
-const SERVICOS_COM_MANUTENCAO = ['equipe', 'execucao', 'desenvolvimento'];
+const SERVICOS_COM_MANUTENCAO = ['identidade', 'equipe', 'execucao', 'desenvolvimento'];
 const USUARIOS_DA_MENSAGERIA = ['admin', 'identidade', 'equipe', 'execucao', 'desenvolvimento'];
 
 function falhar(mensagem) {

@@ -1,6 +1,7 @@
 /**
  * Preparação GLOBAL dos testes de integração da identidade: PostgreSQL 18 descartável, papéis como
- * em produção (identidade_migrador dono, identidade_app aplicação; nenhum superusuário) e migrações
+ * em produção (identidade_migrador dono, identidade_app aplicação, identidade_manutencao e identidade_lista_unidades
+ * da manutenção; nenhum superusuário) e migrações
  * aplicadas pelo mesmo código de produção. Sobe também o registro imutável (MinIO com Object Lock), sem o qual a
  * identidade não sobe (ADR 0032), e o RabbitMQ com a topologia de infra/rabbitmq/definicoes.json, onde a identidade
  * publica com o usuário dela.
@@ -18,6 +19,7 @@ declare module 'vitest' {
   export interface ProvidedContext {
     bancoUrl: string;
     bancoUrlMigracao: string;
+    bancoUrlManutencao: string;
     registroEndereco: string;
     mensageriaUrl: string;
     mensageriaUrlAdmin: string;
@@ -85,6 +87,12 @@ export default async function preparar(projeto: TestProject) {
     await admin.query(
       `create role identidade_app login password 'app-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
     );
+    // Manutenção (ADR 0029 e 0032), como no infra/postgres/init: o papel do comando e o dono da lista de unidades.
+    await admin.query(
+      `create role identidade_manutencao login password 'manutencao-teste' nosuperuser nocreatedb nocreaterole nobypassrls`,
+    );
+    await admin.query(`create role identidade_lista_unidades nologin nosuperuser nocreatedb nocreaterole bypassrls`);
+    await admin.query(`grant identidade_lista_unidades to identidade_migrador with inherit false, set true`);
     await admin.query('create database central_identidade owner identidade_migrador');
   } finally {
     await admin.end();
@@ -94,6 +102,7 @@ export default async function preparar(projeto: TestProject) {
   await migrarIdentidade(bancoUrlMigracao);
   projeto.provide('bancoUrl', `postgres://identidade_app:app-teste@${base}`);
   projeto.provide('bancoUrlMigracao', bancoUrlMigracao);
+  projeto.provide('bancoUrlManutencao', `postgres://identidade_manutencao:manutencao-teste@${base}`);
   projeto.provide('registroEndereco', servidorS3.endereco);
   projeto.provide('mensageriaUrl', urlDaMensageria('identidade', 'identidade-dev'));
   projeto.provide('mensageriaUrlAdmin', urlDaMensageria('admin', 'admin-dev'));
