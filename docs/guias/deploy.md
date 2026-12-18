@@ -129,11 +129,19 @@ Se o provedor não tiver Object Lock, a alternativa está no ADR 0032 (PostgreSQ
   aos backups quando eles vencem.
 - **Restaurar um backup refaz as exclusões feitas depois dele**, para que uma eliminação já feita não volte com o
   backup. Por isso, antes de o serviço restaurado voltar a receber tráfego:
-  1. refaça as eliminações da **lista de pedidos atendidos** com data posterior à do backup. Se o banco restaurado for
-     o da identidade, recrie também os pedidos dessa lista que voltaram ao estado antigo ou sumiram;
-  2. reaplique as exclusões do registro de exclusões com data posterior à do backup;
-  3. rode a rotina de retenção do serviço;
-  4. só então devolva o serviço ao gateway.
+  1. suba o serviço restaurado **fora do gateway**, com a identidade no ar (também fora do gateway, se foi ela a
+     restaurada);
+  2. refaça as eliminações da **lista de pedidos atendidos** com data posterior à do backup, com o comando da
+     identidade (a imagem dela, `BANCO_URL` e as `REGISTRO_*` da aplicação):
+     `node dist/manutencao/restaurar.js --desde <data e hora do backup, ISO 8601 com fuso>`. Ele recria os pedidos que
+     sumiram, apaga as contas que voltaram e publica de novo cada pedido de eliminação para os outros serviços
+     ([ADR 0032](../adr/0032-pedidos-de-titulares.md#backups)). Termina com código 1 se algum pedido falhar: o log
+     diz qual. Rodar de novo não faz mal;
+  3. espere o consumidor do serviço restaurado anotar as pendências e rode a rotina de retenção dele
+     (`reter.js`), que elimina e conclui. Na identidade, os pedidos refeitos voltam a ficar prontos;
+  4. o registro de exclusões ainda não precisa ser reaplicado: hoje toda exclusão vem de um pedido de titular, que o
+     passo 2 refaz. Passa a ser preciso com a retenção por prazo (ADR 0029);
+  5. só então devolva o serviço ao gateway.
 
   A lista de pedidos atendidos e o registro de exclusões ficam fora dos bancos, num bucket S3 com Object Lock em modo
   compliance ([ADR 0032](../adr/0032-pedidos-de-titulares.md#armazenamento-só-de-acréscimo-s3-com-object-lock-atualização-de-17122026)),

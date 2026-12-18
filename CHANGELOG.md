@@ -8,6 +8,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Restauração de backup dos pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md#backups)):
+  `npm run manutencao:restaurar -w @central/identidade -- --desde <data do backup>` lê a lista de pedidos atendidos
+  do registro imutável e, para cada pedido "aceito" desde o backup, recria o pedido que sumiu, apaga a conta que
+  voltou e publica de novo `titular.eliminacao_pedida`. O guia de deploy ganhou o passo a passo.
+
 - **Limpeza do "já processado" dos consumidores de eventos**
   ([ADR 0015](docs/adr/0015-mensageria-rabbitmq-outbox.md#limpeza-do-já-processado-atualização-de-18122026)): a
   identidade, a equipe, a execução e o desenvolvimento apagam de `nest_outbox.inbox` as linhas com mais de 90 dias, a cada 6

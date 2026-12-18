@@ -2,12 +2,15 @@ import { Injectable } from '@nestjs/common';
 import {
   type AndamentoNoServico,
   type ExportarDadosDoTitularQueryValidada,
+  hojeNoFuso,
   type PedidoDeTitular,
   type PessoaNoRegistro,
+  PRAZO_DO_PEDIDO_EM_DIAS,
   type SecaoExportada,
   SERVICOS_COM_DADOS_DE_TITULAR,
   type ServicoComDadosDeTitular,
   type SituacaoDoPedido,
+  somarDias,
   TIPOS_DE_PEDIDO_QUE_ELIMINAM,
   type TipoDePedido,
 } from '@central/contratos';
@@ -27,6 +30,18 @@ export type LinhaDoAndamento = typeof andamentoDoPedido.$inferSelect;
 export interface Contagens {
   anonimizados: number;
   apagados: number;
+}
+
+/** Quem "registrou" o pedido recriado na restauração: a entrada "aceito" não guarda quem foi (ADR 0032). */
+export const REGISTRADO_PELA_RESTAURACAO = '00000000-0000-0000-0000-000000000000';
+
+/** O pedido como a entrada "aceito" da lista de pedidos atendidos o guarda. */
+export interface PedidoAceito {
+  pedidoId: string;
+  protocolo: string;
+  tipo: TipoDePedido;
+  pessoa: PessoaNoRegistro;
+  aceitoEm: Date;
 }
 
 export interface NovoPedido {
@@ -143,6 +158,30 @@ export class TitularesRepository {
       .returning();
     if (!linha) throw new Error('Pedido de titular não gravado.');
     return linha;
+  }
+
+  /**
+   * Recria, na restauração de um backup (ADR 0032), o pedido que sumiu com ele: o mesmo ID, protocolo, tipo, pessoa e
+   * data da entrada "aceito", em andamento. Quem registrou não está na entrada: fica o ID nulo da restauração. Se o
+   * pedido já existe, nada muda (devolve false).
+   */
+  async recriarPedido(tx: Transacao, unidadeId: string, pedido: PedidoAceito): Promise<boolean> {
+    const recriados = await tx
+      .insert(pedidoDeTitular)
+      .values({
+        id: pedido.pedidoId,
+        unidadeId,
+        protocolo: pedido.protocolo,
+        tipo: pedido.tipo,
+        ...pedido.pessoa,
+        situacao: 'em_andamento',
+        recebidoEm: pedido.aceitoEm,
+        prazoEm: somarDias(hojeNoFuso(pedido.aceitoEm), PRAZO_DO_PEDIDO_EM_DIAS),
+        registradoPor: REGISTRADO_PELA_RESTAURACAO,
+      })
+      .onConflictDoNothing()
+      .returning({ id: pedidoDeTitular.id });
+    return recriados.length > 0;
   }
 
   /** O pedido desta unidade, travado até o fim da transação (para registrar a resposta). RLS e filtro por unidade. */
