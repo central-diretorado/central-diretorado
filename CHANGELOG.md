@@ -8,6 +8,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Teste de ponta a ponta da eliminação de titulares** (PR 5c-1,
+  [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)): cria os
+  cadastros de uma consultora nos quatro serviços, registra o pedido de eliminação, roda a manutenção até o pedido
+  ficar "pronto" e procura nome, código MK, telefone e e-mail em todas as tabelas de todos os bancos. A equipe, a
+  execução e o desenvolvimento exportam `./banco/esquema` e `./manutencao/reter` para o teste.
+
 - **Restauração de backup dos pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md#backups)):
   `npm run manutencao:restaurar -w @central/identidade -- --desde <data do backup>` lê a lista de pedidos atendidos
   do registro imutável e, para cada pedido "aceito" desde o backup, recria o pedido que sumiu, apaga a conta que

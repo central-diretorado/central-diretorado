@@ -1,6 +1,7 @@
 /**
  * O sistema inteiro, pela porta da frente (gateway), como a web e o app usam.
  */
+import { randomInt, randomUUID } from 'node:crypto';
 import {
   hojeNoFuso,
   mesDoDia,
@@ -25,9 +26,12 @@ import {
   type Trilha,
   type Venda,
 } from '@central/contratos';
+import { RegistroImutavelS3 } from '@central/nucleo/registro-imutavel';
 import amqp from 'amqplib';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { convidar, Navegador, type Sistema, subirSistema } from './sistema.js';
+import { APLICACAO_NO_S3, BUCKET_DO_REGISTRO } from '../../../servicos/identidade/test/servidor-s3.js';
+import { rodarAsManutencoes, tabelasComAsMarcas } from './eliminacao.js';
+import { convidar, Navegador, type Resposta, type Sistema, subirSistema } from './sistema.js';
 
 let sistema: Sistema;
 
@@ -416,6 +420,180 @@ describe('pedidos de titulares (identidade) pela porta da frente', () => {
     const lista = (await diretora.get('/api/titulares/identidade/pedidos')).json<PedidoDeTitular[]>();
     expect(lista.map((p) => p.protocolo)).toEqual([registrado.json<PedidoDeTitular>().protocolo]);
   });
+
+  it(
+    'eliminação de ponta a ponta: depois da manutenção, não sobra nome, código MK, telefone nem e-mail em nenhum banco',
+    { timeout: 180_000 },
+    async () => {
+      /** A resposta de uma criação: falha aqui, com o corpo, em vez de seguir com um ID indefinido. */
+      const criado = <T>(resposta: Resposta): T => {
+        expect(resposta.status, JSON.stringify(resposta.corpo)).toBeLessThan(300);
+        return resposta.json<T>();
+      };
+      const inicio = new Date(Date.now() - 60_000);
+      const { diretora, unidadeId } = await sistema.criarUnidade();
+      // Marcas únicas: a varredura procura por elas em todas as tabelas, de todas as unidades.
+      const marca = randomUUID().slice(0, 8);
+      const nome = `Titular Eliminada ${marca}`;
+      const codigoMk = `MK${marca.toUpperCase()}`;
+      const telefone = `119${String(randomInt(10_000_000, 100_000_000))}`;
+      const email = `titular.${marca}@exemplo.test`;
+
+      // A mesma pessoa em todos os serviços: a conta de acesso, o cadastro de consultora, um potencial de antes e
+      // a ficha de cliente, com o nome também nos textos livres dos registros dela.
+      const { pessoa: conta, email: emailDaConta } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+      const contaId = (await conta.get('/api/auth/get-session')).json<{ user: { id: string } }>().user.id;
+      const consultora = criado<Consultora>(
+        await diretora.post('/api/consultoras', {
+          nome,
+          codigoMk,
+          telefone,
+          email,
+          observacoes: `Conversa com ${nome}`,
+        }),
+      );
+      const potencial = await diretora.post('/api/potenciais', {
+        nome,
+        telefone,
+        email,
+        observacoes: `Indicada por ${nome}`,
+        maioridadeConfirmada: true,
+      });
+      expect(potencial.status).toBe(201);
+      const potencialId = potencial.json<{ id: string }>().id;
+      const vinculo = { tipo: 'consultora', id: consultora.id };
+      expect(
+        (await diretora.post('/api/tarefas', { titulo: `Ligar para ${nome}`, descricao: telefone, vinculo })).status,
+      ).toBe(201);
+      expect(
+        (
+          await diretora.post('/api/agenda', {
+            titulo: `Café com ${nome}`,
+            tipo: 'entrevista_de_inicio',
+            data: '2026-12-10',
+            horaInicio: '14:00',
+            vinculo,
+          })
+        ).status,
+      ).toBe(201);
+      const cliente = criado<Cliente>(
+        await diretora.post('/api/clientes', { nome, telefone, email, maioridadeConfirmada: true }),
+      );
+      await diretora.put('/api/clientes/configuracao', { nomeDaConsultora: 'Consultora Exemplo' });
+      expect(
+        (
+          await diretora.post(`/api/clientes/${cliente.id}/consentimentos`, {
+            consente: true,
+            data: hojeNoFuso(),
+            canal: 'whatsapp',
+          })
+        ).status,
+      ).toBe(201);
+      const { id: produtoId } = criado<Produto>(
+        await diretora.post('/api/produtos', {
+          nome: 'Batom da Eliminação',
+          precoEmCentavos: 4990,
+          custoEmCentavos: 2500,
+        }),
+      );
+      const venda = criado<Venda>(
+        await diretora.post('/api/vendas', {
+          clienteId: cliente.id,
+          data: hojeNoFuso(),
+          itens: [{ produtoId, quantidade: 1, precoUnitarioEmCentavos: 4990, custoUnitarioEmCentavos: 2500 }],
+        }),
+      );
+      const [curso] = (await diretora.post('/api/cursos/oficiais')).json<InclusaoDosCursosOficiais>().incluidos as [
+        Curso,
+        ...Curso[],
+      ];
+      expect(
+        (
+          await diretora.put(`/api/cursos/${curso.id}/registros/${consultora.id}`, {
+            status: 'concluido',
+            observacoes: `Anotação de ${nome}`,
+          })
+        ).status,
+      ).toBe(200);
+      const { id: trilhaId } = (await diretora.post('/api/trilhas', { nome: 'Trilha da eliminação' })).json<Trilha>();
+      await diretora.post(`/api/trilhas/${trilhaId}/etapas`, { tema: 'Dia 1' });
+      expect(
+        (
+          await diretora.post('/api/trilhas/planos', {
+            consultoraId: consultora.id,
+            trilhaId,
+            objetivo: `Meta de ${nome}`,
+            observacoes: `Plano de ${nome}`,
+          })
+        ).status,
+      ).toBe(201);
+
+      const marcas = [nome, codigoMk, telefone, email, emailDaConta];
+      // A varredura acha os dados antes: se não achasse, o "nada sobrou" do fim não provaria nada.
+      expect(await tabelasComAsMarcas(marcas)).toEqual(
+        expect.arrayContaining([
+          'central_identidade: public.user',
+          'central_equipe: public.consultora',
+          'central_execucao: public.cliente',
+          'central_desenvolvimento: public.plano_individual',
+        ]),
+      );
+
+      const registrado = await diretora.post('/api/titulares/identidade/pedidos', {
+        tipo: 'eliminacao',
+        pessoa: { consultoraId: consultora.id, potencialId, clienteId: cliente.id, contaId },
+        identidadeConfirmada: true,
+      });
+      expect(registrado.status).toBe(201);
+      const { id: pedidoId, protocolo } = registrado.json<PedidoDeTitular>();
+
+      // Os consumidores anotam a pendência; a manutenção de cada serviço elimina e conclui; a identidade marca o
+      // andamento. A plataforma roda a manutenção a cada 15 minutos: aqui, até o pedido ficar pronto.
+      let pedido: PedidoDeTitular | undefined;
+      for (let rodada = 0; rodada < 30 && pedido?.situacao !== 'pronto'; rodada++) {
+        for (const resumo of await rodarAsManutencoes()) expect(resumo.unidadesComFalha).toBe(0);
+        await new Promise((resolver) => setTimeout(resolver, 500));
+        const lista = (await diretora.get('/api/titulares/identidade/pedidos')).json<PedidoDeTitular[]>();
+        pedido = lista.find((p) => p.id === pedidoId);
+      }
+      expect(pedido?.situacao).toBe('pronto');
+      expect(pedido?.andamento.map((a) => [a.servico, a.concluidoEm !== null])).toEqual([
+        ['identidade', true],
+        ['equipe', true],
+        ['execucao', true],
+        ['desenvolvimento', true],
+      ]);
+
+      expect(await tabelasComAsMarcas(marcas)).toEqual([]);
+
+      // O que fica, sem identificação: a consultora e a cliente anonimizadas, a venda; o potencial saiu.
+      expect((await diretora.get(`/api/consultoras/${consultora.id}`)).json<Consultora>().nome).toBe(
+        'Consultora anonimizada',
+      );
+      expect((await diretora.get(`/api/clientes/${cliente.id}`)).json<Cliente>().nome).toBe('Cliente anonimizada');
+      expect((await diretora.get(`/api/potenciais/${potencialId}`)).status).toBe(404);
+      expect((await diretora.get(`/api/vendas/${venda.id}`)).status).toBe(200);
+
+      // A lista de pedidos atendidos tem o "aceito" e o "concluído", e o registro imutável não leva nenhuma marca.
+      const registro = new RegistroImutavelS3({
+        endereco: inject('registroEndereco'),
+        bucket: BUCKET_DO_REGISTRO,
+        regiao: 'us-east-1',
+        credenciais: APLICACAO_NO_S3,
+      });
+      const fases: unknown[] = [];
+      for (const colecao of ['pedidos-atendidos', 'exclusoes'] as const) {
+        for await (const gravado of registro.listar(colecao, inicio)) {
+          const texto = JSON.stringify(gravado.conteudo).toLowerCase();
+          for (const marcaProcurada of marcas) expect(texto).not.toContain(marcaProcurada.toLowerCase());
+          if (colecao === 'pedidos-atendidos' && gravado.conteudo['protocolo'] === protocolo) {
+            fases.push(gravado.conteudo['fase']);
+          }
+        }
+      }
+      expect(fases.toSorted((a, b) => String(a).localeCompare(String(b)))).toEqual(['aceito', 'concluido']);
+    },
+  );
 });
 
 describe('app Expo pela porta da frente', () => {

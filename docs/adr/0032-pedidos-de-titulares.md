@@ -178,7 +178,18 @@ O passo 5 da ordem dos PRs foi dividido em três:
 - **5b, manutenção nos três serviços:** a eliminação, o histórico, "Conta removida", as dead letters, o registro de
   exclusões e o evento de conclusão. São três PRs: 5b-1 (núcleo e equipe), 5b-2 (execução e desenvolvimento) e 5b-3
   (o consumidor de `titular.eliminacao_concluida` na identidade).
-- **5c:** a tela, a lista de pedidos atendidos e o teste de ponta a ponta.
+- **5c:** a tela, a lista de pedidos atendidos e o teste de ponta a ponta. São dois PRs: 5c-1 (o ponta a ponta) e
+  5c-2 (as telas da web).
+
+**Ponta a ponta da eliminação (atualização de 18/12/2026).** O teste em `testes/ponta-a-ponta` cria uma consultora
+com conta, potencial, cliente, venda, tarefa, compromisso, curso, trilha e plano, cada um com marcas únicas (nome,
+código MK, telefone e e-mail). Registra o pedido de eliminação pela API, roda a manutenção dos três serviços (as
+mesmas tarefas de produção, com os papéis de manutenção e o registro imutável) até o pedido ficar "pronto" e então
+procura as marcas, como superusuário, em todas as tabelas de todos os bancos, com a linha inteira como texto: o
+JSON do histórico, da caixa de saída e das dead letters entra na busca. Uma tabela nova que guarde a marca e não
+seja eliminada faz o teste falhar sem que ninguém precise lembrar dela. O teste confere ainda que a venda continua
+lá e que a lista de pedidos atendidos tem "aceito" e "concluído", sem as marcas. Para isso, a equipe, a execução e o
+desenvolvimento exportam `./banco/esquema` e `./manutencao/reter`, só lidos pelo teste.
 
 A tarefa comum fica em `@central/nucleo/banco` (`tarefaDeEliminacaoDeTitular`); cada serviço só escreve as regras da
 tabela "O que acontece". Para cada pendência, na ordem de chegada e numa só transação por unidade, ela:
