@@ -8,6 +8,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Limpeza do "já processado" dos consumidores de eventos**
+  ([ADR 0015](docs/adr/0015-mensageria-rabbitmq-outbox.md#limpeza-do-já-processado-atualização-de-18122026)): a
+  identidade, a equipe, a execução e o desenvolvimento apagam de `nest_outbox.inbox` as linhas com mais de 90 dias, a cada 6
+  horas (`LimpezaDaCaixaDeEntrada`, no `@central/nucleo`). Antes, a tabela crescia sem limite.
+
 - **Andamento dos pedidos de titulares na identidade** (PR 5b-3,
   [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#andamento-e-conclusão-atualização-de-18122026)):
   - a identidade consome `titular.eliminacao_concluida` da fila nova `identidade.eventos` (com a fila de mortos de

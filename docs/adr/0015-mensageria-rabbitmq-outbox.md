@@ -23,6 +23,20 @@ eventos de alterações que deram errado.
 
 Detalhes: [arquitetura/eventos.md](../arquitetura/eventos.md).
 
+### Limpeza do "já processado" (atualização de 18/12/2026)
+
+O `@nestjs/outbox` não apaga as linhas de `nest_outbox.inbox`: sem limpeza, a tabela cresce sem limite. Cada
+serviço que consome eventos apaga, com o papel da aplicação, as linhas com mais de **90 dias**: um minuto depois da
+partida e a cada 6 horas (`LimpezaDaCaixaDeEntrada`, `OutboxInbox.prune`).
+
+- A linha é o que reconhece a reentrega, então precisa durar mais que qualquer reentrega. O RabbitMQ devolve a
+  mensagem em minutos. A fila de mortos a guarda por 30 dias, e quem a move de volta mantém o ID. Um evento morto
+  na caixa de saída do publicador também pode ser reenfileirado depois. 90 dias cobrem isso com folga.
+- A linha só tem o nome do consumidor e o ID do evento, sem dado pessoal: o prazo é de volume, não de LGPD.
+- No serviço, e não no comando de manutenção: o papel da aplicação já tem DELETE no inbox, e a manutenção roda
+  unidade a unidade, enquanto o inbox não tem unidade. Com várias réplicas, cada uma limpa; repetir o DELETE não
+  faz mal.
+
 ## Alternativas consideradas
 
 - **NATS JetStream**: mais leve, integração com Nest menos pronta.

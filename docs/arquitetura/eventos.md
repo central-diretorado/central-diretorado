@@ -199,4 +199,8 @@ pool fechar. Mensagem em andamento no desligamento volta para a fila.
   depois de 30 dias (policy `filas-de-mortos-30-dias` do `definicoes.json`, ADR 0032): um pedido de eliminação
   recusado leva os IDs da pessoa, e a fila não pode guardá-los para sempre. A policy, e não o argumento `x-message-ttl`
   da fila, porque o RabbitMQ recusa redeclarar uma fila existente com outro argumento; a policy muda sem recriar a fila.
-- "Já processado": `nest_outbox.inbox`, uma linha por evento consumido, ainda sem limpeza automática.
+- "Já processado": `nest_outbox.inbox`, uma linha por evento consumido. O próprio serviço apaga as linhas com mais
+  de 90 dias, a cada 6 horas (`LimpezaDaCaixaDeEntrada`, no `mensageria.module.ts`;
+  [ADR 0015](../adr/0015-mensageria-rabbitmq-outbox.md#limpeza-do-já-processado-atualização-de-18122026)). O log
+  "Caixa de entrada limpa" diz quantas saíram; "Falha na limpeza da caixa de entrada", que a rodada falhou e a
+  próxima tenta de novo.
