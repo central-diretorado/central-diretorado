@@ -2,7 +2,8 @@
 
 - Situação: Aceita
 - Data: 2026-12-10 (atualizada em 2026-12-15: a lista de unidades da manutenção vem de cada serviço, e o consumo dos
-  pedidos confere quem publicou; em 2026-12-18: a eliminação na manutenção)
+  pedidos confere quem publicou; em 2026-12-18: a eliminação na manutenção e o registro do pedido, com duas entradas
+  na lista de pedidos atendidos)
 
 ## Contexto
 
@@ -228,6 +229,28 @@ pergunta foi para o advogado ([pendências](../requisitos/pendencias.md#pergunta
 **Fora do 5b:** o `nome_da_consultora` de `configuracao_de_clientes` é texto livre e não é achado pelos IDs. Vai
 virar uma referência ao ID, com o nome montado na exibição ([pendências](../requisitos/pendencias.md)).
 
+### Registro do pedido e lista de pedidos atendidos (atualização de 18/12/2026)
+
+Decisão do responsável pelo projeto, no registro do pedido (`POST /api/titulares/identidade/pedidos`):
+
+- **O protocolo é do servidor:** o dia no fuso da unidade e 6 caracteres sorteados pelo gerador criptográfico. Se
+  coincidir com um existente, sorteia de novo.
+- **Duas entradas por pedido que elimina** na lista de pedidos atendidos:
+  - **"aceito"**, gravada dentro da transação do pedido, como a última coisa antes do commit, com a chave fixa
+    `<protocolo>-aceito` (a gravação repetida cai na mesma chave e não vira outra entrada). Se o registro imutável
+    não responde, a transação desfaz tudo: nem pedido, nem eliminação da conta, nem evento. A resposta é 503 com
+    `Retry-After`;
+  - **"concluído"**, quando os quatro serviços concluírem a eliminação. Entra com o andamento dos serviços na
+    identidade, num próximo passo.
+- **A restauração refaz a eliminação de todo pedido "aceito"**, tenha ou não o "concluído". Se o commit falhar
+  depois da gravação, a entrada "aceito" fica sem pedido no banco, e a restauração elimina os dados dessa pessoa
+  também. É o que a diretora pediu, e ela registra o pedido de novo.
+- **A conta precisa ser desta unidade** (422 `CONTA_INVALIDA`): a conta de outra unidade é de outro controlador.
+- **A diretora não elimina a própria conta** por um pedido de titular (422 `CONTA_PROPRIA`): ficaria sem acesso no
+  meio do pedido, e a unidade, sem quem responda por ela. O pedido de acesso dela é aceito.
+- **A conta e os vínculos dela ficam travados** (`FOR UPDATE`) até o fim da transação: um convite aceito ao mesmo
+  tempo não escapa da conferência de "só desta unidade".
+
 ### Registro de acesso
 
 - A tabela `registro_de_acesso` (identidade) guarda o ID da conta, o IP e os horários de cada sessão (início, última
@@ -325,6 +348,9 @@ compliance**.
   4. o consumidor de eventos no núcleo e a tabela `anonimizacao_pendente`;
   5. o pedido na identidade, a eliminação de ponta a ponta, o registro de acesso, o registro de exclusões e a tela,
      em três partes (5a, 5b e 5c: [eliminação na manutenção](#eliminação-na-manutenção-atualização-de-18122026)).
+     O 5a, na identidade, também em partes: o registro do pedido com a eliminação da conta e a entrada "aceito"; a
+     resposta e a exportação da conta; o papel de manutenção e a retenção do registro de acesso; o andamento dos
+     serviços, a entrada "concluído" e a restauração.
      O teste de ponta a ponta prova que, depois da eliminação, não sobra nome, código MK, telefone nem e-mail nas
      tabelas, no histórico nem nas dead letters;
   6. a documentação: `lgpd.md`, guia da diretora e pendências.

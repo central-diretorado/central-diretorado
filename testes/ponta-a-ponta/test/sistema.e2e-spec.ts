@@ -14,6 +14,7 @@ import {
   type Marco,
   type MesDeMetas,
   type Pagina,
+  type PedidoDeTitular,
   type PlanoIndividual,
   type Produto,
   type RegistroDeCurso,
@@ -395,6 +396,25 @@ describe('pedidos de titulares (identidade) pela porta da frente', () => {
     const { pessoa: administrador } = await convidar(sistema.gateway, diretora, unidadeId, 'administrador');
     expect((await administrador.get('/api/titulares/identidade/pedidos')).status).toBe(403);
     expect((await new Navegador(sistema.gateway).get('/api/titulares/identidade/pedidos')).status).toBe(401);
+  });
+
+  it('a diretora registra a eliminação de quem tem conta: o acesso da pessoa cai na hora', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const { pessoa, email } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    const contaId = (await pessoa.get('/api/auth/get-session')).json<{ user: { id: string } }>().user.id;
+    const corpo = { tipo: 'eliminacao', pessoa: { contaId }, identidadeConfirmada: true };
+
+    const { pessoa: administrador } = await convidar(sistema.gateway, diretora, unidadeId, 'administrador');
+    expect((await administrador.post('/api/titulares/identidade/pedidos', corpo)).status).toBe(403);
+
+    const registrado = await diretora.post('/api/titulares/identidade/pedidos', corpo);
+    expect(registrado.status).toBe(201);
+    expect(registrado.json<PedidoDeTitular>()).toMatchObject({ tipo: 'eliminacao', situacao: 'em_andamento' });
+
+    expect((await pessoa.get('/api/consultoras')).status).toBe(401);
+    expect((await new Navegador(sistema.gateway).entrar(email)).status).not.toBe(200);
+    const lista = (await diretora.get('/api/titulares/identidade/pedidos')).json<PedidoDeTitular[]>();
+    expect(lista.map((p) => p.protocolo)).toEqual([registrado.json<PedidoDeTitular>().protocolo]);
   });
 });
 

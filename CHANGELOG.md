@@ -8,6 +8,16 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Registro dos pedidos de titulares** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)):
+  `POST /api/titulares/identidade/pedidos`, só para a diretora, com a identidade de quem pediu confirmada. O servidor
+  gera o protocolo e o prazo de 15 dias. O pedido de eliminação ou de oposição faz tudo numa transação:
+  - apaga os convites da unidade para a conta da pessoa e, se a conta é só desta unidade, copia o registro de acesso
+    das sessões (Marco Civil, art. 15) e apaga a conta: o login e as sessões caem na hora. Se a conta também é de outra
+    unidade, só sai desta;
+  - publica `titular.eliminacao_pedida` com o protocolo, que equipe, execução e desenvolvimento já consomem;
+  - grava a entrada "aceito" na lista de pedidos atendidos do registro imutável. Sem o registro imutável, nada
+    acontece (503).
+
 - **Eliminação a pedido da titular na manutenção da equipe** (PR 5b-1,
   [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)):
   - tarefa comum no núcleo (`tarefaDeEliminacaoDeTitular`): aplica as regras do serviço, limpa o histórico, troca o

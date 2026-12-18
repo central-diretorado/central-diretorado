@@ -94,7 +94,7 @@ Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com 
 
 - `titular.eliminacao_pedida` (identidade: a diretora registrou um pedido de eliminação ou uma oposição aceita). É o
   primeiro evento consumido: equipe, execução e desenvolvimento anotam a pendência em `anonimizacao_pendente`. A
-  identidade passa a publicá-lo com o registro do pedido. Leva o protocolo do pedido, que a pendência guarda e que
+  identidade o publica ao registrar o pedido (`POST /api/titulares/identidade/pedidos`), na transação do pedido. Leva o protocolo do pedido, que a pendência guarda e que
   entra na chave do registro de exclusões;
 - `titular.eliminacao_concluida` (cada serviço: a parte dele terminou, com quantos registros anonimizou e apagou).
   Quem grava é a manutenção, na caixa de saída do serviço; o relay do serviço no ar publica, e a manutenção não tem
