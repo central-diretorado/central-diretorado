@@ -56,9 +56,28 @@ export function comPotencialDeOrigem(
   return potencial && outros.length === 0 ? { ...pessoa, potencialId: potencial.id } : pessoa;
 }
 
-/** O nome da titular, do primeiro cadastro que tiver um: consultora, cliente ou potencial. */
+/**
+ * A conta de acesso ligada ao cadastro da consultora, quando a diretora não a escolheu: é ela que a identidade exporta
+ * (conta e registro de acesso). Só com uma consultora achada, para não juntar a conta de outra pessoa.
+ */
+export function comContaDaConsultora(
+  pessoa: ExportarDadosDoTitularQueryValidada,
+  equipe: ExportacaoDoServico,
+): ExportarDadosDoTitularQueryValidada {
+  if (pessoa.contaId) return pessoa;
+  const [consultora, ...outras] = registrosDe([equipe], 'cadastro_de_consultora');
+  const contaId = consultora?.dados['usuarioId'];
+  return outras.length === 0 && typeof contaId === 'string' ? { ...pessoa, contaId } : pessoa;
+}
+
+/** O nome da titular, do primeiro cadastro que tiver um: consultora, cliente, potencial ou a conta de acesso. */
 export function nomeDaTitular(exportacoes: readonly ExportacaoDoServico[]): string | null {
-  for (const assunto of ['cadastro_de_consultora', 'ficha_da_cliente', 'cadastro_de_potencial'] as const) {
+  for (const assunto of [
+    'cadastro_de_consultora',
+    'ficha_da_cliente',
+    'cadastro_de_potencial',
+    'conta_de_acesso',
+  ] as const) {
     for (const registro of registrosDe(exportacoes, assunto)) {
       const nome = registro.dados['nome'];
       if (typeof nome === 'string' && nome !== '') return nome;
@@ -71,7 +90,7 @@ export function nomeDaTitular(exportacoes: readonly ExportacaoDoServico[]): stri
 export function secoesEmOrdem(
   exportacoes: readonly ExportacaoDoServico[],
 ): { assunto: AssuntoDaExportacao; registros: RegistroExportado[] }[] {
-  const ordem = Object.values(ASSUNTOS_POR_SERVICO).flat() as AssuntoDaExportacao[];
+  const ordem: AssuntoDaExportacao[] = Object.values(ASSUNTOS_POR_SERVICO).flat();
   return ordem
     .filter((assunto) => exportacoes.some((exportacao) => exportacao.secoes.some((secao) => secao.assunto === assunto)))
     .map((assunto) => ({ assunto, registros: registrosDe(exportacoes, assunto) }));
@@ -123,6 +142,13 @@ const ROTULOS_DOS_CAMPOS: Readonly<Record<string, string>> = {
   objetivo: 'Objetivo',
   inicio: 'Início',
   etapas: 'Etapas',
+  emailVerificado: 'E-mail confirmado',
+  papelNaUnidade: 'Papel na unidade',
+  naUnidadeDesde: 'Na unidade desde',
+  enderecoIp: 'Endereço IP',
+  navegador: 'Navegador',
+  ultimaAtividade: 'Última atividade',
+  expiraEm: 'Expira em',
 };
 
 /** Rótulo legível do campo. Sem rótulo conhecido, separa as palavras do nome em camelCase. */

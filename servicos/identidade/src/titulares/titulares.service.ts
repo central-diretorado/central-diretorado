@@ -6,13 +6,24 @@
  * veio), publica `titular.eliminacao_pedida` pela caixa de saída e grava a entrada "aceito" na lista de pedidos
  * atendidos do registro imutável. A gravação no registro é a última coisa antes do commit: se ela falha, nada fica.
  */
-import { Inject, Injectable, Logger, ServiceUnavailableException, UnprocessableEntityException } from '@nestjs/common';
 import {
+  ConflictException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import {
+  type ExportacaoDoServico,
+  type ExportarDadosDoTitularQueryValidada,
   hojeNoFuso,
   type PedidoDeTitular,
   type PessoaNoRegistro,
   PRAZO_DO_PEDIDO_EM_DIAS,
   type RegistrarPedidoDeTitularValidado,
+  type RegistrarRespostaDoPedido,
   somarDias,
   TIPOS_DE_PEDIDO_QUE_ELIMINAM,
 } from '@central/contratos';
@@ -43,6 +54,57 @@ export class TitularesService {
 
   listar(contexto: ContextoDaRequisicao): Promise<PedidoDeTitular[]> {
     return this.titulares.listarPedidos(contexto);
+  }
+
+  async exportar(
+    contexto: ContextoDaRequisicao,
+    pessoa: ExportarDadosDoTitularQueryValidada,
+  ): Promise<ExportacaoDoServico> {
+    const secoes = await this.titulares.exportar(contexto, pessoa);
+    return { servico: 'identidade', geradoEm: new Date().toISOString(), secoes };
+  }
+
+  /**
+   * "Registrar resposta" (ADR 0032): a diretora informa o dia em que enviou a resposta à titular. Só no pedido pronto:
+   * o de eliminação fica pronto quando os quatro serviços concluem, e antes disso a resposta diria que os dados saíram
+   * quando ainda não saíram. O dia não pode ser antes do pedido nem depois de hoje, no fuso da unidade.
+   */
+  registrarResposta(
+    contexto: ContextoDaRequisicao,
+    id: string,
+    dados: RegistrarRespostaDoPedido,
+  ): Promise<PedidoDeTitular> {
+    return this.banco.naUnidade(contexto, async (tx) => {
+      const pedido = await this.titulares.buscarParaAtualizar(tx, contexto.unidadeId, id);
+      if (!pedido) {
+        throw new NotFoundException({ codigo: 'PEDIDO_NAO_ENCONTRADO', message: 'Pedido não encontrado.' });
+      }
+      if (pedido.situacao === 'respondido') {
+        throw new ConflictException({
+          codigo: 'PEDIDO_JA_RESPONDIDO',
+          message: 'A resposta deste pedido já foi registrada.',
+        });
+      }
+      if (pedido.situacao !== 'pronto') {
+        throw new ConflictException({
+          codigo: 'PEDIDO_EM_ANDAMENTO',
+          message: 'A eliminação ainda está em andamento. Registre a resposta quando o pedido ficar pronto.',
+        });
+      }
+      if (dados.respondidoEm < hojeNoFuso(pedido.recebidoEm)) {
+        throw new UnprocessableEntityException({
+          codigo: 'DATA_ANTES_DO_PEDIDO',
+          message: 'A resposta não pode ser de antes do pedido.',
+        });
+      }
+      if (dados.respondidoEm > hojeNoFuso()) {
+        throw new UnprocessableEntityException({
+          codigo: 'DATA_NO_FUTURO',
+          message: 'A data da resposta não pode estar no futuro.',
+        });
+      }
+      return paraPedido(await this.titulares.gravarResposta(tx, contexto, id, dados.respondidoEm));
+    });
   }
 
   async registrar(contexto: ContextoDaRequisicao, dados: RegistrarPedidoDeTitularValidado): Promise<PedidoDeTitular> {

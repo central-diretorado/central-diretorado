@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import {
   arquivoDaExportacao,
   camposDaDeclaracao,
+  comContaDaConsultora,
   comPotencialDeOrigem,
   consultaDaPessoa,
   mudancasDaAlteracao,
@@ -73,6 +74,34 @@ describe('consulta e potencial de origem', () => {
     expect(comPotencialDeOrigem({ consultoraId }, equipe)).toEqual({ consultoraId, potencialId });
   });
 
+  it('a conta ligada à consultora vai para a identidade; a escolhida na URL não é trocada', () => {
+    const contaId = '0190a7c4-0000-7000-8000-000000000009';
+    const comConta: ExportacaoDoServico = {
+      ...equipe,
+      secoes: [{ assunto: 'cadastro_de_consultora', registros: [registro(consultoraId, { usuarioId: contaId })] }],
+    };
+    expect(comContaDaConsultora({ consultoraId }, comConta)).toEqual({ consultoraId, contaId });
+    const outra = '0190a7c4-0000-7000-8000-00000000000a';
+    expect(comContaDaConsultora({ contaId: outra }, comConta)).toEqual({ contaId: outra });
+    expect(comContaDaConsultora({ consultoraId }, equipe)).toEqual({ consultoraId });
+  });
+
+  it('com duas consultoras achadas, nenhuma conta é juntada', () => {
+    const duas: ExportacaoDoServico = {
+      ...equipe,
+      secoes: [
+        {
+          assunto: 'cadastro_de_consultora',
+          registros: [
+            registro(consultoraId, { usuarioId: '0190a7c4-0000-7000-8000-00000000000b' }),
+            registro(potencialId, { usuarioId: '0190a7c4-0000-7000-8000-00000000000c' }),
+          ],
+        },
+      ],
+    };
+    expect(comContaDaConsultora({ consultoraId }, duas)).toEqual({ consultoraId });
+  });
+
   it('o potencial pedido na URL não é trocado', () => {
     const outro = '0190a7c4-0000-7000-8000-000000000003';
     expect(comPotencialDeOrigem({ potencialId: outro }, equipe)).toEqual({ potencialId: outro });
@@ -83,6 +112,13 @@ describe('nome e seções', () => {
   it('o nome vem do primeiro cadastro que tiver um', () => {
     expect(nomeDaTitular([equipe])).toBe('Consultora Exemplo');
     expect(nomeDaTitular([desenvolvimento])).toBeNull();
+    const identidade: ExportacaoDoServico = {
+      servico: 'identidade',
+      geradoEm: '2026-12-10T12:00:00.000Z',
+      secoes: [{ assunto: 'conta_de_acesso', registros: [registro(consultoraId, { nome: 'Pessoa da Conta' })] }],
+    };
+    expect(nomeDaTitular([desenvolvimento, identidade])).toBe('Pessoa da Conta');
+    expect(nomeDaTitular([identidade, equipe])).toBe('Consultora Exemplo');
   });
 
   it('as seções seguem a ordem da declaração, juntando os serviços', () => {
