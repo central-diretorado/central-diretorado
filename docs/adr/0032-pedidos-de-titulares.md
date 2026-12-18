@@ -2,7 +2,7 @@
 
 - Situação: Aceita
 - Data: 2026-12-10 (atualizada em 2026-12-15: a lista de unidades da manutenção vem de cada serviço, e o consumo dos
-  pedidos confere quem publicou)
+  pedidos confere quem publicou; em 2026-12-18: a eliminação na manutenção)
 
 ## Contexto
 
@@ -92,13 +92,13 @@ o conteúdo dos eventos que falham (`nest_outbox.dead_letters`), inclusive o nom
    - publica `titular.eliminacao_concluida` com as contagens.
 4. **A identidade** marca o andamento de cada serviço. O pedido fica pronto quando os quatro concluem.
 
-| Serviço         | O que acontece                                                                                                                                                                                                                                                                                                                                        |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Equipe          | **Consultora:** anonimizada. O nome vira "Consultora anonimizada"; código MK, telefone, e-mail, observações e o vínculo com a conta ficam vazios. **Reativação:** observações, próxima ação, motivo do encerramento e respostas ficam vazios. **Potencial:** apagado com os contatos. O potencial que virou consultora é anonimizado (exceção abaixo) |
-| Execução        | **Tarefas e compromissos ligados à pessoa:** título fixo; descrição, local e resultado vazios. **Cliente:** a ficha é anonimizada (nome fixo; contatos, opções e canal vazios). **Consentimentos de ofertas:** apagados. **Vendas e recebimentos:** ficam, apontando para a ficha anonimizada; eles só guardam o `cliente_id`                         |
-| Desenvolvimento | Observações e objetivos dos registros de curso e dos planos individuais, inclusive os de cada etapa, ficam vazios. Status e datas ficam. Metas e marcos são da unidade e não têm dado da pessoa                                                                                                                                                       |
-| Identidade      | A conta, as sessões, as credenciais e os convites, como no passo 1. O registro de acesso fica em `registro_de_acesso`                                                                                                                                                                                                                                 |
-| Todos           | Histórico de alterações sem o conteúdo copiado. Nome de autor da conta removida (`usuario_nome` e os `*_por_nome`) trocado por "Conta removida", com o ID mantido. Dead letters com os IDs apagadas                                                                                                                                                   |
+| Serviço         | O que acontece                                                                                                                                                                                                                                                                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Equipe          | **Consultora:** anonimizada. O nome vira "Consultora anonimizada"; código MK, telefone, e-mail, observações e o vínculo com a conta ficam vazios. **Reativação:** observações, próxima ação e respostas ficam vazias; o motivo do encerramento vira texto fixo. **Potencial:** apagado com os contatos. O potencial que virou consultora é anonimizado (exceção abaixo) |
+| Execução        | **Tarefas e compromissos ligados à pessoa:** título fixo; descrição, local e resultado vazios. **Cliente:** a ficha é anonimizada (nome fixo; contatos, opções e canal vazios). **Consentimentos de ofertas:** apagados. **Vendas e recebimentos:** ficam, apontando para a ficha anonimizada; eles só guardam o `cliente_id`                                           |
+| Desenvolvimento | Observações e objetivos dos registros de curso e dos planos individuais, inclusive os de cada etapa, ficam vazios. Status e datas ficam. Metas e marcos são da unidade e não têm dado da pessoa                                                                                                                                                                         |
+| Identidade      | A conta, as sessões, as credenciais e os convites, como no passo 1. O registro de acesso fica em `registro_de_acesso`                                                                                                                                                                                                                                                   |
+| Todos           | Histórico de alterações sem o conteúdo copiado. Nome de autor da conta removida (`usuario_nome` e os `*_por_nome`) trocado por "Conta removida", com o ID mantido. Dead letters com os IDs apagadas                                                                                                                                                                     |
 
 Sempre que um registro é anonimizado, o código MK sai junto: ele liga o registro ao cadastro oficial.
 
@@ -161,6 +161,65 @@ O passo 2 da eliminação apaga dados de verdade depois, na manutenção. Por is
 **Alternativa recusada:** permissões de tópico do RabbitMQ, que limitariam as routing keys que cada usuário publica.
 Dependem de configuração do broker em cada ambiente, que o código não confere. O `user-id` é conferido no próprio
 consumidor e está nos testes. As duas coisas podem conviver depois.
+
+### Eliminação na manutenção (atualização de 18/12/2026)
+
+O passo 5 da ordem dos PRs foi dividido em três:
+
+- **5a, identidade:** o pedido, a eliminação imediata da conta, o registro de acesso e a exportação da identidade.
+- **5b, manutenção nos três serviços:** a eliminação, o histórico, "Conta removida", as dead letters, o registro de
+  exclusões e o evento de conclusão. São três PRs: 5b-1 (núcleo e equipe), 5b-2 (execução e desenvolvimento) e 5b-3
+  (o consumidor de `titular.eliminacao_concluida` na identidade).
+- **5c:** a tela, a lista de pedidos atendidos e o teste de ponta a ponta.
+
+A tarefa comum fica em `@central/nucleo/banco` (`tarefaDeEliminacaoDeTitular`); cada serviço só escreve as regras da
+tabela "O que acontece". Para cada pendência, na ordem de chegada e numa só transação por unidade, ela:
+
+1. aplica as regras do serviço (anonimiza ou apaga);
+2. limpa o histórico desses registros. A limpeza vem depois das regras: o gatilho de auditoria roda com o papel de
+   quem altera e copia a linha anterior também na alteração da própria manutenção;
+3. troca o nome de autor da conta removida por "Conta removida" no histórico, com o ID mantido;
+4. apaga as dead letters que citam os IDs;
+5. grava o registro de exclusões;
+6. grava `titular.eliminacao_concluida` na caixa de saída e apaga a pendência.
+
+**Histórico: o valor é decidido por gatilho, não pelo GRANT.** A manutenção tem `UPDATE` só em `usuario_nome`,
+`dados_anteriores` e `dados_novos` do `registro_auditoria`. O gatilho `registro_auditoria_so_limpeza` (BEFORE UPDATE,
+por linha) recusa qualquer outro valor: `usuario_nome` só vira "Conta removida", `dados_anteriores` e `dados_novos`
+só viram NULL, e nenhuma outra coluna muda. Ele vale para qualquer papel, até para o dono do banco. A verificação de
+partida recusa o papel que pode alterar o histórico sem o gatilho ligado. Os testes conferem que a manutenção não
+grava outro nome nem outro conteúdo.
+
+- _Alternativa recusada:_ o GRANT aberto nas três colunas, sem gatilho. A manutenção poderia gravar qualquer texto
+  num histórico que deveria ser só de acréscimo.
+- _Alternativa recusada:_ uma função SECURITY DEFINER que faz a limpeza. Seria mais um dono com poder de alterar o
+  histórico, e o GRANT por coluna com o gatilho já basta.
+
+**Registro de exclusões: gravado antes do commit, numa chave fixa.** A chave é
+`exclusoes/<dia da chegada>/<momento da chegada>-<protocolo>-<serviço>.json` (`RegistroImutavel.gravarUmaVez`). Se a
+transação cai depois da gravação, a próxima rodada grava de novo na mesma chave. O S3 recusa com 412
+(`If-None-Match: *`), e a tarefa trata a recusa como repetição e segue. Gravar depois do commit poderia perder o
+registro numa queda entre os dois passos. Gravar antes deixa, no pior caso, um objeto de uma eliminação que ainda não
+aconteceu, e ela acontece na rodada seguinte. Por isso o protocolo vai no evento `titular.eliminacao_pedida` e na
+pendência.
+
+**Usuário S3 da manutenção:** um por serviço (`<serviço>-manutencao`), criado pelo `infra/registro/preparar.sh`.
+Ele só grava em `exclusoes/` e lê a configuração de bloqueio do bucket. Não lê objetos, não lista e não apaga. A
+manutenção confere o bloqueio antes de rodar.
+
+**Evento de conclusão pela caixa de saída do serviço.** A manutenção grava em `nest_outbox.messages` com a mesma
+biblioteca do serviço, e o relay do serviço no ar publica. Assim a manutenção não precisa de credencial do RabbitMQ.
+
+**Equipe:** o acompanhamento de reativação encerrado exige o motivo do encerramento. O motivo vira o texto fixo
+"Removido a pedido da titular" em vez de ficar vazio. O gatilho que torna imutável o acompanhamento finalizado abre
+uma única exceção: o papel `equipe_manutencao`, limpando só esses textos.
+
+**Exceção: o texto dos consentimentos não muda.** O `texto` de `consentimento_de_ofertas` (execução) pode trazer o
+nome da consultora. Ele fica como está quando a consultora pede a eliminação: é a prova do que a cliente aceitou. A
+pergunta foi para o advogado ([pendências](../requisitos/pendencias.md#perguntas-para-o-advogado)).
+
+**Fora do 5b:** o `nome_da_consultora` de `configuracao_de_clientes` é texto livre e não é achado pelos IDs. Vai
+virar uma referência ao ID, com o nome montado na exibição ([pendências](../requisitos/pendencias.md)).
 
 ### Registro de acesso
 
@@ -257,7 +316,8 @@ compliance**.
 
   3. o papel de manutenção, o comando `reter.js` e a verificação de partida dele (ADR 0029);
   4. o consumidor de eventos no núcleo e a tabela `anonimizacao_pendente`;
-  5. o pedido na identidade, a eliminação de ponta a ponta, o registro de acesso, o registro de exclusões e a tela.
+  5. o pedido na identidade, a eliminação de ponta a ponta, o registro de acesso, o registro de exclusões e a tela,
+     em três partes (5a, 5b e 5c: [eliminação na manutenção](#eliminação-na-manutenção-atualização-de-18122026)).
      O teste de ponta a ponta prova que, depois da eliminação, não sobra nome, código MK, telefone nem e-mail nas
      tabelas, no histórico nem nas dead letters;
   6. a documentação: `lgpd.md`, guia da diretora e pendências.

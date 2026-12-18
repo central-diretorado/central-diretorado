@@ -25,8 +25,21 @@ interface LinhaDoPapel {
  */
 export type PapelConectado = 'aplicacao' | 'manutencao';
 
-/** Colunas do histórico que a manutenção pode alterar: o conteúdo copiado, que ela apaga ao anonimizar (ADR 0029). */
-const COLUNAS_DO_HISTORICO_QUE_A_MANUTENCAO_LIMPA = ['dados_anteriores', 'dados_novos'];
+/**
+ * Colunas do histórico que a manutenção pode alterar (ADR 0029 e ADR 0032): o conteúdo copiado, que ela apaga ao
+ * anonimizar, e o nome de autor de uma conta removida. O GRANT só abre a coluna; o valor aceito é do gatilho abaixo.
+ */
+const COLUNAS_DO_HISTORICO_QUE_A_MANUTENCAO_LIMPA = ['usuario_nome', 'dados_anteriores', 'dados_novos'];
+
+/**
+ * Gatilho que limita a alteração do histórico ao valor limpo: `usuario_nome` só vira 'Conta removida', e
+ * `dados_anteriores` e `dados_novos` só viram NULL; qualquer outra coluna, nunca. Sem ele, o GRANT por coluna deixaria
+ * a manutenção gravar qualquer texto no histórico.
+ */
+export const GATILHO_DE_LIMPEZA_DO_HISTORICO = {
+  gatilho: 'registro_auditoria_so_limpeza',
+  funcao: 'limitar_alteracao_do_historico',
+} as const;
 
 export async function verificarSegurancaDoBanco(
   pool: Pool,
@@ -77,18 +90,30 @@ export async function verificarSegurancaDoBanco(
 
 /**
  * O histórico de alterações é somente acréscimo (ADR 0029): nenhum papel do serviço apaga linhas dele, e só a
- * manutenção altera alguma coluna, a do conteúdo copiado. Um GRANT a mais numa migração derruba a partida aqui.
+ * manutenção altera alguma coluna: o conteúdo copiado e o nome de autor de conta removida, e só com o gatilho de
+ * limpeza ligado. Um GRANT a mais numa migração, ou o gatilho desligado, derruba a partida aqui.
  */
 async function verificarHistoricoSomenteAcrescimo(pool: Pool, papelConectado: PapelConectado): Promise<void> {
-  const historico = await pool.query<{ apaga: boolean; colunas_alteraveis: string[] }>(`
+  const historico = await pool.query<{ apaga: boolean; colunas_alteraveis: string[]; gatilho_de_limpeza: boolean }>(
+    `
     select has_table_privilege(current_user, t.oid, 'DELETE') or has_table_privilege(current_user, t.oid, 'TRUNCATE')
              as apaga,
            array(select a.attname::text from pg_attribute a
                   where a.attrelid = t.oid and a.attnum > 0 and not a.attisdropped
                     and has_column_privilege(current_user, t.oid, a.attnum, 'UPDATE')
-                  order by a.attnum) as colunas_alteraveis
+                  order by a.attnum) as colunas_alteraveis,
+           exists (select 1 from pg_trigger g
+                     join pg_proc p on p.oid = g.tgfoid
+                     join pg_namespace n on n.oid = p.pronamespace
+                    where g.tgrelid = t.oid and not g.tgisinternal
+                      and g.tgname = $1 and p.proname = $2 and n.nspname = 'public'
+                      and g.tgenabled in ('O', 'A')
+                      -- BEFORE UPDATE, por linha (bits de pg_trigger.tgtype: 1 = linha, 2 = before, 16 = update)
+                      and g.tgtype & 19 = 19) as gatilho_de_limpeza
       from (select to_regclass('public.registro_auditoria') as oid) t
-     where t.oid is not null`);
+     where t.oid is not null`,
+    [GATILHO_DE_LIMPEZA_DO_HISTORICO.gatilho, GATILHO_DE_LIMPEZA_DO_HISTORICO.funcao],
+  );
   const linha = historico.rows[0];
   if (!linha) return; // serviço sem histórico de alterações (ex.: identidade)
 
@@ -98,6 +123,11 @@ async function verificarHistoricoSomenteAcrescimo(pool: Pool, papelConectado: Pa
     const detalhe = linha.apaga ? 'pode apagar linhas' : `pode alterar ${proibidas.join(', ')}`;
     throw new ConfiguracaoDoBancoInsegura(
       `O histórico de alterações (registro_auditoria) é somente acréscimo, mas o papel conectado ${detalhe}. Ver docs/dados/papeis-do-banco.md.`,
+    );
+  }
+  if (linha.colunas_alteraveis.length > 0 && !linha.gatilho_de_limpeza) {
+    throw new ConfiguracaoDoBancoInsegura(
+      `O papel conectado pode alterar o histórico de alterações (registro_auditoria), mas o gatilho ${GATILHO_DE_LIMPEZA_DO_HISTORICO.gatilho} não existe ou está desligado: sem ele, qualquer texto entraria no histórico. Ver docs/dados/papeis-do-banco.md.`,
     );
   }
 }

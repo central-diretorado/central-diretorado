@@ -143,6 +143,7 @@ const variaveis = {
   ),
   SENHA_REGISTRO_ADMIN: senhaDoRegistro(),
   SENHA_REGISTRO_IDENTIDADE: senhaDoRegistro(),
+  SENHA_REGISTRO_MANUTENCAO_EQUIPE: senhaDoRegistro(),
   BETTER_AUTH_SECRET: segredo(),
   CHAVE_DO_GATEWAY: segredo(),
   // Aspas simples: o valor é JSON (tem aspas duplas). O Docker Compose entende.

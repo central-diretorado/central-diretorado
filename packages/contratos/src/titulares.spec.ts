@@ -192,14 +192,17 @@ describe('eventos de titular', () => {
     }
   });
 
-  it('eliminacao_pedida leva só IDs e o motivo', () => {
+  it('eliminacao_pedida leva só IDs, o protocolo e o motivo', () => {
     const dados = {
       pedidoId,
+      protocolo: '20261217-K7QX2M',
       motivo: 'oposicao',
       pessoa: { consultoraId, potencialId: null, clienteId: null, contaId },
     };
     expect(dadosDeEliminacaoPedidaSchema.parse(dados)).toEqual(dados);
     expect(dadosDeEliminacaoPedidaSchema.safeParse({ ...dados, motivo: 'acesso' }).success).toBe(false);
+    expect(dadosDeEliminacaoPedidaSchema.safeParse({ ...dados, protocolo: 'sem-formato' }).success).toBe(false);
+    expect(dadosDeEliminacaoPedidaSchema.safeParse({ ...dados, protocolo: undefined }).success).toBe(false);
   });
 
   it('eliminacao_concluida leva só as contagens', () => {

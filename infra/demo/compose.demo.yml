@@ -42,6 +42,7 @@ services:
     environment:
       REGISTRO_ADMIN_SEGREDO: ${SENHA_REGISTRO_ADMIN:?}
       REGISTRO_APP_SEGREDO: ${SENHA_REGISTRO_IDENTIDADE:?}
+      REGISTRO_MANUTENCAO_EQUIPE_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_EQUIPE:?}
 
   migracao-identidade:
     image: central-demo/identidade:demo
@@ -65,6 +66,7 @@ services:
     image: central-demo/equipe:demo
     environment:
       BANCO_URL_MANUTENCAO: postgres://equipe_manutencao:${SENHA_EQUIPE_MANUTENCAO:?}@banco:5432/central_equipe
+      REGISTRO_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_EQUIPE:?}
   manutencao-execucao:
     image: central-demo/execucao:demo
     environment:

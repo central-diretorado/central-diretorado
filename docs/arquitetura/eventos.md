@@ -90,12 +90,16 @@ confirmado, só com ids e datas: é por ele que o serviço de metas vai contar o
 `reativacao.confirmada` (o status oficial de uma consultora em acompanhamento passou a ativo; leva ids, o status e a
 data, para metas e painel; [ADR 0025](../adr/0025-reativacao-confirmada-pelo-status-oficial.md)).
 
-Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com IDs e contagens:
+Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com IDs, o protocolo e contagens:
 
 - `titular.eliminacao_pedida` (identidade: a diretora registrou um pedido de eliminação ou uma oposição aceita). É o
   primeiro evento consumido: equipe, execução e desenvolvimento anotam a pendência em `anonimizacao_pendente`. A
-  identidade passa a publicá-lo com o registro do pedido;
-- `titular.eliminacao_concluida` (cada serviço: a parte dele terminou), ainda sem publicador nem consumidor.
+  identidade passa a publicá-lo com o registro do pedido. Leva o protocolo do pedido, que a pendência guarda e que
+  entra na chave do registro de exclusões;
+- `titular.eliminacao_concluida` (cada serviço: a parte dele terminou, com quantos registros anonimizou e apagou).
+  Quem grava é a manutenção, na caixa de saída do serviço; o relay do serviço no ar publica, e a manutenção não tem
+  credencial do RabbitMQ. Já sai da equipe; execução e desenvolvimento entram no 5b-2, e o consumidor na identidade,
+  no 5b-3.
 
 ## Consumo
 

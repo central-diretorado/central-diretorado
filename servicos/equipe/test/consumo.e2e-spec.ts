@@ -39,6 +39,7 @@ function pedidoDeEliminacao(unidadeId: string, campos: Record<string, unknown> =
     ocorridoEm: new Date().toISOString(),
     dados: {
       pedidoId: randomUUID(),
+      protocolo: '20261217-K7QX2M',
       motivo: 'eliminacao',
       pessoa: { consultoraId: randomUUID(), potencialId: null, clienteId: randomUUID(), contaId: null },
     },

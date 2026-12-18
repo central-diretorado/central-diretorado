@@ -26,6 +26,8 @@ export const anonimizacaoPendente = pgTable(
     unidadeId: uuid('unidade_id').notNull(),
     /** O pedido na identidade: a manutenção devolve o andamento com ele (`titular.eliminacao_concluida`). */
     pedidoId: uuid('pedido_id').notNull(),
+    /** O protocolo do pedido: vai na chave do registro de exclusões, com o nome do serviço. */
+    protocolo: text('protocolo').notNull(),
     /** eliminacao ou oposicao: vai para o registro de exclusões como motivo. */
     motivo: text('motivo').notNull(),
     consultoraId: uuid('consultora_id'),
@@ -37,6 +39,8 @@ export const anonimizacaoPendente = pgTable(
   (t) => [
     // O mesmo pedido entregue de novo (outra mensagem com o mesmo pedido) não vira outra pendência.
     unique('anonimizacao_pendente_pedido_un').on(t.pedidoId),
+    // O protocolo entra na chave do objeto no registro imutável: só o formato do contrato, nada de barra ou espaço.
+    check('anonimizacao_pendente_protocolo_formato', sql`${t.protocolo} ~ '^[0-9]{8}-[A-HJ-NP-Z2-9]{6}$'`),
     check('anonimizacao_pendente_motivo_valido', sql`${t.motivo} in ('eliminacao', 'oposicao')`),
     check(
       'anonimizacao_pendente_com_pessoa',
@@ -60,6 +64,7 @@ export async function anotarAnonimizacaoPendente(
     .values({
       unidadeId,
       pedidoId: dados.pedidoId,
+      protocolo: dados.protocolo,
       motivo: dados.motivo,
       consultoraId: dados.pessoa.consultoraId,
       potencialId: dados.pessoa.potencialId,

@@ -167,6 +167,14 @@ Fontes do levantamento (material não oficial):
 - [ ] **Reavaliar larga escala, alto risco e encarregado** quando o sistema atender muitas unidades. Quem reavalia é
       a empresa operadora ([lgpd.md](../seguranca/lgpd.md#alto-risco-e-larga-escala)).
 
+- [ ] **Nome da consultora em `configuracao_de_clientes` (execução).** O `nome_da_consultora` é texto livre, e a
+      eliminação, que acha os registros pelos IDs, não o alcança. Trocar o texto por uma referência ao ID da
+      consultora e montar o nome na exibição. Fica fora do 5b
+      ([ADR 0032](../adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)).
+- [ ] **Eventos com nome na fila de não roteados.** A fila `central.eventos.nao-roteados` guarda até 10 000
+      eventos que nenhuma fila assinou, e os `consultora.*` levam nome e código MK. A eliminação não chega lá.
+      Decidir entre um prazo na fila (como os 30 dias das filas de mortos) e tirar o nome desses eventos.
+
 ### Perguntas para o advogado
 
 Vão juntas, numa só consulta:
@@ -180,6 +188,11 @@ Vão juntas, numa só consulta:
       registro de acesso (IP e horários das sessões) fica pelos 6 meses do Marco Civil, art. 15, ligado só ao ID da
       conta, sem nome e sem e-mail ([ADR 0032](../adr/0032-pedidos-de-titulares.md#registro-de-acesso)). Isso basta
       para atender a uma ordem judicial, ou o registro precisa guardar mais alguma coisa?
+- [ ] **Texto dos consentimentos depois da eliminação da consultora.** O texto que a cliente aceitou
+      (`consentimento_de_ofertas`, na execução) traz o nome da consultora da unidade. Quando a consultora pede a
+      eliminação, o texto fica como está, porque é a prova do que a cliente aceitou
+      ([ADR 0032](../adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)). A prova
+      justifica manter o nome, ou ele precisa sair?
 
 ## Técnicas / operação
 

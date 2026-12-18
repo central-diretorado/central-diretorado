@@ -30,7 +30,7 @@ o perfil `completo` do `docker-compose.yml` mostra a topologia de referência.
 - [ ] Logs coletados (JSON), guardados por no mínimo 6 meses pela empresa que opera o sistema (Marco Civil da Internet, art. 15), com acesso definido; alertas para 5xx, 429 em massa e fila de mortos ([logs](../seguranca/logs.md)).
 - [ ] Provedores (hospedagem, e-mail, backup) com contrato e na lista de suboperadores entregue à controladora; se algum guardar dados fora do Brasil, com um mecanismo do art. 33 da LGPD ([LGPD](../seguranca/lgpd.md#provedores)).
 - [ ] Papéis da manutenção criados na equipe, na execução e no desenvolvimento (`_manutencao` com senha do cofre e `_lista_unidades` sem login e com BYPASSRLS, que exige superusuário: confira se a plataforma permite) ([papéis](../dados/papeis-do-banco.md#papéis-da-manutenção-equipe-execução-e-desenvolvimento)).
-- [ ] Rotina de retenção agendada em cada serviço com dado pessoal, a cada 15 minutos: `node dist/manutencao/reter.js` com a imagem do serviço e `BANCO_URL_MANUTENCAO` ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)). O comando termina com código 1 se o banco estiver inseguro ou se alguma unidade falhar: a plataforma precisa avisar.
+- [ ] Rotina de retenção agendada em cada serviço com dado pessoal, a cada 15 minutos: `node dist/manutencao/reter.js` com a imagem do serviço, `BANCO_URL_MANUTENCAO` e, na equipe, as `REGISTRO_*` da credencial da manutenção ([ADR 0029](../adr/0029-retencao-por-anonimizacao.md)). O comando termina com código 1 se o banco estiver inseguro ou se alguma unidade falhar: a plataforma precisa avisar.
 - [ ] Antes de importar dados reais: tudo o que a [LGPD](../seguranca/lgpd.md#antes-de-importar-dados-reais) pede, inclusive a exportação e a eliminação prontas.
 - [ ] Primeira unidade criada pelo script ([guias/primeiro-acesso.md](primeiro-acesso.md)).
 
@@ -88,11 +88,38 @@ No ambiente local é o MinIO do `docker-compose.yml`, preparado pelo `infra/regi
    Sem `DeleteObject`, `DeleteObjectVersion`, `BypassGovernanceRetention` nem `PutBucket*`. É a mesma do
    `preparar.sh`, que os testes conferem: a aplicação grava, lê e lista, e recebe 403 ao apagar.
 
-4. **Variáveis da identidade:** `REGISTRO_ENDERECO` com `https://`, `REGISTRO_BUCKET`, `REGISTRO_REGIAO`,
+4. **Credencial da manutenção de cada serviço de domínio** (`<serviço>-manutencao`), separada da da aplicação, para
+   o registro de exclusões da eliminação a pedido da titular
+   ([ADR 0032](../adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)). Só grava em
+   `exclusoes/` e confere o bloqueio; não lê objetos, não lista e não apaga:
+
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Effect": "Allow",
+         "Action": ["s3:PutObject", "s3:PutObjectRetention"],
+         "Resource": ["arn:aws:s3:::<bucket>/exclusoes/*"]
+       },
+       {
+         "Effect": "Allow",
+         "Action": ["s3:GetBucketObjectLockConfiguration", "s3:GetBucketVersioning"],
+         "Resource": ["arn:aws:s3:::<bucket>"]
+       }
+     ]
+   }
+   ```
+
+   No ambiente local, o `preparar.sh` cria esse usuário para cada serviço com `REGISTRO_MANUTENCAO_<SERVIÇO>_SEGREDO`.
+   A manutenção usa as mesmas `REGISTRO_*` da identidade, com esta credencial
+   ([configuração](configuracao.md#equipe)), e não roda sem o bloqueio.
+
+5. **Variáveis da identidade:** `REGISTRO_ENDERECO` com `https://`, `REGISTRO_BUCKET`, `REGISTRO_REGIAO`,
    `REGISTRO_ESTILO=subdominio` na AWS e a credencial do passo 3 do cofre de segredos
    ([configuração](configuracao.md#identidade)). Na partida, a identidade confere o bloqueio e o versionamento e não
    sobe sem eles.
-5. **Backup próprio do bucket**, separado dos bancos (a replicação do provedor para outra região serve).
+6. **Backup próprio do bucket**, separado dos bancos (a replicação do provedor para outra região serve).
 
 Se o provedor não tiver Object Lock, a alternativa está no ADR 0032 (PostgreSQL em instância separada, só `INSERT`).
 

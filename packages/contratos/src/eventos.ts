@@ -8,7 +8,7 @@
  * - Minimização de dados (LGPD): o evento leva só o que outros serviços precisam. Telefone, e-mail e
  *   observações NÃO trafegam no barramento; quem precisar consulta a API do dono do dado.
  */
-import { pessoaNoRegistroSchema } from './titulares.js';
+import { pessoaNoRegistroSchema, protocoloSchema } from './titulares.js';
 import { z } from './zod.js';
 
 export const SERVICOS = ['identidade', 'equipe', 'execucao', 'desenvolvimento'] as const;
@@ -111,6 +111,11 @@ export type TipoDeEventoDeTitular = (typeof EVENTOS_DE_TITULAR)[keyof typeof EVE
 
 export const dadosDeEliminacaoPedidaSchema = z.object({
   pedidoId: z.uuid(),
+  /**
+   * O protocolo do pedido. Vai na chave do registro de exclusões de cada serviço, com o nome do serviço: a regravação
+   * depois de uma falha cai na mesma chave e é reconhecida como repetição (ADR 0032).
+   */
+  protocolo: protocoloSchema,
   /** O tipo do pedido que elimina: vai para o registro de exclusões como motivo. */
   motivo: z.enum(['eliminacao', 'oposicao']),
   pessoa: pessoaNoRegistroSchema,
