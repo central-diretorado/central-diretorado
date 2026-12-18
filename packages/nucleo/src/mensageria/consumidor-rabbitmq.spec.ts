@@ -3,7 +3,9 @@ import { z } from '@central/contratos';
 import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ConsumeMessage } from 'amqplib';
+import type { Servico } from '@central/contratos';
 import type { ContextoDaUnidade } from '../banco/banco.js';
+import { ErroDoRegistroImutavel } from '../registro-imutavel/registro-imutavel.js';
 import {
   AUTOR_DOS_EVENTOS,
   concluirMensagem,
@@ -30,13 +32,17 @@ function mensagem(campos: Record<string, unknown> = {}): Buffer {
   );
 }
 
-function montar({ falha, repetida = false }: { falha?: unknown; repetida?: boolean } = {}) {
+function montar({
+  falha,
+  repetida = false,
+  publicador = 'identidade',
+}: { falha?: unknown; repetida?: boolean; publicador?: Servico | readonly Servico[] } = {}) {
   const tratados: unknown[] = [];
   const contextos: ContextoDaUnidade[] = [];
   const tratador = definirTratador({
     tipo: 'teste.ocorrido',
     versoes: [1],
-    publicador: 'identidade',
+    publicador,
     dados: z.strictObject({ valor: z.number() }),
     tratar: async (_tx, envelope) => {
       tratados.push(envelope.dados);
@@ -127,7 +133,35 @@ describe('ConsumidorRabbitMq.processar', () => {
       falha: Object.assign(new Error('connect ECONNREFUSED'), { code: 'ECONNREFUSED' }),
     });
     await expect(consumidor.processar(mensagem(), 'identidade')).resolves.toBe('adiada');
-    expect(avisos[0]?.[0]).toBe('Evento adiado: o banco não respondeu');
+    expect(avisos[0]?.[0]).toBe('Evento adiado: o banco ou o registro imutável não respondeu');
+  });
+
+  it('registro imutável sem resposta adia a mensagem', async () => {
+    const { consumidor } = montar({
+      falha: new ErroDoRegistroImutavel('Sem resposta do registro imutável.', undefined, 'TimeoutError', true),
+    });
+    await expect(consumidor.processar(mensagem(), 'identidade')).resolves.toBe('adiada');
+  });
+});
+
+describe('ConsumidorRabbitMq.processar com mais de um publicador', () => {
+  const publicador = ['equipe', 'execucao'] as const;
+
+  it.each(['equipe', 'execucao'] as const)('aceita o evento publicado por %s com a própria origem', async (servico) => {
+    const { consumidor, tratados } = montar({ publicador });
+    await expect(consumidor.processar(mensagem({ origem: servico }), servico)).resolves.toBe('processada');
+    expect(tratados).toEqual([{ valor: 1 }]);
+  });
+
+  it.each([
+    ['um serviço da lista com a origem de outro', mensagem({ origem: 'execucao' }), 'equipe'],
+    ['um serviço fora da lista', mensagem({ origem: 'identidade' }), 'identidade'],
+    ['sem user-id', mensagem({ origem: 'equipe' }), undefined],
+  ])('recusa %s', async (_caso, conteudo, publicadoPor) => {
+    const { consumidor, tratados } = montar({ publicador });
+    await expect(consumidor.processar(conteudo, publicadoPor)).resolves.toBe('recusada');
+    expect(tratados).toEqual([]);
+    expect(avisos).toEqual([['Evento recusado', expect.objectContaining({ motivo: 'publicador não autorizado' })]]);
   });
 });
 
@@ -181,6 +215,11 @@ describe('ehErroPassageiro', () => {
     ['violação de restrição (23514)', { code: '23514' }, false],
     ['sem permissão (42501)', { code: '42501' }, false],
     ['erro qualquer', new Error('inesperado'), false],
+    ['registro imutável sem resposta', new ErroDoRegistroImutavel('x', undefined, 'TimeoutError', true), true],
+    ['registro imutável com erro 503', new ErroDoRegistroImutavel('x', 503, 'SlowDown'), true],
+    ['registro imutável com limite (429)', new ErroDoRegistroImutavel('x', 429), true],
+    ['registro imutável recusou (403)', new ErroDoRegistroImutavel('x', 403, 'AccessDenied'), false],
+    ['identificador fora do formato', new ErroDoRegistroImutavel('x'), false],
   ])('%s → %s', (_caso, erro, esperado) => {
     expect(ehErroPassageiro(erro)).toBe(esperado);
   });

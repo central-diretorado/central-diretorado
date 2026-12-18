@@ -17,16 +17,66 @@ Decisão: [ADR 0015](../adr/0015-mensageria-rabbitmq-outbox.md).
 Tudo é criado pela **infraestrutura** ([infra/rabbitmq/definicoes.json](../../infra/rabbitmq/definicoes.json)),
 não pelos serviços. Cada serviço tem **usuário próprio** com o mínimo de permissão:
 
+| Usuário           | configure | write (publicar)                                      | read (consumir)              |
+| ----------------- | --------- | ----------------------------------------------------- | ---------------------------- |
+| `equipe`          | nada      | `^central\.eventos$`                                  | `^equipe\.eventos$`          |
+| `execucao`        | nada      | `^central\.eventos$`                                  | `^execucao\.eventos$`        |
+| `desenvolvimento` | nada      | `^central\.eventos$`                                  | `^desenvolvimento\.eventos$` |
+| `identidade`      | nada      | `^central\.eventos# Eventos entre serviços (RabbitMQ) |
+
+Regras que cruzam áreas do PDF — por exemplo, "um início confirmado entra no cadastro de consultoras e
+nas metas do mês" — envolvem serviços diferentes. Em vez de um serviço chamar o outro (acoplamento: um
+fora do ar trava o outro), o dono do dado **publica um evento** e quem se interessa **consome**.
+Decisão: [ADR 0015](../adr/0015-mensageria-rabbitmq-outbox.md).
+
+## Topologia
+
+| Elemento                       | Tipo                  | Para quê                                                        |
+| ------------------------------ | --------------------- | --------------------------------------------------------------- |
+| `central.eventos`              | troca _topic_         | Todos os eventos. A routing key é o tipo (`consultora.criada`). |
+| `central.eventos.nao-roteados` | troca _fanout_ + fila | Evento que nenhuma fila assinou fica aqui (no máx. 10 000).     |
+| `<servico>.eventos`            | fila durável          | Uma por serviço consumidor, ligada aos tipos que ele trata.     |
+| `<servico>.eventos.dlq`        | fila durável          | Fila de mortos: o que o consumidor recusa fica aqui 30 dias.    |
+
+Tudo é criado pela **infraestrutura** ([infra/rabbitmq/definicoes.json](../../infra/rabbitmq/definicoes.json)),
+não pelos serviços. Cada serviço tem **usuário próprio** com o mínimo de permissão:
+
+| Usuário                                                  | configure | write (publicar)     | read (consumir)              |
+| -------------------------------------------------------- | --------- | -------------------- | ---------------------------- |
+| `equipe`                                                 | nada      | `^central\.eventos$` | `^equipe\.eventos$`          |
+| `execucao`                                               | nada      | `^central\.eventos$` | `^execucao\.eventos$`        |
+| `desenvolvimento`                                        | nada      | `^central\.eventos$` | `^desenvolvimento\.eventos$` |
+| `^identidade\.eventos# Eventos entre serviços (RabbitMQ) |
+
+Regras que cruzam áreas do PDF — por exemplo, "um início confirmado entra no cadastro de consultoras e
+nas metas do mês" — envolvem serviços diferentes. Em vez de um serviço chamar o outro (acoplamento: um
+fora do ar trava o outro), o dono do dado **publica um evento** e quem se interessa **consome**.
+Decisão: [ADR 0015](../adr/0015-mensageria-rabbitmq-outbox.md).
+
+## Topologia
+
+| Elemento                       | Tipo                  | Para quê                                                        |
+| ------------------------------ | --------------------- | --------------------------------------------------------------- |
+| `central.eventos`              | troca _topic_         | Todos os eventos. A routing key é o tipo (`consultora.criada`). |
+| `central.eventos.nao-roteados` | troca _fanout_ + fila | Evento que nenhuma fila assinou fica aqui (no máx. 10 000).     |
+| `<servico>.eventos`            | fila durável          | Uma por serviço consumidor, ligada aos tipos que ele trata.     |
+| `<servico>.eventos.dlq`        | fila durável          | Fila de mortos: o que o consumidor recusa fica aqui 30 dias.    |
+
+Tudo é criado pela **infraestrutura** ([infra/rabbitmq/definicoes.json](../../infra/rabbitmq/definicoes.json)),
+não pelos serviços. Cada serviço tem **usuário próprio** com o mínimo de permissão:
+
 | Usuário           | configure | write (publicar)     | read (consumir)              |
 | ----------------- | --------- | -------------------- | ---------------------------- |
 | `equipe`          | nada      | `^central\.eventos$` | `^equipe\.eventos$`          |
 | `execucao`        | nada      | `^central\.eventos$` | `^execucao\.eventos$`        |
 | `desenvolvimento` | nada      | `^central\.eventos$` | `^desenvolvimento\.eventos$` |
-| `identidade`      | nada      | `^central\.eventos$` | nada                         |
+
+      |
 
 Um serviço comprometido não consegue criar filas, apagar a topologia nem ler a fila de outro serviço (testes:
-`servicos/equipe/test/eventos.e2e-spec.ts` e `servicos/*/test/consumo.e2e-spec.ts`). Hoje as três filas
-recebem só `titular.eliminacao_pedida`. A identidade só publica: não tem fila nem consome nada (ADR 0032).
+`servicos/equipe/test/eventos.e2e-spec.ts` e `servicos/*/test/consumo.e2e-spec.ts`). Hoje as filas de equipe,
+execução e desenvolvimento recebem só `titular.eliminacao_pedida`, e a da identidade só
+`titular.eliminacao_concluida` (ADR 0032).
 
 Os testes de integração carregam o mesmo `definicoes.json` no RabbitMQ do Testcontainers: o que eles testam é a
 topologia do ambiente local.
@@ -98,7 +148,9 @@ Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com 
   entra na chave do registro de exclusões;
 - `titular.eliminacao_concluida` (cada serviço: a parte dele terminou, com quantos registros anonimizou e apagou).
   Quem grava é a manutenção, na caixa de saída do serviço; o relay do serviço no ar publica, e a manutenção não tem
-  credencial do RabbitMQ. Sai da equipe, da execução e do desenvolvimento; o consumidor na identidade entra no 5b-3.
+  credencial do RabbitMQ. Sai da equipe, da execução e do desenvolvimento. A identidade consome: anota o andamento
+  do pedido e, com os quatro serviços concluídos, deixa o pedido pronto e grava a entrada "concluído" na lista de
+  pedidos atendidos.
 
 ## Consumo
 
@@ -106,9 +158,10 @@ Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com 
 confirmação manual e uma mensagem por vez (prefetch 1). Para cada mensagem:
 
 1. valida o envelope com `envelopeDeEventoSchema`, acha o tratador do tipo e confere a versão;
-2. confere quem publicou: o `userId` da mensagem e a `origem` do envelope têm de ser o serviço dono do evento
-   (`titular.eliminacao_pedida`: só a identidade). O broker garante o `userId`, então um serviço comprometido não
-   consegue pedir eliminação em nome da identidade;
+2. confere quem publicou: o `userId` da mensagem e a `origem` do envelope têm de ser o mesmo serviço, e um dos que
+   publicam o evento (`titular.eliminacao_pedida`: só a identidade; `titular.eliminacao_concluida`: equipe, execução
+   e desenvolvimento). O broker garante o `userId`, então um serviço comprometido não consegue pedir eliminação em
+   nome da identidade nem concluir em nome de outro serviço;
 3. valida os `dados` com o schema do tipo;
 4. abre a transação **com a unidade do envelope** (`naUnidade`, sob o RLS, autor "Consumidor de eventos") e grava o
    efeito junto com o registro de "já processado" (`OutboxInbox.processInTransaction`, tabela `nest_outbox.inbox`):

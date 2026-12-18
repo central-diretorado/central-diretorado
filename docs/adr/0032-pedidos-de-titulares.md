@@ -259,8 +259,8 @@ Decisão do responsável pelo projeto, no registro do pedido (`POST /api/titular
     `<protocolo>-aceito` (a gravação repetida cai na mesma chave e não vira outra entrada). Se o registro imutável
     não responde, a transação desfaz tudo: nem pedido, nem eliminação da conta, nem evento. A resposta é 503 com
     `Retry-After`;
-  - **"concluído"**, quando os quatro serviços concluírem a eliminação. Entra com o andamento dos serviços na
-    identidade, num próximo passo.
+  - **"concluído"**, quando os quatro serviços concluírem a eliminação
+    ([andamento](#andamento-e-conclusão-atualização-de-18122026)).
 - **A restauração refaz a eliminação de todo pedido "aceito"**, tenha ou não o "concluído". Se o commit falhar
   depois da gravação, a entrada "aceito" fica sem pedido no banco, e a restauração elimina os dados dessa pessoa
   também. É o que a diretora pediu, e ela registra o pedido de novo.
@@ -281,6 +281,26 @@ Decisão do responsável pelo projeto, no registro do pedido (`POST /api/titular
 - **"Registrar resposta" só no pedido pronto.** O de eliminação fica pronto quando os quatro serviços concluírem;
   antes disso, a resposta diria que os dados saíram quando ainda não saíram. O dia vai do dia do pedido até hoje, no
   fuso da unidade.
+
+### Andamento e conclusão (atualização de 18/12/2026)
+
+Entrou no 5b-3, com o consumidor de `titular.eliminacao_concluida` na identidade. A restauração fica para depois.
+
+- **Uma linha por serviço** em `andamento_do_pedido` (identidade), com a data e as contagens, sem dado da pessoa. A
+  aplicação só lê e insere: a conclusão de um serviço não muda depois. Uma conclusão repetida (a manutenção rodou de
+  novo, a mensagem chegou duas vezes) não muda a primeira.
+- **A parte da identidade termina com o pedido**, na mesma transação que apaga a conta. As contagens são as linhas
+  apagadas: a conta (ou o vínculo com a unidade) e os convites. Um pedido sem conta conclui com zero.
+- **Quem conclui é a origem do envelope**, e o consumidor só aceita a mensagem cujo usuário do RabbitMQ é esse mesmo
+  serviço, um dos três que eliminam na manutenção. Um serviço não conclui pelo outro, e a identidade não conclui por
+  eles. Para isso, o tratador do núcleo passou a aceitar uma lista de publicadores.
+- **Com os quatro serviços, o pedido fica pronto**, e a entrada "concluído" vai para a lista de pedidos atendidos
+  dentro da transação, como a "aceito": chave fixa `<protocolo>-concluido`, no momento do pedido. Ela traz a data e
+  as contagens de cada serviço. O pedido fica travado (`FOR UPDATE`) durante a conclusão: duas conclusões ao mesmo
+  tempo não deixam de ver uma à outra.
+- **Registro imutável fora do ar: a mensagem volta à fila**, como com o banco fora do ar. A transação desfaz o
+  andamento e o "pronto", e a nova tentativa grava na mesma chave. A recusa do registro (403, 412) e o pedido de outra
+  unidade, que não existe ou que não elimina vão para a fila de mortos.
 
 ### Registro de acesso
 
@@ -384,8 +404,8 @@ compliance**.
   5. o pedido na identidade, a eliminação de ponta a ponta, o registro de acesso, o registro de exclusões e a tela,
      em três partes (5a, 5b e 5c: [eliminação na manutenção](#eliminação-na-manutenção-atualização-de-18122026)).
      O 5a, na identidade, também em partes: o registro do pedido com a eliminação da conta e a entrada "aceito"; a
-     resposta e a exportação da conta; o papel de manutenção e a retenção do registro de acesso; o andamento dos
-     serviços, a entrada "concluído" e a restauração.
+     resposta e a exportação da conta; o papel de manutenção e a retenção do registro de acesso; a restauração. O
+     andamento dos serviços e a entrada "concluído" foram para o 5b-3.
      O teste de ponta a ponta prova que, depois da eliminação, não sobra nome, código MK, telefone nem e-mail nas
      tabelas, no histórico nem nas dead letters;
   6. a documentação: `lgpd.md`, guia da diretora e pendências.

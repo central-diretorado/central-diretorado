@@ -8,6 +8,19 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Andamento dos pedidos de titulares na identidade** (PR 5b-3,
+  [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#andamento-e-conclusão-atualização-de-18122026)):
+  - a identidade consome `titular.eliminacao_concluida` da fila nova `identidade.eventos` (com a fila de mortos de
+    30 dias) e anota o andamento de cada serviço na tabela `andamento_do_pedido` (migração 0005 da identidade; a
+    aplicação só lê e insere). A parte da identidade conclui junto com o pedido;
+  - com os quatro serviços, o pedido fica "pronto" (a resposta passa a valer) e a entrada "concluído" vai para a
+    lista de pedidos atendidos, uma vez só (`<protocolo>-concluido`);
+  - núcleo: o tratador de eventos aceita uma lista de publicadores, sempre com o usuário do RabbitMQ igual à origem;
+    o registro imutável fora do ar devolve a mensagem à fila em vez de mandá-la para a fila de mortos.
+
+  Quem já tem o ambiente local: `docker compose restart mensageria` (carrega a fila e a permissão novas) e
+  `npm run banco:migrar`.
+
 - **Retenção do registro de acesso na identidade** ([ADR 0032](docs/adr/0032-pedidos-de-titulares.md)): o papel
   `identidade_manutencao` e o comando `reter.js` (`npm run manutencao:reter -w @central/identidade`) apagam o
   registro de acesso 6 meses depois do fim de cada sessão (Marco Civil, art. 15). O SQL de init, o compose (perfil

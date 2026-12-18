@@ -72,7 +72,7 @@
       "vhost": "central",
       "configure": "^$",
       "write": "^central\\.eventos$",
-      "read": "^$"
+      "read": "^identidade\\.eventos$"
     }
   ],
   "exchanges": [
@@ -158,6 +158,23 @@
       "durable": true,
       "auto_delete": false,
       "arguments": {}
+    },
+    {
+      "name": "identidade.eventos",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "identidade.eventos.dlq"
+      }
+    },
+    {
+      "name": "identidade.eventos.dlq",
+      "vhost": "central",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
     }
   ],
   "bindings": [
@@ -192,13 +209,21 @@
       "destination_type": "queue",
       "routing_key": "titular.eliminacao_pedida",
       "arguments": {}
+    },
+    {
+      "source": "central.eventos",
+      "vhost": "central",
+      "destination": "identidade.eventos",
+      "destination_type": "queue",
+      "routing_key": "titular.eliminacao_concluida",
+      "arguments": {}
     }
   ],
   "policies": [
     {
       "vhost": "central",
       "name": "filas-de-mortos-30-dias",
-      "pattern": "^(equipe|execucao|desenvolvimento)\\.eventos\\.dlq$",
+      "pattern": "^(equipe|execucao|desenvolvimento|identidade)\\.eventos\\.dlq$",
       "apply-to": "queues",
       "priority": 0,
       "definition": {

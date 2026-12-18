@@ -1,24 +1,33 @@
 import { Injectable } from '@nestjs/common';
 import {
+  type AndamentoNoServico,
   type ExportarDadosDoTitularQueryValidada,
   type PedidoDeTitular,
   type PessoaNoRegistro,
   type SecaoExportada,
   SERVICOS_COM_DADOS_DE_TITULAR,
+  type ServicoComDadosDeTitular,
   type SituacaoDoPedido,
   TIPOS_DE_PEDIDO_QUE_ELIMINAM,
   type TipoDePedido,
 } from '@central/contratos';
 import type { ContextoDaRequisicao } from '@central/nucleo/acesso';
 import { Banco, type Transacao } from '@central/nucleo/banco';
-import { and, desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { invitation, member, session, user } from '../acesso/acesso.schema.js';
-import { pedidoDeTitular } from './titulares.schema.js';
+import { andamentoDoPedido, pedidoDeTitular } from './titulares.schema.js';
 
 /** Quantos pedidos a lista traz: os mais recentes. Uma unidade recebe poucos por ano. */
 export const LIMITE_DA_LISTA_DE_PEDIDOS = 200;
 
 export type LinhaDoPedido = typeof pedidoDeTitular.$inferSelect;
+export type LinhaDoAndamento = typeof andamentoDoPedido.$inferSelect;
+
+/** O que um serviço fez na eliminação: quantos registros anonimizou e quantos apagou. */
+export interface Contagens {
+  anonimizados: number;
+  apagados: number;
+}
 
 export interface NovoPedido {
   protocolo: string;
@@ -42,6 +51,12 @@ function secoesDaConta(
 /** O que a eliminação fez com a conta: apagada (só era desta unidade) ou só desligada desta unidade. */
 export type EliminacaoDaConta = 'conta_apagada' | 'vinculo_removido';
 
+/** A eliminação da conta e quantas linhas ela apagou (a conta ou o vínculo, e os convites). */
+export interface ResultadoDaEliminacaoDaConta {
+  desfecho: EliminacaoDaConta;
+  apagados: number;
+}
+
 @Injectable()
 export class TitularesRepository {
   constructor(private readonly banco: Banco) {}
@@ -55,8 +70,58 @@ export class TitularesRepository {
         .where(eq(pedidoDeTitular.unidadeId, contexto.unidadeId))
         .orderBy(desc(pedidoDeTitular.recebidoEm))
         .limit(LIMITE_DA_LISTA_DE_PEDIDOS);
-      return linhas.map(paraPedido);
+      const andamentos = await this.andamentosDe(
+        tx,
+        contexto.unidadeId,
+        linhas.map((linha) => linha.id),
+      );
+      return linhas.map((linha) => paraPedido(linha, andamentos));
     });
+  }
+
+  /** O andamento dos pedidos, desta unidade. RLS e filtro por unidade. */
+  async andamentosDe(tx: Transacao, unidadeId: string, pedidoIds: string[]): Promise<LinhaDoAndamento[]> {
+    if (pedidoIds.length === 0) return [];
+    return tx
+      .select()
+      .from(andamentoDoPedido)
+      .where(and(eq(andamentoDoPedido.unidadeId, unidadeId), inArray(andamentoDoPedido.pedidoId, pedidoIds)));
+  }
+
+  /**
+   * Anota que um serviço concluiu a parte dele. Uma conclusão repetida do mesmo serviço não muda a primeira (a
+   * aplicação só insere). Devolve se anotou agora.
+   */
+  async anotarAndamento(
+    tx: Transacao,
+    unidadeId: string,
+    pedidoId: string,
+    servico: ServicoComDadosDeTitular,
+    contagens: Contagens,
+  ): Promise<boolean> {
+    const anotados = await tx
+      .insert(andamentoDoPedido)
+      .values({ unidadeId, pedidoId, servico, ...contagens })
+      .onConflictDoNothing({ target: [andamentoDoPedido.pedidoId, andamentoDoPedido.servico] })
+      .returning({ id: andamentoDoPedido.id });
+    return anotados.length > 0;
+  }
+
+  /** A eliminação terminou nos quatro serviços: o pedido fica pronto para a resposta. */
+  async marcarPronto(tx: Transacao, unidadeId: string, id: string): Promise<LinhaDoPedido> {
+    const [linha] = await tx
+      .update(pedidoDeTitular)
+      .set({ situacao: 'pronto' })
+      .where(
+        and(
+          eq(pedidoDeTitular.id, id),
+          eq(pedidoDeTitular.unidadeId, unidadeId),
+          eq(pedidoDeTitular.situacao, 'em_andamento'),
+        ),
+      )
+      .returning();
+    if (!linha) throw new Error('Pedido de titular não marcado como pronto.');
+    return linha;
   }
 
   /** Grava o pedido. Unidade e autoria SEMPRE do contexto autenticado. Dentro de `naUnidade` (RLS). */
@@ -205,7 +270,12 @@ export class TitularesRepository {
    * As linhas da conta e dos vínculos ficam travadas até o fim da transação: um convite aceito ao mesmo tempo não
    * escapa da conferência.
    */
-  async eliminarConta(tx: Transacao, unidadeId: string, pedidoId: string, contaId: string): Promise<EliminacaoDaConta> {
+  async eliminarConta(
+    tx: Transacao,
+    unidadeId: string,
+    pedidoId: string,
+    contaId: string,
+  ): Promise<ResultadoDaEliminacaoDaConta> {
     const [conta] = await tx.select({ email: user.email }).from(user).where(eq(user.id, contaId)).for('update');
     if (!conta) throw new Error('Conta do pedido não encontrada na eliminação.');
     const vinculos = await tx
@@ -214,13 +284,14 @@ export class TitularesRepository {
       .where(eq(member.userId, contaId))
       .for('update');
 
-    await tx
+    const convites = await tx
       .delete(invitation)
-      .where(and(eq(invitation.organizationId, unidadeId), sql`lower(${invitation.email}) = lower(${conta.email})`));
+      .where(and(eq(invitation.organizationId, unidadeId), sql`lower(${invitation.email}) = lower(${conta.email})`))
+      .returning({ id: invitation.id });
 
     if (vinculos.some((vinculo) => vinculo.unidadeId !== unidadeId)) {
       await tx.delete(member).where(and(eq(member.userId, contaId), eq(member.organizationId, unidadeId)));
-      return 'vinculo_removido';
+      return { desfecho: 'vinculo_removido', apagados: convites.length + 1 };
     }
 
     // Sessão expirada termina na expiração; a ativa termina agora, com a conta.
@@ -230,15 +301,15 @@ export class TitularesRepository {
       from session s
       where s.user_id = ${contaId}`);
     await tx.delete(user).where(eq(user.id, contaId));
-    return 'conta_apagada';
+    return { desfecho: 'conta_apagada', apagados: convites.length + 1 };
   }
 }
 
 /**
  * A linha no formato do contrato. O andamento de cada serviço só existe nos pedidos que eliminam; enquanto um serviço
- * não conclui, ele aparece sem data e com contagens zeradas.
+ * não conclui, ele aparece sem data e com contagens zeradas. `andamentos` pode trazer os de outros pedidos.
  */
-export function paraPedido(linha: LinhaDoPedido): PedidoDeTitular {
+export function paraPedido(linha: LinhaDoPedido, andamentos: readonly LinhaDoAndamento[]): PedidoDeTitular {
   const tipo = linha.tipo as TipoDePedido;
   return {
     id: linha.id,
@@ -255,9 +326,25 @@ export function paraPedido(linha: LinhaDoPedido): PedidoDeTitular {
     prazoEm: linha.prazoEm,
     registradoPor: linha.registradoPor,
     andamento: TIPOS_DE_PEDIDO_QUE_ELIMINAM.includes(tipo)
-      ? SERVICOS_COM_DADOS_DE_TITULAR.map((servico) => ({ servico, concluidoEm: null, anonimizados: 0, apagados: 0 }))
+      ? SERVICOS_COM_DADOS_DE_TITULAR.map((servico) => andamentoNoServico(linha.id, servico, andamentos))
       : [],
     respondidoEm: linha.respondidoEm,
     respondidoPor: linha.respondidoPor,
   };
+}
+
+function andamentoNoServico(
+  pedidoId: string,
+  servico: ServicoComDadosDeTitular,
+  andamentos: readonly LinhaDoAndamento[],
+): AndamentoNoServico {
+  const feito = andamentos.find((a) => a.pedidoId === pedidoId && a.servico === servico);
+  return feito
+    ? {
+        servico,
+        concluidoEm: feito.concluidoEm.toISOString(),
+        anonimizados: feito.anonimizados,
+        apagados: feito.apagados,
+      }
+    : { servico, concluidoEm: null, anonimizados: 0, apagados: 0 };
 }

@@ -217,7 +217,14 @@ describe('POST /api/titulares/identidade/pedidos: registro', () => {
     expect(resposta.status).toBe(201);
     const pedido = pedidoDeTitularSchema.parse(resposta.json());
     expect(pedido).toMatchObject({ tipo: 'eliminacao', situacao: 'em_andamento' });
-    expect(pedido.andamento).toHaveLength(4);
+    // A parte da identidade terminou com o pedido: a conta e os dois convites (o aceito e o pendente). Os outros
+    // serviços avisam depois.
+    expect(pedido.andamento).toEqual([
+      { servico: 'identidade', concluidoEm: expect.any(String), anonimizados: 0, apagados: 3 },
+      { servico: 'equipe', concluidoEm: null, anonimizados: 0, apagados: 0 },
+      { servico: 'execucao', concluidoEm: null, anonimizados: 0, apagados: 0 },
+      { servico: 'desenvolvimento', concluidoEm: null, anonimizados: 0, apagados: 0 },
+    ]);
 
     // A conta, as sessões e os convites saíram; o login e a sessão aberta caíram na hora.
     expect((await dono.query('select 1 from "user" where id = $1', [contaId])).rowCount).toBe(0);
