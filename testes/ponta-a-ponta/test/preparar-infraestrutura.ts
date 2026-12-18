@@ -30,6 +30,15 @@ declare module 'vitest' {
     mensageriaUrlAdmin: string;
     registroEndereco: string;
     mensageriaUrlIdentidade: string;
+    /** Papel de manutenção de cada serviço com dado de titular (ADR 0029 e 0032). */
+    equipeBancoUrlManutencao: string;
+    execucaoBancoUrlManutencao: string;
+    desenvolvimentoBancoUrlManutencao: string;
+    /**
+     * Superusuário do PostgreSQL, com o banco no fim: só a varredura da eliminação, que precisa ler todas as tabelas
+     * de todas as unidades (o RLS forçado esconde as linhas até do dono).
+     */
+    bancoUrlSuperusuario: string;
   }
 }
 
@@ -118,6 +127,10 @@ export default async function preparar(projeto: TestProject) {
   projeto.provide('equipeBancoUrl', url('equipe', 'app', 'app-teste'));
   projeto.provide('execucaoBancoUrl', url('execucao', 'app', 'app-teste'));
   projeto.provide('desenvolvimentoBancoUrl', url('desenvolvimento', 'app', 'app-teste'));
+  projeto.provide('equipeBancoUrlManutencao', url('equipe', 'manutencao', 'manutencao-teste'));
+  projeto.provide('execucaoBancoUrlManutencao', url('execucao', 'manutencao', 'manutencao-teste'));
+  projeto.provide('desenvolvimentoBancoUrlManutencao', url('desenvolvimento', 'manutencao', 'manutencao-teste'));
+  projeto.provide('bancoUrlSuperusuario', banco.getConnectionUri());
 
   projeto.provide('mensageriaUrlEquipe', urlDaMensageria('equipe', 'equipe-dev'));
   projeto.provide('mensageriaUrlExecucao', urlDaMensageria('execucao', 'execucao-dev'));

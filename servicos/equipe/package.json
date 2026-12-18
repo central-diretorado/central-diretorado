@@ -13,6 +13,14 @@
     "./banco/migrar": {
       "types": "./dist/banco/migrar.d.ts",
       "default": "./dist/banco/migrar.js"
+    },
+    "./banco/esquema": {
+      "types": "./dist/banco/esquema.d.ts",
+      "default": "./dist/banco/esquema.js"
+    },
+    "./manutencao/reter": {
+      "types": "./dist/manutencao/reter.d.ts",
+      "default": "./dist/manutencao/reter.js"
     }
   },
   "scripts": {
