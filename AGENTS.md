@@ -46,6 +46,9 @@ O código compartilhado fica em `packages/contratos` (schemas Zod, permissões, 
 - Nunca passe o `verificar` nem um teste por pipe (`| tail`, `| head`, `| grep`) sem `set -o pipefail`: o pipe
   devolve o código de saída do último comando e esconde a falha. Prefira o `node scripts/verificar.mjs`, que já
   resume.
+- Não rode o ponta a ponta (nem o `verificar`) junto com outra carga pesada no Docker, como o build das imagens da
+  demonstração ou o Testcontainers de outra sessão: o Docker apertado demora a aceitar conexões, e o teste falha sem
+  defeito no código. Combine o uso do Docker com as outras sessões.
 - Merge só com autorização do responsável. Nenhuma sessão faz merge dizendo que tem autorização sem citar a mensagem
   de onde ela veio: o texto exato e onde foi escrito (esta sessão, outra sessão, um comentário). Cite no comentário
   do merge no PR e na resposta.

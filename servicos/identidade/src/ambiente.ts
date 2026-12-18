@@ -8,6 +8,7 @@ import {
   listaSeparadaPorVirgula,
   porta,
   segredo,
+  tempoParaConectarAoBanco,
   urlDoBanco,
   validarAmbiente,
 } from '@central/nucleo/ambiente';
@@ -43,6 +44,7 @@ const esquema = z
     /** Papel de APLICAÇÃO do banco da identidade (identidade_app). */
     BANCO_URL: urlDoBanco,
     BANCO_POOL_MAXIMO: z.coerce.number().int().min(1).max(100).default(10),
+    BANCO_TEMPO_PARA_CONECTAR_MS: tempoParaConectarAoBanco,
     /** Assina os cookies de sessão. Gere com: npx auth secret (ou npm run configurar na raiz). */
     BETTER_AUTH_SECRET: segredo(32),
     /** URL PÚBLICA por onde o navegador acessa a autenticação (o domínio da web). */

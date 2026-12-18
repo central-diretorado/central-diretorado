@@ -6,6 +6,7 @@ import {
   exigirEmProducao,
   listaSeparadaPorVirgula,
   porta,
+  tempoParaConectarAoBanco,
   urlDoBanco,
   urlHttp,
   validarAmbiente,
@@ -19,6 +20,7 @@ const esquema = z
     /** Papel de APLICAÇÃO do banco da equipe (equipe_app), sujeito ao RLS. */
     BANCO_URL: urlDoBanco,
     BANCO_POOL_MAXIMO: z.coerce.number().int().min(1).max(100).default(10),
+    BANCO_TEMPO_PARA_CONECTAR_MS: tempoParaConectarAoBanco,
     /** Onde buscar a chave PÚBLICA que verifica os tokens de contexto (rota interna da identidade). */
     IDENTIDADE_JWKS_URL: urlHttp,
     /** RabbitMQ com o usuário PRÓPRIO do serviço: publica na troca de eventos e lê só a fila equipe.eventos. */

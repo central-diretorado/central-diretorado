@@ -15,6 +15,8 @@ export interface OpcoesDoBancoModule {
   url: string;
   maximo: number;
   nomeDaAplicacao: string;
+  /** Tempo para abrir uma conexão (BANCO_TEMPO_PARA_CONECTAR_MS). Sem ele, o padrão do pool (5 s). */
+  tempoParaConectarMs?: number;
   /** Todas as tabelas do serviço (o objeto exportado pelo esquema.ts dele). */
   esquema: Record<string, unknown>;
 }
@@ -39,7 +41,12 @@ export class BancoModule implements OnApplicationBootstrap, OnApplicationShutdow
           provide: POOL,
           inject: [OPCOES],
           useFactory: (o: OpcoesDoBancoModule) =>
-            criarPool({ url: o.url, maximo: o.maximo, nomeDaAplicacao: o.nomeDaAplicacao }),
+            criarPool({
+              url: o.url,
+              maximo: o.maximo,
+              nomeDaAplicacao: o.nomeDaAplicacao,
+              ...(o.tempoParaConectarMs === undefined ? {} : { tempoParaConectarMs: o.tempoParaConectarMs }),
+            }),
         },
         {
           provide: DRIZZLE,

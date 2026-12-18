@@ -19,6 +19,11 @@ Todo erro sai como `application/problem+json` (RFC 9457):
 - Toda exceção do nosso código leva `codigo`. Exceção **sem** `codigo` veio do framework ou de uma biblioteca:
   o texto original (em inglês, às vezes com detalhe interno) é trocado pelo texto padrão do status, em
   português (`DETALHES_PADRAO` em `packages/nucleo/src/erros/filtro-de-erros.ts`).
+- Banco fora do ar, reiniciando, sem conexões livres ou lento para abrir uma conexão (mais que
+  `BANCO_TEMPO_PARA_CONECTAR_MS`, padrão 5 s) responde **503 `INDISPONIVEL`** com `Retry-After: 5`: a requisição
+  não tem culpa e pode ser repetida. O filtro reconhece a falha pelo SQLSTATE (classe 08, 57P01 a 57P03, 53300), pelo
+  erro de socket ou pelo texto fixo do node-postgres (`ehBancoIndisponivel` em
+  `packages/nucleo/src/erros/erro-do-banco.ts`); se uma versão nova do driver mudar o texto, o teste do pool acusa.
 - Erros 5xx são sempre genéricos (nada de SQL, tabela ou stack trace). Rotas do Better Auth (`/api/auth/*`)
   usam o formato de erro dele (`{ code, message }`).
 
@@ -47,4 +52,4 @@ Todo erro sai como `application/problem+json` (RFC 9457):
 | `NAO_PROCESSAVEL`, `INICIADORA_INVALIDA`, `CONSULTORA_INVALIDA`, `DATA_NO_FUTURO`                                                              | 422     | Referência inválida, ou contato ou conclusão (de tarefa ou de curso) com data no futuro   |
 | `MUITAS_REQUISICOES`                                                                                                                           | 429     | Limite de tentativas                                                                      |
 | `ERRO_INTERNO`                                                                                                                                 | 500     | Erro inesperado (detalhe só no log)                                                       |
-| `SERVICO_INDISPONIVEL`, `INDISPONIVEL`                                                                                                         | 503/504 | Serviço fora do ar ou lento                                                               |
+| `SERVICO_INDISPONIVEL`, `INDISPONIVEL`                                                                                                         | 503/504 | Serviço ou banco fora do ar ou lento (503 com `Retry-After`)                              |

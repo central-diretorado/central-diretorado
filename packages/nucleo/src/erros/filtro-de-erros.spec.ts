@@ -1,7 +1,23 @@
-import { BadRequestException, ForbiddenException, MethodNotAllowedException, NotFoundException } from '@nestjs/common';
+import {
+  type ArgumentsHost,
+  BadRequestException,
+  ForbiddenException,
+  Logger,
+  MethodNotAllowedException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
-import { describe, expect, it } from 'vitest';
-import { descreverErroParaLog, montarProblema } from './filtro-de-erros.js';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { descreverErroParaLog, FiltroDeErros, montarProblema } from './filtro-de-erros.js';
+
+/** Como o Drizzle embrulha a falha do driver: a mensagem junta o SQL e os parâmetros (dados pessoais). */
+function consultaQueFalhou(causa: unknown): Error {
+  return Object.assign(new Error('Failed query: insert into compromisso ... params: Fulana'), {
+    query: 'insert into compromisso ...',
+    params: ['Fulana'],
+    cause: causa,
+  });
+}
 
 describe('montarProblema', () => {
   it('erro inesperado vira 500 genérico, sem mensagem interna', () => {
@@ -82,6 +98,90 @@ describe('montarProblema', () => {
 
   it('limite de requisições vira 429 com mensagem em português', () => {
     expect(montarProblema(new ThrottlerException(), 'r')).toMatchObject({ status: 429, codigo: 'MUITAS_REQUISICOES' });
+  });
+
+  it('banco lento para conectar vira 503 que pode ser repetido, sem SQL nem parâmetros', () => {
+    const problema = montarProblema(
+      consultaQueFalhou(new Error('Connection terminated due to connection timeout')),
+      'req-503',
+    );
+    expect(problema).toEqual({
+      type: 'about:blank',
+      title: 'Serviço indisponível',
+      status: 503,
+      detail: 'O serviço está temporariamente indisponível. Tente de novo em instantes.',
+      codigo: 'INDISPONIVEL',
+      requisicaoId: 'req-503',
+    });
+  });
+
+  it('banco fora do ar, reiniciando ou sem conexões livres também vira 503', () => {
+    const casos: unknown[] = [
+      new Error('timeout exceeded when trying to connect'),
+      consultaQueFalhou(new Error('Connection terminated unexpectedly')),
+      Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:5432'), { code: 'ECONNREFUSED' }),
+      consultaQueFalhou({ code: '57P01' }), // o banco está desligando
+      consultaQueFalhou({ code: '57P03' }), // ainda não aceita conexões
+      consultaQueFalhou({ code: '08006' }), // falha de conexão
+      consultaQueFalhou({ code: '53300' }), // conexões esgotadas
+    ];
+    for (const erro of casos) expect(montarProblema(erro, 'r').status).toBe(503);
+  });
+
+  it('erro qualquer que só menciona conexão continua 500: o texto do driver precisa ser exato', () => {
+    expect(montarProblema(new Error('falhou: Connection terminated unexpectedly'), 'r').status).toBe(500);
+    expect(montarProblema(consultaQueFalhou({ code: '23505' }), 'r').status).toBe(409);
+  });
+});
+
+describe('FiltroDeErros', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  interface RespostaFalsa {
+    status(codigo: number): RespostaFalsa;
+    header(nome: string, valor: string): RespostaFalsa;
+    send(corpo: unknown): RespostaFalsa;
+  }
+
+  function responder(erro: unknown) {
+    const enviado: { status?: number; cabecalhos: Record<string, string> } = { cabecalhos: {} };
+    const resposta: RespostaFalsa = {
+      status(codigo) {
+        enviado.status = codigo;
+        return resposta;
+      },
+      header(nome, valor) {
+        enviado.cabecalhos[nome] = valor;
+        return resposta;
+      },
+      send: () => resposta,
+    };
+    const requisicao = { id: 'req-1', method: 'POST', routeOptions: { url: '/api/agenda' } };
+    const host = {
+      switchToHttp: () => ({ getRequest: () => requisicao, getResponse: () => resposta }),
+    } as unknown as ArgumentsHost;
+    new FiltroDeErros().catch(erro, host);
+    return enviado;
+  }
+
+  it('banco indisponível: 503 com Retry-After e log próprio, sem SQL nem parâmetros', () => {
+    const erroNoLog = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const enviado = responder(consultaQueFalhou(new Error('Connection terminated due to connection timeout')));
+    expect(enviado.status).toBe(503);
+    expect(enviado.cabecalhos['retry-after']).toBe('5');
+    expect(erroNoLog).toHaveBeenCalledWith(
+      'Banco indisponível na requisição',
+      expect.objectContaining({ requisicaoId: 'req-1', rota: '/api/agenda' }),
+    );
+    expect(JSON.stringify(erroNoLog.mock.calls)).not.toMatch(/Fulana|insert into/);
+  });
+
+  it('erro inesperado continua 500, sem Retry-After', () => {
+    const erroNoLog = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+    const enviado = responder(new Error('defeito'));
+    expect(enviado.status).toBe(500);
+    expect(enviado.cabecalhos['retry-after']).toBeUndefined();
+    expect(erroNoLog).toHaveBeenCalledWith('Erro não tratado na requisição', expect.anything());
   });
 });
 
