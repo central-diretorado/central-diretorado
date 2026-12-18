@@ -43,6 +43,8 @@ services:
       REGISTRO_ADMIN_SEGREDO: ${SENHA_REGISTRO_ADMIN:?}
       REGISTRO_APP_SEGREDO: ${SENHA_REGISTRO_IDENTIDADE:?}
       REGISTRO_MANUTENCAO_EQUIPE_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_EQUIPE:?}
+      REGISTRO_MANUTENCAO_EXECUCAO_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_EXECUCAO:?}
+      REGISTRO_MANUTENCAO_DESENVOLVIMENTO_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_DESENVOLVIMENTO:?}
 
   migracao-identidade:
     image: central-demo/identidade:demo
@@ -71,10 +73,12 @@ services:
     image: central-demo/execucao:demo
     environment:
       BANCO_URL_MANUTENCAO: postgres://execucao_manutencao:${SENHA_EXECUCAO_MANUTENCAO:?}@banco:5432/central_execucao
+      REGISTRO_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_EXECUCAO:?}
   manutencao-desenvolvimento:
     image: central-demo/desenvolvimento:demo
     environment:
       BANCO_URL_MANUTENCAO: postgres://desenvolvimento_manutencao:${SENHA_DESENVOLVIMENTO_MANUTENCAO:?}@banco:5432/central_desenvolvimento
+      REGISTRO_SEGREDO: ${SENHA_REGISTRO_MANUTENCAO_DESENVOLVIMENTO:?}
 
   identidade:
     image: central-demo/identidade:demo

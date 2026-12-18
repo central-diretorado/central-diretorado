@@ -186,7 +186,8 @@ tabela "O que acontece". Para cada pendência, na ordem de chegada e numa só tr
 1. aplica as regras do serviço (anonimiza ou apaga);
 2. limpa o histórico desses registros. A limpeza vem depois das regras: o gatilho de auditoria roda com o papel de
    quem altera e copia a linha anterior também na alteração da própria manutenção;
-3. troca o nome de autor da conta removida por "Conta removida" no histórico, com o ID mantido;
+3. troca o nome de autor da conta removida por "Conta removida" no histórico, com o ID mantido: na coluna
+   `usuario_nome` e, dentro da cópia de outros registros, nas chaves `<x>_por_nome` cujo `<x>_por` é a conta;
 4. apaga as dead letters que citam os IDs;
 5. grava o registro de exclusões;
 6. grava `titular.eliminacao_concluida` na caixa de saída e apaga a pendência.
@@ -197,6 +198,11 @@ por linha) recusa qualquer outro valor: `usuario_nome` só vira "Conta removida"
 só viram NULL, e nenhuma outra coluna muda. Ele vale para qualquer papel, até para o dono do banco. A verificação de
 partida recusa o papel que pode alterar o histórico sem o gatilho ligado. Os testes conferem que a manutenção não
 grava outro nome nem outro conteúdo.
+
+Na execução, o gatilho aceita um valor a mais na cópia: a mesma cópia com chaves `<x>_por_nome` trocadas por "Conta
+removida" (função `so_troca_nome_de_conta`). Nenhuma outra chave muda, nenhuma entra e nenhuma sai. É o que preserva o
+histórico de vendas e recebimentos de outras clientes registrados pela conta removida. Na equipe e no desenvolvimento,
+as tabelas auditadas não guardam nome de autor, e o gatilho só aceita NULL.
 
 - _Alternativa recusada:_ o GRANT aberto nas três colunas, sem gatilho. A manutenção poderia gravar qualquer texto
   num histórico que deveria ser só de acréscimo.
@@ -222,8 +228,21 @@ biblioteca do serviço, e o relay do serviço no ar publica. Assim a manutençã
 "Removido a pedido da titular" em vez de ficar vazio. O gatilho que torna imutável o acompanhamento finalizado abre
 uma única exceção: o papel `equipe_manutencao`, limpando só esses textos.
 
+**Execução:** as tarefas e os compromissos da consultora ficam com o título fixo ("Tarefa anonimizada", "Compromisso
+anonimizado") e sem descrição, resultado e local. A ficha da cliente que pede a eliminação vira "Cliente anonimizada",
+sem contato, tipo de pele, necessidades e interesses; os consentimentos dela são apagados, e as vendas ficam, porque
+são registro da unidade. Nas tabelas, o nome de autor da conta removida (`registrado_por_nome`, `criado_por_nome`,
+`cancelada_por_nome`, `removido_por_nome`) vira "Conta removida". A manutenção tem `UPDATE` só nessas colunas e
+nas anonimizadas.
+
+**Desenvolvimento:** as observações dos registros de curso e do plano individual, o objetivo do plano e as observações
+de cada etapa ficam vazios. O resto (cursos concluídos, datas, etapas) fica: é o acompanhamento da unidade. O `UPDATE`
+em `etapas` vale para a coluna inteira, porque o PostgreSQL não dá GRANT por chave de JSON; a regra só esvazia
+`observacoes`, e o teste confere que as outras chaves e a ordem ficam.
+
 **Exceção: o texto dos consentimentos não muda.** O `texto` de `consentimento_de_ofertas` (execução) pode trazer o
-nome da consultora. Ele fica como está quando a consultora pede a eliminação: é a prova do que a cliente aceitou. A
+nome da consultora. Ele fica como está quando a consultora pede a eliminação: é a prova do que a cliente aceitou. O
+`registrado_por_nome` do consentimento vira "Conta removida" como nos outros registros. A
 pergunta foi para o advogado ([pendências](../requisitos/pendencias.md#perguntas-para-o-advogado)).
 
 **Fora do 5b:** o `nome_da_consultora` de `configuracao_de_clientes` é texto livre e não é achado pelos IDs. Vai

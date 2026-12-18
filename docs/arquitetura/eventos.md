@@ -98,8 +98,7 @@ Pedidos de titulares ([ADR 0032](../adr/0032-pedidos-de-titulares.md)), só com 
   entra na chave do registro de exclusões;
 - `titular.eliminacao_concluida` (cada serviço: a parte dele terminou, com quantos registros anonimizou e apagou).
   Quem grava é a manutenção, na caixa de saída do serviço; o relay do serviço no ar publica, e a manutenção não tem
-  credencial do RabbitMQ. Já sai da equipe; execução e desenvolvimento entram no 5b-2, e o consumidor na identidade,
-  no 5b-3.
+  credencial do RabbitMQ. Sai da equipe, da execução e do desenvolvimento; o consumidor na identidade entra no 5b-3.
 
 ## Consumo
 

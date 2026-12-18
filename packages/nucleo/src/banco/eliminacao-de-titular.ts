@@ -25,7 +25,7 @@ import {
   type Servico,
 } from '@central/contratos';
 import type { PostgresOutboxStore } from '@nestjs/outbox/postgres';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, type SQL, sql } from 'drizzle-orm';
 import type { RegistroImutavel } from '../registro-imutavel/registro-imutavel.js';
 import { anonimizacaoPendente } from './anonimizacao-pendente.js';
 import type { Transacao } from './banco.js';
@@ -123,6 +123,10 @@ export function tarefaDeEliminacaoDeTitular(opcoes: OpcoesDaEliminacao): TarefaD
 /**
  * O histórico dos registros tocados perde o conteúdo copiado, e o autor da conta removida vira "Conta removida". O
  * gatilho `registro_auditoria_so_limpeza` recusa qualquer outro valor.
+ *
+ * O conteúdo copiado de OUTROS registros (a venda que a conta registrou, por exemplo) fica, mas o nome dela sai de
+ * dentro dele: cada chave `*_por_nome` cujo `*_por` é a conta vira "Conta removida". Só onde algo muda: no serviço
+ * sem essas colunas no histórico, nenhuma linha é alterada.
  */
 // Lista em `sql.param`: dentro do template, o Drizzle expande um array em tupla ($1, $2), que não vira text[].
 async function limparHistorico(
@@ -143,7 +147,33 @@ async function limparHistorico(
       update registro_auditoria set usuario_nome = ${AUTOR_DE_CONTA_REMOVIDA}
        where unidade_id = ${unidadeId} and usuario_id = ${contaId}
          and usuario_nome is distinct from ${AUTOR_DE_CONTA_REMOVIDA}`);
+    const anteriores = semNomeDaConta(sql.raw('dados_anteriores'), contaId);
+    const novos = semNomeDaConta(sql.raw('dados_novos'), contaId);
+    await tx.execute(sql`
+      with trocado as (
+        select id, ${anteriores} as anteriores, ${novos} as novos, dados_anteriores, dados_novos
+          from registro_auditoria
+         where unidade_id = ${unidadeId}
+           and (dados_anteriores::text like ${`%${contaId}%`} or dados_novos::text like ${`%${contaId}%`})
+      )
+      update registro_auditoria r set dados_anteriores = t.anteriores, dados_novos = t.novos
+        from trocado t
+       where r.id = t.id and r.unidade_id = ${unidadeId}
+         and (t.anteriores is distinct from t.dados_anteriores or t.novos is distinct from t.dados_novos)`);
   }
+}
+
+/**
+ * A cópia de uma linha no histórico (`dados_anteriores` ou `dados_novos`) com cada `<x>_por_nome` trocado por
+ * "Conta removida" quando `<x>_por` é a conta. As outras chaves ficam iguais: é o que o gatilho da execução aceita.
+ */
+function semNomeDaConta(coluna: SQL, contaId: string): SQL {
+  return sql`case when ${coluna} is null then null else coalesce((
+      select jsonb_object_agg(e.key, case
+               when e.key like '%\\_por\\_nome' and ${coluna} ->> left(e.key, -5) = ${contaId}
+               then to_jsonb(${AUTOR_DE_CONTA_REMOVIDA}::text)
+               else e.value end)
+        from jsonb_each(${coluna}) as e), '{}'::jsonb) end`;
 }
 
 function idsCitados(pessoa: PessoaNoRegistro, tocados: readonly RegistroEliminado[]): string[] {

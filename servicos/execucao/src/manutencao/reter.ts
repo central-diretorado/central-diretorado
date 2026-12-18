@@ -1,20 +1,32 @@
 /**
  * Rotina de manutenção do serviço de EXECUÇÃO (ADR 0029 e ADR 0032), com o papel execucao_manutencao, sujeito ao RLS.
- * Uso: npm run manutencao:reter -w @central/execucao   (lê BANCO_URL_MANUTENCAO)
+ * Uso: npm run manutencao:reter -w @central/execucao   (lê BANCO_URL_MANUTENCAO e REGISTRO_*)
  * Em produção, a plataforma agenda o comando a cada 15 minutos (docs/guias/deploy.md).
  *
- * Por enquanto ela só confere a segurança do banco e percorre as unidades com dados: as tarefas (anonimização a
- * pedido da titular e por prazo) entram com os PRs seguintes do ADR 0032.
+ * Tarefas: a eliminação a pedido da titular (as pendências anotadas pelo consumidor de titular.eliminacao_pedida). A
+ * retenção por prazo do ADR 0029 entra depois.
  */
-import { type TarefaDeManutencao, rodarManutencaoPelaLinhaDeComando } from '@central/nucleo/banco';
+import {
+  type RecursosDaManutencao,
+  rodarManutencaoPelaLinhaDeComando,
+  type TarefaDeManutencao,
+  tarefaDeEliminacaoDeTitular,
+} from '@central/nucleo/banco';
 import * as esquema from '../banco/esquema.js';
+import { regrasDeEliminacaoDaExecucao } from './eliminacao.js';
 
-export const TAREFAS_DA_MANUTENCAO: readonly TarefaDeManutencao[] = [];
+export function tarefasDaManutencao({ caixaDeSaida, registro }: RecursosDaManutencao): readonly TarefaDeManutencao[] {
+  if (!registro) throw new Error('A manutenção da execução precisa do registro imutável (registro de exclusões).');
+  return [
+    tarefaDeEliminacaoDeTitular({ servico: 'execucao', regras: regrasDeEliminacaoDaExecucao, registro, caixaDeSaida }),
+  ];
+}
 
 if (process.argv[1] && import.meta.filename === process.argv[1]) {
   await rodarManutencaoPelaLinhaDeComando({
     nomeDaAplicacao: 'execucao-manutencao',
     esquema,
-    tarefas: TAREFAS_DA_MANUTENCAO,
+    tarefas: tarefasDaManutencao,
+    registroImutavel: true,
   });
 }

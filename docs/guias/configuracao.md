@@ -66,32 +66,36 @@ Comuns a todos os serviços: `NODE_ENV` (`development`/`test`/`production`), `PO
 
 ## Execução
 
-| Variável                       |  Obrigatória  | Descrição                                                                                                                                       |
-| ------------------------------ | :-----------: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BANCO_URL`                    |      sim      | Papel `execucao_app`                                                                                                                            |
-| `BANCO_URL_MIGRACAO`           |  só migração  | Papel `execucao_migrador`                                                                                                                       |
-| `BANCO_URL_MANUTENCAO`         | só manutenção | Papel `execucao_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)                                                 |
-| `BANCO_POOL_MAXIMO`            |      não      | Padrão 10                                                                                                                                       |
-| `BANCO_TEMPO_PARA_CONECTAR_MS` |      não      | Quanto esperar para abrir uma conexão com o banco, em ms (1000 a 60000). Padrão 5000. Passou disso, a requisição responde 503 com `Retry-After` |
-| `IDENTIDADE_JWKS_URL`          |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                                                                |
-| `MENSAGERIA_URL`               |      sim      | `amqp(s)://execucao:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção)                                               |
-| `ORIGENS_CONFIAVEIS`           |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                                                          |
+| Variável                                                                     |  Obrigatória  | Descrição                                                                                                                                       |
+| ---------------------------------------------------------------------------- | :-----------: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BANCO_URL`                                                                  |      sim      | Papel `execucao_app`                                                                                                                            |
+| `BANCO_URL_MIGRACAO`                                                         |  só migração  | Papel `execucao_migrador`                                                                                                                       |
+| `BANCO_URL_MANUTENCAO`                                                       | só manutenção | Papel `execucao_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)                                                 |
+| `BANCO_POOL_MAXIMO`                                                          |      não      | Padrão 10                                                                                                                                       |
+| `BANCO_TEMPO_PARA_CONECTAR_MS`                                               |      não      | Quanto esperar para abrir uma conexão com o banco, em ms (1000 a 60000). Padrão 5000. Passou disso, a requisição responde 503 com `Retry-After` |
+| `IDENTIDADE_JWKS_URL`                                                        |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                                                                |
+| `REGISTRO_ENDERECO`, `REGISTRO_BUCKET`, `REGISTRO_REGIAO`, `REGISTRO_ESTILO` | só manutenção | O mesmo registro imutável da identidade: a manutenção grava nele o registro de exclusões (ADR 0032)                                             |
+| `REGISTRO_CHAVE` / `REGISTRO_SEGREDO`                                        | só manutenção | Credencial da MANUTENÇÃO (`execucao-manutencao`): só grava em `exclusoes/` ([deploy](deploy.md#registro-imutável))                              |
+| `MENSAGERIA_URL`                                                             |      sim      | `amqp(s)://execucao:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção)                                               |
+| `ORIGENS_CONFIAVEIS`                                                         |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                                                          |
 
 A mensageria serve, por enquanto, só para consumir os pedidos de eliminação da fila `execucao.eventos`
 ([ADR 0032](../adr/0032-pedidos-de-titulares.md)).
 
 ## Desenvolvimento
 
-| Variável                       |  Obrigatória  | Descrição                                                                                                                                       |
-| ------------------------------ | :-----------: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BANCO_URL`                    |      sim      | Papel `desenvolvimento_app`                                                                                                                     |
-| `BANCO_URL_MIGRACAO`           |  só migração  | Papel `desenvolvimento_migrador`                                                                                                                |
-| `BANCO_URL_MANUTENCAO`         | só manutenção | Papel `desenvolvimento_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)                                          |
-| `BANCO_POOL_MAXIMO`            |      não      | Padrão 10                                                                                                                                       |
-| `BANCO_TEMPO_PARA_CONECTAR_MS` |      não      | Quanto esperar para abrir uma conexão com o banco, em ms (1000 a 60000). Padrão 5000. Passou disso, a requisição responde 503 com `Retry-After` |
-| `IDENTIDADE_JWKS_URL`          |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                                                                |
-| `MENSAGERIA_URL`               |      sim      | `amqp(s)://desenvolvimento:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção)                                        |
-| `ORIGENS_CONFIAVEIS`           |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                                                          |
+| Variável                                                                     |  Obrigatória  | Descrição                                                                                                                                       |
+| ---------------------------------------------------------------------------- | :-----------: | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BANCO_URL`                                                                  |      sim      | Papel `desenvolvimento_app`                                                                                                                     |
+| `BANCO_URL_MIGRACAO`                                                         |  só migração  | Papel `desenvolvimento_migrador`                                                                                                                |
+| `BANCO_URL_MANUTENCAO`                                                       | só manutenção | Papel `desenvolvimento_manutencao`, sujeito ao RLS: só o comando `npm run manutencao:reter` (ADR 0029)                                          |
+| `BANCO_POOL_MAXIMO`                                                          |      não      | Padrão 10                                                                                                                                       |
+| `BANCO_TEMPO_PARA_CONECTAR_MS`                                               |      não      | Quanto esperar para abrir uma conexão com o banco, em ms (1000 a 60000). Padrão 5000. Passou disso, a requisição responde 503 com `Retry-After` |
+| `REGISTRO_ENDERECO`, `REGISTRO_BUCKET`, `REGISTRO_REGIAO`, `REGISTRO_ESTILO` | só manutenção | O mesmo registro imutável da identidade: a manutenção grava nele o registro de exclusões (ADR 0032)                                             |
+| `REGISTRO_CHAVE` / `REGISTRO_SEGREDO`                                        | só manutenção | Credencial da MANUTENÇÃO (`desenvolvimento-manutencao`): só grava em `exclusoes/` ([deploy](deploy.md#registro-imutável))                       |
+| `IDENTIDADE_JWKS_URL`                                                        |      sim      | `http://identidade:3333/interno/jwks` (chave pública dos tokens)                                                                                |
+| `MENSAGERIA_URL`                                                             |      sim      | `amqp(s)://desenvolvimento:<senha>@host:5672/central` (usuário do serviço; `guest` proibido em produção)                                        |
+| `ORIGENS_CONFIAVEIS`                                                         |      não      | Mesma origem pública do gateway (CSRF em profundidade)                                                                                          |
 
 Porta padrão 3337. A mensageria serve, por enquanto, só para consumir os pedidos de eliminação da fila
 `desenvolvimento.eventos` ([ADR 0032](../adr/0032-pedidos-de-titulares.md)). A Universidade MK, as metas e as trilhas
