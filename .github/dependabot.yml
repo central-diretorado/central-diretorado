@@ -9,6 +9,8 @@
 # docs/seguranca/dependencias.md, seção "Versões maiores que exigem avaliação"; para atualizar, tire a regra no
 # mesmo PR da atualização) e os pacotes do Expo, que sobem junto com o SDK: React, React DOM e React Native
 # nunca vêm por aqui, e os demais só em correções (mesmo arquivo, seção "Pacotes que seguem o Expo SDK").
+# O "ignore" sem "versions" não barra as correções de segurança: PR de segurança desses pacotes pode vir, e a mesma
+# seção diz o que conferir antes do merge.
 version: 2
 updates:
   - package-ecosystem: npm

@@ -235,10 +235,9 @@ Vão juntas, numa só consulta:
       automatizado, porque a web ainda não testa páginas. Extrair a decisão de cada resumo (`null` = serviço fora do
       ar, `undefined` = sem permissão) para uma função pura em `apps/web/src/lib/` e testá-la. Apontado na revisão
       de 04/12/2026.
-- [ ] **Guia do Dependabot e os PRs de segurança**, na seção
-      [Pacotes que seguem o Expo SDK](../seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk). Apontado na
-      revisão de 04/12/2026 (PR #28):
-  - o PR de segurança de um pacote do Expo vai direto para a primeira versão corrigida, que pode ser uma versão
-    menor fora da faixa `~` do SDK. Antes do merge, rodar `npx expo install --check` em `apps/mobile`;
-  - `react`, `react-dom` e `react-native` são ignorados só pelo nome, e regra só por nome também barra o PR de
-    segurança deles (o alerta continua aparecendo). Dizer isso no guia, para ninguém esperar um PR que não vem.
+- [x] **Guia do Dependabot e os PRs de segurança**, feito em 19/12/2026 na seção
+      [Pacotes que seguem o Expo SDK](../seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk) e no "Alerta sem
+      PR" das correções de segurança. Apontado na revisão de 04/12/2026 (PR #28). A premissa de que a regra só por
+      nome barrava o PR de segurança do `react`, `react-dom` e `react-native` não se confirmou no código do
+      dependabot-core: o `ignore` sem `versions` não vale para correções de segurança. O guia diz para não fazer o
+      merge desse PR.
