@@ -330,6 +330,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- O GitHub apaga a branch do PR depois do merge ("Automatically delete head branches"). As branches de PRs já
+  mesclados foram apagadas ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)).
 - **`titular.eliminacao_pedida` leva o protocolo do pedido** (obrigatório), guardado na pendência
   (`anonimizacao_pendente.protocolo`). A migração falha numa base local que ainda tenha pendências: apague-as antes.
 - As filas de mortos dos consumidores (`<serviço>.eventos.dlq`) descartam a mensagem depois de 30 dias, pela policy

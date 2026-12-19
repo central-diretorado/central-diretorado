@@ -110,6 +110,9 @@ O que muda (as configurações do GitHub abaixo foram ligadas em 17/12/2026):
   PR, os 10 checks verdes (os jobs da CI, o Semgrep e o gitleaks) e proíbe push forçado e exclusão, sem lista de
   exceções: vale também para quem administra. Não exige um número mínimo de aprovações: a revisão continua pela regra
   do [CONTRIBUTING](../../CONTRIBUTING.md). Check novo na CI só bloqueia depois de entrar na lista da regra.
+- **Branch apagada depois do merge** ("Automatically delete head branches", ligada em 19/12/2026): sem isso, as
+  branches de PRs já mesclados se acumulavam no repositório (60 apagadas à mão nesse dia). Quem ainda tiver a branch
+  local roda `git fetch --prune` e a apaga.
 - **Secret scanning com push protection** do GitHub, gratuito em repositório público: recusa o push com segredo
   conhecido. Além disso, o **gitleaks** roda como job da CI, com o `.gitleaks.toml` do repositório, e vale também
   para PR de fork.
