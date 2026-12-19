@@ -92,6 +92,12 @@ disponível. O repositório é público, então o PR mostra só as contagens e o
 
 - **Corrigir**: atualize o pacote (`npm`, respeitando a [política de dependências](../seguranca/dependencias.md)) ou o
   digest da imagem base nos Dockerfiles.
+- **CVE nova barrou um PR que não mexe nas imagens**: a base de vulnerabilidades muda todo dia, e a mesma imagem
+  pode passar ontem e barrar hoje. Não desligue o check, não tire a varredura do job e não marque o PR para passar
+  sem ele. Corrija num PR próprio, com a atualização do pacote ou da imagem base, e rebaseie o PR parado depois do
+  merge. Se ainda não há como corrigir, abra no PR próprio a exceção no `.trivyignore`, com `exp:` e motivo (item
+  abaixo). O PR original não carrega a correção nem a exceção: assim fica claro, no histórico, por que cada uma
+  entrou.
 - **Exceção** (último recurso): uma linha no `.trivyignore`, `CVE-AAAA-NNNNN exp:AAAA-MM-DD # motivo: ...`, com a
   revisão a no máximo 6 meses. Depois da data, a CI volta a barrar. O `scripts/verificar-trivyignore.mjs` confere o
   formato.
