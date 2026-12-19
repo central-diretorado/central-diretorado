@@ -95,12 +95,16 @@ disponível. O repositório é público, então o PR mostra só as contagens e o
 - **CVE nova barrou um PR que não mexe nas imagens**: a base de vulnerabilidades muda todo dia, e a mesma imagem
   pode passar ontem e barrar hoje. Não desligue o check, não tire a varredura do job e não marque o PR para passar
   sem ele. Corrija num PR próprio, com a atualização do pacote ou da imagem base, e rebaseie o PR parado depois do
-  merge. Se ainda não há como corrigir, abra no PR próprio a exceção no `.trivyignore`, com `exp:` e motivo (item
-  abaixo). O PR original não carrega a correção nem a exceção: assim fica claro, no histórico, por que cada uma
+  merge. Se a correção existe mas ainda não dá para aplicar, a exceção com `exp:` e motivo vai nesse PR próprio
+  (item abaixo). O PR original não carrega a correção nem a exceção: assim fica claro, no histórico, por que cada uma
   entrou.
-- **Exceção** (último recurso): uma linha no `.trivyignore`, `CVE-AAAA-NNNNN exp:AAAA-MM-DD # motivo: ...`, com a
-  revisão a no máximo 6 meses. Depois da data, a CI volta a barrar. O `scripts/verificar-trivyignore.mjs` confere o
-  formato.
+- **CVE sem correção não barra**: o `--ignore-unfixed` só conta vulnerabilidade com correção publicada. A que ainda
+  não tem correção aparece só na aba Security e não pede exceção.
+- **Exceção** (último recurso), para quando a correção existe mas ainda não dá para aplicar: por exemplo, a imagem
+  base `node:26-alpine` ainda não saiu com o pacote corrigido, ou a versão corrigida tem menos de 7 dias e a
+  [política de dependências](../seguranca/dependencias.md) não a aceita. Uma linha no `.trivyignore`,
+  `CVE-AAAA-NNNNN exp:AAAA-MM-DD # motivo: ...`, com a revisão a no máximo 6 meses. Depois da data, a CI volta a
+  barrar. O `scripts/verificar-trivyignore.mjs` confere o formato.
 - **Issue da varredura semanal**: etiqueta `vulnerabilidade-imagem`, com o total por severidade e o link para a aba
   Security. A própria varredura fecha a issue quando sai limpa. Para rodar à mão: aba Actions, workflow
   "Vulnerabilidades das imagens", "Run workflow".
