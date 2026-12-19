@@ -62,7 +62,7 @@ services:
   # provedor. Imagem do MinIO compilada pela Chainguard (o MinIO não publica mais a sua), fixada por digest com 7+
   # dias; a mesma dos testes (servicos/identidade/test/servidor-s3.ts). Só linux/amd64.
   registro:
-    image: cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218
+    image: cgr.dev/chainguard/minio@sha256:e4d7e793dd1057d6b5c1157100022f00b3f78ca562aded06e88a6c32f75cb9a6
     restart: unless-stopped
     entrypoint: [/usr/bin/minio]
     command: [server, /data, --address, ':9000']
@@ -84,7 +84,7 @@ services:
   # Cria o bucket com Object Lock, o usuário da identidade (grava, lê e lista, mas não apaga) e o da manutenção da
   # equipe (só grava o registro de exclusões). Pode rodar de novo.
   registro-preparar:
-    image: cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218
+    image: cgr.dev/chainguard/minio@sha256:e4d7e793dd1057d6b5c1157100022f00b3f78ca562aded06e88a6c32f75cb9a6
     entrypoint: [/bin/sh, /preparar.sh]
     environment:
       REGISTRO_ENDERECO: http://registro:9000
