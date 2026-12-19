@@ -8,6 +8,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Job "Pilha completa sobe" na CI** ([qualidade](docs/guias/qualidade.md)): sobe o perfil `completo` do
+  `docker-compose.yml` (proxy, web, gateway, serviços, migrações, banco e mensageria) com `--wait` e pede
+  `/api/saude/pronto` pelo proxy. Os jobs de imagem só constroem; uma imagem que constrói e não sobe (dependência que
+  ficou fora da imagem, migração que falha, variável nova que a configuração recusa) só aparecia ao subir a
+  demonstração. Na falha, o job imprime o estado e os logs dos containers.
+
 - **Teste de ponta a ponta da eliminação de titulares** (PR 5c-1,
   [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)): cria os
   cadastros de uma consultora nos quatro serviços, registra o pedido de eliminação, roda a manutenção até o pedido
