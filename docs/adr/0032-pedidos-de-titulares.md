@@ -395,7 +395,9 @@ compliance**.
   `quay.io/minio/minio` recusam o pull), e o projeto está só em manutenção. A imagem usada é a da Chainguard
   (`cgr.dev/chainguard/minio`), compilada do código do MinIO e fixada por digest com 7+ dias. A Chainguard só
   mantém a etiqueta `latest` aberta: para atualizar, escolha um digest antigo na lista do registro (as etiquetas
-  `sha256-*.sig`) e confira a data. Só fora de produção: em produção é o S3 do provedor.
+  `sha256-*.sig`) e confira a data. Só fora de produção: em produção é o S3 do provedor. Desde 19/12/2026 o Dependabot
+  ignora essa imagem (propunha o digest do dia), e o digest fica só no `docker-compose.yml`, de onde os testes o leem
+  ([dependências](../seguranca/dependencias.md#imagem-do-minio)).
 - **Se o provedor não tiver Object Lock:** um PostgreSQL em instância separada da dos serviços, com backup próprio, em
   que a aplicação só tem `INSERT` (sem `UPDATE`, `DELETE` nem `TRUNCATE`) e a limpeza depois da retenção roda com outro
   papel. É mais fraco: quem administra a instância consegue apagar.

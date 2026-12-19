@@ -80,3 +80,8 @@ updates:
       # testes, que o Dependabot não atualiza.
       - dependency-name: postgres
         update-types: ['version-update:semver-major']
+      # MinIO da Chainguard: só a etiqueta "latest" existe, recompilada todo dia, e o Dependabot propõe o digest do
+      # dia, que o cooldown não segura (o #104 trouxe um digest de horas). A ADR 0032 exige digest com 7+ dias: a
+      # atualização é manual (docs/seguranca/dependencias.md, "Imagem do MinIO"), e a varredura semanal do Trivy
+      # avisa quando a imagem tiver falha corrigível.
+      - dependency-name: chainguard/minio

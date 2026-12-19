@@ -330,6 +330,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- **Imagem do MinIO com atualização manual e fonte única** ([dependências](docs/seguranca/dependencias.md#imagem-do-minio)):
+  o Dependabot ignora o `chainguard/minio` (propunha o digest do dia, e a ADR 0032 exige 7+ dias), e os testes da
+  identidade e o ponta a ponta leem a imagem do serviço `registro` do `docker-compose.yml`
+  (`scripts/imagem-do-registro.mjs`), com teste que falha se as duas divergirem. Digest trocado para o build de
+  12/12/2026.
 - A guarda de consultas simultâneas dos testes de integração (`test/recusar-consultas-simultaneas.ts`, nos quatro
   serviços com banco) confere também no fim do arquivo, depois do `afterAll` do teste: antes, uma consulta
   simultânea na limpeza passava sem falhar ([testes](docs/guias/testes.md)).

@@ -6,12 +6,13 @@
 import { fileURLToPath } from 'node:url';
 import { GenericContainer, type StartedTestContainer, Wait } from 'testcontainers';
 
+import { imagemDoRegistro } from '../../../scripts/imagem-do-registro.mjs';
+
 /**
- * MinIO RELEASE.2026-12-07 compilado pela Chainguard (linux/amd64, publicado em 10/12/2026), fixado por digest. O MinIO
- * não publica mais imagem própria (ADR 0032). A mesma do serviço `registro` do docker-compose.yml.
+ * MinIO compilado pela Chainguard (o MinIO não publica mais imagem própria, ADR 0032), fixado por digest. Lido do
+ * serviço `registro` do docker-compose.yml, para o teste sempre usar a mesma imagem do compose.
  */
-export const IMAGEM_S3 =
-  'cgr.dev/chainguard/minio@sha256:08eee773470fdd927f7f3e15cced39a8b15ab0f482ce7eb1e51dd0511ce97218';
+export const IMAGEM_S3 = imagemDoRegistro();
 
 /** Credenciais só deste container de teste. */
 export const ADMIN_DO_S3 = { chave: 'admin-registro-teste', segredo: 'admin-registro-teste-segredo' };
