@@ -80,6 +80,11 @@ Configuration Rules**, regra para o hostname, com os dois desligados). Sem isso,
 
    A Cloudflare cria sozinha o registro DNS do subdomínio, apontando para o túnel.
 
+Túnel criado pela linha de comando (`cloudflared tunnel create central-demo`, depois
+`cloudflared tunnel route dns central-demo central-demo.palaciosystems.com.br` e `cloudflared tunnel token
+central-demo` para o token) também serve: ele não tem configuração no painel, e o destino `proxy:8080` vem do
+`TUNNEL_URL` do `compose.demo.yml`. O Access da seção 1 continua obrigatório antes do `route dns`.
+
 ## 3. Subir
 
 1. Se a stack de desenvolvimento estiver no perfil `completo`, derrube-a: as duas usam a mesma sub-rede de borda.

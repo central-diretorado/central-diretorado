@@ -429,6 +429,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- **Demonstração com túnel criado pela linha de comando.** O cloudflared do `compose.demo.yml` passa a ter
+  `TUNNEL_URL=http://proxy:8080`: o túnel criado com `cloudflared tunnel create` não tem configuração no painel e, sem
+  isso, não sabia para onde entregar. No túnel criado pelo painel nada muda (o destino de lá prevalece). O
+  `subir-local.sh` também deixa de parar no meio quando a entrada acaba (EOF) numa pergunta: a resposta vira vazia e a
+  validação seguinte barra o que for obrigatório, com a mensagem certa ([guia](docs/guias/demonstracao.md)).
 - **Banco indisponível responde 503, não 500.** Quando o PostgreSQL recusa, derruba ou demora a abrir uma conexão
   (fora do ar, reiniciando, sem conexões livres ou lento demais), o serviço responde 503 `INDISPONIVEL` com
   `Retry-After: 5` e registra "Banco indisponível na requisição", em vez de 500 "Erro não tratado". O cliente sabe que
