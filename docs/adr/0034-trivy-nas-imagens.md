@@ -39,8 +39,19 @@ receberam mostra a quem quer atacar por onde começar.
 
 A `trivy-action` e a `setup-trivy` tiveram as tags sobrescritas com um ladrão de credenciais em 19/03/2026
 ([GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)). Quem fixava
-por SHA não foi afetado. A v0.36.0 usada aqui é de depois do incidente, fixa a `setup-trivy` por SHA, e nenhum
-segredo do repositório passa pelos jobs de varredura.
+por SHA não foi afetado. A v0.36.0 usada aqui é de depois do incidente, e nenhum segredo do repositório passa pelos
+jobs de varredura. Cadeia conferida em 19/12/2026, no `action.yaml` de cada uma, no SHA fixado:
+
+| Peça                                                     | Fixada em                                                                           |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `aquasecurity/trivy-action` (usada pela ação composta)   | `ed142fd0673e97e23eac54620cfb913e5ce36c25` (v0.36.0)                                |
+| `aquasecurity/setup-trivy` (chamada pela trivy-action)   | `3fb12ec12f41e471780db15c232d5dd185dcb514` (v0.2.6, 15/01/2026, antes do incidente) |
+| `contrib/install.sh` do Trivy (baixado pela setup-trivy) | commit `75c4dc0f45c5d7ffd05ae26df1e0c666787bdf2a` do `aquasecurity/trivy`           |
+| `actions/cache` e `actions/checkout` dentro das duas     | por SHA                                                                             |
+| Binário do Trivy                                         | versão exata `v0.77.0` (01/12/2026)                                                 |
+
+Se uma atualização da `trivy-action` passar a chamar a `setup-trivy` por tag, ela não entra: a varredura passa a
+rodar pela imagem oficial `aquasec/trivy` fixada por digest, dentro da ação composta.
 
 ## Alternativas consideradas
 
