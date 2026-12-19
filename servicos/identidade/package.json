@@ -62,7 +62,7 @@
     "@testcontainers/postgresql": "12.2.2",
     "testcontainers": "12.2.2",
     "@types/pg": "8.23.1",
-    "amqplib": "2.4.3",
+    "amqplib": "2.4.4",
     "auth": "1.7.29",
     "drizzle-kit": "0.31.11"
   }
