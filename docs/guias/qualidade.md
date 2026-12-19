@@ -12,6 +12,7 @@
 | Auditoria          | `npm audit --audit-level=high`                | Vulnerabilidade alta/crítica conhecida bloqueia, inclusive em dependência de desenvolvimento       |
 | Segurança estática | Semgrep CE (PR, main, semanal)                | Injeção, XSS, segredos no código, workflows e Dockerfiles ([ADR 0023](../adr/0023-semgrep.md))     |
 | Imagens            | Build Docker de cada serviço e da web         | O Dockerfile não quebra sem ninguém ver                                                            |
+| Vulnerabilidades   | Trivy em cada imagem (PR, main e semanal)     | HIGH/CRITICAL com correção disponível barra ([ADR 0034](../adr/0034-trivy-nas-imagens.md))         |
 | Pilha completa     | `docker compose --profile completo up --wait` | Imagem que constrói e não sobe (dependência faltando, migração, configuração) bloqueia             |
 
 `lint`, `typecheck` e `test` compilam antes os pacotes e os serviços (`npm run compilar`). Eles exportam o
@@ -68,6 +69,38 @@ Varre o histórico inteiro do git atrás de segredos, no mesmo workflow do Semgr
 - **Atualizar a versão**: como no Semgrep, versão com 7+ dias nas
   [versões do gitleaks](https://github.com/gitleaks/gitleaks/releases) e digest da imagem
   `ghcr.io/gitleaks/gitleaks` dessa versão.
+
+## Trivy
+
+Varre cada imagem que a CI constrói e, toda terça, as imagens da `main`. Decisão e limites:
+[ADR 0034](../adr/0034-trivy-nas-imagens.md). Barra o PR com vulnerabilidade HIGH ou CRITICAL que tenha correção
+disponível. O repositório é público, então o PR mostra só as contagens e o nome da imagem, nunca a lista
+([SECURITY.md](../../SECURITY.md#vulnerabilidades-das-imagens)).
+
+- **Ver a lista**: rode o Trivy na sua máquina (Docker), na raiz do repositório, depois de construir a imagem
+  (`docker compose --profile completo build`, ou o `docker build` do workflow). No Git Bash do Windows, ponha
+  `MSYS_NO_PATHCONV=1` na frente.
+
+  ```sh
+  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/.trivyignore:/.trivyignore:ro" \
+    aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+    image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --ignorefile /.trivyignore \
+    central-do-diretorado/identidade:local
+  ```
+
+  Depois do merge, quem tem escrita no repositório vê a lista completa na aba Security (ferramenta Trivy).
+
+- **Corrigir**: atualize o pacote (`npm`, respeitando a [política de dependências](../seguranca/dependencias.md)) ou o
+  digest da imagem base nos Dockerfiles.
+- **Exceção** (último recurso): uma linha no `.trivyignore`, `CVE-AAAA-NNNNN exp:AAAA-MM-DD # motivo: ...`, com a
+  revisão a no máximo 6 meses. Depois da data, a CI volta a barrar. O `scripts/verificar-trivyignore.mjs` confere o
+  formato.
+- **Issue da varredura semanal**: etiqueta `vulnerabilidade-imagem`, com o total por severidade e o link para a aba
+  Security. A própria varredura fecha a issue quando sai limpa. Para rodar à mão: aba Actions, workflow
+  "Vulnerabilidades das imagens", "Run workflow".
+- **Atualizar o Trivy**: a ação (`aquasecurity/trivy-action`, por SHA) o Dependabot atualiza. A versão do Trivy, não:
+  escolha uma com 7+ dias nas [versões do Trivy](https://github.com/aquasecurity/trivy/releases) e troque o
+  `version` nos dois passos de `.github/actions/varrer-imagem/action.yml` e a imagem do comando acima.
 
 ## Ao abrir um PR
 

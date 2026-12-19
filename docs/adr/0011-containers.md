@@ -32,7 +32,8 @@ controle do servidor.
 
 - Imagens menores e com menos superfície; build reprodutível.
 - Escrever em disco exige um `tmpfs` declarado (ex.: cache do Next).
-- Varredura de vulnerabilidades das imagens (Trivy ou equivalente) é pendência para a CI.
+- Varredura de vulnerabilidades das imagens: Trivy na CI e toda semana, desde 19/12/2026
+  ([ADR 0034](0034-trivy-nas-imagens.md)).
 
 ## Atualização de 19/12/2026: dependências de produção são só as que o serviço alcança
 

@@ -205,7 +205,8 @@ Vão juntas, numa só consulta:
 - [ ] **MFA** (TOTP) para diretora e administração. Bloqueia a importação de dados reais.
 - [ ] mTLS entre serviços (substituir a chave do gateway) — junto com a plataforma.
 - [ ] Rastreamento distribuído (OpenTelemetry) e painel de métricas/alertas.
-- [ ] Varredura de vulnerabilidades das imagens na CI (Trivy ou equivalente). Bloqueia a importação de dados reais.
+- [x] Varredura de vulnerabilidades das imagens na CI (19/12/2026): Trivy em cada imagem no PR e na main, e toda
+      semana nas imagens da main ([ADR 0034](../adr/0034-trivy-nas-imagens.md)).
 - [x] **Tirar o drizzle-kit das imagens de produção dos serviços** (19/12/2026). Não era só ele: os peers opcionais
       do better-auth também traziam o Next.js, o React, o vitest e o vite, e os do `@better-auth/expo`, o Expo. O
       `scripts/podar-dependencias.mjs` apaga do `node_modules` da imagem o que o serviço não alcança

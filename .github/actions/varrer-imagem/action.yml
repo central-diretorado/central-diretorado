@@ -1,0 +1,106 @@
+# Varre uma imagem Docker com o Trivy (ADR 0034). Usada pela CI (.github/workflows/ci.yml) e pela varredura semanal
+# (.github/workflows/seguranca-imagens.yml), para as duas seguirem a mesma regra.
+#
+# Regra: conta as vulnerabilidades HIGH e CRITICAL com correção disponível (--ignore-unfixed), fora as exceções do
+# .trivyignore. Com "barrar", falha se a soma passar de zero.
+#
+# O repositório é público, e log, resumo do job e anotação de PR também. Por isso o Trivy grava tudo em arquivo e o
+# log mostra só as contagens (SECURITY.md, "Vulnerabilidades das imagens"). A lista fica no SARIF, publicado na aba
+# Security só quando "publicar-sarif" é true (push na main e varredura semanal), onde só quem tem escrita a vê.
+name: Varrer imagem com o Trivy
+description: Conta HIGH e CRITICAL com correção, publica o SARIF se pedido e, se pedido, barra.
+
+inputs:
+  imagem:
+    description: Imagem já construída no runner (nome:tag).
+    required: true
+  categoria:
+    description: Categoria do SARIF na aba Security (uma por imagem).
+    required: true
+  publicar-sarif:
+    description: '"true" publica o SARIF completo na aba Security.'
+    required: false
+    default: 'false'
+  barrar:
+    description: '"true" faz o passo falhar quando houver HIGH ou CRITICAL com correção.'
+    required: false
+    default: 'true'
+
+outputs:
+  high:
+    description: Quantidade de HIGH com correção disponível.
+    value: ${{ steps.contar.outputs.high }}
+  critical:
+    description: Quantidade de CRITICAL com correção disponível.
+    value: ${{ steps.contar.outputs.critical }}
+
+runs:
+  using: composite
+  steps:
+    # Ação fixada por SHA: em 19/03/2026, as tags da trivy-action e da setup-trivy foram sobrescritas com um ladrão de
+    # credenciais (GHSA-69fq-xp46-6x23). A versão do Trivy também é exata; o Dependabot atualiza a ação, mas não esta
+    # versão (docs/guias/qualidade.md, seção "Trivy").
+    # As exceções vêm do ./.trivyignore, que o Trivy lê sozinho (--ignorefile tem esse padrão). A entrada "trivyignores"
+    # da ação não é usada porque ela imprime o arquivo no log.
+    - name: Trivy (HIGH e CRITICAL com correção, em arquivo)
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        version: v0.77.0
+        scan-type: image
+        image-ref: ${{ inputs.imagem }}
+        scanners: vuln
+        severity: HIGH,CRITICAL
+        ignore-unfixed: true
+        format: json
+        output: ${{ runner.temp }}/trivy-bloqueio.json
+        exit-code: '0'
+        hide-progress: true
+
+    - name: Contar
+      id: contar
+      shell: bash
+      env:
+        RELATORIO: ${{ runner.temp }}/trivy-bloqueio.json
+      run: |
+        contar() { jq --arg s "$1" '[.Results[]?.Vulnerabilities[]? | select(.Severity == $s and .Status == "fixed")] | length' "$RELATORIO"; }
+        high=$(contar HIGH)
+        critical=$(contar CRITICAL)
+        echo "high=$high" >> "$GITHUB_OUTPUT"
+        echo "critical=$critical" >> "$GITHUB_OUTPUT"
+        echo "HIGH com correção: $high. CRITICAL com correção: $critical."
+        rm -f "$RELATORIO"
+
+    # SARIF com todas as severidades, também as sem correção: é o relatório completo para quem trata os alertas.
+    - name: Trivy (SARIF completo, em arquivo)
+      if: inputs.publicar-sarif == 'true'
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        version: v0.77.0
+        skip-setup-trivy: true
+        scan-type: image
+        image-ref: ${{ inputs.imagem }}
+        scanners: vuln
+        format: sarif
+        output: ${{ runner.temp }}/trivy.sarif
+        exit-code: '0'
+        hide-progress: true
+
+    - name: Publicar o SARIF na aba Security
+      if: inputs.publicar-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+      with:
+        sarif_file: ${{ runner.temp }}/trivy.sarif
+        category: ${{ inputs.categoria }}
+
+    - name: Barrar se houver HIGH ou CRITICAL com correção
+      if: inputs.barrar == 'true'
+      shell: bash
+      env:
+        IMAGEM: ${{ inputs.imagem }}
+        HIGH: ${{ steps.contar.outputs.high }}
+        CRITICAL: ${{ steps.contar.outputs.critical }}
+      run: |
+        if [ "$((HIGH + CRITICAL))" -gt 0 ]; then
+          echo "::error::A imagem $IMAGEM tem $HIGH HIGH e $CRITICAL CRITICAL com correção disponível. A lista não sai no log (repositório público): rode o Trivy localmente (docs/guias/qualidade.md, seção \"Trivy\")."
+          exit 1
+        fi

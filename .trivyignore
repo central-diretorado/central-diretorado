@@ -1,0 +1,8 @@
+# Exceções da varredura de vulnerabilidades das imagens (Trivy, ADR 0034). Último recurso: antes, tente atualizar o
+# pacote ou o digest da imagem base.
+#
+# Uma exceção por linha, sempre com a data de revisão e o motivo:
+#   CVE-AAAA-NNNNN exp:AAAA-MM-DD # motivo: por que não afeta ou por que ainda não dá para corrigir
+#
+# Depois da data, o Trivy volta a contar a vulnerabilidade e a CI barra: é a hora de revisar. A data fica no máximo
+# 6 meses à frente. O scripts/verificar-trivyignore.mjs recusa linha sem data, sem motivo ou com data mais longe.

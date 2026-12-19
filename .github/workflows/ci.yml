@@ -3,7 +3,8 @@
 #
 # Segurança do próprio pipeline:
 # - ações de terceiros fixadas por SHA do commit (tag pode ser movida; SHA não);
-# - permissões mínimas (só leitura do código); nenhum segredo é usado;
+# - permissões mínimas (só leitura do código; os jobs de imagem também publicam o SARIF do Trivy na aba Security, no
+#   push na main); nenhum segredo é usado;
 # - npm ci respeita o .npmrc: scripts de instalação só os aprovados em "allowScripts";
 # - antes do npm ci, o lockfile é conferido: idade mínima das versões novas e origem de cada pacote.
 name: CI
@@ -70,11 +71,16 @@ jobs:
       - name: Build da web
         run: npm run build -w @central/web
 
+  # Cada imagem construída passa pelo Trivy (ADR 0034): HIGH ou CRITICAL com correção disponível barra. No PR, o log
+  # mostra só as contagens (repositório público, SECURITY.md); no push na main, o SARIF completo vai para a aba Security.
   imagens:
     name: Imagens Docker
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: qualidade
+    permissions:
+      contents: read
+      security-events: write
     strategy:
       # Sem isto, a falha de uma imagem cancela as outras e esconde o resultado delas.
       fail-fast: false
@@ -90,17 +96,34 @@ jobs:
           SERVICO: ${{ matrix.servico }}
         run: docker build -f servicos/Dockerfile --build-arg "SERVICO=$SERVICO" -t "central-$SERVICO:ci" .
 
+      - name: Vulnerabilidades da imagem (Trivy)
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-${{ matrix.servico }}:ci
+          categoria: imagem-${{ matrix.servico }}
+          publicar-sarif: ${{ github.event_name == 'push' }}
+
   imagem-web:
     name: Imagem Docker da web
     runs-on: ubuntu-latest
     timeout-minutes: 30
     needs: qualidade
+    permissions:
+      contents: read
+      security-events: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build da imagem da web
         run: docker build -f apps/web/Dockerfile -t central-web:ci .
+
+      - name: Vulnerabilidades da imagem (Trivy)
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-web:ci
+          categoria: imagem-web
+          publicar-sarif: ${{ github.event_name == 'push' }}
 
   # Uma imagem pode construir e não subir: dependência que o npm pôs dentro do serviço e não foi copiada, migração
   # que não roda, variável nova que a validação da configuração recusa. Aqui a pilha inteira do perfil "completo"
