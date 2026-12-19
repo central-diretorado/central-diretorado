@@ -99,3 +99,38 @@ jobs:
           persist-credentials: false
       - name: Build da imagem da web
         run: docker build -f apps/web/Dockerfile -t central-web:ci .
+
+  # Uma imagem pode construir e não subir: dependência que o npm pôs dentro do serviço e não foi copiada, migração
+  # que não roda, variável nova que a validação da configuração recusa. Aqui a pilha inteira do perfil "completo"
+  # sobe como em produção (proxy, web, gateway, serviços, migrações, banco e mensageria) e o job só passa quando
+  # cada container fica saudável e a API responde pelo proxy.
+  pilha-completa:
+    name: Pilha completa sobe
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: qualidade
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      # Segredos aleatórios, de uso único: valem só dentro deste runner (o script só usa node:crypto).
+      - name: Gerar os .env de desenvolvimento
+        run: node scripts/configurar-ambiente.mjs
+
+      - name: Construir e subir a pilha (espera cada container ficar saudável)
+        run: docker compose --profile completo up --build --detach --wait --wait-timeout 600
+
+      # --insecure: o certificado é o interno do Caddy ("tls internal" no infra/caddy/Caddyfile).
+      - name: Gateway pronto pelo proxy (as dependências dele respondem)
+        run: curl --fail --silent --show-error --insecure --retry 5 --retry-delay 3 https://localhost:8443/api/saude/pronto
+
+      - name: Estado e logs dos containers (só na falha)
+        if: failure()
+        run: |
+          docker compose --profile completo ps --all
+          docker compose --profile completo logs --no-color --timestamps

@@ -12,6 +12,7 @@
 | Auditoria          | `npm audit --audit-level=high`                | Vulnerabilidade alta/crítica conhecida bloqueia, inclusive em dependência de desenvolvimento       |
 | Segurança estática | Semgrep CE (PR, main, semanal)                | Injeção, XSS, segredos no código, workflows e Dockerfiles ([ADR 0023](../adr/0023-semgrep.md))     |
 | Imagens            | Build Docker de cada serviço e da web         | O Dockerfile não quebra sem ninguém ver                                                            |
+| Pilha completa     | `docker compose --profile completo up --wait` | Imagem que constrói e não sobe (dependência faltando, migração, configuração) bloqueia             |
 
 `lint`, `typecheck` e `test` compilam antes os pacotes e os serviços (`npm run compilar`). Eles exportam o
 `dist`, de onde vêm os tipos e o código que os outros importam; os testes ponta a ponta, por exemplo, importam o
