@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@central/contratos": "0.1.0",
-    "better-auth": "1.7.29",
+    "better-auth": "1.7.30",
     "next": "16.5.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
