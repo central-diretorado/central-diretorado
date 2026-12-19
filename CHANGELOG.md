@@ -504,10 +504,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 - **Varredura de vulnerabilidades das imagens com o Trivy** ([ADR 0034](docs/adr/0034-trivy-nas-imagens.md)): cada
   imagem que a CI constrói passa pelo Trivy, e HIGH ou CRITICAL com correção disponível barra o PR. Toda terça (e à
-  mão), o workflow "Vulnerabilidades das imagens" varre as imagens da `main` sem barrar e abre, atualiza ou fecha uma
-  issue com o total por severidade. Como o repositório é público, log, PR e issue mostram só contagens; o SARIF
-  completo vai para a aba Security no push na `main` e na varredura semanal ([SECURITY.md](SECURITY.md)). Exceções no
-  `.trivyignore`, cada uma com data de revisão e motivo, conferidas pelo `scripts/verificar-trivyignore.mjs`.
+  mão), o workflow "Vulnerabilidades das imagens" varre as imagens da `main` e a do MinIO, lida do
+  `docker-compose.yml` (achado nela é o gatilho para a atualização manual do digest), sem barrar, e abre, atualiza ou
+  fecha uma issue com o total por severidade. Como o repositório é público, log, PR e issue mostram só contagens; o
+  SARIF completo vai para a aba Security no push na `main` e na varredura semanal ([SECURITY.md](SECURITY.md)).
+  Exceções no `.trivyignore`, cada uma com data de revisão e motivo, conferidas pelo
+  `scripts/verificar-trivyignore.mjs`.
 - **`apk upgrade` no estágio final das imagens dos serviços e da web** ([ADR 0011](docs/adr/0011-containers.md)): traz
   as correções do Alpine que a imagem base `node` ainda não incorporou. Essa camada deixa de ser fixada pelo digest.
 - **Imagens dos serviços e da web sem npm** ([ADR 0011](docs/adr/0011-containers.md)): o npm e o npx são apagados no

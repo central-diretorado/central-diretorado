@@ -106,8 +106,10 @@ disponível. O repositório é público, então o PR mostra só as contagens e o
   `CVE-AAAA-NNNNN exp:AAAA-MM-DD # motivo: ...`, com a revisão a no máximo 6 meses. Depois da data, a CI volta a
   barrar. O `scripts/verificar-trivyignore.mjs` confere o formato.
 - **Issue da varredura semanal**: etiqueta `vulnerabilidade-imagem`, com o total por severidade e o link para a aba
-  Security. A própria varredura fecha a issue quando sai limpa. Para rodar à mão: aba Actions, workflow
-  "Vulnerabilidades das imagens", "Run workflow".
+  Security. O total inclui a imagem do MinIO (serviço `registro` do `docker-compose.yml`), que só a varredura semanal
+  olha: achado nela (categoria `imagem-registro` na aba Security) é o sinal para atualizar o digest à mão, com 7+
+  dias. A própria varredura fecha a issue quando sai limpa. Para rodar à mão: aba Actions, workflow "Vulnerabilidades
+  das imagens", "Run workflow".
 - **Atualizar o Trivy**: a ação (`aquasecurity/trivy-action`, por SHA) o Dependabot atualiza. A versão do Trivy, não:
   escolha uma com 7+ dias nas [versões do Trivy](https://github.com/aquasecurity/trivy/releases) e troque o
   `version` nos dois passos de `.github/actions/varrer-imagem/action.yml` e a imagem do comando acima.

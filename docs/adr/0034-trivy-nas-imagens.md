@@ -27,6 +27,10 @@ receberam mostra a quem quer atacar por onde começar.
   `workflow_dispatch`): constrói as imagens da `main` e aplica a mesma regra, sem barrar. Se houver HIGH ou CRITICAL
   com correção, abre uma issue, ou atualiza a que já está aberta, com o total de cada severidade e o link para a aba
   Security. Quando sai limpa, comenta "sem achados" e fecha a issue.
+- **MinIO do registro imutável só na varredura semanal**, sem barrar: é imagem de terceiros, não construída aqui, e o
+  digest dela é atualizado à mão (o Dependabot o ignora). HIGH ou CRITICAL com correção nela entra no total da issue e
+  é o gatilho para atualizar o digest. A imagem é lida do serviço `registro` do `docker-compose.yml`, e a varredura
+  falha se ela não estiver fixada por digest: o digest fica num lugar só.
 - **Nada de lista em público.** O Trivy grava em arquivo; log e issue mostram só contagens. O SARIF completo, com
   todas as severidades, vai para a aba Security só no push na `main` e na varredura semanal, nunca no PR. A aba só
   aparece para quem tem escrita no repositório. Motivo para quem reporta e para quem contribui:
