@@ -107,7 +107,7 @@ O que muda (as configurações do GitHub abaixo foram ligadas em 17/12/2026):
 
 - **Minutos do GitHub Actions:** gratuitos em repositório público.
 - **Proteção da `main`:** passa a existir no plano Free. A regra "Proteção da main" (ruleset na branch padrão) exige
-  PR, os 9 checks verdes (os jobs da CI, o Semgrep e o gitleaks) e proíbe push forçado e exclusão, sem lista de
+  PR, os 10 checks verdes (os jobs da CI, o Semgrep e o gitleaks) e proíbe push forçado e exclusão, sem lista de
   exceções: vale também para quem administra. Não exige um número mínimo de aprovações: a revisão continua pela regra
   do [CONTRIBUTING](../../CONTRIBUTING.md). Check novo na CI só bloqueia depois de entrar na lista da regra.
 - **Secret scanning com push protection** do GitHub, gratuito em repositório público: recusa o push com segredo

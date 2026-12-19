@@ -12,7 +12,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   `docker-compose.yml` (proxy, web, gateway, serviços, migrações, banco e mensageria) com `--wait` e pede
   `/api/saude/pronto` pelo proxy. Os jobs de imagem só constroem; uma imagem que constrói e não sobe (dependência que
   ficou fora da imagem, migração que falha, variável nova que a configuração recusa) só aparecia ao subir a
-  demonstração. Na falha, o job imprime o estado e os logs dos containers.
+  demonstração. Na falha, o job imprime o estado e os logs dos containers. Entrou nos checks obrigatórios da regra
+  "Proteção da main" em 19/12/2026, que passam a ser 10.
 
 - **Teste de ponta a ponta da eliminação de titulares** (PR 5c-1,
   [ADR 0032](docs/adr/0032-pedidos-de-titulares.md#eliminação-na-manutenção-atualização-de-18122026)): cria os
