@@ -35,6 +35,18 @@ Inclua no relato:
 4. Depois que a correção estiver em produção, registramos no [CHANGELOG.md](CHANGELOG.md), sem detalhes
    que ajudem a explorar versões antigas, e damos crédito a quem reportou, se a pessoa quiser.
 
+## Vulnerabilidades das imagens
+
+As imagens dos serviços e da web passam pelo Trivy em todo PR, em todo push na `main` e toda semana
+([ADR 0034](docs/adr/0034-trivy-nas-imagens.md)). Como o repositório é público, **a lista de vulnerabilidades
+não aparece em issue, log do Actions nem PR**: ali só aparecem o total de HIGH e de CRITICAL com correção
+disponível (no PR, também o nome da imagem). A lista diz quais correções as imagens ainda não receberam, e isso
+ajudaria quem quer atacar antes de a correção entrar. Ela fica na aba **Security**, que só quem tem escrita no
+repositório vê, e qualquer pessoa pode gerá-la rodando o Trivy na própria máquina
+([qualidade](docs/guias/qualidade.md#trivy)).
+
+Se você achou uma vulnerabilidade numa imagem que a varredura não pega, reporte pelo relato privado, como acima.
+
 ## Regras para testar a segurança
 
 - Teste no **seu ambiente local** (`npm run dev` ou o compose completo). Produção e o ambiente de demonstração só

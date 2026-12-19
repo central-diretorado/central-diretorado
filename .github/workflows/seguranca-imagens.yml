@@ -1,0 +1,164 @@
+# Varredura semanal das imagens da main com o Trivy (ADR 0034). Vulnerabilidade nova aparece sem que ninguém mexa no
+# código, e a CI só varre quando há PR ou push. Mesma regra da CI (.github/actions/varrer-imagem), mas não barra nada:
+# publica o SARIF completo na aba Security e, se houver HIGH ou CRITICAL com correção, abre ou atualiza uma issue.
+#
+# O repositório é público: a issue e o log trazem só o total de HIGH e de CRITICAL, sem lista nem nome de imagem
+# (SECURITY.md, "Vulnerabilidades das imagens"). A lista fica na aba Security, que só quem tem escrita vê.
+name: Vulnerabilidades das imagens
+
+on:
+  schedule:
+    # Terça, 04:43 UTC (01:43 em Brasília): fora do pico do GitHub e longe do Semgrep (segunda, 06:17).
+    - cron: '43 4 * * 2'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-imagens
+  cancel-in-progress: false
+
+jobs:
+  # Um job só, em sequência: com matriz, a saída de uma imagem sobrescreveria a das outras, e passar as contagens
+  # por artefato traria mais duas ações de terceiros.
+  varrer:
+    name: Varrer as imagens da main
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write
+    outputs:
+      high: ${{ steps.somar.outputs.high }}
+      critical: ${{ steps.somar.outputs.critical }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build das imagens
+        run: |
+          for servico in gateway identidade equipe execucao desenvolvimento; do
+            docker build -f servicos/Dockerfile --build-arg "SERVICO=$servico" -t "central-$servico:semanal" .
+          done
+          docker build -f apps/web/Dockerfile -t central-web:semanal .
+
+      - id: gateway
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-gateway:semanal
+          categoria: imagem-gateway
+          publicar-sarif: 'true'
+          barrar: 'false'
+
+      - id: identidade
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-identidade:semanal
+          categoria: imagem-identidade
+          publicar-sarif: 'true'
+          barrar: 'false'
+
+      - id: equipe
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-equipe:semanal
+          categoria: imagem-equipe
+          publicar-sarif: 'true'
+          barrar: 'false'
+
+      - id: execucao
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-execucao:semanal
+          categoria: imagem-execucao
+          publicar-sarif: 'true'
+          barrar: 'false'
+
+      - id: desenvolvimento
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-desenvolvimento:semanal
+          categoria: imagem-desenvolvimento
+          publicar-sarif: 'true'
+          barrar: 'false'
+
+      - id: web
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: central-web:semanal
+          categoria: imagem-web
+          publicar-sarif: 'true'
+          barrar: 'false'
+
+      - name: Somar
+        id: somar
+        env:
+          HIGH: >-
+            ${{ steps.gateway.outputs.high }} ${{ steps.identidade.outputs.high }} ${{ steps.equipe.outputs.high }}
+            ${{ steps.execucao.outputs.high }} ${{ steps.desenvolvimento.outputs.high }} ${{ steps.web.outputs.high }}
+          CRITICAL: >-
+            ${{ steps.gateway.outputs.critical }} ${{ steps.identidade.outputs.critical }}
+            ${{ steps.equipe.outputs.critical }} ${{ steps.execucao.outputs.critical }}
+            ${{ steps.desenvolvimento.outputs.critical }} ${{ steps.web.outputs.critical }}
+        run: |
+          somar() { local total=0; for n in $1; do total=$((total + n)); done; echo "$total"; }
+          high=$(somar "$HIGH")
+          critical=$(somar "$CRITICAL")
+          echo "high=$high" >> "$GITHUB_OUTPUT"
+          echo "critical=$critical" >> "$GITHUB_OUTPUT"
+          echo "Total nas imagens da main: $high HIGH e $critical CRITICAL com correção disponível."
+
+  # Uma issue só, achada pela etiqueta: atualizada enquanto houver achado, fechada quando a varredura sai limpa.
+  issue:
+    name: Abrir, atualizar ou fechar a issue
+    needs: varrer
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      HIGH: ${{ needs.varrer.outputs.high }}
+      CRITICAL: ${{ needs.varrer.outputs.critical }}
+      ALERTAS: ${{ github.server_url }}/${{ github.repository }}/security/code-scanning?query=is%3Aopen+tool%3ATrivy+branch%3Amain
+      EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Abrir, atualizar ou fechar
+        run: |
+          etiqueta=vulnerabilidade-imagem
+          titulo="Vulnerabilidades HIGH ou CRITICAL com correção nas imagens da main"
+          aberta=$(gh issue list --label "$etiqueta" --state open --limit 1 --json number --jq '.[0].number // empty')
+          hoje=$(date -u +%Y-%m-%d)
+
+          if [ "$((HIGH + CRITICAL))" -eq 0 ]; then
+            if [ -n "$aberta" ]; then
+              gh issue comment "$aberta" --body "$hoje: sem achados. Varredura: $EXECUCAO"
+              gh issue close "$aberta" --reason completed
+            fi
+            exit 0
+          fi
+
+          corpo=$(printf '%s\n' \
+            "A varredura semanal do Trivy achou vulnerabilidades com correção disponível nas imagens da main." \
+            "" \
+            "| Severidade | Total |" \
+            "| ---------- | ----- |" \
+            "| CRITICAL   | $CRITICAL |" \
+            "| HIGH       | $HIGH |" \
+            "" \
+            "A lista fica na aba Security, que só quem tem escrita no repositório vê: $ALERTAS" \
+            "" \
+            "Por que a lista não aparece aqui: SECURITY.md, seção \"Vulnerabilidades das imagens\"." \
+            "" \
+            "Última varredura: $hoje ($EXECUCAO).")
+
+          if [ -n "$aberta" ]; then
+            gh issue edit "$aberta" --body "$corpo"
+            gh issue comment "$aberta" --body "$hoje: $CRITICAL CRITICAL e $HIGH HIGH com correção disponível. Varredura: $EXECUCAO"
+          else
+            gh label create "$etiqueta" --color B60205 --description "Varredura semanal do Trivy" 2>/dev/null || true
+            gh issue create --title "$titulo" --label "$etiqueta" --body "$corpo"
+          fi
