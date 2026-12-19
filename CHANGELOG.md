@@ -487,6 +487,15 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
+- **Imagens dos serviços só com o que o serviço usa**
+  ([ADR 0011](docs/adr/0011-containers.md#atualização-de-19122026-dependências-de-produção-são-só-as-que-o-serviço-alcança)):
+  o `npm ci --omit=dev` mantinha os peers opcionais do better-auth e do `@better-auth/expo` que já estão no lockfile,
+  e a imagem de cada serviço levava o Next.js, o React, o vitest, o vite, o typescript, o drizzle-kit (com o esbuild
+  0.18 do risco aceito) e o Expo, sem que nada os executasse. O `scripts/podar-dependencias.mjs`, no estágio de
+  dependências de produção do `servicos/Dockerfile`, apaga o que os workspaces da imagem não alcançam pelas
+  dependências obrigatórias e falha se faltar uma delas. Na simulação, o `node_modules` da identidade caiu de 919 MB
+  para 67 MB.
+
 - **Guia dos PRs de segurança do Dependabot** ([dependências](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)):
   o `ignore` sem `versions` do `.github/dependabot.yml` não barra correção de segurança, então PR de segurança de
   `react`, `react-dom` e `react-native` pode vir e não deve entrar (a versão é a exata do Expo SDK); PR de outro pacote
