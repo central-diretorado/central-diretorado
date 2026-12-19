@@ -1,5 +1,6 @@
 # Varredura semanal das imagens da main com o Trivy (ADR 0034). Vulnerabilidade nova aparece sem que ninguém mexa no
-# código, e a CI só varre quando há PR ou push. Mesma regra da CI (.github/actions/varrer-imagem), mas não barra nada:
+# código, e a CI só varre quando há PR ou push. Também varre a imagem do MinIO (registro), que não é construída
+# aqui e tem atualização manual. Mesma regra da CI (.github/actions/varrer-imagem), mas não barra nada:
 # publica o SARIF completo na aba Security e, se houver HIGH ou CRITICAL com correção, abre ou atualiza uma issue.
 #
 # O repositório é público: a issue e o log trazem só o total de HIGH e de CRITICAL, sem lista nem nome de imagem
@@ -92,23 +93,47 @@ jobs:
           publicar-sarif: 'true'
           barrar: 'false'
 
+      # MinIO do registro imutável: imagem de terceiros, com atualização manual do digest (sem Dependabot). Só entra
+      # aqui, sem barrar; HIGH ou CRITICAL com correção nela é o gatilho para atualizar o digest. A imagem é lida do
+      # serviço "registro" do docker-compose.yml, para o digest ficar fixado num lugar só.
+      - name: Imagem do registro (MinIO), lida do docker-compose.yml
+        id: imagem-registro
+        run: |
+          imagem=$(yq '.services.registro.image' docker-compose.yml)
+          if ! [[ "$imagem" =~ ^[a-z0-9./-]+(:[A-Za-z0-9._-]+)?@sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::A imagem do serviço registro no docker-compose.yml precisa estar fixada por digest."
+            exit 1
+          fi
+          docker pull --quiet "$imagem"
+          echo "imagem=$imagem" >> "$GITHUB_OUTPUT"
+
+      - id: registro
+        uses: ./.github/actions/varrer-imagem
+        with:
+          imagem: ${{ steps.imagem-registro.outputs.imagem }}
+          categoria: imagem-registro
+          publicar-sarif: 'true'
+          barrar: 'false'
+
       - name: Somar
         id: somar
         env:
           HIGH: >-
             ${{ steps.gateway.outputs.high }} ${{ steps.identidade.outputs.high }} ${{ steps.equipe.outputs.high }}
             ${{ steps.execucao.outputs.high }} ${{ steps.desenvolvimento.outputs.high }} ${{ steps.web.outputs.high }}
+            ${{ steps.registro.outputs.high }}
           CRITICAL: >-
             ${{ steps.gateway.outputs.critical }} ${{ steps.identidade.outputs.critical }}
             ${{ steps.equipe.outputs.critical }} ${{ steps.execucao.outputs.critical }}
             ${{ steps.desenvolvimento.outputs.critical }} ${{ steps.web.outputs.critical }}
+            ${{ steps.registro.outputs.critical }}
         run: |
           somar() { local total=0; for n in $1; do total=$((total + n)); done; echo "$total"; }
           high=$(somar "$HIGH")
           critical=$(somar "$CRITICAL")
           echo "high=$high" >> "$GITHUB_OUTPUT"
           echo "critical=$critical" >> "$GITHUB_OUTPUT"
-          echo "Total nas imagens da main: $high HIGH e $critical CRITICAL com correção disponível."
+          echo "Total nas imagens da main e na do registro: $high HIGH e $critical CRITICAL com correção disponível."
 
   # Uma issue só, achada pela etiqueta: atualizada enquanto houver achado, fechada quando a varredura sai limpa.
   issue:
