@@ -484,6 +484,11 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
+- **Guia dos PRs de segurança do Dependabot** ([dependências](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)):
+  o `ignore` sem `versions` do `.github/dependabot.yml` não barra correção de segurança, então PR de segurança de
+  `react`, `react-dom` e `react-native` pode vir e não deve entrar (a versão é a exata do Expo SDK); PR de outro pacote
+  do Expo só entra depois do `npx expo install --check`. Novo "Alerta sem PR": o que fazer quando a correção está fora
+  da faixa que o pacote acima aceita, caso dos 5 alertas abertos, todos nos riscos aceitos.
 - **Repositório público** desde 17/12/2026, por decisão do responsável ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)):
   - o **gitleaks** roda na CI e varre o histórico inteiro atrás de segredos; as exceções ficam no `.gitleaks.toml`,
     presas a um arquivo e a um valor ([docs/guias/qualidade.md](docs/guias/qualidade.md#gitleaks));

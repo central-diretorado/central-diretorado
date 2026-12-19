@@ -28,8 +28,8 @@ Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
 
 O Expo SDK fixa a versão exata do React, do React DOM e do React Native (no SDK 58: `react` e `react-dom` 19.3.0,
 `react-native` 0.88.1; a lista está em `node_modules/expo/bundledNativeModules.json`). O React Native traz o
-renderizador do React já compilado com essa versão. Por isso o Dependabot ignora **todas** as atualizações desses
-três pacotes (regras `ignore` em `.github/dependabot.yml`), e eles sobem junto com o Expo SDK. Decidido em
+renderizador do React já compilado com essa versão. Por isso o Dependabot ignora **todas** as atualizações de versão
+desses três pacotes (regras `ignore` em `.github/dependabot.yml`), e eles sobem junto com o Expo SDK. Decidido em
 03/12/2026, ao fechar o PR #6, que levava o `react` do app para 19.3.1 sem o Expo.
 
 Os demais pacotes do Expo (`expo`, `expo-*`, `@expo/*` e `react-native-*`) recebem do Dependabot só **correções**.
@@ -44,9 +44,23 @@ abrindo. O `@types/react` também continua, porque o Expo não fixa a versão de
 
 Como atualizar (SDK novo, ou versão menor do `expo` dentro do mesmo SDK): em `apps/mobile`, rode
 `npx expo install expo@<versão>` e depois `npx expo install --fix`, que alinha os pacotes à versão do Expo. Ponha a
-mesma versão de `react` e `react-dom` na web e rode `npm run verificar`. Um alerta de segurança nesses pacotes continua
-aparecendo, porque vem do grafo de dependências, não destas regras. Nesse caso, veja se a falha atinge o app ou a web
-e se a correção chega por uma versão do Expo ou do Next.
+mesma versão de `react` e `react-dom` na web e rode `npm run verificar`.
+
+**PRs de segurança desses pacotes.** As regras `ignore` acima valem para atualização de versão. Nas correções de
+segurança, o Dependabot só respeita um `ignore` que tenha `versions`: a regra só por nome e o `update-types` não as
+barram (código do dependabot-core, `common/lib/dependabot/config/ignore_condition.rb`, lido em 19/12/2026; a
+documentação do GitHub diz isso só do `update-types`). Então um PR de segurança pode chegar para qualquer pacote desta
+seção, e vai direto para a primeira versão corrigida, que pode furar o que o SDK aceita:
+
+- **`react`, `react-dom` ou `react-native`:** não faça o merge do PR. A versão tem de ser a exata do SDK. Veja se a
+  falha atinge o app ou a web e se a correção chega por uma versão do Expo ou do Next; atualize como descrito acima,
+  feche o PR e registre o risco em [riscos aceitos](#riscos-aceitos) enquanto a correção não chega.
+- **Demais pacotes do Expo:** antes do merge, rode `npx expo install --check` em `apps/mobile` na branch do PR. Se ele
+  apontar versão fora da faixa `~` do SDK, feche o PR e faça a atualização do Expo à mão (acima), ou registre o risco
+  até o SDK aceitar a versão corrigida.
+
+Se o alerta de um desses pacotes ficar sem PR, siga o "Alerta sem PR" em
+[Correções de segurança do Dependabot](#correções-de-segurança-do-dependabot).
 
 ## Verificação do lockfile na CI
 
@@ -72,6 +86,22 @@ atualização de versão, então a verificação do lockfile pode recusá-lo. Ne
 1. Sem urgência: espere a versão completar 7 dias e rode a CI do PR de novo ("Re-run all jobs" na execução).
 2. Vulnerabilidade alta ou crítica que não pode esperar: faça a verificação da exceção (seção abaixo) e
    registre a exceção no `.npmrc` no mesmo PR.
+
+PR de pacote do Expo tem mais um passo antes do merge (`npx expo install --check`), e o de `react`, `react-dom` ou
+`react-native` não entra: veja [Pacotes que seguem o Expo SDK](#pacotes-que-seguem-o-expo-sdk).
+
+**Alerta sem PR.** Quando a versão corrigida de uma dependência indireta está fora da faixa que o pacote acima dela
+aceita, o Dependabot procura uma versão desse pacote que aceite a correção. Se não houver, ele não abre PR e mostra no
+alerta o erro "Dependabot cannot update ... to a non-vulnerable version". Nesse caso:
+
+1. Rode `npm explain <pacote>@<versão>` para ver quem traz a versão vulnerável e se ela vai para produção (`dev` no
+   lockfile não entra na imagem).
+2. Se a falha atinge o projeto e não pode esperar, force a versão corrigida em `overrides` no `package.json` da raiz,
+   como no `cross-spawn` (seção abaixo), e rode `npm run verificar`. Versão maior forçada pode quebrar o pacote que a
+   traz: confira se ele funciona com ela.
+3. Senão, registre em [riscos aceitos](#riscos-aceitos), com o motivo e quando revisar.
+
+Os 5 alertas abertos em 19/12/2026 (minimatch, glob e esbuild) são todos desse caso e estão nos riscos aceitos.
 
 **Alertas fechados sozinhos.** Uma regra pronta do GitHub fecha, sem ninguém agir, alerta de baixo impacto
 (consumo de recurso, lógica, exposição de informação) em dependência de desenvolvimento do npm. Ela passou a agir
