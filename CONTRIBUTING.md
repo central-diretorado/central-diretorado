@@ -29,7 +29,7 @@ Bem-vindo(a) ao time. Este guia explica **como** trabalhamos e **por quê**. Lei
    segurança. PRs pequenos são revisados melhor e mais rápido.
 5. Para fazer merge: aprovação de outra pessoa e CI verde. Ninguém faz merge do próprio PR sem revisão.
    A regra "Proteção da `main`" do GitHub (ruleset, ligada em 17/12/2026) barra push direto, push forçado e
-   exclusão da `main`, e barra o merge enquanto um dos 9 checks não estiver verde: os jobs da CI, o Semgrep e o
+   exclusão da `main`, e barra o merge enquanto um dos 10 checks não estiver verde: os jobs da CI, o Semgrep e o
    gitleaks. Ela vale para todo mundo, administradores inclusive
    ([ADR 0022](docs/adr/0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)). A regra não
    exige um número mínimo de aprovações: a revisão continua combinada.
