@@ -140,9 +140,10 @@ services:
     volumes:
       - ./infra/demo/Caddyfile.demo:/etc/caddy/Caddyfile:ro
 
-  # Túnel da Cloudflare: conexão de SAÍDA do servidor para a Cloudflare; nada entra por porta do host. O destino
-  # (http://proxy:8080) e o domínio ficam na configuração do túnel, no painel (docs/guias/demonstracao.md).
-  # Perfil próprio para o teste local subir tudo sem token.
+  # Túnel da Cloudflare: conexão de SAÍDA do servidor para a Cloudflare; nada entra por porta do host. O domínio fica
+  # no túnel (hostname público no painel, ou `cloudflared tunnel route dns`). O destino é sempre a Caddy
+  # (http://proxy:8080): no túnel criado pelo painel ele também está lá; no criado pela linha de comando, que não tem
+  # configuração no painel, vem só do TUNNEL_URL (docs/guias/demonstracao.md). Perfil próprio para o teste sem token.
   cloudflared:
     profiles: [tunel]
     image: cloudflare/cloudflared:2026.12.0@sha256:cfe98613e211b393c5dd7dfd7adc4d302a16d87d7601b5f193edf343cc1e0254
@@ -151,6 +152,7 @@ services:
       # Sem ":?" porque o compose interpola até serviço fora do perfil ativo; o subir-local.sh confere o token antes,
       # também na segunda subida (quando a primeira foi com SEM_TUNEL=1, ele pede o token e o grava no .env.demo).
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+      TUNNEL_URL: http://proxy:8080
     read_only: true
     tmpfs: [/tmp]
     security_opt: ['no-new-privileges:true']

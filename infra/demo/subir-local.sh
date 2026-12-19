@@ -22,7 +22,8 @@ perguntar() { # perguntar VAR "texto" [padrão] [secreto]
   [[ -n "${!var:-}" ]] && return 0
   # Sem terminal, o read -s não esconde nada: o segredo digitado apareceria na tela.
   [[ -z "$secreto" || -t 0 ]] || falhar 'sem terminal para esconder o segredo: rode no Git Bash, direto.'
-  if [[ -n "$secreto" ]]; then read -rsp "$texto: " valor; echo; else read -rp "$texto${padrao:+ [$padrao]}: " valor; fi
+  # Sem entrada (EOF), o read falha: vira resposta vazia, e as validações seguintes barram o que for obrigatório.
+  if [[ -n "$secreto" ]]; then read -rsp "$texto: " valor || valor=; echo; else read -rp "$texto${padrao:+ [$padrao]}: " valor || valor=; fi
   printf -v "$var" '%s' "${valor:-$padrao}"
   export "${var?}"
 }
