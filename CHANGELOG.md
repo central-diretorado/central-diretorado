@@ -330,6 +330,9 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- A guarda de consultas simultâneas dos testes de integração (`test/recusar-consultas-simultaneas.ts`, nos quatro
+  serviços com banco) confere também no fim do arquivo, depois do `afterAll` do teste: antes, uma consulta
+  simultânea na limpeza passava sem falhar ([testes](docs/guias/testes.md)).
 - O GitHub apaga a branch do PR depois do merge ("Automatically delete head branches"). As branches de PRs já
   mesclados foram apagadas ([ADR 0022](docs/adr/0022-seguranca-da-ci.md)).
 - **`titular.eliminacao_pedida` leva o protocolo do pedido** (obrigatório), guardado na pendência

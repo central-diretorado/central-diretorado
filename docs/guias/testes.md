@@ -32,7 +32,9 @@ quebrando na CI.
 - Nos serviços com banco, o teste falha se o serviço mandar uma consulta enquanto a mesma conexão ainda
   executa outra (ex.: `Promise.all` dentro de uma transação). O driver pg 8 só avisa, uma vez por processo e no
   meio da saída dos testes, e o 9 recusa a consulta. Quem faz isso é `test/recusar-consultas-simultaneas.ts`,
-  no `setupFiles` do `vitest.config.ts`, igual em cada serviço. Serviço novo copia os dois.
+  no `setupFiles` do `vitest.config.ts`, igual em cada serviço. Serviço novo copia os dois. Ele confere depois de
+  cada teste e no fim do arquivo, depois do `afterAll` do teste: uma consulta simultânea na limpeza também falha
+  (o arquivo inteiro, porque não há um teste a quem atribuí-la).
 - Mudou a lista de rotas públicas? O teste de invariantes falha de propósito: atualize-o conscientemente.
 
 ## RabbitMQ nos testes
