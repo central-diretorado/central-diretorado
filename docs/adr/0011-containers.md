@@ -25,3 +25,16 @@ controle do servidor.
 - Imagens menores e com menos superfície; build reprodutível.
 - Escrever em disco exige um `tmpfs` declarado (ex.: cache do Next).
 - Varredura de vulnerabilidades das imagens (Trivy ou equivalente) é pendência para a CI.
+
+## Atualização de 19/12/2026: dependências de produção são só as que o serviço alcança
+
+"Dependências de produção" não bastava: o `npm ci --omit=dev` mantém os peers opcionais que já estão no lockfile, e
+o better-auth declara o Next.js, o React, o vitest e o drizzle-kit (o `@better-auth/expo`, o Expo). A imagem de cada
+serviço levava esses pacotes sem que nada os executasse. Agora o estágio de dependências de produção do
+`servicos/Dockerfile` roda o `scripts/podar-dependencias.mjs`, que apaga o que os workspaces da imagem não alcançam
+pelas dependências obrigatórias e falha se faltar uma delas. Detalhes e medidas:
+[dependências](../seguranca/dependencias.md#imagens-de-produção-só-o-que-o-serviço-alcança).
+
+Alternativas descartadas: `--omit=peer` e `npm prune`, que não tiram esses pacotes (testado com o npm 11); apagar
+uma lista fixa de pastas, que fica velha a cada dependência nova; `--omit=optional`, que tiraria também os binários
+por plataforma de que algumas dependências precisam.

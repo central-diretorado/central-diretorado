@@ -49,6 +49,11 @@ FROM manifestos AS dependencias-de-producao
 ARG SERVICO
 RUN --mount=type=cache,target=/root/.npm npm ci --fetch-retries=6 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=60000 --workspace @central/contratos --workspace @central/nucleo --workspace @central/${SERVICO} --omit=dev --ignore-scripts --no-audit --no-fund \
     && mkdir -p servicos/${SERVICO}/node_modules
+# O --omit=dev mantém os peers opcionais que já estão no lockfile (next, react, vitest, drizzle-kit e o que eles
+# trazem, pelo better-auth). Aqui sai tudo o que os três workspaces não alcançam pelas dependências obrigatórias:
+# a imagem leva só o que o serviço usa (docs/seguranca/dependencias.md).
+COPY scripts/podar-dependencias.mjs scripts/
+RUN node scripts/podar-dependencias.mjs . packages/contratos packages/nucleo servicos/${SERVICO}
 
 # ---- 4. Base das imagens finais: só o necessário para rodar ---------------------------------------
 FROM ${IMAGEM_NODE} AS base-de-execucao
