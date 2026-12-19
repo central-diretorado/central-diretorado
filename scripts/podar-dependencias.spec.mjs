@@ -47,12 +47,10 @@ describe('podar-dependencias', () => {
     montarMonorepo();
     const apagados = podar(raiz, ['servicos/api']);
 
-    assert.deepEqual(apagados.sort(), [
-      'node_modules/@escopo/do-framework',
-      'node_modules/compilador',
-      'node_modules/framework',
-      'node_modules/teste',
-    ]);
+    assert.deepEqual(
+      apagados.toSorted((a, b) => a.localeCompare(b)),
+      ['node_modules/@escopo/do-framework', 'node_modules/compilador', 'node_modules/framework', 'node_modules/teste'],
+    );
     for (const mantido of ['lib', 'util', 'binario-linux', 'exigido', '@central/api']) {
       assert.ok(existsSync(join(raiz, 'node_modules', mantido, 'package.json')), `${mantido} deveria ficar`);
     }
