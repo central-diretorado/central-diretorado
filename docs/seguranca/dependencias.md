@@ -62,6 +62,24 @@ seção, e vai direto para a primeira versão corrigida, que pode furar o que o 
 Se o alerta de um desses pacotes ficar sem PR, siga o "Alerta sem PR" em
 [Correções de segurança do Dependabot](#correções-de-segurança-do-dependabot).
 
+## Imagem do MinIO
+
+O registro imutável fora de produção (ambiente local, testes e demonstração) usa o MinIO compilado pela Chainguard
+(`cgr.dev/chainguard/minio`, [ADR 0032](../adr/0032-pedidos-de-titulares.md)). A Chainguard só mantém a etiqueta
+`latest`, recompilada todo dia. O Dependabot propunha o digest do dia, e o `cooldown` não segura isso (o PR #104 trouxe
+um digest de horas). Por isso o `.github/dependabot.yml` ignora essa imagem, e a atualização é manual. Decidido em
+19/12/2026.
+
+- **Fonte única:** o digest fica só no serviço `registro` do `docker-compose.yml` (o `registro-preparar` usa o mesmo).
+  Os testes da identidade e o ponta a ponta leem de lá (`scripts/imagem-do-registro.mjs`), e o `npm run test:scripts`
+  falha se as duas linhas do compose divergirem ou se o `servidor-s3.ts` voltar a fixar uma imagem própria.
+- **Quando atualizar:** quando a varredura semanal do Trivy apontar falha HIGH ou CRITICAL com correção na imagem do
+  registro (só relatório, na aba Security; não barra a CI).
+- **Como:** escolha na lista do registro (as etiquetas `sha256-*.sig`) um build com **7+ dias**, da mesma variante (não
+  a `-dev`), e pegue o digest do manifesto `linux/amd64`. Rode o Trivy nele e confira que a falha sumiu e que nenhuma
+  nova com correção apareceu. Troque o digest nas duas linhas do compose e rode a integração da identidade, que
+  confere o bloqueio contra alteração e apagamento.
+
 ## Verificação do lockfile na CI
 
 O npm só aplica a idade mínima quando **escolhe** uma versão (`npm install`). O `npm ci` instala o que o lockfile
