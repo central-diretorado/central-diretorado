@@ -47,7 +47,7 @@
     "rxjs": "7.8.2",
     "zod": "4.6.7",
     "@central/nucleo": "0.1.0",
-    "jose": "6.3.0",
+    "jose": "6.3.1",
     "@nestjs/outbox": "1.0.0"
   },
   "devDependencies": {
