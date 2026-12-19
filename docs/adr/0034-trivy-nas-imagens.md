@@ -42,13 +42,22 @@ A `trivy-action` e a `setup-trivy` tiveram as tags sobrescritas com um ladrão d
 por SHA não foi afetado. A v0.36.0 usada aqui é de depois do incidente, e nenhum segredo do repositório passa pelos
 jobs de varredura. Cadeia conferida em 19/12/2026, no `action.yaml` de cada uma, no SHA fixado:
 
-| Peça                                                     | Fixada em                                                                           |
-| -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `aquasecurity/trivy-action` (usada pela ação composta)   | `ed142fd0673e97e23eac54620cfb913e5ce36c25` (v0.36.0)                                |
-| `aquasecurity/setup-trivy` (chamada pela trivy-action)   | `3fb12ec12f41e471780db15c232d5dd185dcb514` (v0.2.6, 15/01/2026, antes do incidente) |
-| `contrib/install.sh` do Trivy (baixado pela setup-trivy) | commit `75c4dc0f45c5d7ffd05ae26df1e0c666787bdf2a` do `aquasecurity/trivy`           |
-| `actions/cache` e `actions/checkout` dentro das duas     | por SHA                                                                             |
-| Binário do Trivy                                         | versão exata `v0.77.0` (01/12/2026)                                                 |
+| Peça                                                     | Fixada em                                                                 |
+| -------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `aquasecurity/trivy-action` (usada pela ação composta)   | `ed142fd0673e97e23eac54620cfb913e5ce36c25` (v0.36.0; ver abaixo)          |
+| `aquasecurity/setup-trivy` (chamada pela trivy-action)   | `3fb12ec12f41e471780db15c232d5dd185dcb514` (v0.2.6; ver abaixo)           |
+| `contrib/install.sh` do Trivy (baixado pela setup-trivy) | commit `75c4dc0f45c5d7ffd05ae26df1e0c666787bdf2a` do `aquasecurity/trivy` |
+| `actions/cache` e `actions/checkout` dentro das duas     | por SHA                                                                   |
+| Binário do Trivy                                         | versão exata `v0.77.0` (01/12/2026)                                       |
+
+Conferência das tags em 19/12/2026, com `git ls-remote` e a API do GitHub:
+
+- `git ls-remote https://github.com/aquasecurity/setup-trivy refs/tags/v0.2.6` aponta direto para `3fb12ec…`;
+- `git ls-remote https://github.com/aquasecurity/trivy-action refs/tags/v0.36.0` é uma tag anotada que aponta para
+  `ed142fd…`;
+- os dois commits aparecem como verificados no GitHub, com assinatura do `web-flow`. Isso prova que foram criados
+  pela interface do GitHub por alguém com acesso ao repositório, não que o conteúdo é legítimo: o que garante o
+  conteúdo é o SHA fixado, que não muda.
 
 Se uma atualização da `trivy-action` passar a chamar a `setup-trivy` por tag, ela não entra: a varredura passa a
 rodar pela imagem oficial `aquasec/trivy` fixada por digest, dentro da ação composta.
