@@ -8,6 +8,16 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **A demonstração volta ao Droplet da DigitalOcean**
+  ([ADR 0033](docs/adr/0033-ambiente-de-demonstracao.md#volta-do-droplet-atualização-de-21122026),
+  [guia](docs/guias/demonstracao.md)): o `infra/demo/subir.sh` prepara um Ubuntu 24.04 (SSH só por chave, UFW só com
+  SSH, atualizações automáticas, swap, Docker com a chave conferida), clona o repositório por HTTPS, sem deploy key, e
+  chama o mesmo `subir-local.sh` da opção local; sem Node no servidor, os segredos são gerados no `node:26-alpine` das
+  imagens. A manutenção dos dados pessoais roda a cada 15 minutos (cron), incluindo a da identidade. O
+  `infra/demo/remover.sh` chama o `remover-local.sh` e apaga imagens, agendamento e código. O computador fica para
+  testar a subida; cada máquina usa um túnel próprio. A LGPD volta a registrar os e-mails das contas no Droplet, fora
+  do Brasil.
+
 - **Job "Pilha completa sobe" na CI** ([qualidade](docs/guias/qualidade.md)): sobe o perfil `completo` do
   `docker-compose.yml` (proxy, web, gateway, serviços, migrações, banco e mensageria) com `--wait` e pede
   `/api/saude/pronto` pelo proxy. Os jobs de imagem só constroem; uma imagem que constrói e não sobe (dependência que

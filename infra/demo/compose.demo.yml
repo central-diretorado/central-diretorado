@@ -63,7 +63,8 @@ services:
     environment:
       BANCO_URL_MIGRACAO: postgres://desenvolvimento_migrador:${SENHA_DESENVOLVIMENTO_MIGRADOR:?}@banco:5432/central_desenvolvimento
 
-  # Manutenção (ADR 0029 e 0032): roda à mão, com docker compose run (guia, "Manutenção dos dados pessoais").
+  # Manutenção (ADR 0029 e 0032): no Droplet, o cron do infra/demo/subir.sh roda cada uma a cada 15 minutos; no
+  # computador, à mão, com docker compose run (guia, "Manutenção dos dados pessoais").
   manutencao-identidade:
     image: central-demo/identidade:demo
     environment:
