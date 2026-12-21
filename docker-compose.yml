@@ -60,11 +60,11 @@ services:
 
   # Registro imutável (ADR 0032): S3 com Object Lock, onde fica a lista de pedidos atendidos. Em produção é o S3 do
   # provedor. Imagem do MinIO compilada pela Chainguard (o MinIO não publica mais a sua), fixada por digest com 7+
-  # dias (build de 12/12/2026). Fonte única: os testes leem esta linha (scripts/imagem-do-registro.mjs), e o
+  # dias (build de 14/12/2026). Fonte única: os testes leem esta linha (scripts/imagem-do-registro.mjs), e o
   # registro-preparar abaixo usa a mesma. Atualização manual: docs/seguranca/dependencias.md, "Imagem do MinIO".
   # Só linux/amd64.
   registro:
-    image: cgr.dev/chainguard/minio@sha256:04f024731e8b33f8a4e6a43716f857a78df832ac652a95067502f89beb32f2b2
+    image: cgr.dev/chainguard/minio@sha256:c2da7de9155fc37e534ed3d41c985483d337edea0f2b5e7f99bca4fb8fd95773
     restart: unless-stopped
     entrypoint: [/usr/bin/minio]
     command: [server, /data, --address, ':9000']
@@ -86,7 +86,7 @@ services:
   # Cria o bucket com Object Lock, o usuário da identidade (grava, lê e lista, mas não apaga) e o da manutenção da
   # equipe (só grava o registro de exclusões). Pode rodar de novo.
   registro-preparar:
-    image: cgr.dev/chainguard/minio@sha256:04f024731e8b33f8a4e6a43716f857a78df832ac652a95067502f89beb32f2b2
+    image: cgr.dev/chainguard/minio@sha256:c2da7de9155fc37e534ed3d41c985483d337edea0f2b5e7f99bca4fb8fd95773
     entrypoint: [/bin/sh, /preparar.sh]
     environment:
       REGISTRO_ENDERECO: http://registro:9000
