@@ -4,6 +4,7 @@
 # ligado e o Docker Desktop aberto. Guia: docs/guias/demonstracao.md ("Opção gratuita: no seu computador").
 #
 # Uso, no Git Bash, na raiz do repositório:   bash infra/demo/subir-local.sh
+# No Droplet, quem chama é o infra/demo/subir.sh, depois de preparar o servidor (DEMO_NO_SERVIDOR=1).
 #
 # Faz: confere o Docker e a rede, gera segredos novos (só na primeira vez), constrói e sobe a stack com o cloudflared,
 # carrega os dados fictícios e mostra o SEU link para definir a senha. O do diretor sai do link.sh na hora do uso.
@@ -21,20 +22,34 @@ perguntar() { # perguntar VAR "texto" [padrão] [secreto]
   local var="$1" texto="$2" padrao="${3:-}" secreto="${4:-}" valor
   [[ -n "${!var:-}" ]] && return 0
   # Sem terminal, o read -s não esconde nada: o segredo digitado apareceria na tela.
-  [[ -z "$secreto" || -t 0 ]] || falhar 'sem terminal para esconder o segredo: rode no Git Bash, direto.'
+  [[ -z "$secreto" || -t 0 ]] || falhar 'sem terminal para esconder o segredo: rode direto no terminal (no Droplet, ssh -t).'
   # Sem entrada (EOF), o read falha: vira resposta vazia, e as validações seguintes barram o que for obrigatório.
   if [[ -n "$secreto" ]]; then read -rsp "$texto: " valor || valor=; echo; else read -rp "$texto${padrao:+ [$padrao]}: " valor || valor=; fi
   printf -v "$var" '%s' "${valor:-$padrao}"
   export "${var?}"
 }
 
+no_servidor="${DEMO_NO_SERVIDOR:-}"
 COMPOSE=(docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo --profile completo)
 [[ "${SEM_TUNEL:-}" == 1 ]] || COMPOSE+=(--profile tunel)
 
 # ---- 1. Pré-requisitos -------------------------------------------------------------------------------------------
 passo 'Docker e rede'
-docker info >/dev/null 2>&1 || falhar 'o Docker não responde. Abra o Docker Desktop e rode de novo.'
-command -v node >/dev/null || falhar 'o Node não está no PATH (é o mesmo do projeto).'
+docker info >/dev/null 2>&1 || falhar 'o Docker não responde. Abra o Docker Desktop (ou inicie o serviço) e rode de novo.'
+if command -v node >/dev/null; then
+  rodar_node() { node "$@"; }
+elif [[ -n "$no_servidor" ]]; then
+  # O servidor não tem Node instalado (uma dependência a menos para atualizar): o gerar-segredos roda no mesmo
+  # node:26-alpine das imagens, fixado por digest no servicos/Dockerfile, num container de uso único.
+  imagem_node=$(grep -oE 'node:26-alpine@sha256:[0-9a-f]{64}' servicos/Dockerfile | head -1)
+  [[ -n "$imagem_node" ]] || falhar 'não achei a imagem do Node no servicos/Dockerfile.'
+  rodar_node() {
+    docker run --rm -v "$PWD:/repo" -w /repo -e DEMO_DOMINIO -e CLOUDFLARE_TUNNEL_TOKEN \
+      -e DEMO_CONTA_1_EMAIL -e DEMO_CONTA_1_NOME -e DEMO_CONTA_2_EMAIL -e DEMO_CONTA_2_NOME "$imagem_node" node "$@"
+  }
+else
+  falhar 'o Node não está no PATH (é o mesmo do projeto).'
+fi
 # A rede de borda tem sub-rede fixa (172.28.0.0/24, docker-compose.yml): outra stack com ela impede a subida.
 for rede in $(docker network ls -q); do
   nome=$(docker network inspect -f '{{.Name}}' "$rede")
@@ -62,7 +77,7 @@ if [[ -f infra/demo/.env.demo ]]; then
     # 24 bytes em base64url (32 caracteres): o MinIO recusa segredo com mais de 40.
     for var in "${senhas_do_registro[@]}"; do
       [[ -n "${!var:-}" ]] && continue
-      valor=$(node -e "process.stdout.write(require('node:crypto').randomBytes(24).toString('base64url'))")
+      valor=$(rodar_node -e "process.stdout.write(require('node:crypto').randomBytes(24).toString('base64url'))")
       (umask 077 && printf '%s=%s\n' "$var" "$valor" >>infra/demo/.env.demo)
       export "$var=$valor"
     done
@@ -70,7 +85,7 @@ if [[ -f infra/demo/.env.demo ]]; then
   fi
   # Usuário novo no infra/rabbitmq/definicoes.json (ex.: o da identidade) ganha senha; as outras ficam. O RabbitMQ
   # relê as definições na partida: reiniciado aqui, se já existir, antes de os serviços subirem.
-  node infra/demo/gerar-segredos.mjs --mensageria
+  rodar_node infra/demo/gerar-segredos.mjs --mensageria
   # shellcheck source=/dev/null
   set -a && . infra/demo/.env.demo && set +a
   reiniciar_mensageria=1
@@ -105,7 +120,7 @@ else
   perguntar DEMO_CONTA_2_EMAIL 'E-mail da conta 2 (a do diretor; vazio = sem segunda conta)'
   [[ -n "$DEMO_CONTA_2_EMAIL" ]] && perguntar DEMO_CONTA_2_NOME 'Nome da conta 2'
   export DEMO_CONTA_2_NOME="${DEMO_CONTA_2_NOME:-}" CLOUDFLARE_TUNNEL_TOKEN="${CLOUDFLARE_TUNNEL_TOKEN:-}"
-  node infra/demo/gerar-segredos.mjs
+  rodar_node infra/demo/gerar-segredos.mjs
 fi
 
 # ---- 3. Stack ----------------------------------------------------------------------------------------------------
@@ -144,6 +159,8 @@ passo 'Pronto'
 echo "Endereço: https://${DEMO_DOMINIO} (com o túnel e o Access configurados, guia)."
 echo 'O seu link para definir a senha (SECRETO, uso único, vale 1 hora):'
 grep -A1 '^Link para ' <<<"$saida_identidade" || true
+# No Droplet, o subir.sh mostra o resto (link do diretor, remoção) com os comandos de lá.
+[[ -z "$no_servidor" ]] || exit 0
 if [[ -n "${DEMO_CONTA_2_EMAIL:-}" ]]; then
   # O link do diretor não sai aqui: vale 1 hora e venceria antes do uso. É gerado na hora, por canal privado.
   echo

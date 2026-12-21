@@ -4,7 +4,7 @@
  *
  * Por que não reaproveita nada do desenvolvimento: as senhas de banco, de mensageria e do registro imutável do
  * repositório são públicas (infra/postgres/init, infra/rabbitmq/definicoes.json, docker-compose.yml). A demonstração fica na internet, então
- * tudo é gerado na hora da subida, só no computador, e nunca entra no git (.gitignore: .env.* e infra/demo/gerado/).
+ * tudo é gerado na hora da subida, só na máquina da demonstração, e nunca entra no git (.gitignore: .env.* e infra/demo/gerado/).
  *
  * Entrada (variáveis de ambiente): DEMO_DOMINIO, CLOUDFLARE_TUNNEL_TOKEN (pode ficar vazio no teste sem túnel),
  * DEMO_CONTA_1_EMAIL, DEMO_CONTA_1_NOME e, opcionais, DEMO_CONTA_2_EMAIL e DEMO_CONTA_2_NOME.

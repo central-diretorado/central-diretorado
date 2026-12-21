@@ -1,4 +1,4 @@
-# 0033 — Ambiente de demonstração temporário: túnel da Cloudflare e Access
+# 0033 — Ambiente de demonstração temporário: Droplet, túnel da Cloudflare e Access
 
 - Situação: Aceita
 - Data: 2026-12-12
@@ -74,12 +74,32 @@ novos). Sem servidor ligado o tempo todo, a manutenção dos dados pessoais roda
 precisar ficar no ar sem o computador, o caminho de servidor volta numa nova atualização desta ADR, no provedor que
 for escolhido.
 
+## Volta do Droplet (atualização de 21/12/2026)
+
+O responsável decidiu que a demonstração de verdade fica num Droplet da DigitalOcean (2 vCPU / 4 GB, Ubuntu 24.04),
+para o endereço responder sem depender do computador dele; o computador fica para testar a subida. Voltam o
+`infra/demo/subir.sh` e o `infra/demo/remover.sh`, com três mudanças em relação à versão de 12/12:
+
+- **Um só caminho de subida.** O `subir.sh` só prepara o servidor (SSH só por chave, UFW só com SSH, atualizações
+  automáticas, swap, Docker com a chave conferida) e chama o `subir-local.sh`, que já tem as correções feitas desde
+  então (token na segunda subida, senhas do registro imutável, build uma imagem por vez com novas tentativas). Sem
+  Node no servidor, o `subir-local.sh` roda o `gerar-segredos.mjs` no `node:26-alpine` fixado no `servicos/Dockerfile`.
+  O `remover.sh` chama o `remover-local.sh` e apaga o que só existe no servidor.
+- **Sem deploy key.** O repositório é público ([ADR 0022](0022-seguranca-da-ci.md#repositório-público-atualização-de-17122026)): o clone é por HTTPS, só leitura,
+  e não há chave de acesso ao GitHub no servidor para cadastrar nem para apagar.
+- **Um túnel por máquina.** O token do túnel usado no computador ficou gravado no `.env.demo` de lá; o Droplet ganha um
+  túnel novo e o antigo é apagado na Cloudflare, o que invalida o token antigo.
+
+A manutenção dos dados pessoais volta a rodar a cada 15 minutos (cron), agora também a da identidade. Os e-mails das
+duas contas voltam a ficar fora do Brasil enquanto o Droplet existir ([LGPD](../seguranca/lgpd.md#ambiente-de-demonstração)).
+
 ## Consequências
 
-- O ambiente sobe com um script (`infra/demo/subir-local.sh`) e é apagado com outro (`infra/demo/remover-local.sh`).
-  O painel da Cloudflare fica com o responsável, num checklist ([guia](../guias/demonstracao.md)).
-- Os e-mails das duas contas de acesso são os únicos dados pessoais da demonstração. Ficam no computador do responsável e na
-  Cloudflare Access e saem com a remoção ([LGPD](../seguranca/lgpd.md#ambiente-de-demonstração)).
+- No Droplet, o ambiente sobe com o `infra/demo/subir.sh` e é apagado com o `infra/demo/remover.sh`; no computador,
+  com o `infra/demo/subir-local.sh` e o `infra/demo/remover-local.sh`. Painel, conta e cobrança ficam com o
+  responsável, num checklist ([guia](../guias/demonstracao.md)).
+- Os e-mails das duas contas de acesso são os únicos dados pessoais da demonstração. Ficam na máquina da demonstração
+  e na Cloudflare Access e saem com a remoção ([LGPD](../seguranca/lgpd.md#ambiente-de-demonstração)).
 - A demonstração não envia e-mail. Um link vencido é refeito com o `infra/demo/link.sh`.
 - Os seeds dependem das assinaturas dos serviços de domínio: uma mudança nelas quebra o typecheck do seed, e o
   conserto vem no mesmo PR.
