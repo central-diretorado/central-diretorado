@@ -13,6 +13,8 @@ controle do servidor.
 - Um Dockerfile para todos os serviços (`servicos/Dockerfile`, `--build-arg SERVICO=...`) e um para a web.
 - **Multi-stage**: a imagem final só tem `dist/`, migrações e dependências de produção.
 - Imagem base `node:26-alpine` **fixada por digest**; o Dependabot propõe atualização.
+- A imagem final **não tem npm nem npx** (apagados no estágio final; o processo roda com `node`). Desde 21/12/2026:
+  o npm da imagem base traz dependências próprias, que recebem correção depois da imagem.
 - Processo roda como usuário **`node`** (sem root); arquivos da aplicação pertencem ao root (o processo não
   consegue alterá-los).
 - `npm ci --ignore-scripts` no build; cache do npm compartilhado entre estágios (`--mount=type=cache`).

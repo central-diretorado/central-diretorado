@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Imagem da web (build a partir da RAIZ do monorepo: docker build -f apps/web/Dockerfile .)
 # Usa a saída "standalone" do Next: só os arquivos rastreados como necessários vão para a imagem.
-ARG IMAGEM_NODE=node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+ARG IMAGEM_NODE=node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
 
 FROM ${IMAGEM_NODE} AS dependencias
 WORKDIR /app
@@ -27,6 +27,8 @@ COPY apps/web apps/web
 RUN npm run build -w @central/contratos && npm run build -w @central/web
 
 FROM ${IMAGEM_NODE} AS producao
+# O npm (e o npx) só servem no build: a web roda com `node` (servicos/Dockerfile explica).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \

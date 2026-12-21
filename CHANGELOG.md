@@ -492,6 +492,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
+- **Imagens dos serviços e da web sem npm** ([ADR 0011](docs/adr/0011-containers.md)): o npm e o npx são apagados no
+  estágio final, porque o processo roda com `node` e o npm da imagem base traz dependências próprias com falhas que a
+  imagem ainda não corrigiu. Imagem base `node:26-alpine` atualizada para o build de 04/12/2026 (Alpine 3.25), com 7+
+  dias. A matriz das imagens na CI tem `fail-fast: false`, para a falha de uma não esconder as outras.
 - **`plist` 5.0.1 forçado em `overrides`** ([dependências](docs/seguranca/dependencias.md#correção-de-segurança-urgente-exceção-à-idade-mínima)):
   um alerta alto no `plist` abaixo de 5.0.1, que só vem da ferramenta de configuração do app (`@expo/config-plugins`),
   fazia o `npm audit` da CI barrar todo PR. A versão corrigida é maior; o `simple-plist`, que pede a 3.x, funciona com

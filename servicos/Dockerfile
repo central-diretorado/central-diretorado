@@ -5,7 +5,7 @@
 #
 # Imagem base fixada por digest: o mesmo build hoje e daqui a um mês usa exatamente o mesmo sistema.
 # O Dependabot abre PR quando sair atualização (inclusive de segurança) da imagem.
-ARG IMAGEM_NODE=node:26-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f
+ARG IMAGEM_NODE=node:26-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
 
 # ---- 1. Manifestos de todos os workspaces (o npm ci confere o lockfile contra todos eles) ---------
 FROM ${IMAGEM_NODE} AS manifestos
@@ -59,6 +59,9 @@ RUN node scripts/podar-dependencias.mjs . packages/contratos packages/nucleo ser
 FROM ${IMAGEM_NODE} AS base-de-execucao
 ARG SERVICO
 ENV NODE_ENV=production
+# O npm (e o npx) só servem no build: o serviço roda com `node`. Sem eles, a imagem final não leva as dependências
+# do próprio npm, que chegam com a imagem base e atrasam as correções em relação a ela.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 WORKDIR /app
 # Arquivos pertencem ao root e o processo roda como "node": o próprio serviço não consegue se alterar.
 COPY --from=dependencias-de-producao /app/node_modules ./node_modules

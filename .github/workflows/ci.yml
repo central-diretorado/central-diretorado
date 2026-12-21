@@ -76,6 +76,8 @@ jobs:
     timeout-minutes: 30
     needs: qualidade
     strategy:
+      # Sem isto, a falha de uma imagem cancela as outras e esconde o resultado delas.
+      fail-fast: false
       matrix:
         servico: [gateway, identidade, equipe, execucao, desenvolvimento]
     steps:
