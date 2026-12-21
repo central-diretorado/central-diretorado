@@ -148,6 +148,13 @@ de comando no Windows (GHSA-ghv9-86vm-4v8m, crítica, e GHSA-w3gc-668g-rf8f, alt
 continua forçando a 7.1.2, porque os três pacotes que dependem do `cross-spawn` pedem `^7.0.6`, faixa que ainda
 aceita as versões vulneráveis. Quando sair outra correção, a versão do `overrides` muda à mão.
 
+O `overrides` também força o `plist` 5.0.1 desde 21/12/2026: um alerta alto no `plist` abaixo de 5.0.1 fazia o
+`npm audit` da CI barrar todo PR. Ele vem só da ferramenta de configuração do app (`@expo/config-plugins` → `xcode`
+→ `simple-plist`, que pede `^3.0.5`), não das imagens nem do app no aparelho. A correção é uma versão maior, que só
+tem ESM; o `simple-plist` a carrega com `require`, o que o Node 26 aceita (conferido gerando e lendo um plist, e com
+`npx expo config --type introspect`). Tire a regra quando o `simple-plist` ou o `xcode` pedirem o `plist` 5. Se o
+build do app (`expo prebuild` ou EAS) falhar ao ler um plist, o primeiro suspeito é este `overrides`.
+
 ## Imagens de produção: só o que o serviço alcança
 
 O better-auth, que vem pelo `@central/contratos`, declara como dependências opcionais (peer opcional) o `next`, o

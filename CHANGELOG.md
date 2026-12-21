@@ -492,6 +492,10 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
+- **`plist` 5.0.1 forçado em `overrides`** ([dependências](docs/seguranca/dependencias.md#correção-de-segurança-urgente-exceção-à-idade-mínima)):
+  um alerta alto no `plist` abaixo de 5.0.1, que só vem da ferramenta de configuração do app (`@expo/config-plugins`),
+  fazia o `npm audit` da CI barrar todo PR. A versão corrigida é maior; o `simple-plist`, que pede a 3.x, funciona com
+  ela.
 - **Imagens dos serviços só com o que o serviço usa**
   ([ADR 0011](docs/adr/0011-containers.md#atualização-de-19122026-dependências-de-produção-são-só-as-que-o-serviço-alcança)):
   o `npm ci --omit=dev` mantinha os peers opcionais do better-auth e do `@better-auth/expo` que já estão no lockfile,
