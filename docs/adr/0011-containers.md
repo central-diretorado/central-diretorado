@@ -15,6 +15,12 @@ controle do servidor.
 - Imagem base `node:26-alpine` **fixada por digest**; o Dependabot propõe atualização.
 - A imagem final **não tem npm nem npx** (apagados no estágio final; o processo roda com `node`). Desde 21/12/2026:
   o npm da imagem base traz dependências próprias, que recebem correção depois da imagem.
+- O estágio final roda **`apk upgrade --no-cache`**. Desde 21/12/2026: o Alpine publica correções de pacotes do sistema
+  antes de a imagem `node` ser reconstruída com elas, e o Trivy barrava as imagens por falhas que já tinham correção.
+  Custo aceito pelo responsável: essa camada deixa de ser fixada pelo digest, e dois builds em dias diferentes podem
+  sair com versões diferentes dos pacotes do Alpine (só correções, dentro da mesma versão do Alpine). O que foi para
+  a imagem aparece na varredura do Trivy de cada build. Alternativas descartadas: esperar a imagem base (sem
+  prazo, e com mais 7 dias de idade mínima) e exceção no `.trivyignore`, que esconde a falha.
 - Processo roda como usuário **`node`** (sem root); arquivos da aplicação pertencem ao root (o processo não
   consegue alterá-los).
 - `npm ci --ignore-scripts` no build; cache do npm compartilhado entre estágios (`--mount=type=cache`).

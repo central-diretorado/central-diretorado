@@ -27,8 +27,10 @@ COPY apps/web apps/web
 RUN npm run build -w @central/contratos && npm run build -w @central/web
 
 FROM ${IMAGEM_NODE} AS producao
-# O npm (e o npx) só servem no build: a web roda com `node` (servicos/Dockerfile explica).
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# O npm (e o npx) só servem no build: a web roda com `node`. O apk upgrade traz as correções do Alpine que a imagem
+# base ainda não incorporou. Motivos dos dois em servicos/Dockerfile e na ADR 0011.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+  && apk upgrade --no-cache
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
