@@ -26,17 +26,24 @@ Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
 
 ## Pacotes que seguem o Expo SDK
 
-O Expo SDK fixa a versão exata do React, do React DOM e do React Native (no SDK 58: `react` e `react-dom` 19.3.0,
-`react-native` 0.88.1; a lista está em `node_modules/expo/bundledNativeModules.json`). O React Native traz o
+O Expo SDK fixa a versão exata do React, do React DOM e do React Native (no `expo` 58.1.3: `react` e `react-dom`
+19.3.0, `react-native` 0.88.2; a lista está em `node_modules/expo/bundledNativeModules.json`). O React Native traz o
 renderizador do React já compilado com essa versão. Por isso o Dependabot ignora **todas** as atualizações de versão
 desses três pacotes (regras `ignore` em `.github/dependabot.yml`), e eles sobem junto com o Expo SDK. Decidido em
 03/12/2026, ao fechar o PR #6, que levava o `react` do app para 19.3.1 sem o Expo.
 
 Os demais pacotes do Expo (`expo`, `expo-*`, `@expo/*` e `react-native-*`) recebem do Dependabot só **correções**.
-Para eles, o SDK aceita só correções dentro da versão (faixas `~` no mesmo arquivo, como `~58.0.33` e `~4.30.1`), e
+Para eles, o SDK aceita só correções dentro da versão (faixas `~` no mesmo arquivo, como `~58.1.0` e `~4.31.0`), e
 uma versão nova do próprio `expo` pode mudar essas faixas, o que o Dependabot não enxerga. Por isso versão menor ou
 maior desses pacotes, inclusive do `expo`, vem na atualização do Expo feita à mão. Decidido em 03/12/2026, depois do
 PR #27: o `expo` 58.1.0 mudou as faixas de dois módulos, e foi preciso conferir à mão que o PR as acompanhava.
+
+Até uma correção do `expo` muda as faixas. Em 21/12/2026, o PR #106 do Dependabot levava o `expo` de 58.1.1 para
+58.1.3, mas esse `expo` espera o `expo-router` ~58.1.0 (versão menor), o `react-native` 0.88.2 e o
+`react-native-screens` ~4.31.0 (versão menor). Pelas regras acima, o Dependabot não podia trazer nenhum dos três. O PR
+passou nos 10 checks da CI, que não compara as versões com o SDK, e só o `npx expo install --check` acusou a diferença.
+Por isso **todo PR do grupo `expo` do Dependabot** passa pelo `npx expo install --check` antes do merge. Se o check
+acusar a diferença, o PR é fechado e o Expo é atualizado à mão, como foi o #106.
 
 A web também declara `react` e `react-dom`, mas o App Router roda o React que vem dentro do Next
 (`next/dist/compiled`). Correções do React na web chegam pela atualização do `next`, que o Dependabot continua
@@ -45,6 +52,12 @@ abrindo. O `@types/react` também continua, porque o Expo não fixa a versão de
 Como atualizar (SDK novo, ou versão menor do `expo` dentro do mesmo SDK): em `apps/mobile`, rode
 `npx expo install expo@<versão>` e depois `npx expo install --fix`, que alinha os pacotes à versão do Expo. Ponha a
 mesma versão de `react` e `react-dom` na web e rode `npm run verificar`.
+
+O `--check` e o `--fix` consultam a lista do Expo na internet, que segue a versão mais nova do SDK, às vezes com
+menos de 7 dias e por isso recusada pelo `min-release-age`. Nesse caso, compare só com o `expo` instalado, rodando
+`EXPO_OFFLINE=1 npx expo install --check` em `apps/mobile`. Ponha as versões que ele pedir com
+`npm install -w apps/mobile --save-exact <pacote>@<versão>` e rode o check de novo até ele aceitar. A diferença que
+sobrar para a lista da internet fica para a próxima atualização, quando essas versões tiverem 7 dias.
 
 **PRs de segurança desses pacotes.** As regras `ignore` acima valem para atualização de versão. Nas correções de
 segurança, o Dependabot só respeita um `ignore` que tenha `versions`: a regra só por nome e o `update-types` não as
