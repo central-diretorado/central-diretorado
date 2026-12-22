@@ -61,7 +61,10 @@ ARG SERVICO
 ENV NODE_ENV=production
 # O npm (e o npx) só servem no build: o serviço roda com `node`. Sem eles, a imagem final não leva as dependências
 # do próprio npm, que chegam com a imagem base e atrasam as correções em relação a ela.
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+# O apk upgrade traz as correções do Alpine que a imagem base ainda não incorporou (ADR 0011: esta camada deixa de ser
+# fixada pelo digest; dois builds em dias diferentes podem ter versões diferentes dos pacotes do sistema).
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+  && apk upgrade --no-cache
 WORKDIR /app
 # Arquivos pertencem ao root e o processo roda como "node": o próprio serviço não consegue se alterar.
 COPY --from=dependencias-de-producao /app/node_modules ./node_modules

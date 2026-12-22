@@ -502,6 +502,8 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Segurança
 
+- **`apk upgrade` no estágio final das imagens dos serviços e da web** ([ADR 0011](docs/adr/0011-containers.md)): traz
+  as correções do Alpine que a imagem base `node` ainda não incorporou. Essa camada deixa de ser fixada pelo digest.
 - **Imagens dos serviços e da web sem npm** ([ADR 0011](docs/adr/0011-containers.md)): o npm e o npx são apagados no
   estágio final, porque o processo roda com `node` e o npm da imagem base traz dependências próprias com falhas que a
   imagem ainda não corrigiu. Imagem base `node:26-alpine` atualizada para o build de 04/12/2026 (Alpine 3.25), com 7+
