@@ -15,7 +15,7 @@ import { EtapaDoAcompanhamento } from '../../../componentes/Reativacao';
 import { StatusOficial } from '../../../componentes/StatusOficial';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
-import { formatarMomento } from '../../../lib/reativacao';
+import { formatarMomento } from '../../../lib/momento';
 import { exigirSessao } from '../../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Reativação' };

@@ -10,6 +10,7 @@ import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import { TrilhaDaConsultora } from '../../../../componentes/TrilhaDaConsultora';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import { FormularioConsultora } from '../FormularioConsultora';
 import { BotaoArquivar } from './BotaoArquivar';
@@ -27,12 +28,6 @@ const ROTULOS_DOS_CAMPOS: Record<string, string> = {
   observacoes: 'observações',
   arquivadaEm: 'arquivamento',
 };
-
-const formatoDeData = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
 
 function descreverAlteracao(alteracao: Alteracao): string {
   if (alteracao.operacao === 'INSERT') return 'Cadastro criado';
@@ -157,7 +152,7 @@ export default async function PaginaConsultora({ params }: PageProps<'/consultor
               <tbody>
                 {historico.map((alteracao) => (
                   <tr key={alteracao.id}>
-                    <td>{formatoDeData.format(new Date(alteracao.ocorridoEm))}</td>
+                    <td>{formatarMomento(alteracao.ocorridoEm)}</td>
                     <td className={ui.textoLivre}>{alteracao.usuario?.nome ?? 'Sistema'}</td>
                     <td className={ui.textoLivre}>{descreverAlteracao(alteracao)}</td>
                   </tr>

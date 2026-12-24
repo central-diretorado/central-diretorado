@@ -6,7 +6,7 @@
 import type { AcompanhamentoDeReativacao, ConfiguracaoDaReativacao, Pagina } from '@central/contratos';
 import Link from 'next/link';
 import { buscarNaApi } from '../lib/api-servidor';
-import { formatarMomento } from '../lib/reativacao';
+import { formatarMomento } from '../lib/momento';
 import type { SessaoDaCentral } from '../lib/sessao';
 import { IniciarReativacao } from './IniciarReativacao';
 import { EtapaDoAcompanhamento, SituacaoDoAcompanhamento } from './Reativacao';

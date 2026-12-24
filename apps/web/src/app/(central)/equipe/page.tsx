@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
+import { formatarMomento } from '../../../lib/momento';
 import { exigirSessao } from '../../../lib/sessao';
 import { AcoesDoConvite, AcoesDoMembro, FormularioConvite } from './AcoesDaEquipe';
 
@@ -21,12 +22,6 @@ interface Convite {
   status: string;
   expiresAt: string;
 }
-
-const formatoDeData = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
 
 function rotuloDoPapel(papel: string | null): string {
   return (papel ?? '')
@@ -134,7 +129,7 @@ export default async function PaginaEquipe() {
                   <tr key={convite.id}>
                     <td className={ui.textoLivre}>{convite.email}</td>
                     <td>{rotuloDoPapel(convite.role)}</td>
-                    <td className={ui.colunaOpcional}>{formatoDeData.format(new Date(convite.expiresAt))}</td>
+                    <td className={ui.colunaOpcional}>{formatarMomento(convite.expiresAt)}</td>
                     <td>
                       <AcoesDoConvite conviteId={convite.id} podeCancelar={sessao.pode({ invitation: ['cancel'] })} />
                     </td>

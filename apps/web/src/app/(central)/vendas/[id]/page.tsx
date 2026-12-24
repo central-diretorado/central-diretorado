@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApiOuNulo } from '../../../../lib/api-servidor';
-import { formatarMomento } from '../../../../lib/reativacao';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import { CHIP_DA_SITUACAO, lucroDaVenda } from '../../../../lib/vendas';
 import { CancelamentoDaVenda, RegistroDeRecebimento, RemoverRecebimento } from './AcoesDaVenda';

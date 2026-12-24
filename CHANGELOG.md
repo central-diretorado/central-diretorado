@@ -340,6 +340,14 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Mudou
 
+- **O fuso da unidade nas telas vem de um lugar só** ([pendências](docs/requisitos/pendencias.md)): a web tinha oito
+  formatadores de data e hora iguais, e sete deles escreviam `'America/Sao_Paulo'` à mão em vez de usar o
+  `FUSO_HORARIO_DA_UNIDADE` dos contratos. Agora o `formatarMomento` de `apps/web/src/lib/momento.ts` é o único que
+  monta esse formato, com teste próprio (`momento.spec.ts`); as telas de potencial, consultora, compromisso, tarefa,
+  cliente, equipe e a exportação de titulares passaram a chamá-lo. O `formatarMomento` saiu do `lib/reativacao.ts`,
+  de onde já era importado por vendas, metas e um componente. A agenda continua formatando em UTC de propósito, porque
+  guarda dia e hora no relógio da unidade ([ADR 0024](docs/adr/0024-dia-e-hora-no-relogio-da-unidade.md)). Quando o
+  fuso passar a ser por unidade, muda num arquivo só. Apontado na revisão de 04/12/2026.
 - **App no Expo 58.1.3, atualizado à mão** ([dependências](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)):
   `expo` 58.1.3, `expo-router` 58.1.0, `react-native` 0.88.2, `react-native-screens` 4.31.0, `@expo/metro-runtime`
   58.0.19, `expo-secure-store` 58.0.4 e `expo-status-bar` 58.0.6. Substitui o PR #106 do Dependabot, que subia o `expo`

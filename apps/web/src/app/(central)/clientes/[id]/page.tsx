@@ -20,6 +20,7 @@ import { notFound } from 'next/navigation';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
 import { situacaoDoConsentimento } from '../../../../lib/clientes';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import { CHIP_DA_SITUACAO } from '../../../../lib/vendas';
 import { ArquivarCliente, DesarquivarCliente } from '../AcoesDasClientes';
@@ -27,14 +28,6 @@ import { FormularioCliente } from '../FormularioCliente';
 import { RegistroDoConsentimento } from './RegistroDoConsentimento';
 
 export const metadata: Metadata = { title: 'Cliente' };
-
-const formatoDeMomento = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
-
-const momento = (iso: string) => formatoDeMomento.format(new Date(iso));
 
 function lista(valores: readonly string[], rotulos: Readonly<Record<string, string>>): string {
   return valores.map((valor) => rotulos[valor] ?? valor).join(', ') || '—';
@@ -97,7 +90,7 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
 
       {arquivada ? (
         <div className={ui.alertaInfo} role="status">
-          Ficha arquivada em {momento(cliente.arquivadaEm ?? '')}: somente leitura. Desarquive para alterar.
+          Ficha arquivada em {formatarMomento(cliente.arquivadaEm)}: somente leitura. Desarquive para alterar.
         </div>
       ) : null}
 
@@ -156,7 +149,7 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
                     <td>{registro.consente ? 'Aceitou' : 'Pediu para parar'}</td>
                     <td>{ROTULOS_DOS_CANAIS_DA_CLIENTE[registro.canal]}</td>
                     <td className={`${ui.colunaOpcional} ${ui.textoLivre}`}>
-                      {momento(registro.registradoEm)} por {registro.registradoPorNome}
+                      {formatarMomento(registro.registradoEm)} por {registro.registradoPorNome}
                     </td>
                   </tr>
                 ))
@@ -267,7 +260,7 @@ export default async function PaginaCliente({ params }: PageProps<'/clientes/[id
           </dl>
         )}
         <p className={ui.ajuda}>
-          18 anos ou mais: confirmado no cadastro em {momento(cliente.maioridadeConfirmadaEm)}.
+          18 anos ou mais: confirmado no cadastro em {formatarMomento(cliente.maioridadeConfirmadaEm)}.
         </p>
       </section>
     </>

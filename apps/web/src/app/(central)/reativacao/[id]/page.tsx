@@ -14,7 +14,7 @@ import { EtapaDoAcompanhamento, SituacaoDoAcompanhamento } from '../../../../com
 import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
-import { formatarMomento } from '../../../../lib/reativacao';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import { EncerrarAcompanhamento } from './EncerrarAcompanhamento';
 import { FormularioContatoDeReativacao } from './FormularioContatoDeReativacao';

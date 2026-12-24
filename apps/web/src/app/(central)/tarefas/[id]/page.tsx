@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ChipDaPrioridade, ChipDoEstado, SeloVencida } from '../../../../componentes/Tarefa';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApiOuNulo } from '../../../../lib/api-servidor';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import {
   enderecoDoVinculo,
@@ -18,12 +19,6 @@ import { FormularioTarefa } from '../FormularioTarefa';
 import { CancelarTarefa, ConcluirTarefa, ReabrirTarefa } from './AcoesDaTarefa';
 
 export const metadata: Metadata = { title: 'Tarefa' };
-
-const formatoDeMomento = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
 
 /** Tela 07 — uma tarefa: dados, conclusão com resultado e data, cancelamento e reabertura. */
 export default async function PaginaTarefa({ params }: PageProps<'/tarefas/[id]'>) {
@@ -120,7 +115,7 @@ export default async function PaginaTarefa({ params }: PageProps<'/tarefas/[id]'
             </div>
             <div>
               <dt>Criada em</dt>
-              <dd>{formatoDeMomento.format(new Date(tarefa.criadoEm))}</dd>
+              <dd>{formatarMomento(tarefa.criadoEm)}</dd>
             </div>
             <div>
               <dt>Descrição</dt>

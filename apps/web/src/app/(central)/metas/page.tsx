@@ -26,7 +26,7 @@ import {
   realizadosDoMes,
   ROTULOS_DAS_FONTES,
 } from '../../../lib/metas';
-import { formatarMomento } from '../../../lib/reativacao';
+import { formatarMomento } from '../../../lib/momento';
 import { exigirSessao } from '../../../lib/sessao';
 import { ReabrirMes } from './AcoesDasMetas';
 import { FechamentoDoMes } from './FechamentoDoMes';
