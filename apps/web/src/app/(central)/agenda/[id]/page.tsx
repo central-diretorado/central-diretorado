@@ -6,6 +6,7 @@ import { ChipDoTipo, SeloCancelado } from '../../../../componentes/Compromisso';
 import ui from '../../../../componentes/ui.module.css';
 import { formatarHorario, rotuloDoPeriodo } from '../../../../lib/agenda';
 import { buscarNaApiOuNulo } from '../../../../lib/api-servidor';
+import { formatarMomento } from '../../../../lib/momento';
 import {
   enderecoDoVinculo,
   nomeDoResponsavel,
@@ -19,12 +20,6 @@ import { FormularioCompromisso } from '../FormularioCompromisso';
 import { CancelarCompromisso, ReativarCompromisso } from './AcoesDoCompromisso';
 
 export const metadata: Metadata = { title: 'Compromisso' };
-
-const formatoDeMomento = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
 
 /** Tela 08 — um compromisso: dados (editáveis enquanto agendado), cancelamento e reativação. */
 export default async function PaginaCompromisso({ params }: PageProps<'/agenda/[id]'>) {
@@ -121,7 +116,7 @@ export default async function PaginaCompromisso({ params }: PageProps<'/agenda/[
             </div>
             <div>
               <dt>Criado em</dt>
-              <dd>{formatoDeMomento.format(new Date(compromisso.criadoEm))}</dd>
+              <dd>{formatarMomento(compromisso.criadoEm)}</dd>
             </div>
             <div>
               <dt>Descrição</dt>

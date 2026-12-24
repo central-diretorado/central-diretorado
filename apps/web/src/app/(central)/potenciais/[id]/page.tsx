@@ -17,18 +17,13 @@ import { CompromissosVinculados } from '../../../../componentes/CompromissosVinc
 import { TarefasVinculadas } from '../../../../componentes/TarefasVinculadas';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi, buscarNaApiOuNulo } from '../../../../lib/api-servidor';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import { FormularioPotencial } from '../FormularioPotencial';
 import { ConfirmarInicio } from './ConfirmarInicio';
 import { FormularioContato } from './FormularioContato';
 
 export const metadata: Metadata = { title: 'Potencial' };
-
-const formatoDeMomento = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
 
 function descreverContato(interacao: Interacao): string {
   const partes = [interacao.resposta];
@@ -83,8 +78,7 @@ export default async function PaginaPotencial({ params }: PageProps<'/potenciais
 
       {convertido && potencial.consultora ? (
         <div className={ui.alertaSucesso} role="status">
-          Início confirmado em{' '}
-          {potencial.convertidoEm ? formatoDeMomento.format(new Date(potencial.convertidoEm)) : '—'}.{' '}
+          Início confirmado em {formatarMomento(potencial.convertidoEm)}.{' '}
           <Link href={`/consultoras/${potencial.consultora.id}`}>Abrir o cadastro de {potencial.consultora.nome}</Link>
         </div>
       ) : null}

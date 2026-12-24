@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ui from '../../../../../componentes/ui.module.css';
 import { buscarNaApiOuNulo } from '../../../../../lib/api-servidor';
-import { formatarMomento } from '../../../../../lib/reativacao';
+import { formatarMomento } from '../../../../../lib/momento';
 import { exigirSessao } from '../../../../../lib/sessao';
 import { ArquivarProduto, DesarquivarProduto } from '../AcoesDosProdutos';
 import { FormularioProduto } from '../FormularioProduto';

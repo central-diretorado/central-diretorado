@@ -14,6 +14,7 @@ import {
   ROTULOS_DOS_PAPEIS,
   type RegistroExportado,
 } from '@central/contratos';
+import { formatarMomento } from './momento';
 
 /** Os IDs da pessoa, lidos dos parâmetros da URL. Devolve `null` se faltar ID ou algum for inválido. */
 export function pessoaDosParametros(
@@ -172,12 +173,6 @@ export function camposDaDeclaracao(dados: RegistroExportado['dados']): [string, 
   return Object.entries(dados).filter(([campo]) => !ehCampoDeLigacao(campo));
 }
 
-const formatoDeMomento = new Intl.DateTimeFormat('pt-BR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-  timeZone: 'America/Sao_Paulo',
-});
-
 /** Valor legível: datas no formato brasileiro, sim e não, listas separadas por vírgula. */
 export function valorLegivel(valor: unknown): string {
   if (valor === null || valor === undefined || valor === '') return '—';
@@ -186,7 +181,7 @@ export function valorLegivel(valor: unknown): string {
   if (typeof valor === 'string') {
     if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return formatarDia(valor);
     if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(valor) && !Number.isNaN(Date.parse(valor))) {
-      return formatoDeMomento.format(new Date(valor));
+      return formatarMomento(valor);
     }
     return valor;
   }

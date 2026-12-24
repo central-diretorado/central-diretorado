@@ -9,7 +9,7 @@ import { notFound } from 'next/navigation';
 import { StatusOficial } from '../../../../componentes/StatusOficial';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../../lib/api-servidor';
-import { formatarMomento } from '../../../../lib/reativacao';
+import { formatarMomento } from '../../../../lib/momento';
 import { exigirSessao } from '../../../../lib/sessao';
 import { FormularioConfiguracao } from './FormularioConfiguracao';
 

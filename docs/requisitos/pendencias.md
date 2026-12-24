@@ -222,10 +222,13 @@ Vão juntas, numa só consulta:
       (PR obrigatório, CI, Semgrep e gitleaks verdes, sem push forçado nem exclusão); secret scanning com push
       protection; aprovação de toda execução de workflow vinda de fork; relato privado de vulnerabilidade.
 - [ ] Prazos de resposta a relatos de vulnerabilidade ([SECURITY.md](../../SECURITY.md)).
-- [ ] **Fuso escrito direto em telas da web.** O `formatoDeMomento` de `consultoras/[id]`, `equipe`,
-      `potenciais/[id]` e `tarefas/[id]` (e o de `agenda/[id]`, que chega com o PR #30) fixa `'America/Sao_Paulo'`
-      em vez de usar `FUSO_HORARIO_DA_UNIDADE`, de `@central/contratos`. Trocar todos de uma vez, para o fuso por
-      unidade (primeiro item desta seção) mudar num lugar só. Apontado na revisão de 04/12/2026.
+- [x] **Fuso escrito direto em telas da web.** Feito em 24/12/2026: o `formatarMomento` de
+      `apps/web/src/lib/momento.ts` é o único lugar da web que monta data e hora no fuso da unidade, e usa o
+      `FUSO_HORARIO_DA_UNIDADE` de `@central/contratos`. Trocaram de uma vez as telas de `consultoras/[id]`,
+      `equipe`, `potenciais/[id]`, `tarefas/[id]`, `agenda/[id]`, `clientes/[id]` e a exportação de titulares
+      (`lib/titulares.ts`), que repetiam o formatador com o fuso escrito à mão. A agenda segue formatando o dia e a
+      hora do compromisso em UTC de propósito ([ADR 0024](../adr/0024-dia-e-hora-no-relogio-da-unidade.md)).
+      Apontado na revisão de 04/12/2026.
 - [x] **Guarda de consultas simultâneas também no `afterAll`.** Feito em 19/12/2026: o
       `test/recusar-consultas-simultaneas.ts` dos quatro serviços com banco confere também no fim do arquivo,
       depois da limpeza do teste ([testes](../guias/testes.md)). Apontado na revisão de 04/12/2026.
