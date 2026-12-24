@@ -8,6 +8,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Teste da decisão dos cartões do painel** ([pendências](docs/requisitos/pendencias.md)): o aviso que aparece no
+  lugar dos cartões quando um serviço cai ([ADR 0021](docs/adr/0021-referencias-entre-servicos-por-id.md)) não tinha
+  teste, porque a web não testa páginas. A decisão dos seis resumos saiu da página para o `temDados` e o `foraDoAr` de
+  `apps/web/src/lib/painel.ts`, testados em `painel.spec.ts` nos três estados: o serviço respondeu, `null` (fora do
+  ar, mostra o aviso) e `undefined` (sem permissão, não mostra nada). As funções também separam "tem dado" de "é
+  verdadeiro": um resumo que chegasse como `0` ou `''` era escondido pela truthiness da página como se fosse falta de
+  permissão. A web segue sem testar páginas; o que ganhou teste foi a decisão.
 - **A demonstração volta ao Droplet da DigitalOcean**
   ([ADR 0033](docs/adr/0033-ambiente-de-demonstracao.md#volta-do-droplet-atualização-de-21122026),
   [guia](docs/guias/demonstracao.md)): o `infra/demo/subir.sh` prepara um Ubuntu 24.04 (SSH só por chave, UFW só com

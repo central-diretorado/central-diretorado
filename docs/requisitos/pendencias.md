@@ -232,10 +232,11 @@ Vão juntas, numa só consulta:
 - [x] **Guarda de consultas simultâneas também no `afterAll`.** Feito em 19/12/2026: o
       `test/recusar-consultas-simultaneas.ts` dos quatro serviços com banco confere também no fim do arquivo,
       depois da limpeza do teste ([testes](../guias/testes.md)). Apontado na revisão de 04/12/2026.
-- [ ] **Teste do painel com um serviço fora do ar.** O aviso no lugar dos cartões (PR #29) não tem teste
-      automatizado, porque a web ainda não testa páginas. Extrair a decisão de cada resumo (`null` = serviço fora do
-      ar, `undefined` = sem permissão) para uma função pura em `apps/web/src/lib/` e testá-la. Apontado na revisão
-      de 04/12/2026.
+- [x] **Teste do painel com um serviço fora do ar.** Feito em 24/12/2026: a decisão dos seis cartões saiu da
+      página para o `temDados` e o `foraDoAr` de `apps/web/src/lib/painel.ts`, com teste dos três estados em
+      `painel.spec.ts` (serviço respondeu, `null` = fora do ar, `undefined` = sem permissão), inclusive o caso em
+      que o dado parece vazio (`0`, `''`), que a truthiness da página escondia como falta de permissão. A web
+      continua sem testar páginas: o que tem teste é a decisão. Apontado na revisão de 04/12/2026.
 - [x] **Guia do Dependabot e os PRs de segurança**, feito em 19/12/2026 na seção
       [Pacotes que seguem o Expo SDK](../seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk) e no "Alerta sem
       PR" das correções de segurança. Apontado na revisão de 04/12/2026 (PR #28). A premissa de que a regra só por

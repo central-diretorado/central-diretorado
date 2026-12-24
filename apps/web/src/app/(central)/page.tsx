@@ -17,6 +17,7 @@ import { StatusOficial } from '../../componentes/StatusOficial';
 import ui from '../../componentes/ui.module.css';
 import { buscarNaApiSeDisponivel } from '../../lib/api-servidor';
 import { formatarNumero } from '../../lib/metas';
+import { foraDoAr, temDados } from '../../lib/painel';
 import { exigirSessao } from '../../lib/sessao';
 import { contarComStatus, FILTRO_DAS_ATIVAS } from '../../lib/status-oficial';
 
@@ -31,7 +32,8 @@ export default async function PaginaPainel() {
   const podeVerEquipe = sessao.pode({ consultora: ['ler'] });
   // Cada resumo vem de um serviço: consultoras e funil da equipe, tarefas da execução, cursos e metas do
   // desenvolvimento. Se um deles cair, o painel abre com um aviso no lugar dos cartões dele (`null`), e o resto
-  // continua (ADR 0021). `undefined` quer dizer sem permissão, e aí não aparece nada. Lidos na hora: concluir uma
+  // continua (ADR 0021); `undefined` quer dizer sem permissão, e aí não aparece nada. Os três estados viram o
+  // `temDados` e o `foraDoAr` de lib/painel.ts, que são onde eles estão testados. Lidos na hora: concluir uma
   // tarefa já muda o painel na próxima visita (critério da tela 07). As vendas também (ADR 0031: sem evento).
   const [resumo, funil, tarefas, cursos, metas, vendas] = await Promise.all([
     podeVerEquipe ? buscarNaApiSeDisponivel<ResumoConsultoras>('/api/consultoras/resumo') : undefined,
@@ -63,7 +65,7 @@ export default async function PaginaPainel() {
         </div>
       </div>
 
-      {funil ? (
+      {temDados(funil) ? (
         <div className={ui.grade}>
           <Link className={ui.cartao} href="/potenciais">
             <div className={ui.indicadorRotulo}>Inícios no mês</div>
@@ -87,13 +89,13 @@ export default async function PaginaPainel() {
             <div className={ui.indicadorLegenda}>Potenciais com contato vencido</div>
           </Link>
         </div>
-      ) : funil === null ? (
+      ) : foraDoAr(funil) ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores do funil de potenciais estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
-      {tarefas ? (
+      {temDados(tarefas) ? (
         <div className={ui.grade}>
           <Link className={ui.cartao} href="/tarefas?vencidas=true">
             <div className={ui.indicadorRotulo}>Tarefas vencidas</div>
@@ -111,13 +113,13 @@ export default async function PaginaPainel() {
             <div className={ui.indicadorLegenda}>Com resultado registrado</div>
           </Link>
         </div>
-      ) : tarefas === null ? (
+      ) : foraDoAr(tarefas) ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores de tarefas estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
-      {metas ? (
+      {temDados(metas) ? (
         <div className={ui.grade}>
           <Link className={ui.cartao} href="/metas">
             <div className={ui.indicadorRotulo}>Pontos do mês</div>
@@ -130,13 +132,13 @@ export default async function PaginaPainel() {
             </div>
           </Link>
         </div>
-      ) : metas === null ? (
+      ) : foraDoAr(metas) ? (
         <div className={ui.alertaInfo} role="status">
           Os pontos e as metas do mês estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
-      {vendas ? (
+      {temDados(vendas) ? (
         <div className={ui.grade}>
           <Link className={ui.cartao} href="/vendas">
             <div className={ui.indicadorRotulo}>Vendas do mês (R$)</div>
@@ -152,13 +154,13 @@ export default async function PaginaPainel() {
             <div className={ui.indicadorLegenda}>Das vendas de todos os meses</div>
           </Link>
         </div>
-      ) : vendas === null ? (
+      ) : foraDoAr(vendas) ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores de vendas estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
-      {cursos ? (
+      {temDados(cursos) ? (
         <div className={ui.grade}>
           <Link className={ui.cartao} href="/universidade">
             <div className={ui.indicadorRotulo}>Cursos concluídos no mês</div>
@@ -166,13 +168,13 @@ export default async function PaginaPainel() {
             <div className={ui.indicadorLegenda}>Universidade MK, pela data de conclusão</div>
           </Link>
         </div>
-      ) : cursos === null ? (
+      ) : foraDoAr(cursos) ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores da Universidade MK estão indisponíveis no momento. Tente de novo em instantes.
         </div>
       ) : null}
 
-      {resumo ? (
+      {temDados(resumo) ? (
         <>
           <div className={ui.grade}>
             <Link className={ui.cartao} href={`/consultoras?status=${FILTRO_DAS_ATIVAS}`}>
@@ -240,7 +242,7 @@ export default async function PaginaPainel() {
             </div>
           </section>
         </>
-      ) : resumo === null ? (
+      ) : foraDoAr(resumo) ? (
         <div className={ui.alertaInfo} role="status">
           Os indicadores de consultoras estão indisponíveis no momento. Tente de novo em instantes.
         </div>
