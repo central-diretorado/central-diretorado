@@ -1,9 +1,17 @@
-import { aceitaOfertas, formatarTelefone, type Cliente, type Pagina } from '@central/contratos';
+import {
+  COLUNAS_ORDENAVEIS_DE_CLIENTES,
+  aceitaOfertas,
+  formatarTelefone,
+  type Cliente,
+  type Pagina,
+} from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CabecalhoOrdenavel, CamposDaOrdenacao } from '../../../componentes/CabecalhoOrdenavel';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
+import { aplicarOrdenacao, lerOrdenacao } from '../../../lib/ordenacao';
 import { exigirSessao } from '../../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Clientes' };
@@ -23,9 +31,11 @@ export default async function PaginaClientes({ searchParams }: PageProps<'/clien
   const busca = texto(parametros['busca']).slice(0, 100);
   const situacao = SITUACOES.includes(texto(parametros['situacao'])) ? texto(parametros['situacao']) : 'ativas';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_CLIENTES);
 
   const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);
+  aplicarOrdenacao(consulta, ordenacao);
   const resultado = await buscarNaApi<Pagina<Cliente>>(`/api/clientes?${consulta.toString()}`);
   const totalDePaginas = Math.max(1, Math.ceil(resultado.total / resultado.tamanhoPagina));
   const linkDaPagina = (numero: number) => {
@@ -85,6 +95,7 @@ export default async function PaginaClientes({ searchParams }: PageProps<'/clien
             <option value="todas">Todas</option>
           </select>
         </div>
+        <CamposDaOrdenacao ordenacao={ordenacao} />
         <button className={ui.botaoSecundario} type="submit">
           Filtrar
         </button>
@@ -94,7 +105,13 @@ export default async function PaginaClientes({ searchParams }: PageProps<'/clien
         <table className={ui.tabela}>
           <thead>
             <tr>
-              <th scope="col">Cliente</th>
+              <CabecalhoOrdenavel
+                rotulo="Cliente"
+                coluna="nome"
+                caminho="/clientes"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
               <th scope="col" className={ui.colunaOpcional}>
                 Contato
               </th>

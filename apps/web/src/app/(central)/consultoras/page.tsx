@@ -1,10 +1,12 @@
-import type { Consultora, Pagina } from '@central/contratos';
+import { COLUNAS_ORDENAVEIS_DE_CONSULTORAS, type Consultora, type Pagina } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CabecalhoOrdenavel, CamposDaOrdenacao } from '../../../componentes/CabecalhoOrdenavel';
 import { StatusOficial } from '../../../componentes/StatusOficial';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
+import { aplicarOrdenacao, lerOrdenacao } from '../../../lib/ordenacao';
 import { exigirSessao } from '../../../lib/sessao';
 import { normalizarFiltroDeStatus, opcoesDoFiltroDeStatus } from '../../../lib/status-oficial';
 
@@ -26,10 +28,12 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
     ? texto(parametros['situacao'])
     : 'ativas';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_CONSULTORAS);
 
   const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);
   if (status) consulta.set('status', status);
+  aplicarOrdenacao(consulta, ordenacao);
   const resultado = await buscarNaApi<Pagina<Consultora>>(`/api/consultoras?${consulta.toString()}`);
   const totalDePaginas = Math.max(1, Math.ceil(resultado.total / resultado.tamanhoPagina));
   const linkDaPagina = (numero: number) => {
@@ -90,6 +94,7 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
             <option value="todas">Todas</option>
           </select>
         </div>
+        <CamposDaOrdenacao ordenacao={ordenacao} />
         <button className={ui.botaoSecundario} type="submit">
           Filtrar
         </button>
@@ -99,11 +104,28 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
         <table className={ui.tabela}>
           <thead>
             <tr>
-              <th scope="col">Consultora</th>
-              <th scope="col" className={ui.colunaOpcional}>
-                Código MK
-              </th>
-              <th scope="col">Status</th>
+              <CabecalhoOrdenavel
+                rotulo="Consultora"
+                coluna="nome"
+                caminho="/consultoras"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Código MK"
+                coluna="codigoMk"
+                caminho="/consultoras"
+                consulta={consulta}
+                ordenacao={ordenacao}
+                className={ui.colunaOpcional}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Status"
+                coluna="statusOficial"
+                caminho="/consultoras"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
               <th scope="col" className={ui.colunaOpcional}>
                 Iniciadora
               </th>

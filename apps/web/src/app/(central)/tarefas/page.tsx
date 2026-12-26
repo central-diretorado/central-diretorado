@@ -1,4 +1,5 @@
 import {
+  COLUNAS_ORDENAVEIS_DE_TAREFAS,
   ESTADOS_DA_TAREFA,
   formatarDia,
   PRIORIDADES_DA_TAREFA,
@@ -12,8 +13,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChipDaPrioridade, ChipDoEstado, SeloVencida } from '../../../componentes/Tarefa';
+import { CabecalhoOrdenavel, CamposDaOrdenacao } from '../../../componentes/CabecalhoOrdenavel';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
+import { aplicarOrdenacao, lerOrdenacao } from '../../../lib/ordenacao';
 import { exigirSessao } from '../../../lib/sessao';
 import {
   chaveDoVinculo,
@@ -53,6 +56,7 @@ export default async function PaginaTarefas({ searchParams }: PageProps<'/tarefa
   const vencidas = texto(parametros['vencidas']) === 'true';
   const vinculo = lerChaveDoVinculo(texto(parametros['vinculo']));
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_TAREFAS);
 
   const consulta = new URLSearchParams({ estado, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);
@@ -63,6 +67,7 @@ export default async function PaginaTarefas({ searchParams }: PageProps<'/tarefa
     consulta.set('vinculoTipo', vinculo.tipo);
     consulta.set('vinculoId', vinculo.id);
   }
+  aplicarOrdenacao(consulta, ordenacao);
   const [resultado, resumo, pessoas] = await Promise.all([
     buscarNaApi<Pagina<Tarefa>>(`/api/tarefas?${consulta.toString()}`),
     buscarNaApi<ResumoTarefas>('/api/tarefas/resumo'),
@@ -72,13 +77,16 @@ export default async function PaginaTarefas({ searchParams }: PageProps<'/tarefa
 
   const totalDePaginas = Math.max(1, Math.ceil(resultado.total / resultado.tamanhoPagina));
   // Os links levam os filtros da tela (não os nomes da API: vínculo vai como "tipo:id").
+  const filtrosDaTela = new URLSearchParams({ estado });
+  if (busca) filtrosDaTela.set('busca', busca);
+  if (prioridade) filtrosDaTela.set('prioridade', prioridade);
+  if (minhas) filtrosDaTela.set('responsavel', 'eu');
+  if (vencidas) filtrosDaTela.set('vencidas', 'true');
+  if (vinculo) filtrosDaTela.set('vinculo', chaveDoVinculo(vinculo));
   const linkDaPagina = (numero: number) => {
-    const proxima = new URLSearchParams({ estado, pagina: String(numero) });
-    if (busca) proxima.set('busca', busca);
-    if (prioridade) proxima.set('prioridade', prioridade);
-    if (minhas) proxima.set('responsavel', 'eu');
-    if (vencidas) proxima.set('vencidas', 'true');
-    if (vinculo) proxima.set('vinculo', chaveDoVinculo(vinculo));
+    const proxima = new URLSearchParams(filtrosDaTela);
+    proxima.set('pagina', String(numero));
+    aplicarOrdenacao(proxima, ordenacao);
     return `/tarefas?${proxima.toString()}`;
   };
   const filtrando = Boolean(busca || prioridade || minhas || vencidas || vinculo || estado !== 'abertas');
@@ -185,6 +193,7 @@ export default async function PaginaTarefas({ searchParams }: PageProps<'/tarefa
             <option value="true">Só vencidas</option>
           </select>
         </div>
+        <CamposDaOrdenacao ordenacao={ordenacao} />
         <button className={ui.botaoSecundario} type="submit">
           Filtrar
         </button>
@@ -194,14 +203,31 @@ export default async function PaginaTarefas({ searchParams }: PageProps<'/tarefa
         <table className={ui.tabela}>
           <thead>
             <tr>
-              <th scope="col">Tarefa</th>
-              <th scope="col">Prazo</th>
+              <CabecalhoOrdenavel
+                rotulo="Tarefa"
+                coluna="titulo"
+                caminho="/tarefas"
+                consulta={filtrosDaTela}
+                ordenacao={ordenacao}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Prazo"
+                coluna="prazo"
+                caminho="/tarefas"
+                consulta={filtrosDaTela}
+                ordenacao={ordenacao}
+              />
               <th scope="col" className={ui.colunaOpcional}>
                 Estado
               </th>
-              <th scope="col" className={ui.colunaOpcional}>
-                Prioridade
-              </th>
+              <CabecalhoOrdenavel
+                rotulo="Prioridade"
+                coluna="prioridade"
+                caminho="/tarefas"
+                consulta={filtrosDaTela}
+                ordenacao={ordenacao}
+                className={ui.colunaOpcional}
+              />
               <th scope="col" className={ui.colunaOpcional}>
                 Responsável
               </th>
