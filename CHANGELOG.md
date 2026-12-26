@@ -348,11 +348,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
   de onde já era importado por vendas, metas e um componente. A agenda continua formatando em UTC de propósito, porque
   guarda dia e hora no relógio da unidade ([ADR 0024](docs/adr/0024-dia-e-hora-no-relogio-da-unidade.md)). Quando o
   fuso passar a ser por unidade, muda num arquivo só. Apontado na revisão de 04/12/2026.
-- **App no Expo 58.1.3, atualizado à mão** ([dependências](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)):
-  `expo` 58.1.3, `expo-router` 58.1.0, `react-native` 0.88.2, `react-native-screens` 4.31.0, `@expo/metro-runtime`
-  58.0.19, `expo-secure-store` 58.0.4 e `expo-status-bar` 58.0.6. Substitui o PR #106 do Dependabot, que subia o `expo`
-  sem os três pacotes cujas faixas a nova versão mudou. O guia passa a exigir o `npx expo install --check` em todo PR
-  do grupo `expo` e explica como usar o check offline quando a lista da internet pede versão com menos de 7 dias.
+- **App no Expo 58.1.4, atualizado à mão** ([dependências](docs/seguranca/dependencias.md#pacotes-que-seguem-o-expo-sdk)):
+  `expo` 58.1.4, `expo-router` 58.1.1, `react-native` 0.88.2, `react-native-screens` 4.31.0, `@expo/metro-runtime`
+  58.0.19, `expo-secure-store` 58.0.4 e `expo-status-bar` 58.0.6. Feito em dois passos. O 58.1.3 entrou em 22/12 e
+  substituiu o PR #106 do Dependabot, que subia o `expo` sem os três pacotes cujas faixas a nova versão mudou. O 58.1.4
+  entrou em 26/12, quando ele e o `expo-router` 58.1.1 chegaram a 7 dias. O guia passa a exigir o
+  `npx expo install --check` em todo PR do grupo `expo`. Ele também explica o check offline, para quando a lista da
+  internet pede versão com menos de 7 dias, e diz quando a atualização está pronta.
 - **Imagem do MinIO com atualização manual e fonte única** ([dependências](docs/seguranca/dependencias.md#imagem-do-minio)):
   o Dependabot ignora o `chainguard/minio` (propunha o digest do dia, e a ADR 0032 exige 7+ dias), e os testes da
   identidade e o ponta a ponta leem a imagem do serviço `registro` do `docker-compose.yml`
