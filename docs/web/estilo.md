@@ -12,6 +12,12 @@ cartões de indicador, tabelas com cabeçalho rosa, chips de status, botões, fo
 - Tabela sempre dentro de `ui.envoltorioTabela`: se não couber, ela rola dentro do cartão e nunca alarga a
   página. Célula com texto digitado por pessoas (nome, e-mail, descrição) leva `ui.textoLivre`, que quebra
   em qualquer ponto. Rótulos curtos (papel, status) ficam sem ela, para não quebrarem no meio da palavra.
+- **Cabeçalho ordenável** (`componentes/CabecalhoOrdenavel.tsx`): o título da coluna é um link que põe `ordenarPor` e
+  `sentido` na URL, e quem ordena é a API, na base inteira ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
+  O primeiro clique ordena crescente; o segundo, decrescente. Mudar a ordem volta à primeira página; a paginação e o
+  formulário de filtros (`CamposDaOrdenacao`) mantêm a ordem. Funciona sem JavaScript. A tela lê a URL com
+  `lerOrdenacao` (`lib/ordenacao.ts`) e a lista de colunas do contrato: valor desconhecido vira a ordem de sempre,
+  sem erro na tela.
 - Texto digitado dentro de flex ou grid (título do perfil, valores de `ui.definicoes`) usa
   `overflow-wrap: anywhere`. No resto da página vale a base `break-word` do `globals.css`.
 - Impressão: o layout da área logada esconde o menu e o topo (`@media print` em `layout.module.css`). Numa
@@ -41,4 +47,5 @@ cartões de indicador, tabelas com cabeçalho rosa, chips de status, botões, fo
 ## Acessibilidade
 
 Campos com rótulo ligado e erro anunciado (`componentes/Campo.tsx`), foco visível, `aria-current` no menu,
-textos alternativos. O lint aplica regras `jsx-a11y`.
+textos alternativos. O cabeçalho ordenável marca a coluna ordenada com `aria-sort`, e a seta tem um texto para
+leitor de tela. O lint aplica regras `jsx-a11y`.

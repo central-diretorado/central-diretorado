@@ -8,6 +8,13 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Ordenar as listas pelo cabeçalho da tabela** (consultoras, potenciais, base da reativação, clientes, tarefas,
+  vendas e produtos; [referência](docs/api/referencia.md#listas-paginação-e-ordenação)): o clique no título da coluna
+  ordena a base inteira no servidor, não só a página aberta, nos dois sentidos e com os vazios no fim. A ordem fica na
+  URL (`ordenarPor` e `sentido`) e se mantém na paginação e nos filtros. As colunas de cada lista são uma lista fechada
+  no contrato: outra dá 400, e nenhum texto da URL chega ao SQL. Etapa e prioridade seguem a ordem do funil e de
+  urgência, não a do alfabeto. Primeiro ponto da fase 1 pedida pelo diretor em 19/12/2026.
+
 - **Passo a passo, a API** (PR 1, [ADR 0035](docs/adr/0035-passo-a-passo-com-etapas-que-viram-tarefas.md),
   [serviço de execução](docs/servicos/execucao.md#passo-a-passo)): a tela 06 segue o relatório de 19/12/2026
   ("roteiros guiados"). A diretora cadastra roteiros (etapas com quem faz e prazo "hoje" ou "dia N") e aplica um a
