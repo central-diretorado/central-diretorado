@@ -276,7 +276,8 @@ export const DECLARACAO_DOS_ASSUNTOS: Readonly<Record<AssuntoDaExportacao, Decla
   },
   tarefas: {
     titulo: 'Tarefas',
-    dados: 'Título, descrição, prazo e resultado das tarefas ligadas a você.',
+    dados:
+      'Título, descrição, prazo e resultado das tarefas ligadas a você ou de que você é responsável, e os passo a passo (roteiros) aplicados a você.',
     origem: 'Registradas pela unidade.',
     finalidade: 'Organizar o trabalho de quem dirige a unidade.',
     baseLegal: 'Legítimo interesse.',

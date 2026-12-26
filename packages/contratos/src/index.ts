@@ -12,6 +12,7 @@ export * from './compromissos.js';
 export * from './cursos.js';
 export * from './metas.js';
 export * from './trilhas.js';
+export * from './roteiros.js';
 export * from './clientes.js';
 export * from './vendas.js';
 export * from './titulares.js';

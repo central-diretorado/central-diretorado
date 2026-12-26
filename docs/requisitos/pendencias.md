@@ -37,7 +37,11 @@ números de desempenho da unidade que vieram junto ficam fora do repositório.
       da implantação.
   - Resposta de 05/12/2026: esses grupos não são o 2 + 2 + 2, que é o pós-venda (item seguinte). Continuam sem
     definição: falta o diretor dar nome a eles.
-  - Enquanto isso: os grupos serão configuráveis (nome e regra).
+  - A confirmar com o diretor (26/12/2026): o item ainda vale? O relatório de 19/12/2026 não fala dele.
+  - Como fica, desde 26/12/2026: a tela 06 segue o relatório de 19/12/2026 (item 8, "roteiros guiados"): roteiros
+    com etapas que viram tarefas, com responsável, prazo e progresso por pessoa
+    ([servicos/execucao.md](../servicos/execucao.md#passo-a-passo),
+    [ADR 0035](../adr/0035-passo-a-passo-com-etapas-que-viram-tarefas.md)). Nada de grupos de vendas até a resposta.
 - [x] **O que é o 2 + 2 + 2.** Decidido em 05/12/2026 pelo diretor: é o pós-venda, com contato com a cliente 2
       dias, 2 semanas e 2 meses depois da compra. Não são os grupos de vendas do item anterior.
   - Como fica: entra com clientes e vendas (tela 05), que pode montar as listas do dia a partir das vendas
@@ -136,7 +140,8 @@ Fontes do levantamento (material não oficial):
 - [ ] **Textos da declaração completa: aguardando leitura do responsável pelo projeto e do advogado**, junto com o
       aviso de privacidade. São os textos fixos de `packages/contratos/src/titulares.ts`: `DECLARACAO_DOS_ASSUNTOS`
       (dados, origem, finalidade, base legal e prazo de cada assunto), o histórico, o compartilhamento e o que fica
-      por obrigação legal.
+      por obrigação legal. Em 26/12/2026, o assunto "tarefas" ganhou as tarefas de que a consultora é a responsável e
+      o passo a passo aplicado a ela: o texto novo vai junto na mesma leitura.
 - [ ] **Tornar as colunas de maioridade NOT NULL antes de entrar dado real.** São `potencial.maioridade_confirmada_em`
       e `maioridade_confirmada_por` (serviço da equipe). Hoje ficam anuláveis porque o banco local é compartilhado e
       cadastros anteriores à regra não têm a confirmação. Uma migração nova, com o banco sem esses cadastros, troca o

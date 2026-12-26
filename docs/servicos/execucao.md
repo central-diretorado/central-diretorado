@@ -1,11 +1,11 @@
 # Serviço: execução
 
 Código: `servicos/execucao`. Porta padrão: 3336. Banco: `central_execucao`. Área do PDF: **execução diária**
-(tarefas, agenda, a ficha das clientes e as vendas; em seguida, o pós-venda e o passo a passo).
+(tarefas, agenda, a ficha das clientes, as vendas e o passo a passo; em seguida, o pós-venda).
 
 Só atende requisições com **token de contexto** válido; cada rota exige uma permissão
 (`@ExigePermissao`). Não publica eventos: nenhum outro serviço precisa reagir às tarefas, aos compromissos, às
-clientes nem às vendas, e o painel lê os resumos na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+clientes, às vendas nem ao passo a passo, e o painel lê os resumos na hora ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
 Consome da fila `execucao.eventos` os pedidos de eliminação da identidade e só anota a pendência em
 `anonimizacao_pendente` ([ADR 0032](../adr/0032-pedidos-de-titulares.md);
 [arquitetura/eventos.md](../arquitetura/eventos.md#consumo)).
@@ -19,10 +19,16 @@ Tela 07 do PDF: "central de prioridades com controle de conclusão e histórico"
 - **Campos do PDF**: título, descrição, prioridade (alta, média, baixa), responsável, prazo e vínculo.
 - **Estados do PDF**: pendente, em andamento, em espera, concluída e cancelada. Os três primeiros são os
   **abertos**: é o que aparece por padrão na lista e o que pode vencer.
-- **Responsável** é uma pessoa com acesso à unidade (conta da identidade). Sem informar, ao criar, é quem
-  criou (a pessoa do token); dá para deixar sem responsável. O filtro "Só as minhas" usa a pessoa do token.
+- **Responsável** é uma pessoa com acesso à unidade (conta da identidade) **ou uma consultora**, mesmo sem login,
+  nunca as duas. Sem informar, ao criar, é quem criou (a pessoa do token); dá para deixar sem responsável. Informar
+  uma responsável tira a outra. O filtro "Só as minhas" usa a pessoa do token. A consultora como responsável veio
+  com o [passo a passo](#passo-a-passo): a etapa da consultora é dela, e a diretora marca por ela enquanto a
+  consultora não tem acesso; o histórico de alterações guarda quem marcou
+  ([ADR 0035](../adr/0035-passo-a-passo-com-etapas-que-viram-tarefas.md)).
+- **Acompanhante** (opcional): uma pessoa com acesso que segue a tarefa sem ser a responsável. No passo a passo, é a
+  diretora nas etapas "as duas".
 - **Vínculo** opcional com uma consultora ou um potencial. A tarefa aparece no perfil dela.
-- Responsável e vínculo ficam guardados **só pelo ID**, sem chave estrangeira: os dados são de outros
+- Responsável, acompanhante e vínculo ficam guardados **só pelo ID**, sem chave estrangeira: os dados são de outros
   serviços. O nome é montado na tela, perguntando ao serviço dono com a sessão de quem está vendo. Um ID de
   outra unidade não ganha nome nem revela nada ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
 - **Concluir** ("marcar tarefa, registrar resultado e data") tem rota própria: resultado opcional e dia da
@@ -303,11 +309,82 @@ Rotas: [api/referencia.md](../api/referencia.md#vendas).
   Na exportação, já entram ([Titulares](#titulares)).
 - A entrega, se a unidade precisar dela.
 
+## Passo a passo
+
+Tela 06, como a define o relatório de 19/12/2026 (item 8, "roteiros guiados"): checklist com responsável, prazo e
+progresso por pessoa, reaproveitando as tarefas, sem módulo paralelo
+([ADR 0035](../adr/0035-passo-a-passo-com-etapas-que-viram-tarefas.md)). A tela da web vem no próximo PR.
+
+### Regras
+
+- **Roteiro** é o modelo: nome, descrição e as etapas, em ordem. Cada etapa tem título, **quem faz** (diretora,
+  consultora ou as duas) e **prazo**: "hoje" (dia 0) ou "dia N", em dias corridos a partir do início. Nada vem
+  pronto: a diretora cadastra os roteiros. Os quatro exemplos do relatório (nova consultora nos primeiros 7 dias,
+  reativação, potencial até o início e fechamento do mês) entram só nos dados da demonstração.
+- **As etapas ficam numa lista JSON na própria linha do roteiro**, com ID fixo por etapa, como nas trilhas
+  ([ADR 0028](../adr/0028-trilhas-com-plano-copiado-da-padrao.md)): cada mudança trava o roteiro e regrava a lista
+  inteira. Mudar o roteiro não muda as aplicações já feitas.
+- **Aplicar** o roteiro a uma consultora, a um potencial ou à unidade (sem pessoa, como no fechamento do mês) cria a
+  aplicação e **uma tarefa por etapa**, na mesma transação, todas com o vínculo da aplicação. Sem data de início,
+  vale hoje no fuso da unidade (America/Sao_Paulo); o prazo de cada tarefa é o início mais os dias da etapa.
+- **A responsável da tarefa é quem a etapa diz que faz**:
+  - diretora: quem aplica (a pessoa do token);
+  - consultora: a consultora do vínculo, mesmo sem login. A diretora marca por ela, e o histórico de alterações
+    guarda quem marcou;
+  - as duas: a consultora é a responsável, e quem aplica fica como acompanhante.
+- Roteiro com etapa da consultora ou das duas **só se aplica a uma consultora** (422 `ROTEIRO_EXIGE_CONSULTORA`). Ao
+  potencial e à unidade, só roteiros com todas as etapas da diretora.
+- **Uma aplicação ativa por roteiro e por pessoa** (índice único parcial; para a unidade, uma por roteiro). Aplicar
+  de novo só depois de concluir ou cancelar a anterior (409 `APLICACAO_EM_ANDAMENTO`).
+- **As etapas andam como tarefas**, pelas mesmas rotas: concluir, reabrir, mudar o prazo, a prioridade ou a
+  responsável. Concluir a última etapa em aberto **conclui** o passo a passo; reabrir uma etapa o põe de volta em
+  andamento, menos se a pessoa já tiver outro em andamento do mesmo roteiro (409 `APLICACAO_EM_ANDAMENTO`). A etapa
+  não é cancelada sozinha nem muda de vínculo (409 `ETAPA_DO_ROTEIRO`): quem decide é o
+  cancelamento do passo a passo.
+- **Cancelar** o passo a passo pede um motivo de lista fechada (aplicado por engano, não se aplica mais, trocado por
+  outro roteiro). As etapas em aberto são canceladas; as concluídas ficam. O cancelado não volta: a etapa dele não
+  reabre (409 `APLICACAO_CANCELADA`); para recomeçar, aplique o roteiro de novo.
+- **Progresso** é etapas concluídas ÷ total, contado das próprias tarefas a cada leitura, com as vencidas. A lista
+  das aplicações dá o progresso por pessoa; somar as da unidade dá o agregado para a diretora.
+- **Potencial que vira consultora**: a aplicação e as etapas continuam ligadas ao potencial, como as outras tarefas
+  dele. A conversão não mexe na execução ([ADR 0021](../adr/0021-referencias-entre-servicos-por-id.md)).
+- **Concorrência**: quem mexe numa etapa trava primeiro a aplicação e depois a tarefa, na mesma ordem do
+  cancelamento. Concluir uma etapa enquanto outra pessoa cancela o passo a passo acontece uma operação depois da
+  outra, sem impasse no banco. Duas aplicações ao mesmo tempo para a mesma pessoa: uma vence e a outra recebe 409.
+- **Nada é apagado**: o roteiro é arquivado; arquivado não se aplica nem se edita, e as aplicações já feitas
+  continuam. A aplicação concluída ou cancelada fica como registro.
+- **Limites** que deixam as listas com tamanho conhecido, sem paginação: 30 roteiros por unidade (arquivados
+  inclusive), 30 etapas por roteiro, prazo até o dia 365 e 200 aplicações por consulta.
+
+### Permissões
+
+| Ação                                   | Permissão                           | Diretora | Administrador | Consultora |
+| -------------------------------------- | ----------------------------------- | :------: | :-----------: | :--------: |
+| Listar e abrir roteiros e aplicações   | `roteiro:ler` (e `tarefa:ler`)      |    ✓     |       ✓       |     —      |
+| Cadastrar roteiro                      | `roteiro:criar`                     |    ✓     |       ✓       |     —      |
+| Editar, arquivar, desarquivar e etapas | `roteiro:editar`                    |    ✓     |       ✓       |     —      |
+| Aplicar                                | `roteiro:aplicar` e `tarefa:criar`  |    ✓     |       ✓       |     —      |
+| Cancelar uma aplicação                 | `roteiro:aplicar` e `tarefa:editar` |    ✓     |       ✓       |     —      |
+
+Abrir uma aplicação também pede `tarefa:ler`, porque traz as tarefas. A consultora fica sem acesso até o acesso
+individual ([pendências](../requisitos/pendencias.md)).
+
+Rotas: [api/referencia.md](../api/referencia.md#passo-a-passo).
+
+### O que falta
+
+- As telas da web: a lista dos roteiros com o progresso, o cadastro, o checklist de uma aplicação e "Aplicar roteiro"
+  nas fichas de consultora e de potencial (próximo PR), com os roteiros de exemplo nos dados da demonstração.
+- A consultora marcar as próprias etapas, quando houver o acesso individual.
+- Ligar uma etapa a uma etapa de trilha ([desenvolvimento](desenvolvimento.md#trilhas-individuais)), se a diretora
+  pedir: hoje a etapa vira só tarefa.
+
 ## Histórico de alterações
 
 Mesmo mecanismo da equipe ([servicos/equipe.md](equipe.md#histórico-de-alterações)): o gatilho
 `registrar_auditoria` grava cada INSERT/UPDATE/DELETE das tabelas `tarefa`, `compromisso`, `cliente`,
-`configuracao_de_clientes`, `produto`, `venda` e `movimento_da_venda` em `registro_auditoria`, na mesma transação,
+`configuracao_de_clientes`, `produto`, `venda`, `movimento_da_venda`, `roteiro` e `aplicacao_de_roteiro` em
+`registro_auditoria`, na mesma transação,
 com quem alterou (vindo do token). O consentimento de ofertas e os itens da venda não precisam do gatilho: a
 aplicação só insere e lê essas tabelas. A aplicação só insere e lê o
 histórico, nunca altera nem apaga. Ainda não há rota para ler o histórico de uma tarefa ou de um compromisso; ela
@@ -318,7 +395,8 @@ entra quando a tela precisar.
 `GET /api/titulares/execucao/dados` exporta os dados de uma pessoa, só para a diretora
 ([ADR 0032](../adr/0032-pedidos-de-titulares.md), [API](../api/referencia.md#titulares)):
 
-- as tarefas e os compromissos ligados à consultora ou ao potencial (pelo vínculo);
+- as tarefas e os compromissos ligados à consultora ou ao potencial (pelo vínculo), as tarefas de que a consultora é
+  a responsável e os passo a passo aplicados a ela (seção `tarefas`, com as aplicações e as etapas);
 - a ficha da cliente;
 - todos os registros de consentimento de ofertas, concessões e revogações, em ordem;
 - as compras da cliente (seção `vendas`), inclusive as canceladas, com os itens e os recebimentos e estornos,

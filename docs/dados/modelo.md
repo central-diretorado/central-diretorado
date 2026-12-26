@@ -203,10 +203,14 @@ erDiagram
     text estado "pendente, em_andamento, em_espera, concluida, cancelada"
     date prazo
     uuid responsavel_id "pessoa da identidade (sem FK)"
+    uuid responsavel_consultora_id "consultora da equipe (sem FK); nunca junto com responsavel_id"
+    uuid acompanhante_id "pessoa da identidade (sem FK)"
     text vinculo_tipo "consultora ou potencial"
     uuid vinculo_id "registro da equipe (sem FK)"
     text resultado "só em concluída"
     date concluida_em "se e somente se concluída"
+    uuid aplicacao_de_roteiro_id "etapa do passo a passo (FK composta)"
+    smallint posicao_no_roteiro "0 a 29; junto com a aplicação"
   }
   compromisso {
     uuid id PK "uuidv7()"
@@ -367,6 +371,54 @@ erDiagram
   recebido no mês.
 - `produto`, `venda` e `movimento_da_venda` têm o gatilho de auditoria. Migrações 0006 e 0007 da execução
   ([ADR 0031](../adr/0031-vendas-com-catalogo-e-recebimentos.md)).
+
+### Passo a passo
+
+Mesmo banco ([ADR 0035](../adr/0035-passo-a-passo-com-etapas-que-viram-tarefas.md)). O roteiro é o modelo; a
+aplicação é o roteiro aplicado a uma pessoa, e cada etapa aplicada é uma `tarefa`.
+
+```mermaid
+erDiagram
+  roteiro ||--o{ aplicacao_de_roteiro : "aplicado"
+  aplicacao_de_roteiro ||--|{ tarefa : "uma por etapa"
+  roteiro ||--o{ registro_auditoria : "histórico (gatilho)"
+  aplicacao_de_roteiro ||--o{ registro_auditoria : "histórico (gatilho)"
+  roteiro {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    text nome "2 a 100; único na unidade, sem diferença de maiúsculas"
+    text descricao "até 1000"
+    jsonb etapas "lista de até 30: id, titulo, quemFaz, prazoEmDias"
+    timestamptz arquivado_em "arquivado não se aplica nem se edita"
+  }
+  aplicacao_de_roteiro {
+    uuid id PK "uuidv7()"
+    uuid unidade_id "RLS"
+    uuid roteiro_id "FK composta (unidade_id, roteiro_id)"
+    text vinculo_tipo "consultora, potencial ou vazio (a unidade)"
+    uuid vinculo_id "registro da equipe (sem FK)"
+    date inicio "os prazos contam daqui"
+    text estado "ativa, concluida, cancelada"
+    timestamptz concluida_em "se e somente se concluída"
+    timestamptz cancelada_em "se e somente se cancelada"
+    text motivo_do_cancelamento "lista fechada; só em cancelada"
+    uuid cancelada_por "do token"
+  }
+```
+
+- As etapas do roteiro ficam numa lista JSON na própria linha, em ordem, cada uma com um ID fixo, como nas trilhas.
+  O banco garante que é uma lista com até 30 itens; a forma de cada etapa é validada pelo contrato.
+- Uma aplicação ativa por roteiro e por pessoa: índice único parcial `aplicacao_de_roteiro_ativa_un`, com o vínculo
+  vazio contado como um valor (a unidade também só tem uma ativa por roteiro).
+- A tarefa aponta para a aplicação por FK composta `(unidade_id, aplicacao_de_roteiro_id)`, com a posição da etapa
+  (única na aplicação). A aplicação nunca aponta para uma tarefa de outra unidade, nem a tarefa para uma aplicação
+  de outra unidade.
+- CHECKs: estado, vínculo e motivo de listas fechadas; vínculo completo; "concluída" com `concluida_em`;
+  "cancelada" com `cancelada_em`, motivo e quem cancelou; na tarefa, nunca as duas responsáveis.
+- O progresso não é coluna: é contado das tarefas a cada leitura.
+- A aplicação tem `UPDATE` só nas colunas do andamento e do cancelamento, e a tarefa ganhou `UPDATE` por coluna:
+  `aplicacao_de_roteiro_id` e `posicao_no_roteiro` não mudam depois de criadas. Nenhuma das duas tabelas novas tem
+  `DELETE`. Migrações 0014 e 0015 da execução.
 
 ## Desenvolvimento
 

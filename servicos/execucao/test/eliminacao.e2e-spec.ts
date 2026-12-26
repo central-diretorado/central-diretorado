@@ -155,6 +155,13 @@ describe('eliminação de uma consultora com conta e de uma cliente', () => {
        values ($1, 'Entregar o kit', 'concluida', current_date, 'Entregue na casa dela', 'consultora', $2)`,
       [unidade, consultora],
     );
+    // Tarefa de que a consultora é a responsável, sem vínculo com ela (ex.: uma tarefa da unidade).
+    ids['tarefaDaResponsavel'] = await inserir(
+      unidade,
+      `insert into tarefa (unidade_id, titulo, descricao, responsavel_consultora_id)
+       values ($1, 'Montar a lista de nomes', $2, $3)`,
+      [unidade, `Com ajuda de ${NOME_DA_CONSULTORA}`, consultora],
+    );
     ids['tarefaDeOutra'] = await inserir(
       unidade,
       `insert into tarefa (unidade_id, titulo, vinculo_tipo, vinculo_id) values ($1, 'Tarefa de outra', 'consultora', $2)`,
@@ -234,7 +241,7 @@ describe('eliminação de uma consultora com conta e de uma cliente', () => {
   });
 
   it('anonimiza as tarefas e os compromissos da consultora, e só eles', async () => {
-    expect(tocados).toBe(6); // 2 tarefas e 1 compromisso; a ficha e os 2 consentimentos da cliente
+    expect(tocados).toBe(7); // 3 tarefas (2 pelo vínculo, 1 como responsável) e 1 compromisso; a ficha e os 2 consentimentos da cliente
     const tarefas = await ler(unidade, 'select id, titulo, descricao, resultado, estado from tarefa order by id');
     expect(tarefas).toEqual(
       expect.arrayContaining([
@@ -251,6 +258,13 @@ describe('eliminação de uma consultora com conta e de uma cliente', () => {
           descricao: null,
           resultado: null,
           estado: 'concluida',
+        },
+        {
+          id: ids['tarefaDaResponsavel'],
+          titulo: TITULO_DE_TAREFA_ANONIMIZADA,
+          descricao: null,
+          resultado: null,
+          estado: 'pendente',
         },
         { id: ids['tarefaDeOutra'], titulo: 'Tarefa de outra', descricao: null, resultado: null, estado: 'pendente' },
       ]),
@@ -308,9 +322,9 @@ describe('eliminação de uma consultora com conta e de uma cliente', () => {
     const eliminados = await ler<{ dados_anteriores: unknown; dados_novos: unknown }>(
       unidade,
       'select dados_anteriores, dados_novos from registro_auditoria where registro_id = any($1)',
-      [[ids['tarefa'], ids['tarefaConcluida'], ids['compromisso'], ids['cliente']]],
+      [[ids['tarefa'], ids['tarefaConcluida'], ids['tarefaDaResponsavel'], ids['compromisso'], ids['cliente']]],
     );
-    expect(eliminados.length).toBeGreaterThanOrEqual(8); // inclusões e as alterações da própria manutenção
+    expect(eliminados.length).toBeGreaterThanOrEqual(10); // inclusões e as alterações da própria manutenção
     for (const linha of eliminados) expect(linha).toEqual({ dados_anteriores: null, dados_novos: null });
 
     // A venda da outra cliente: a cópia fica, com "Conta removida" no lugar do nome e o resto igual.
@@ -350,7 +364,7 @@ describe('eliminação de uma consultora com conta e de uma cliente', () => {
       [
         'titular.eliminacao_concluida',
         pedidos['consultora'],
-        { pedidoId: pedidos['consultora'], anonimizados: 3, apagados: 0 },
+        { pedidoId: pedidos['consultora'], anonimizados: 4, apagados: 0 },
       ],
       [
         'titular.eliminacao_concluida',

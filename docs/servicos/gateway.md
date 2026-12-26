@@ -24,6 +24,7 @@ Código: `servicos/gateway`. Porta padrão: 3333. Sem banco. Decisão: [ADR 0013
 | `/api/clientes`                  | execução        | protegida (token de contexto, sem cookie)                           |
 | `/api/produtos`                  | execução        | protegida (token de contexto, sem cookie)                           |
 | `/api/vendas`                    | execução        | protegida (token de contexto, sem cookie)                           |
+| `/api/roteiros`                  | execução        | protegida (token de contexto, sem cookie)                           |
 | `/api/cursos`                    | desenvolvimento | protegida (token de contexto, sem cookie)                           |
 | `/api/metas`                     | desenvolvimento | protegida (token de contexto, sem cookie)                           |
 | `/api/trilhas`                   | desenvolvimento | protegida (token de contexto, sem cookie)                           |

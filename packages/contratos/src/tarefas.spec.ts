@@ -31,6 +31,31 @@ describe('criarTarefaSchema', () => {
       false,
     );
   });
+
+  it('a responsável é a pessoa com acesso ou a consultora, nunca as duas; o acompanhante é à parte', () => {
+    const pessoa = crypto.randomUUID();
+    const consultora = crypto.randomUUID();
+    expect(
+      criarTarefaSchema.parse({ titulo: 'Tarefa', responsavelConsultoraId: consultora, acompanhanteId: pessoa }),
+    ).toMatchObject({ responsavelConsultoraId: consultora, acompanhanteId: pessoa });
+    expect(
+      criarTarefaSchema.safeParse({ titulo: 'Tarefa', responsavelId: pessoa, responsavelConsultoraId: consultora })
+        .success,
+    ).toBe(false);
+    expect(
+      criarTarefaSchema.safeParse({ titulo: 'Tarefa', responsavelId: null, responsavelConsultoraId: consultora })
+        .success,
+    ).toBe(true);
+    expect(
+      atualizarTarefaSchema.safeParse({ responsavelId: pessoa, responsavelConsultoraId: consultora }).success,
+    ).toBe(false);
+  });
+
+  it('não aceita a tarefa já ligada a um roteiro pelo corpo', () => {
+    expect(criarTarefaSchema.safeParse({ titulo: 'Tarefa', aplicacaoDeRoteiroId: crypto.randomUUID() }).success).toBe(
+      false,
+    );
+  });
 });
 
 describe('atualizarTarefaSchema', () => {

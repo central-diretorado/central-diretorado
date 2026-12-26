@@ -39,6 +39,7 @@ consequências (inclusive as ruins). Por que fazemos isso: [0001](0001-registrar
 | [0032](0032-pedidos-de-titulares.md)                             | Pedidos de titulares: exportação e eliminação em todos os serviços        | Aceita   |
 | [0033](0033-ambiente-de-demonstracao.md)                         | Ambiente de demonstração: Droplet, túnel da Cloudflare e Access           | Aceita   |
 | [0034](0034-trivy-nas-imagens.md)                                | Varredura de vulnerabilidades das imagens com o Trivy                     | Aceita   |
+| [0035](0035-passo-a-passo-com-etapas-que-viram-tarefas.md)       | Passo a passo: roteiros cujas etapas viram tarefas                        | Aceita   |
 
 ## Como propor uma decisão
 

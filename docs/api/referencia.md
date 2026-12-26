@@ -131,12 +131,20 @@ pessoa; `vinculoTipo` (`consultora` ou `potencial`) e `vinculoId` vão juntos. O
 primeiro, sem prazo no fim) e, no mesmo prazo, prioridade.
 
 Corpo da criação: `{ titulo, descricao?, prioridade? (alta|media|baixa, padrão media), estado? (aberto,
-padrão pendente), prazo?, responsavelId?, vinculo? }`. Sem `responsavelId`, o responsável é quem cria; `null`
-deixa sem responsável. `vinculo` é `{ "tipo": "consultora" | "potencial", "id" }` ou `null`. O `PATCH` aceita
-os mesmos campos (ao menos um) e `estado: "cancelada"`, mas não `concluida`: concluir tem rota própria, com
-`{ resultado?, concluidaEm? }` (padrão: hoje; no futuro, recusado).
+padrão pendente), prazo?, responsavelId?, responsavelConsultoraId?, acompanhanteId?, vinculo? }`. A responsável é
+uma pessoa com acesso (`responsavelId`) ou uma consultora, mesmo sem login (`responsavelConsultoraId`), nunca as duas
+(400). Sem nenhuma das duas, a responsável é quem cria; `null` deixa sem responsável. `acompanhanteId` é a pessoa com
+acesso que acompanha a tarefa sem ser a responsável. `vinculo` é `{ "tipo": "consultora" | "potencial", "id" }` ou
+`null`. O `PATCH` aceita os mesmos campos (ao menos um) e `estado: "cancelada"`, mas não `concluida`: concluir tem
+rota própria, com `{ resultado?, concluidaEm? }` (padrão: hoje; no futuro, recusado). No `PATCH`, informar uma
+responsável tira a outra.
 
-Erros específicos: `TAREFA_NAO_ENCONTRADA` (404), `TAREFA_ENCERRADA` (409), `DATA_NO_FUTURO` (422).
+`Tarefa` traz também `aplicacaoDeRoteiroId`: o passo a passo de onde a tarefa nasceu, ou `null`
+([Passo a passo](#passo-a-passo)).
+
+Erros específicos: `TAREFA_NAO_ENCONTRADA` (404), `TAREFA_ENCERRADA` (409), `DATA_NO_FUTURO` (422),
+`ETAPA_DO_ROTEIRO` (409: a etapa de um passo a passo não é cancelada sozinha nem muda de vínculo) e
+`APLICACAO_CANCELADA` (409: a etapa de um passo a passo cancelado não reabre).
 
 ## Agenda
 
@@ -428,6 +436,59 @@ vazio. As datas não podem estar no futuro.
 Erros específicos: `TRILHA_NAO_ENCONTRADA` (404), `TRILHA_DUPLICADA` (409), `TRILHA_ARQUIVADA` (409),
 `LIMITE_DE_TRILHAS` (409), `LIMITE_DE_ETAPAS` (409), `ETAPA_NAO_ENCONTRADA` (404), `TRILHA_SEM_ETAPAS` (422),
 `PLANO_NAO_ENCONTRADO` (404), `PLANO_EM_ANDAMENTO` (409), `PLANO_ARQUIVADO` (409), `DATA_NO_FUTURO` (422).
+
+## Passo a passo
+
+Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#passo-a-passo)). Todas exigem sessão e unidade
+ativa. O roteiro é o modelo de etapas; a aplicação é o roteiro aplicado a uma pessoa, com uma tarefa por etapa.
+`{etapaId}` é o ID fixo da etapa, que vem em `etapas[].id`.
+
+| Método e rota                                                             | Permissão                           | Resposta                                                   |
+| ------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------- |
+| `GET /api/roteiros?situacao=`                                             | `roteiro:ler`                       | `Roteiro[]` (no máximo 30: o limite por unidade)           |
+| `GET /api/roteiros/{id}`                                                  | `roteiro:ler`                       | `Roteiro` (404 se de outra unidade)                        |
+| `POST /api/roteiros`                                                      | `roteiro:criar`                     | `201 Roteiro` (sem etapas)                                 |
+| `PATCH /api/roteiros/{id}`                                                | `roteiro:editar`                    | `Roteiro` (409 se arquivado)                               |
+| `POST /api/roteiros/{id}/arquivar`                                        | `roteiro:editar`                    | `Roteiro` (idempotente)                                    |
+| `POST /api/roteiros/{id}/desarquivar`                                     | `roteiro:editar`                    | `Roteiro` (idempotente)                                    |
+| `POST /api/roteiros/{id}/etapas`                                          | `roteiro:editar`                    | `Roteiro` (inclui no fim; 409 se passar de 30)             |
+| `PUT /api/roteiros/{id}/etapas/{etapaId}`                                 | `roteiro:editar`                    | `Roteiro` (as aplicações já feitas não mudam)              |
+| `POST /api/roteiros/{id}/etapas/{etapaId}/mover`                          | `roteiro:editar`                    | `Roteiro`                                                  |
+| `POST /api/roteiros/{id}/etapas/{etapaId}/remover`                        | `roteiro:editar`                    | `Roteiro`                                                  |
+| `POST /api/roteiros/{id}/aplicacoes`                                      | `roteiro:aplicar` e `tarefa:criar`  | `201 AplicacaoDeRoteiro` (uma tarefa por etapa)            |
+| `GET /api/roteiros/aplicacoes?estado=&roteiroId=&vinculoTipo=&vinculoId=` | `roteiro:ler`                       | `ResumoDaAplicacao[]` (até 200, as mais recentes primeiro) |
+| `GET /api/roteiros/aplicacoes/{id}`                                       | `roteiro:ler` e `tarefa:ler`        | `AplicacaoDeRoteiro` (404 se de outra unidade)             |
+| `POST /api/roteiros/aplicacoes/{id}/cancelar`                             | `roteiro:aplicar` e `tarefa:editar` | `AplicacaoDeRoteiro` (409 se já concluída ou cancelada)    |
+
+`Roteiro` traz `nome`, `descricao`, `etapas` (cada uma com `id`, `titulo`, `quemFaz` e `prazoEmDias`),
+`aplicacoesAtivas` e `arquivadoEm`. Corpo da criação: `{ nome, descricao? }`; o `PATCH` aceita os mesmos campos (ao
+menos um). O nome é único na unidade, sem diferença de maiúsculas e contando os arquivados. Na lista, `situacao` é
+`ativos` (padrão), `arquivados` ou `todos`.
+
+Corpo da etapa (incluir e alterar): `{ titulo, quemFaz, prazoEmDias }`. `quemFaz` é `diretora`, `consultora` ou
+`as_duas`; `prazoEmDias` vai de 0 ("hoje") a 365 e conta dias corridos a partir do início. Corpo de mover:
+`{ posicao }`, de 1 a 30; posição além do fim põe a etapa por último.
+
+Corpo da aplicação: `{ vinculo, inicio? }`. `vinculo` é `{ "tipo": "consultora" | "potencial", "id" }`, ou `null`
+para um roteiro da unidade (como o fechamento do mês). Sem `inicio`, vale hoje no fuso da unidade. Roteiro com etapa
+da consultora ou das duas só se aplica a uma consultora (422).
+
+`ResumoDaAplicacao` traz `roteiroId`, `nomeDoRoteiro` (o nome atual), `vinculo`, `inicio`, `estado` (`ativa`,
+`concluida` ou `cancelada`), `concluidaEm`, `canceladaEm`, `motivoDoCancelamento` e `progresso`
+(`{ total, concluidas, vencidas }`). `AplicacaoDeRoteiro` acrescenta `etapas`: as tarefas, na ordem do roteiro. Na
+lista, `estado` é `ativa` (padrão) ou `todas`; `vinculoTipo` (`consultora`, `potencial` ou `unidade`) e `vinculoId`
+filtram a pessoa (`vinculoId` só com `consultora` ou `potencial`).
+
+Corpo do cancelamento: `{ motivo }`, um de `aplicado_por_engano`, `nao_se_aplica_mais` e
+`trocado_por_outro_roteiro`. As etapas em aberto são canceladas; as concluídas ficam.
+
+As etapas são tarefas: andam pelas rotas de [Tarefas](#tarefas). Concluir a última em aberto conclui o passo a passo;
+reabrir uma etapa o reabre (409 `APLICACAO_EM_ANDAMENTO` se a pessoa já tiver outro em andamento do mesmo roteiro).
+
+Erros específicos: `ROTEIRO_NAO_ENCONTRADO` (404), `ROTEIRO_DUPLICADO` (409), `ROTEIRO_ARQUIVADO` (409),
+`LIMITE_DE_ROTEIROS` (409), `LIMITE_DE_ETAPAS` (409), `ETAPA_NAO_ENCONTRADA` (404), `ROTEIRO_SEM_ETAPAS` (422),
+`ROTEIRO_EXIGE_CONSULTORA` (422), `APLICACAO_NAO_ENCONTRADA` (404), `APLICACAO_EM_ANDAMENTO` (409: o roteiro já está
+em andamento para a pessoa) e `APLICACAO_ENCERRADA` (409).
 
 ## Titulares
 

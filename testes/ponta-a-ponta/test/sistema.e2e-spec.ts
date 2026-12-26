@@ -3,6 +3,9 @@
  */
 import { randomInt, randomUUID } from 'node:crypto';
 import {
+  type AplicacaoDeRoteiro,
+  type ConversaoDePotencial,
+  type ExportacaoDoServico,
   hojeNoFuso,
   mesDoDia,
   textoDoConsentimentoDeOfertas,
@@ -22,6 +25,7 @@ import {
   type ResumoDasVendas,
   type ResumoDosCursos,
   type ResumoTarefas,
+  type Roteiro,
   type Tarefa,
   type Trilha,
   type Venda,
@@ -274,6 +278,72 @@ describe('Trilhas individuais (serviço de desenvolvimento) pela porta da frente
     expect((await outra.diretora.get(`/api/trilhas/${trilhaId}`)).status).toBe(404);
     expect((await outra.diretora.get(`/api/trilhas/planos/${plano.id}`)).status).toBe(404);
     expect((await new Navegador(sistema.gateway).get('/api/trilhas/planos')).status).toBe(401);
+  });
+});
+
+describe('Passo a passo (serviço de execução) pela porta da frente', () => {
+  it('o roteiro aplicado a um potencial continua com ele depois da conversão em consultora; quem é de fora não enxerga', async () => {
+    const { diretora, unidadeId } = await sistema.criarUnidade();
+    const potencial = await diretora.post('/api/potenciais', {
+      nome: 'Potencial do Roteiro',
+      maioridadeConfirmada: true,
+    });
+    expect(potencial.status, JSON.stringify(potencial.corpo)).toBe(201);
+    const potencialId = potencial.json<{ id: string }>().id;
+
+    const criado = await diretora.post('/api/roteiros', { nome: 'Potencial → início' });
+    expect(criado.status).toBe(201);
+    const { id: roteiroId } = criado.json<Roteiro>();
+    await diretora.post(`/api/roteiros/${roteiroId}/etapas`, {
+      titulo: 'Primeiro contato',
+      quemFaz: 'diretora',
+      prazoEmDias: 0,
+    });
+    await diretora.post(`/api/roteiros/${roteiroId}/etapas`, {
+      titulo: 'Apresentação',
+      quemFaz: 'diretora',
+      prazoEmDias: 3,
+    });
+    const vinculo = { tipo: 'potencial', id: potencialId };
+    const aplicada = await diretora.post(`/api/roteiros/${roteiroId}/aplicacoes`, { vinculo });
+    expect(aplicada.status, JSON.stringify(aplicada.corpo)).toBe(201);
+    const aplicacao = aplicada.json<AplicacaoDeRoteiro>();
+    const [primeira, segunda] = aplicacao.etapas as [Tarefa, Tarefa];
+    expect((await diretora.post(`/api/tarefas/${primeira.id}/conclusao`, {})).status).toBe(200);
+
+    const convertido = await diretora.post(`/api/potenciais/${potencialId}/conversao`, { modo: 'criar' });
+    expect(convertido.status, JSON.stringify(convertido.corpo)).toBe(200);
+    const consultoraId = convertido.json<ConversaoDePotencial>().consultora.id;
+
+    // A execução não fica sabendo da conversão: o passo a passo e as etapas seguem ligados ao potencial, como as
+    // tarefas avulsas dele, e o andamento continua.
+    const depois = (await diretora.get(`/api/roteiros/aplicacoes/${aplicacao.id}`)).json<AplicacaoDeRoteiro>();
+    expect(depois).toMatchObject({ vinculo, estado: 'ativa', progresso: { total: 2, concluidas: 1 } });
+    expect(depois.etapas.map((etapa) => etapa.vinculo)).toEqual([vinculo, vinculo]);
+    expect((await diretora.post(`/api/tarefas/${segunda.id}/conclusao`, {})).status).toBe(200);
+    const doPotencial = await diretora.get(
+      `/api/roteiros/aplicacoes?estado=todas&vinculoTipo=potencial&vinculoId=${potencialId}`,
+    );
+    expect(doPotencial.json<AplicacaoDeRoteiro[]>().map((item) => [item.id, item.estado])).toEqual([
+      [aplicacao.id, 'concluida'],
+    ]);
+
+    // A exportação da pessoa (o potencial e a consultora em que ele se converteu) traz o passo a passo e as etapas.
+    const exportacao = await diretora.get(
+      `/api/titulares/execucao/dados?consultoraId=${consultoraId}&potencialId=${potencialId}`,
+    );
+    expect(exportacao.status).toBe(200);
+    const tarefas = exportacao.json<ExportacaoDoServico>().secoes.find((secao) => secao.assunto === 'tarefas');
+    expect(tarefas?.registros.map((registro) => registro.id).sort()).toEqual(
+      [aplicacao.id, primeira.id, segunda.id].sort(),
+    );
+
+    const { pessoa: consultora } = await convidar(sistema.gateway, diretora, unidadeId, 'consultora');
+    expect((await consultora.get('/api/roteiros')).status).toBe(403);
+    const outra = await sistema.criarUnidade();
+    expect((await outra.diretora.get(`/api/roteiros/${roteiroId}`)).status).toBe(404);
+    expect((await outra.diretora.get(`/api/roteiros/aplicacoes/${aplicacao.id}`)).status).toBe(404);
+    expect((await new Navegador(sistema.gateway).get('/api/roteiros/aplicacoes')).status).toBe(401);
   });
 });
 
