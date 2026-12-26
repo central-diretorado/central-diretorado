@@ -26,7 +26,7 @@ Para atualizar um deles, remova a regra `ignore` no mesmo PR da atualização.
 
 ## Pacotes que seguem o Expo SDK
 
-O Expo SDK fixa a versão exata do React, do React DOM e do React Native (no `expo` 58.1.3: `react` e `react-dom`
+O Expo SDK fixa a versão exata do React, do React DOM e do React Native (no `expo` 58.1.4: `react` e `react-dom`
 19.3.0, `react-native` 0.88.2; a lista está em `node_modules/expo/bundledNativeModules.json`). O React Native traz o
 renderizador do React já compilado com essa versão. Por isso o Dependabot ignora **todas** as atualizações de versão
 desses três pacotes (regras `ignore` em `.github/dependabot.yml`), e eles sobem junto com o Expo SDK. Decidido em
@@ -58,6 +58,11 @@ menos de 7 dias e por isso recusada pelo `min-release-age`. Nesse caso, compare 
 `EXPO_OFFLINE=1 npx expo install --check` em `apps/mobile`. Ponha as versões que ele pedir com
 `npm install -w apps/mobile --save-exact <pacote>@<versão>` e rode o check de novo até ele aceitar. A diferença que
 sobrar para a lista da internet fica para a próxima atualização, quando essas versões tiverem 7 dias.
+
+O Expo publica uma correção a cada 4 a 6 dias, então a lista da internet quase sempre fica à frente do que os 7 dias
+deixam instalar. Por isso a atualização está pronta quando o check offline aceita o `expo` mais novo com 7 dias, e não
+quando passa o check online. Em 26/12/2026, por exemplo, esse `expo` era o 58.1.4, e o 58.1.5, de 22/12, ainda não
+tinha os 7 dias.
 
 **PRs de segurança desses pacotes.** As regras `ignore` acima valem para atualização de versão. Nas correções de
 segurança, o Dependabot só respeita um `ignore` que tenha `versions`: a regra só por nome e o `update-types` não as
