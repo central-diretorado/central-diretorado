@@ -13,7 +13,7 @@
  *   muda de vínculo e só é cancelada junto com o passo a passo (docs/servicos/execucao.md#passo-a-passo).
  */
 import { z } from './zod.js';
-import { idSchema, paginacaoQuerySchema } from './comum.js';
+import { idSchema, ordenacaoQuerySchema, paginacaoQuerySchema } from './comum.js';
 import { dataOpcionalSchema, textoOpcional } from './consultoras.js';
 import { TIPOS_DE_VINCULO, vinculoSchema } from './vinculos.js';
 
@@ -97,9 +97,13 @@ export const concluirTarefaSchema = z.strictObject({
 export type ConcluirTarefa = z.input<typeof concluirTarefaSchema>;
 export type ConcluirTarefaValidada = z.output<typeof concluirTarefaSchema>;
 
+/** Colunas que a lista de tarefas ordena. A prioridade vai de alta a baixa, não em ordem alfabética. */
+export const COLUNAS_ORDENAVEIS_DE_TAREFAS = ['prazo', 'prioridade', 'titulo'] as const;
+
 export const listarTarefasQuerySchema = z
   .strictObject({
     ...paginacaoQuerySchema.shape,
+    ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DE_TAREFAS).shape,
     busca: z.string().trim().max(100).optional(),
     /** Um estado, "abertas" (padrão: pendentes, em andamento e em espera) ou "todas". */
     estado: z.enum([...ESTADOS_DA_TAREFA, 'abertas', 'todas']).default('abertas'),

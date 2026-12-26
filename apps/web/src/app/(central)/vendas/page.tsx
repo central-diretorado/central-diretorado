@@ -1,4 +1,5 @@
 import {
+  COLUNAS_ORDENAVEIS_DE_VENDAS,
   formatarDia,
   formatarReais,
   hojeNoFuso,
@@ -12,9 +13,11 @@ import {
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CabecalhoOrdenavel, CamposDaOrdenacao } from '../../../componentes/CabecalhoOrdenavel';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
 import { formatarMes, lerMesDaUrl } from '../../../lib/metas';
+import { aplicarOrdenacao, lerOrdenacao } from '../../../lib/ordenacao';
 import { exigirSessao } from '../../../lib/sessao';
 import { CHIP_DA_SITUACAO } from '../../../lib/vendas';
 
@@ -40,17 +43,25 @@ export default async function PaginaVendas({ searchParams }: PageProps<'/vendas'
   const todosOsMeses = texto(parametros['periodo']) === 'todos';
   const situacao = SITUACOES.includes(texto(parametros['situacao'])) ? texto(parametros['situacao']) : 'todas';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_VENDAS, {
+    ordenarPor: 'data',
+    sentido: 'decrescente',
+  });
 
   const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
   if (!todosOsMeses) consulta.set('mes', mes);
+  aplicarOrdenacao(consulta, ordenacao);
   const [resumo, resultado] = await Promise.all([
     buscarNaApi<ResumoDasVendas>(`/api/vendas/resumo?mes=${mes}`),
     buscarNaApi<Pagina<Venda>>(`/api/vendas?${consulta.toString()}`),
   ]);
   const totalDePaginas = Math.max(1, Math.ceil(resultado.total / resultado.tamanhoPagina));
+  const filtrosDaTela = new URLSearchParams({ mes, situacao });
+  if (todosOsMeses) filtrosDaTela.set('periodo', 'todos');
   const linkDaPagina = (numero: number) => {
-    const proxima = new URLSearchParams({ mes, situacao, pagina: String(numero) });
-    if (todosOsMeses) proxima.set('periodo', 'todos');
+    const proxima = new URLSearchParams(filtrosDaTela);
+    proxima.set('pagina', String(numero));
+    aplicarOrdenacao(proxima, ordenacao);
     return `/vendas?${proxima.toString()}`;
   };
 
@@ -150,6 +161,7 @@ export default async function PaginaVendas({ searchParams }: PageProps<'/vendas'
             <option value="canceladas">Canceladas</option>
           </select>
         </div>
+        <CamposDaOrdenacao ordenacao={ordenacao} />
         <button className={ui.botaoSecundario} type="submit">
           Filtrar
         </button>
@@ -159,7 +171,13 @@ export default async function PaginaVendas({ searchParams }: PageProps<'/vendas'
         <table className={ui.tabela}>
           <thead>
             <tr>
-              <th scope="col">Dia</th>
+              <CabecalhoOrdenavel
+                rotulo="Dia"
+                coluna="data"
+                caminho="/vendas"
+                consulta={filtrosDaTela}
+                ordenacao={ordenacao}
+              />
               <th scope="col">Cliente</th>
               <th scope="col">Total</th>
               <th scope="col" className={ui.colunaOpcional}>

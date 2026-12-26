@@ -9,7 +9,7 @@
  *   `consultoraId` no cadastro).
  */
 import { z } from './zod.js';
-import { idSchema, idsQuerySchema, paginacaoQuerySchema } from './comum.js';
+import { idSchema, idsQuerySchema, ordenacaoQuerySchema, paginacaoQuerySchema } from './comum.js';
 import {
   codigoMkSchema,
   consultoraSchema,
@@ -106,8 +106,12 @@ export const atualizarPotencialSchema = z
 export type AtualizarPotencial = z.input<typeof atualizarPotencialSchema>;
 export type AtualizarPotencialValidado = z.output<typeof atualizarPotencialSchema>;
 
+/** Colunas que a lista de potenciais ordena (as da tabela). A etapa segue a ordem do funil, não a alfabética. */
+export const COLUNAS_ORDENAVEIS_DE_POTENCIAIS = ['nome', 'etapa', 'proximoContatoEm'] as const;
+
 export const listarPotenciaisQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
+  ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DE_POTENCIAIS).shape,
   busca: z.string().trim().max(100).optional(),
   /** Uma etapa, "em_andamento" (padrão: as cinco etapas abertas) ou "todas". */
   etapa: z.enum([...ETAPAS_DO_POTENCIAL, 'em_andamento', 'todas']).default('em_andamento'),

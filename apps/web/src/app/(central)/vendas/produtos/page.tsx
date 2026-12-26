@@ -1,9 +1,11 @@
-import { formatarReais, type Pagina, type Produto } from '@central/contratos';
+import { COLUNAS_ORDENAVEIS_DE_PRODUTOS, formatarReais, type Pagina, type Produto } from '@central/contratos';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { CabecalhoOrdenavel, CamposDaOrdenacao } from '../../../../componentes/CabecalhoOrdenavel';
 import ui from '../../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../../lib/api-servidor';
+import { aplicarOrdenacao, lerOrdenacao } from '../../../../lib/ordenacao';
 import { exigirSessao } from '../../../../lib/sessao';
 import { FormularioProduto } from './FormularioProduto';
 
@@ -24,9 +26,14 @@ export default async function PaginaCatalogo({ searchParams }: PageProps<'/venda
   const busca = texto(parametros['busca']).slice(0, 100);
   const situacao = SITUACOES.includes(texto(parametros['situacao'])) ? texto(parametros['situacao']) : 'ativos';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_PRODUTOS, {
+    ordenarPor: 'nome',
+    sentido: 'crescente',
+  });
 
   const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);
+  aplicarOrdenacao(consulta, ordenacao);
   const resultado = await buscarNaApi<Pagina<Produto>>(`/api/produtos?${consulta.toString()}`);
   const totalDePaginas = Math.max(1, Math.ceil(resultado.total / resultado.tamanhoPagina));
   const linkDaPagina = (numero: number) => {
@@ -74,6 +81,7 @@ export default async function PaginaCatalogo({ searchParams }: PageProps<'/venda
               <option value="todos">Todos</option>
             </select>
           </div>
+          <CamposDaOrdenacao ordenacao={ordenacao} />
           <button className={ui.botaoSecundario} type="submit">
             Filtrar
           </button>
@@ -84,8 +92,20 @@ export default async function PaginaCatalogo({ searchParams }: PageProps<'/venda
         <table className={ui.tabela}>
           <thead>
             <tr>
-              <th scope="col">Produto</th>
-              <th scope="col">Preço</th>
+              <CabecalhoOrdenavel
+                rotulo="Produto"
+                coluna="nome"
+                caminho="/vendas/produtos"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Preço"
+                coluna="precoEmCentavos"
+                caminho="/vendas/produtos"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
               <th scope="col" className={ui.colunaOpcional}>
                 Custo
               </th>

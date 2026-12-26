@@ -29,6 +29,8 @@ Tela 02 do PDF: "cadastro único que conecta todas as outras áreas".
   arquivado; não confundir com as ativas do status oficial), mas cadastro, histórico e vínculos permanecem. A
   aplicação nem tem permissão de DELETE nessa tabela.
 - Telefone guardado só com dígitos, DDD + número (10 ou 11); e-mail em minúsculas.
+- **Ordem da lista**: pelo nome. O cabeçalho da tabela também ordena pelo código MK e pelo status oficial, nos dois
+  sentidos, com quem não tem o valor no fim ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
 
 ### Permissões
 
@@ -62,7 +64,8 @@ Tela 03 do PDF: "funil de novas consultoras e acompanhamento das abordagens".
   a aplicação não tem UPDATE nem DELETE nessa tabela. Dia no futuro é recusado; um contato retroativo entra no
   histórico, mas não "volta" a data do último contato.
 - **Retorno atrasado**: próximo contato antes de hoje, com o funil em andamento. A lista padrão é ordenada pelo
-  próximo contato, então os atrasados aparecem primeiro.
+  próximo contato, então os atrasados aparecem primeiro. O cabeçalho da tabela também ordena pelo nome, pela etapa (na
+  ordem do funil, não a do alfabeto) e pelo próximo contato, nos dois sentidos ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
 - **Hoje e mês no fuso da unidade** (`America/Sao_Paulo` para todas, por enquanto; fuso por unidade está nas
   pendências), calculados no próprio banco: lista, filtro e resumo usam a mesma referência.
 - **Resumo**: contatos de hoje (a "abordagem diária" do PDF), inícios do mês (conversões confirmadas no mês),
@@ -117,6 +120,9 @@ Tela 04 do PDF: "recuperação da base de consultoras com foco em APN". Decisão
   recusa com um gatilho. Uma nova tentativa abre outro acompanhamento.
 - **Indicadores**: base elegível, em contato (acompanhamentos em andamento de consultoras não arquivadas), retornos
   atrasados e reativadas no mês, no fuso da unidade.
+- **Ordem da base**: próximo contato mais cedo primeiro, sem acompanhamento no fim. O cabeçalho da tabela também ordena
+  pelo nome, pelo status oficial, pelo último contato (em qualquer acompanhamento) e pelo próximo contato, nos dois
+  sentidos, com os vazios no fim ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
 - **Tarefas sem novo cadastro**: a tela do acompanhamento mostra as tarefas da consultora e cria tarefa já vinculada a
   ela (serviço de execução). A agenda entra quando a tela 08 for integrada.
 - **Desarquivar não é reativar**: `POST /api/consultoras/{id}/reativar` e o evento `consultora.reativada` continuam

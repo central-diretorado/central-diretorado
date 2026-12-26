@@ -40,6 +40,8 @@ Tela 07 do PDF: "central de prioridades com controle de conclusão e histórico"
   pendente e limpa resultado e dia; o histórico de alterações guarda os anteriores.
 - **Vencida**: prazo antes de hoje com a tarefa aberta. A lista padrão é ordenada pelo prazo (vencidas no
   topo, sem prazo no fim) e, no mesmo prazo, pela prioridade.
+- **Ordem pelo cabeçalho**: título, prazo e prioridade, nos dois sentidos. A prioridade segue alta, média e baixa:
+  no crescente, a alta vem primeiro. Sem prazo fica no fim nos dois sentidos ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
 - **Hoje e mês no fuso da unidade**, calculados no próprio banco (mesma regra dos potenciais).
 - **Resumo**: abertas, vencidas (o indicador "tarefas vencidas" do painel), que vencem hoje, concluídas no mês
   e quantidade por estado. O painel lê o resumo a cada visita: concluir uma tarefa já muda o painel.
@@ -185,7 +187,8 @@ LGPD: [seguranca/lgpd.md](../seguranca/lgpd.md).
 - **Arquivar**: a ficha sai da lista padrão e fica somente leitura (409 `CLIENTE_ARQUIVADA`) até ser desarquivada.
   Arquivar o que já está arquivado não muda nada. A revogação do consentimento vale mesmo com a ficha arquivada; a
   concessão, não. Ninguém apaga uma ficha: a aplicação não tem `DELETE`.
-- **Busca** por parte do nome, do e-mail ou do telefone (no telefone, só os dígitos contam). Lista em ordem de nome.
+- **Busca** por parte do nome, do e-mail ou do telefone (no telefone, só os dígitos contam). Lista em ordem de nome; o
+  cabeçalho da tabela inverte a ordem ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
 - **Alterações simultâneas** na mesma ficha vão uma de cada vez (a linha fica bloqueada na transação). Dois
   registros iguais de consentimento ao mesmo tempo: um vence e o outro recebe 409.
 - O banco também garante as opções das listas (CHECK), o formato do telefone, a confirmação de idade (`NOT NULL`),
@@ -272,6 +275,8 @@ indicadores do mês. Critério de aceite: "venda atualiza indicadores sem confun
   quem), que só o recebimento é removido, que uma venda não substitui a si mesma e que cada cancelada é substituída uma
   vez só. A aplicação tem `UPDATE` só nas colunas do cancelamento (`venda`) e da remoção (`movimento_da_venda`), e
   nenhum nos itens.
+- **Ordem das listas**: vendas pela data, a mais recente primeiro; o cabeçalho da tabela inverte. Produtos pelo nome,
+  sem diferença de maiúsculas; o cabeçalho também ordena pelo preço ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
 
 ### Telas
 

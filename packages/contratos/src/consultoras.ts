@@ -8,7 +8,7 @@
  * (ex.: `unidadeId`, `arquivadaEm`, `criadoPor`).
  */
 import { z } from './zod.js';
-import { emailSchema, idSchema, idsQuerySchema, paginacaoQuerySchema } from './comum.js';
+import { emailSchema, idSchema, idsQuerySchema, ordenacaoQuerySchema, paginacaoQuerySchema } from './comum.js';
 
 /** Remove espaços nas pontas e transforma texto vazio em `null` (campo "apagado" no formulário). */
 export const textoOpcional = (maximo: number) =>
@@ -109,8 +109,12 @@ export const atualizarConsultoraSchema = z
 export type AtualizarConsultora = z.input<typeof atualizarConsultoraSchema>;
 export type AtualizarConsultoraValidada = z.output<typeof atualizarConsultoraSchema>;
 
+/** Colunas que a lista de consultoras ordena: as que a tabela da tela 02 mostra. */
+export const COLUNAS_ORDENAVEIS_DE_CONSULTORAS = ['nome', 'codigoMk', 'statusOficial'] as const;
+
 export const listarConsultorasQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
+  ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DE_CONSULTORAS).shape,
   busca: z.string().trim().max(100).optional(),
   /** Um ou mais códigos separados por vírgula (`A1,A2,A3` traz as ativas); A_CONFIRMAR traz quem não tem status. */
   status: z

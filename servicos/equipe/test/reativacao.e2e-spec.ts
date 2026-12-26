@@ -296,6 +296,35 @@ describe('base e acompanhamento', () => {
   });
 });
 
+describe('ordenação da base', () => {
+  it('ordena pelo nome, status, último contato e próximo contato, com os vazios no fim', async () => {
+    const diretora = novaDiretora();
+    await configurar(diretora, ['P1', 'P2', 'P3'], ['A1']);
+    await criarConsultora(diretora, { nome: 'Zélia', statusOficial: 'P1' });
+    const bruna = await criarConsultora(diretora, { nome: 'Bruna', statusOficial: 'P3' });
+    const marta = await criarConsultora(diretora, { nome: 'Marta', statusOficial: 'P2' });
+    await criarConsultora(diretora, { nome: 'Ana', statusOficial: 'P2' });
+    await iniciar(diretora, marta.id, { proximoContatoEm: dia(2) });
+    const daBruna = await iniciar(diretora, bruna.id, { proximoContatoEm: dia(5) });
+    const contato = await diretora.post(`/api/reativacao/acompanhamentos/${daBruna.id}/interacoes`, {
+      canal: 'whatsapp',
+      ocorridoEm: dia(-1),
+    });
+    expect(contato.status, JSON.stringify(contato.corpo)).toBe(201);
+    const nomes = async (consulta: string) =>
+      (await diretora.get(`/api/reativacao/base?${consulta}`))
+        .json<Pagina<ItemDaBaseDaReativacao>>()
+        .itens.map((item) => item.consultora.nome);
+
+    // O empate segue a ordem de sempre: próximo contato mais cedo primeiro, sem acompanhamento no fim, depois o nome.
+    expect(await nomes('ordenarPor=nome&sentido=decrescente')).toEqual(['Zélia', 'Marta', 'Bruna', 'Ana']);
+    expect(await nomes('ordenarPor=statusOficial')).toEqual(['Zélia', 'Marta', 'Ana', 'Bruna']);
+    expect(await nomes('ordenarPor=proximoContatoEm&sentido=decrescente')).toEqual(['Bruna', 'Marta', 'Ana', 'Zélia']);
+    expect(await nomes('ordenarPor=ultimoContatoEm&sentido=decrescente')).toEqual(['Bruna', 'Marta', 'Ana', 'Zélia']);
+    expect((await diretora.get('/api/reativacao/base?ordenarPor=codigoMk')).status).toBe(400);
+  });
+});
+
 describe('confirmação pelo status oficial', () => {
   it('status ativo no cadastro confirma a reativação, encerra o plano e publica o evento', async () => {
     const { diretora, consultora, aberto } = await cenarioComAcompanhamento();

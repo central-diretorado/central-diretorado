@@ -13,7 +13,7 @@
  *   unidade (o corpo da requisição nunca traz o texto).
  */
 import { z } from './zod.js';
-import { idsQuerySchema, paginacaoQuerySchema } from './comum.js';
+import { idsQuerySchema, ordenacaoQuerySchema, paginacaoQuerySchema } from './comum.js';
 import { emailOpcionalSchema, telefoneOpcionalSchema } from './consultoras.js';
 
 /** Tipo de pele (uma opção). */
@@ -149,8 +149,12 @@ export const atualizarClienteSchema = z
 export type AtualizarCliente = z.input<typeof atualizarClienteSchema>;
 export type AtualizarClienteValidado = z.output<typeof atualizarClienteSchema>;
 
+/** Colunas que a lista de clientes ordena: a tabela só tem o nome para ordenar. */
+export const COLUNAS_ORDENAVEIS_DE_CLIENTES = ['nome'] as const;
+
 export const listarClientesQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
+  ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DE_CLIENTES).shape,
   /** Parte do nome, do e-mail ou do telefone (só os dígitos contam no telefone). */
   busca: z.string().trim().max(100).optional(),
   situacao: z.enum(['ativas', 'arquivadas', 'todas']).default('ativas'),

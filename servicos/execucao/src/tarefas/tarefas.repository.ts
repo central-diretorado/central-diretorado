@@ -9,7 +9,9 @@ import { Injectable } from '@nestjs/common';
 import {
   ESTADOS_ABERTOS,
   FUSO_HORARIO_DA_UNIDADE,
+  PRIORIDADES_DA_TAREFA,
   type AtualizarTarefaValidada,
+  type COLUNAS_ORDENAVEIS_DE_TAREFAS,
   type CriarTarefaValidada,
   type EstadoDaTarefa,
   type ListarTarefasQueryValidada,
@@ -19,8 +21,8 @@ import {
   type Tarefa,
   type TipoDeVinculo,
 } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, posicaoNaLista, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import { and, asc, count, eq, gte, ilike, inArray, lt, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { tarefa } from './tarefas.schema.js';
 
 /** Hoje (date) no fuso da unidade. O fuso vai como parâmetro, nunca concatenado. */
@@ -107,6 +109,16 @@ export function colunasDoVinculo(vinculo: CriarTarefaValidada['vinculo']) {
   return { vinculoTipo: vinculo?.tipo ?? null, vinculoId: vinculo?.id ?? null };
 }
 
+/**
+ * O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. A
+ * prioridade segue a ordem do contrato (alta, média, baixa): no crescente, a alta vem primeiro.
+ */
+const ordenaveis = {
+  prazo: tarefa.prazo,
+  prioridade: posicaoNaLista(tarefa.prioridade, PRIORIDADES_DA_TAREFA),
+  titulo: tarefa.titulo,
+} satisfies Record<(typeof COLUNAS_ORDENAVEIS_DE_TAREFAS)[number], SQLWrapper>;
+
 @Injectable()
 export class TarefasRepository {
   constructor(private readonly banco: Banco) {}
@@ -170,12 +182,15 @@ export class TarefasRepository {
     }
     const filtro = and(...condicoes);
     const [totalizacao] = await tx.select({ total: count() }).from(tarefa).where(filtro);
-    // Prazo mais próximo primeiro (as vencidas no topo), depois a prioridade mais alta.
+    // A coluna pedida vem primeiro. A ordem de sempre desempata: prazo mais próximo primeiro (as vencidas no topo),
+    // depois a prioridade mais alta; o id deixa a paginação estável.
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
     const linhas = await tx
       .select(colunasDaTarefa)
       .from(tarefa)
       .where(filtro)
       .orderBy(
+        ...pedida,
         sql`${tarefa.prazo} asc nulls last`,
         sql`case ${tarefa.prioridade} when 'alta' then 0 when 'media' then 1 else 2 end`,
         asc(tarefa.titulo),

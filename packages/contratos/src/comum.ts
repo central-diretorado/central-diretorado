@@ -91,6 +91,22 @@ export const paginacaoQuerySchema = z.object({
   tamanhoPagina: z.coerce.number().int().min(1).max(TAMANHO_MAXIMO_DE_PAGINA).default(20),
 });
 
+/** Sentido da ordenação, com o mesmo vocabulário da agenda (`ordem` dos compromissos). */
+export const SENTIDOS_DE_ORDENACAO = ['crescente', 'decrescente'] as const;
+export type SentidoDeOrdenacao = (typeof SENTIDOS_DE_ORDENACAO)[number];
+
+/**
+ * Ordenação de uma lista pelo cabeçalho (`?ordenarPor=nome&sentido=decrescente`). As colunas são uma lista fechada
+ * por tela: nada que vem da URL vai direto para o ORDER BY. Sem `ordenarPor`, a lista fica na ordem de sempre e o
+ * `sentido` não muda nada. Com ele, a ordem de sempre vira o desempate, para a página não repetir nem pular linhas.
+ */
+export function ordenacaoQuerySchema<const Colunas extends readonly [string, ...string[]]>(colunas: Colunas) {
+  return z.object({
+    ordenarPor: z.enum(colunas).optional(),
+    sentido: z.enum(SENTIDOS_DE_ORDENACAO).default('crescente'),
+  });
+}
+
 export function paginaSchema<T extends z.ZodType>(item: T) {
   return z.object({
     itens: z.array(item),

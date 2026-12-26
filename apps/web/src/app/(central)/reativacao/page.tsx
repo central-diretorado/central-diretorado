@@ -1,4 +1,5 @@
 import {
+  COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO,
   formatarDia,
   type AcompanhamentoDeReativacao,
   type ConfiguracaoDaReativacao,
@@ -13,9 +14,11 @@ import { SeloAtrasado } from '../../../componentes/EtapaDoPotencial';
 import { IniciarReativacao } from '../../../componentes/IniciarReativacao';
 import { EtapaDoAcompanhamento } from '../../../componentes/Reativacao';
 import { StatusOficial } from '../../../componentes/StatusOficial';
+import { CabecalhoOrdenavel, CamposDaOrdenacao } from '../../../componentes/CabecalhoOrdenavel';
 import ui from '../../../componentes/ui.module.css';
 import { buscarNaApi } from '../../../lib/api-servidor';
 import { formatarMomento } from '../../../lib/momento';
+import { aplicarOrdenacao, lerOrdenacao } from '../../../lib/ordenacao';
 import { exigirSessao } from '../../../lib/sessao';
 
 export const metadata: Metadata = { title: 'Reativação' };
@@ -41,6 +44,10 @@ export default async function PaginaReativacao({ searchParams }: PageProps<'/rea
     : 'todas';
   const atrasados = texto(parametros['atrasados']) === 'true';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO, {
+    ordenarPor: 'proximoContatoEm',
+    sentido: 'crescente',
+  });
 
   const [configuracao, resumo] = await Promise.all([
     buscarNaApi<ConfiguracaoDaReativacao>('/api/reativacao/configuracao'),
@@ -54,6 +61,7 @@ export default async function PaginaReativacao({ searchParams }: PageProps<'/rea
   if (busca) consulta.set('busca', busca);
   if (status) consulta.set('status', status);
   if (atrasados) consulta.set('atrasados', 'true');
+  aplicarOrdenacao(consulta, ordenacao);
   const [base, reativadas] = await Promise.all([
     buscarNaApi<Pagina<ItemDaBaseDaReativacao>>(`/api/reativacao/base?${consulta.toString()}`),
     buscarNaApi<Pagina<AcompanhamentoDeReativacao>>(
@@ -164,6 +172,7 @@ export default async function PaginaReativacao({ searchParams }: PageProps<'/rea
             <option value="true">Só atrasados</option>
           </select>
         </div>
+        <CamposDaOrdenacao ordenacao={ordenacao} />
         <button className={ui.botaoSecundario} type="submit">
           Filtrar
         </button>
@@ -173,12 +182,35 @@ export default async function PaginaReativacao({ searchParams }: PageProps<'/rea
         <table className={ui.tabela}>
           <thead>
             <tr>
-              <th scope="col">Consultora</th>
-              <th scope="col">Status</th>
-              <th scope="col">Último contato</th>
-              <th scope="col" className={ui.colunaOpcional}>
-                Próxima ação
-              </th>
+              <CabecalhoOrdenavel
+                rotulo="Consultora"
+                coluna="nome"
+                caminho="/reativacao"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Status"
+                coluna="statusOficial"
+                caminho="/reativacao"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Último contato"
+                coluna="ultimoContatoEm"
+                caminho="/reativacao"
+                consulta={consulta}
+                ordenacao={ordenacao}
+              />
+              <CabecalhoOrdenavel
+                rotulo="Próxima ação"
+                coluna="proximoContatoEm"
+                caminho="/reativacao"
+                consulta={consulta}
+                ordenacao={ordenacao}
+                className={ui.colunaOpcional}
+              />
               <th scope="col">
                 <span className="somente-leitor-de-tela">Ação</span>
               </th>

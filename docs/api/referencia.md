@@ -4,6 +4,29 @@ Base: o domínio da web (`https://<domínio>/api`; em desenvolvimento `http://lo
 encaminha ao gateway). Tudo em JSON. Erros em Problem Details: [erros.md](erros.md).
 Os schemas de entrada e saída estão em `packages/contratos` (fonte da verdade).
 
+## Listas: paginação e ordenação
+
+As listas paginadas aceitam `pagina` (a partir de 1) e `tamanhoPagina` (até 100; padrão 20). As da tabela abaixo
+também aceitam a ordenação pelo cabeçalho da tela:
+
+- `ordenarPor`: uma das colunas da rota. A lista é fechada no contrato (`COLUNAS_ORDENAVEIS_DE_*`, em
+  `@central/contratos`); outro valor dá 400 `VALIDACAO`, e nenhum texto da URL chega ao SQL.
+- `sentido`: `crescente` (padrão) ou `decrescente`; outro valor dá 400. Sem `ordenarPor`, vale a ordem de sempre da
+  lista e o `sentido` não muda nada.
+- A ordem vale para a base inteira, não só para a página aberta. No empate vale a ordem de sempre, e o `id` no fim
+  deixa a paginação estável. Vazios ficam no fim nos dois sentidos. Etapa e prioridade seguem a ordem do contrato (o
+  funil; alta, média e baixa), não a do alfabeto.
+
+| Rota                       | `ordenarPor`                                                   | Ordem de sempre                                   |
+| -------------------------- | -------------------------------------------------------------- | ------------------------------------------------- |
+| `GET /api/consultoras`     | `nome`, `codigoMk`, `statusOficial`                            | nome                                              |
+| `GET /api/potenciais`      | `nome`, `etapa`, `proximoContatoEm`                            | próximo contato (sem data no fim), nome           |
+| `GET /api/reativacao/base` | `nome`, `statusOficial`, `ultimoContatoEm`, `proximoContatoEm` | próximo contato (sem acompanhamento no fim), nome |
+| `GET /api/clientes`        | `nome`                                                         | nome                                              |
+| `GET /api/tarefas`         | `prazo`, `prioridade`, `titulo`                                | prazo (sem prazo no fim), prioridade, título      |
+| `GET /api/produtos`        | `nome` (sem diferença de maiúsculas), `precoEmCentavos`        | nome                                              |
+| `GET /api/vendas`          | `data`                                                         | data, a mais recente primeiro                     |
+
 ## Autenticação (`/api/auth/*`, Better Auth)
 
 | Método e rota                                   | Para quê                                                     |
@@ -36,16 +59,16 @@ documentação da biblioteca (plugin de organização).
 
 Todas exigem sessão e unidade ativa (o gateway troca por token de contexto).
 
-| Método e rota                                                                                   | Permissão             | Resposta                                        |
-| ----------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------- |
-| `GET /api/consultoras?busca=&status=&situacao=ativas\|arquivadas\|todas&pagina=&tamanhoPagina=` | `consultora:ler`      | `Pagina<Consultora>` (máx. 100 por página)      |
-| `GET /api/consultoras/resumo`                                                                   | `consultora:ler`      | `{ total, arquivadas, porStatus[] }`            |
-| `GET /api/consultoras/{id}`                                                                     | `consultora:ler`      | `Consultora` (404 se de outra unidade)          |
-| `POST /api/consultoras`                                                                         | `consultora:criar`    | `201 Consultora`                                |
-| `PATCH /api/consultoras/{id}`                                                                   | `consultora:editar`   | `Consultora`                                    |
-| `POST /api/consultoras/{id}/arquivar`                                                           | `consultora:arquivar` | `Consultora` (idempotente)                      |
-| `POST /api/consultoras/{id}/reativar`                                                           | `consultora:arquivar` | `Consultora` (idempotente)                      |
-| `GET /api/consultoras/{id}/historico`                                                           | `auditoria:ler`       | `Alteracao[]` (até 200, mais recentes primeiro) |
+| Método e rota                                                                                                        | Permissão             | Resposta                                        |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------- | ----------------------------------------------- |
+| `GET /api/consultoras?busca=&status=&situacao=ativas\|arquivadas\|todas&ordenarPor=&sentido=&pagina=&tamanhoPagina=` | `consultora:ler`      | `Pagina<Consultora>` (máx. 100 por página)      |
+| `GET /api/consultoras/resumo`                                                                                        | `consultora:ler`      | `{ total, arquivadas, porStatus[] }`            |
+| `GET /api/consultoras/{id}`                                                                                          | `consultora:ler`      | `Consultora` (404 se de outra unidade)          |
+| `POST /api/consultoras`                                                                                              | `consultora:criar`    | `201 Consultora`                                |
+| `PATCH /api/consultoras/{id}`                                                                                        | `consultora:editar`   | `Consultora`                                    |
+| `POST /api/consultoras/{id}/arquivar`                                                                                | `consultora:arquivar` | `Consultora` (idempotente)                      |
+| `POST /api/consultoras/{id}/reativar`                                                                                | `consultora:arquivar` | `Consultora` (idempotente)                      |
+| `GET /api/consultoras/{id}/historico`                                                                                | `auditoria:ler`       | `Alteracao[]` (até 200, mais recentes primeiro) |
 
 `status` aceita um ou mais códigos separados por vírgula (até 20): `status=A1,A2,A3` traz as ativas, e `A_CONFIRMAR`
 traz quem não tem status oficial, sozinho ou junto com outros códigos. `situacao=ativas`, o padrão, é o cadastro não
@@ -59,16 +82,16 @@ Erros específicos: `CODIGO_MK_DUPLICADO` (409), `INICIADORA_INVALIDA` (422), `C
 
 Todas exigem sessão e unidade ativa.
 
-| Método e rota                                                             | Permissão                                  | Resposta                                                                     |
-| ------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
-| `GET /api/potenciais?busca=&etapa=&atrasados=true&pagina=&tamanhoPagina=` | `potencial:ler`                            | `Pagina<Potencial>` (máx. 100 por página)                                    |
-| `GET /api/potenciais/resumo`                                              | `potencial:ler`                            | `{ contatosHoje, iniciosNoMes, retornosAtrasados, emAndamento, porEtapa[] }` |
-| `GET /api/potenciais/{id}`                                                | `potencial:ler`                            | `Potencial` (404 se de outra unidade)                                        |
-| `POST /api/potenciais`                                                    | `potencial:criar`                          | `201 Potencial` (exige `maioridadeConfirmada: true`)                         |
-| `PATCH /api/potenciais/{id}`                                              | `potencial:editar`                         | `Potencial` (409 se já convertido)                                           |
-| `GET /api/potenciais/{id}/interacoes`                                     | `potencial:ler`                            | `Interacao[]` (até 200, mais recentes primeiro)                              |
-| `POST /api/potenciais/{id}/interacoes`                                    | `potencial:editar`                         | `201 Interacao`                                                              |
-| `POST /api/potenciais/{id}/conversao`                                     | `potencial:converter` e `consultora:criar` | `{ potencial, consultora }`                                                  |
+| Método e rota                                                                                  | Permissão                                  | Resposta                                                                     |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------- |
+| `GET /api/potenciais?busca=&etapa=&atrasados=true&ordenarPor=&sentido=&pagina=&tamanhoPagina=` | `potencial:ler`                            | `Pagina<Potencial>` (máx. 100 por página)                                    |
+| `GET /api/potenciais/resumo`                                                                   | `potencial:ler`                            | `{ contatosHoje, iniciosNoMes, retornosAtrasados, emAndamento, porEtapa[] }` |
+| `GET /api/potenciais/{id}`                                                                     | `potencial:ler`                            | `Potencial` (404 se de outra unidade)                                        |
+| `POST /api/potenciais`                                                                         | `potencial:criar`                          | `201 Potencial` (exige `maioridadeConfirmada: true`)                         |
+| `PATCH /api/potenciais/{id}`                                                                   | `potencial:editar`                         | `Potencial` (409 se já convertido)                                           |
+| `GET /api/potenciais/{id}/interacoes`                                                          | `potencial:ler`                            | `Interacao[]` (até 200, mais recentes primeiro)                              |
+| `POST /api/potenciais/{id}/interacoes`                                                         | `potencial:editar`                         | `201 Interacao`                                                              |
+| `POST /api/potenciais/{id}/conversao`                                                          | `potencial:converter` e `consultora:criar` | `{ potencial, consultora }`                                                  |
 
 `etapa`: uma etapa (`novo_contato`, `abordado`, `interessado`, `apresentacao`, `follow_up`, `inicio`,
 `arquivado`), `em_andamento` (padrão) ou `todas`. `PATCH` e contatos não aceitam `inicio`: só a conversão.
@@ -91,7 +114,7 @@ oficial no cadastro da consultora (`PATCH /api/consultoras/{id}`), na mesma tran
 | `GET /api/reativacao/configuracao`                                                                                       | `reativacao:ler`        | `{ statusElegiveis[], statusAtivos[], configurada, atualizadoEm }`             |
 | `PUT /api/reativacao/configuracao`                                                                                       | `reativacao:configurar` | a configuração salva; confirma quem já está com status ativo                   |
 | `GET /api/reativacao/resumo`                                                                                             | `reativacao:ler`        | `{ configurada, baseElegivel, emContato, retornosAtrasados, reativadasNoMes }` |
-| `GET /api/reativacao/base?busca=&status=&acompanhamento=&atrasados=true&pagina=&tamanhoPagina=`                          | `reativacao:ler`        | `Pagina<ItemDaBaseDaReativacao>` (máx. 100 por página)                         |
+| `GET /api/reativacao/base?busca=&status=&acompanhamento=&atrasados=true&ordenarPor=&sentido=&pagina=&tamanhoPagina=`     | `reativacao:ler`        | `Pagina<ItemDaBaseDaReativacao>` (máx. 100 por página)                         |
 | `GET /api/reativacao/acompanhamentos?situacao=&consultoraId=&atrasados=true&reativadasNoMes=true&pagina=&tamanhoPagina=` | `reativacao:ler`        | `Pagina<AcompanhamentoDeReativacao>`                                           |
 | `POST /api/reativacao/acompanhamentos`                                                                                   | `reativacao:editar`     | `201 AcompanhamentoDeReativacao`                                               |
 | `GET /api/reativacao/acompanhamentos/{id}`                                                                               | `reativacao:ler`        | `AcompanhamentoDeReativacao` (404 se de outra unidade)                         |
@@ -115,15 +138,15 @@ Erros específicos: `ACOMPANHAMENTO_NAO_ENCONTRADO` (404), `ACOMPANHAMENTO_JA_AB
 
 Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#tarefas)). Todas exigem sessão e unidade ativa.
 
-| Método e rota                                                                                                           | Permissão       | Resposta                                                          |
-| ----------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------- |
-| `GET /api/tarefas?busca=&estado=&prioridade=&responsavel=&vencidas=true&vinculoTipo=&vinculoId=&pagina=&tamanhoPagina=` | `tarefa:ler`    | `Pagina<Tarefa>` (máx. 100 por página)                            |
-| `GET /api/tarefas/resumo`                                                                                               | `tarefa:ler`    | `{ abertas, vencidas, vencemHoje, concluidasNoMes, porEstado[] }` |
-| `GET /api/tarefas/{id}`                                                                                                 | `tarefa:ler`    | `Tarefa` (404 se de outra unidade)                                |
-| `POST /api/tarefas`                                                                                                     | `tarefa:criar`  | `201 Tarefa`                                                      |
-| `PATCH /api/tarefas/{id}`                                                                                               | `tarefa:editar` | `Tarefa` (409 se concluída ou cancelada)                          |
-| `POST /api/tarefas/{id}/conclusao`                                                                                      | `tarefa:editar` | `Tarefa` (409 se já concluída ou cancelada)                       |
-| `POST /api/tarefas/{id}/reabertura`                                                                                     | `tarefa:editar` | `Tarefa` (volta a pendente; idempotente se já aberta)             |
+| Método e rota                                                                                                                                | Permissão       | Resposta                                                          |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------- |
+| `GET /api/tarefas?busca=&estado=&prioridade=&responsavel=&vencidas=true&vinculoTipo=&vinculoId=&ordenarPor=&sentido=&pagina=&tamanhoPagina=` | `tarefa:ler`    | `Pagina<Tarefa>` (máx. 100 por página)                            |
+| `GET /api/tarefas/resumo`                                                                                                                    | `tarefa:ler`    | `{ abertas, vencidas, vencemHoje, concluidasNoMes, porEstado[] }` |
+| `GET /api/tarefas/{id}`                                                                                                                      | `tarefa:ler`    | `Tarefa` (404 se de outra unidade)                                |
+| `POST /api/tarefas`                                                                                                                          | `tarefa:criar`  | `201 Tarefa`                                                      |
+| `PATCH /api/tarefas/{id}`                                                                                                                    | `tarefa:editar` | `Tarefa` (409 se concluída ou cancelada)                          |
+| `POST /api/tarefas/{id}/conclusao`                                                                                                           | `tarefa:editar` | `Tarefa` (409 se já concluída ou cancelada)                       |
+| `POST /api/tarefas/{id}/reabertura`                                                                                                          | `tarefa:editar` | `Tarefa` (volta a pendente; idempotente se já aberta)             |
 
 Filtros da lista: `estado` é um estado (`pendente`, `em_andamento`, `em_espera`, `concluida`, `cancelada`),
 `abertas` (padrão: os três primeiros) ou `todas`; `responsavel` é `eu` (a pessoa da sessão) ou o ID de uma
@@ -186,18 +209,18 @@ Erros específicos: `COMPROMISSO_NAO_ENCONTRADO` (404), `COMPROMISSO_CANCELADO` 
 
 Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#clientes)). Todas exigem sessão e unidade ativa.
 
-| Método e rota                                                    | Permissão            | Resposta                                                  |
-| ---------------------------------------------------------------- | -------------------- | --------------------------------------------------------- |
-| `GET /api/clientes?busca=&situacao=&ids=&pagina=&tamanhoPagina=` | `cliente:ler`        | `Pagina<Cliente>` (máx. 100 por página)                   |
-| `GET /api/clientes/{id}`                                         | `cliente:ler`        | `Cliente` (404 se de outra unidade)                       |
-| `POST /api/clientes`                                             | `cliente:criar`      | `201 Cliente`                                             |
-| `PATCH /api/clientes/{id}`                                       | `cliente:editar`     | `Cliente` (409 se arquivada)                              |
-| `POST /api/clientes/{id}/arquivar`                               | `cliente:editar`     | `Cliente` (idempotente)                                   |
-| `POST /api/clientes/{id}/desarquivar`                            | `cliente:editar`     | `Cliente` (idempotente)                                   |
-| `GET /api/clientes/{id}/consentimentos`                          | `cliente:ler`        | `ConsentimentoDeOfertas[]`, do mais recente para o antigo |
-| `POST /api/clientes/{id}/consentimentos`                         | `cliente:editar`     | `201 Cliente`, com o registro novo                        |
-| `GET /api/clientes/configuracao`                                 | `cliente:ler`        | `ConfiguracaoDeClientes`                                  |
-| `PUT /api/clientes/configuracao`                                 | `cliente:configurar` | `ConfiguracaoDeClientes`                                  |
+| Método e rota                                                                         | Permissão            | Resposta                                                  |
+| ------------------------------------------------------------------------------------- | -------------------- | --------------------------------------------------------- |
+| `GET /api/clientes?busca=&situacao=&ids=&ordenarPor=&sentido=&pagina=&tamanhoPagina=` | `cliente:ler`        | `Pagina<Cliente>` (máx. 100 por página)                   |
+| `GET /api/clientes/{id}`                                                              | `cliente:ler`        | `Cliente` (404 se de outra unidade)                       |
+| `POST /api/clientes`                                                                  | `cliente:criar`      | `201 Cliente`                                             |
+| `PATCH /api/clientes/{id}`                                                            | `cliente:editar`     | `Cliente` (409 se arquivada)                              |
+| `POST /api/clientes/{id}/arquivar`                                                    | `cliente:editar`     | `Cliente` (idempotente)                                   |
+| `POST /api/clientes/{id}/desarquivar`                                                 | `cliente:editar`     | `Cliente` (idempotente)                                   |
+| `GET /api/clientes/{id}/consentimentos`                                               | `cliente:ler`        | `ConsentimentoDeOfertas[]`, do mais recente para o antigo |
+| `POST /api/clientes/{id}/consentimentos`                                              | `cliente:editar`     | `201 Cliente`, com o registro novo                        |
+| `GET /api/clientes/configuracao`                                                      | `cliente:ler`        | `ConfiguracaoDeClientes`                                  |
+| `PUT /api/clientes/configuracao`                                                      | `cliente:configurar` | `ConfiguracaoDeClientes`                                  |
 
 Filtros da lista:
 
@@ -247,21 +270,21 @@ Erros específicos:
 Serviço de execução ([servicos/execucao.md](../servicos/execucao.md#vendas)). Todas exigem sessão e unidade ativa.
 Valores sempre em **centavos inteiros** (`4990` = R$ 49,90), de 0 a 100.000.000.
 
-| Método e rota                                                      | Permissão        | Resposta                                |
-| ------------------------------------------------------------------ | ---------------- | --------------------------------------- |
-| `GET /api/produtos?busca=&situacao=&pagina=&tamanhoPagina=`        | `produto:ler`    | `Pagina<Produto>` (máx. 100 por página) |
-| `GET /api/produtos/{id}`                                           | `produto:ler`    | `Produto` (404 se de outra unidade)     |
-| `POST /api/produtos`                                               | `produto:criar`  | `201 Produto`                           |
-| `PATCH /api/produtos/{id}`                                         | `produto:editar` | `Produto` (409 se arquivado)            |
-| `POST /api/produtos/{id}/arquivar`                                 | `produto:editar` | `Produto` (idempotente)                 |
-| `POST /api/produtos/{id}/desarquivar`                              | `produto:editar` | `Produto` (idempotente)                 |
-| `GET /api/vendas/resumo?mes=AAAA-MM`                               | `venda:ler`      | `ResumoDasVendas`                       |
-| `GET /api/vendas?mes=&clienteId=&situacao=&pagina=&tamanhoPagina=` | `venda:ler`      | `Pagina<Venda>` (máx. 100 por página)   |
-| `GET /api/vendas/{id}`                                             | `venda:ler`      | `Venda` (404 se de outra unidade)       |
-| `POST /api/vendas`                                                 | `venda:criar`    | `201 Venda`                             |
-| `POST /api/vendas/{id}/recebimentos`                               | `venda:editar`   | `201 Venda`, com o recebimento novo     |
-| `POST /api/vendas/{id}/recebimentos/{recebimentoId}/remover`       | `venda:editar`   | `Venda` (idempotente)                   |
-| `POST /api/vendas/{id}/cancelar`                                   | `venda:editar`   | `Venda`, com o estorno quando houver    |
+| Método e rota                                                                           | Permissão        | Resposta                                |
+| --------------------------------------------------------------------------------------- | ---------------- | --------------------------------------- |
+| `GET /api/produtos?busca=&situacao=&ordenarPor=&sentido=&pagina=&tamanhoPagina=`        | `produto:ler`    | `Pagina<Produto>` (máx. 100 por página) |
+| `GET /api/produtos/{id}`                                                                | `produto:ler`    | `Produto` (404 se de outra unidade)     |
+| `POST /api/produtos`                                                                    | `produto:criar`  | `201 Produto`                           |
+| `PATCH /api/produtos/{id}`                                                              | `produto:editar` | `Produto` (409 se arquivado)            |
+| `POST /api/produtos/{id}/arquivar`                                                      | `produto:editar` | `Produto` (idempotente)                 |
+| `POST /api/produtos/{id}/desarquivar`                                                   | `produto:editar` | `Produto` (idempotente)                 |
+| `GET /api/vendas/resumo?mes=AAAA-MM`                                                    | `venda:ler`      | `ResumoDasVendas`                       |
+| `GET /api/vendas?mes=&clienteId=&situacao=&ordenarPor=&sentido=&pagina=&tamanhoPagina=` | `venda:ler`      | `Pagina<Venda>` (máx. 100 por página)   |
+| `GET /api/vendas/{id}`                                                                  | `venda:ler`      | `Venda` (404 se de outra unidade)       |
+| `POST /api/vendas`                                                                      | `venda:criar`    | `201 Venda`                             |
+| `POST /api/vendas/{id}/recebimentos`                                                    | `venda:editar`   | `201 Venda`, com o recebimento novo     |
+| `POST /api/vendas/{id}/recebimentos/{recebimentoId}/remover`                            | `venda:editar`   | `Venda` (idempotente)                   |
+| `POST /api/vendas/{id}/cancelar`                                                        | `venda:editar`   | `Venda`, com o estorno quando houver    |
 
 Filtros:
 

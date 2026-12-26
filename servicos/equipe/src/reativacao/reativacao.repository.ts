@@ -12,6 +12,7 @@ import { Injectable } from '@nestjs/common';
 import {
   FUSO_HORARIO_DA_UNIDADE,
   type AcompanhamentoDeReativacao,
+  type COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO,
   type AtualizarAcompanhamentoValidado,
   type EtapaDaReativacao,
   type IniciarAcompanhamentoValidado,
@@ -25,8 +26,24 @@ import {
   type SalvarConfiguracaoDaReativacaoValidada,
   type SituacaoDaReativacao,
 } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, desc, eq, gte, ilike, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  or,
+  sql,
+  type SQL,
+  type SQLWrapper,
+} from 'drizzle-orm';
 import { consultora } from '../consultoras/consultoras.schema.js';
 import { escaparLike } from '../consultoras/consultoras.repository.js';
 import {
@@ -243,12 +260,22 @@ export class ReativacaoRepository {
       where anterior.unidade_id = ${consultora.unidadeId} and anterior.consultora_id = ${consultora.id}
     )`;
 
+    /** O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. */
+    const ordenaveis = {
+      nome: consultora.nome,
+      statusOficial: consultora.statusOficial,
+      ultimoContatoEm: ultimoContato,
+      proximoContatoEm: acompanhamento.proximoContatoEm,
+    } satisfies Record<(typeof COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO)[number], SQLWrapper>;
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
+
     const [totalizacao] = await tx
       .select({ total: count() })
       .from(consultora)
       .leftJoin(acompanhamento, juncao)
       .where(filtro);
-    // Próximo contato mais antigo primeiro (os atrasados aparecem no topo); sem acompanhamento, no fim.
+    // A coluna pedida vem primeiro. A ordem de sempre desempata: próximo contato mais antigo primeiro (os atrasados
+    // no topo), sem acompanhamento no fim; o id deixa a paginação estável.
     const linhas = await tx
       .select({
         id: consultora.id,
@@ -265,7 +292,12 @@ export class ReativacaoRepository {
       .from(consultora)
       .leftJoin(acompanhamento, juncao)
       .where(filtro)
-      .orderBy(sql`${acompanhamento.proximoContatoEm} asc nulls last`, asc(consultora.nome), asc(consultora.id))
+      .orderBy(
+        ...pedida,
+        sql`${acompanhamento.proximoContatoEm} asc nulls last`,
+        asc(consultora.nome),
+        asc(consultora.id),
+      )
       .limit(filtros.tamanhoPagina)
       .offset((filtros.pagina - 1) * filtros.tamanhoPagina);
 

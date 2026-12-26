@@ -98,6 +98,14 @@ describe('registrarContatoDeReativacaoSchema', () => {
 });
 
 describe('listarBaseDaReativacaoQuerySchema', () => {
+  it('ordena pelas colunas da tabela: nome, status, último contato ou próximo contato', () => {
+    expect(listarBaseDaReativacaoQuerySchema.parse({ ordenarPor: 'ultimoContatoEm' }).ordenarPor).toBe(
+      'ultimoContatoEm',
+    );
+    expect(listarBaseDaReativacaoQuerySchema.parse({ ordenarPor: 'statusOficial' }).ordenarPor).toBe('statusOficial');
+    expect(listarBaseDaReativacaoQuerySchema.safeParse({ ordenarPor: 'codigoMk' }).success).toBe(false);
+  });
+
   it('lista toda a base por padrão e aceita filtro de status e de atrasados', () => {
     expect(listarBaseDaReativacaoQuerySchema.parse({})).toMatchObject({ acompanhamento: 'todas', pagina: 1 });
     expect(listarBaseDaReativacaoQuerySchema.parse({ status: 'p2', atrasados: 'true' })).toMatchObject({
