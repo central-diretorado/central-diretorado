@@ -19,6 +19,7 @@ export {
   type GrupoDeRegistros,
   type LinhaDoHistorico,
 } from './exportacao-de-titular.js';
+export { ordenarPela, posicaoNaLista } from './ordenacao.js';
 export {
   AUTOR_DA_MANUTENCAO,
   listarUnidadesComDados,
