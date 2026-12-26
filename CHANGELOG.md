@@ -471,6 +471,12 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Corrigido
 
+- **`remover-local.sh` com `.env.demo` de versão antiga** ([guia](docs/guias/demonstracao.md#remoção)): o
+  `docker compose down` falhava ao interpolar o compose (faltavam as senhas criadas depois, como as do registro
+  imutável), e o `set -e` encerrava o script antes da limpeza pelo rótulo `central-demo`. Nada era apagado. Agora a
+  falha do compose vira um aviso, e a limpeza segue pelo rótulo, que já cobria o caso sem `.env.demo`. Achado ao
+  remover a demonstração de 12/12 em 26/12/2026.
+
 - **Demonstração com túnel criado pela linha de comando.** O cloudflared do `compose.demo.yml` passa a ter
   `TUNNEL_URL=http://proxy:8080`: o túnel criado com `cloudflared tunnel create` não tem configuração no painel e, sem
   isso, não sabia para onde entregar. No túnel criado pelo painel nada muda (o destino de lá prevalece). O

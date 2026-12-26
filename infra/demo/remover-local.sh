@@ -14,11 +14,15 @@ if [[ "${CONFIRMAR:-}" != REMOVER ]]; then
 fi
 
 if [[ -f infra/demo/.env.demo ]]; then
-  docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo \
-    --profile completo --profile tunel down --volumes --remove-orphans
+  # Um .env.demo de versão antiga (sem as senhas que o compose ganhou depois) faz o compose recusar os arquivos. Sem
+  # o `if`, o set -e pararia o script aqui, antes da limpeza pelo rótulo logo abaixo, e nada seria apagado.
+  if ! docker compose -f docker-compose.yml -f infra/demo/compose.demo.yml --env-file infra/demo/.env.demo \
+    --profile completo --profile tunel down --volumes --remove-orphans 2>/dev/null; then
+    echo 'Aviso: o compose recusou o infra/demo/.env.demo (versão antiga?). A limpeza segue pelo rótulo do projeto.'
+  fi
 fi
-# Sem o .env.demo (apagado à mão ou por um git clean), o compose não interpola os arquivos, mas os volumes continuam
-# no disco com os dados das contas. Apaga pelo rótulo do projeto, que o compose põe em tudo o que cria.
+# Sem o .env.demo (apagado à mão ou por um git clean), ou com um que o compose recusa, os volumes continuam no disco
+# com os dados das contas. Apaga pelo rótulo do projeto, que o compose põe em tudo o que cria.
 filtro=label=com.docker.compose.project=central-demo
 docker ps -aq --filter "$filtro" | xargs -r docker rm -f >/dev/null
 docker volume ls -q --filter "$filtro" | xargs -r docker volume rm >/dev/null

@@ -212,8 +212,8 @@ Na data combinada:
    **Seu computador:** `bash infra/demo/remover-local.sh` (pede para digitar `REMOVER`). Apaga a stack, os dados e os
    segredos da demonstração, sem tocar no repositório nem nas imagens que a stack de desenvolvimento também usa
    (PostgreSQL, RabbitMQ, Caddy, MinIO). Funciona também sem o `infra/demo/.env.demo` (apagado à mão ou por um
-   `git clean`): apaga pelo projeto `central-demo` do compose e só diz que terminou quando não sobra volume da
-   demonstração no disco.
+   `git clean`) e com um `.env.demo` de versão antiga, que o compose recusa por faltar senha nova: apaga pelo projeto
+   `central-demo` do compose e só diz que terminou quando não sobra volume da demonstração no disco.
 
 2. A sua parte:
    - [ ] **DigitalOcean:** destruir o Droplet (**Destroy**) e conferir que não sobrou volume nem snapshot. É isso que
