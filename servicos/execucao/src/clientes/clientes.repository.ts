@@ -8,6 +8,7 @@ import type {
   AtualizarClienteValidado,
   CanalDaCliente,
   Cliente,
+  COLUNAS_ORDENAVEIS_DE_CLIENTES,
   ConsentimentoDeOfertas,
   CriarClienteValidado,
   ListarClientesQueryValidada,
@@ -17,8 +18,23 @@ import type {
   RegistrarConsentimentoDeOfertasValidado,
   TipoDePele,
 } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, like, or, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  or,
+  sql,
+  type SQL,
+  type SQLWrapper,
+} from 'drizzle-orm';
 import { cliente, configuracaoDeClientes, consentimentoDeOfertas } from './clientes.schema.js';
 
 /** Escapa curingas do LIKE (% e _) para que a busca seja literal. */
@@ -122,6 +138,9 @@ export interface ConfiguracaoLida {
   atualizadoEm: Date;
 }
 
+/** O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. */
+const ordenaveis = { nome: cliente.nome } satisfies Record<(typeof COLUNAS_ORDENAVEIS_DE_CLIENTES)[number], SQLWrapper>;
+
 @Injectable()
 export class ClientesRepository {
   constructor(private readonly banco: Banco) {}
@@ -186,11 +205,13 @@ export class ClientesRepository {
     }
     const filtro = and(...condicoes);
     const [totalizacao] = await tx.select({ total: count() }).from(cliente).where(filtro);
+    // A coluna pedida vem primeiro; a ordem de sempre desempata, e o id deixa a paginação estável.
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
     const linhas = await tx
       .select(colunasDaCliente)
       .from(cliente)
       .where(filtro)
-      .orderBy(asc(cliente.nome), asc(cliente.id))
+      .orderBy(...pedida, asc(cliente.nome), asc(cliente.id))
       .limit(filtros.tamanhoPagina)
       .offset((filtros.pagina - 1) * filtros.tamanhoPagina);
     const ultimos = await this.ultimosConsentimentos(

@@ -102,6 +102,42 @@ describe('catálogo de produtos', () => {
   });
 });
 
+describe('ordenação pelo cabeçalho', () => {
+  it('ordena as vendas pela data nos dois sentidos e os produtos pelo nome (sem diferença de maiúsculas) ou pelo preço', async () => {
+    const unidade = new Cliente(app, novoContexto('diretora'));
+    const pente = await criarProduto(unidade, { nome: 'Pente', precoEmCentavos: 1500 });
+    const creme = await criarProduto(unidade, { nome: 'creme Facial', precoEmCentavos: 9900 });
+    const batom = await criarProduto(unidade, { nome: 'Batom Matte', precoEmCentavos: 3000 });
+    const bia = await criarCliente(unidade, 'Bia Exemplo');
+    const venderEm = async (data: string, produto: Produto) => {
+      const resposta = await unidade.post('/api/vendas', { clienteId: bia.id, data, itens: [item(produto)] });
+      expect(resposta.status, JSON.stringify(resposta.corpo)).toBe(201);
+      return resposta.json<Venda>().id;
+    };
+    const antiga = await venderEm(somarDias(hoje, -3), pente);
+    const recente = await venderEm(hoje, creme);
+    const meio = await venderEm(ontem, batom);
+    const vendas = async (consulta: string) =>
+      (await unidade.get(`/api/vendas?${consulta}`)).json<Pagina<Venda>>().itens.map((venda) => venda.id);
+    const produtos = async (consulta: string) =>
+      (await unidade.get(`/api/produtos?${consulta}`)).json<Pagina<Produto>>().itens.map((produto) => produto.nome);
+
+    expect(await vendas('')).toEqual([recente, meio, antiga]);
+    expect(await vendas('ordenarPor=data')).toEqual([antiga, meio, recente]);
+    expect(await vendas('ordenarPor=data&sentido=decrescente')).toEqual([recente, meio, antiga]);
+    expect((await unidade.get('/api/vendas?ordenarPor=total')).status).toBe(400);
+
+    expect(await produtos('ordenarPor=nome&sentido=decrescente')).toEqual(['Pente', 'creme Facial', 'Batom Matte']);
+    expect(await produtos('ordenarPor=precoEmCentavos')).toEqual(['Pente', 'Batom Matte', 'creme Facial']);
+    expect(await produtos('ordenarPor=precoEmCentavos&sentido=decrescente')).toEqual([
+      'creme Facial',
+      'Batom Matte',
+      'Pente',
+    ]);
+    expect((await unidade.get('/api/produtos?ordenarPor=custoEmCentavos')).status).toBe(400);
+  });
+});
+
 describe('venda', () => {
   it('grava itens com o nome do catálogo e os valores da hora, calcula total, custo e situação', async () => {
     const venda = await vender(diretora, {

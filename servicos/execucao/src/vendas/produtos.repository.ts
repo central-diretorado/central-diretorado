@@ -6,13 +6,14 @@
 import { Injectable } from '@nestjs/common';
 import type {
   AtualizarProdutoValidado,
+  COLUNAS_ORDENAVEIS_DE_PRODUTOS,
   CriarProdutoValidado,
   ListarProdutosQueryValidada,
   Pagina,
   Produto,
 } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, eq, ilike, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import { and, asc, count, eq, ilike, inArray, isNotNull, isNull, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { produto } from './vendas.schema.js';
 
 /** Escapa curingas do LIKE (% e _) para que a busca seja literal. */
@@ -59,6 +60,15 @@ export interface ProdutoParaVenda {
   arquivadoEm: Date | null;
 }
 
+/** O nome sem diferença de maiúsculas, como a regra de nome único da unidade. */
+const nomeSemMaiusculas = sql`lower(${produto.nome})`;
+
+/** O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. */
+const ordenaveis = {
+  nome: nomeSemMaiusculas,
+  precoEmCentavos: produto.precoEmCentavos,
+} satisfies Record<(typeof COLUNAS_ORDENAVEIS_DE_PRODUTOS)[number], SQLWrapper>;
+
 @Injectable()
 export class ProdutosRepository {
   constructor(private readonly banco: Banco) {}
@@ -101,11 +111,13 @@ export class ProdutosRepository {
     if (filtros.busca) condicoes.push(ilike(produto.nome, `%${escaparLike(filtros.busca)}%`));
     const filtro = and(...condicoes);
     const [totalizacao] = await tx.select({ total: count() }).from(produto).where(filtro);
+    // A coluna pedida vem primeiro; a ordem de sempre desempata, e o id deixa a paginação estável.
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
     const linhas = await tx
       .select(colunasDoProduto)
       .from(produto)
       .where(filtro)
-      .orderBy(asc(sql`lower(${produto.nome})`), asc(produto.id))
+      .orderBy(...pedida, asc(nomeSemMaiusculas), asc(produto.id))
       .limit(filtros.tamanhoPagina)
       .offset((filtros.pagina - 1) * filtros.tamanhoPagina);
     return {

@@ -130,6 +130,25 @@ describe('lista, busca e edição', () => {
     expect({ total: pagina.total, nomes: nomes(pagina) }).toEqual({ total: 3, nomes: ['Eva 100% Exemplo'] });
   });
 
+  it('ordena a base inteira pelo nome nos dois sentidos e recusa coluna fora da lista', async () => {
+    const unidade = new Cliente(app, novoContexto('diretora'));
+    await criarCliente(unidade, { nome: 'Carla Exemplo' });
+    await criarCliente(unidade, { nome: 'Ana Exemplo' });
+    await criarCliente(unidade, { nome: 'Bia Exemplo' });
+    const nomes = (pagina: Pagina<FichaDaCliente>) => pagina.itens.map((cliente) => cliente.nome);
+    expect(nomes(await listar(unidade, 'ordenarPor=nome&sentido=decrescente'))).toEqual([
+      'Carla Exemplo',
+      'Bia Exemplo',
+      'Ana Exemplo',
+    ]);
+    // A ordem vale para a base inteira: a segunda página continua de onde a primeira parou.
+    expect(nomes(await listar(unidade, 'ordenarPor=nome&sentido=decrescente&tamanhoPagina=2&pagina=2'))).toEqual([
+      'Ana Exemplo',
+    ]);
+    expect((await unidade.get('/api/clientes?ordenarPor=criadoEm')).status).toBe(400);
+    expect((await unidade.get('/api/clientes?ordenarPor=nome&sentido=desc')).status).toBe(400);
+  });
+
   it('edita só o que veio, apaga opções com vazio e não aceita a confirmação de idade', async () => {
     const criada = await criarCliente(diretora, {
       tipoDePele: 'seca',

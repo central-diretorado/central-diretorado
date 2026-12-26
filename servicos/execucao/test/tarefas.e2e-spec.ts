@@ -214,6 +214,42 @@ describe('vencidas e ordem da lista', () => {
     expect(concluidaLida.vencida).toBe(false);
   });
 
+  it('ordena pelo cabeçalho: título, prazo e prioridade (alta primeiro no crescente), com a ordem de sempre no empate', async () => {
+    const unidade = new Cliente(app, novoContexto('diretora'));
+    await criarTarefa(unidade, { titulo: 'Bolsa', prazo: dia(3), prioridade: 'baixa' });
+    await criarTarefa(unidade, { titulo: 'Amostra', prazo: dia(1), prioridade: 'media' });
+    await criarTarefa(unidade, { titulo: 'Catálogo', prioridade: 'alta' });
+    await criarTarefa(unidade, { titulo: 'Demonstração', prazo: dia(1), prioridade: 'alta' });
+    await criarTarefa(unidade, { titulo: 'Entrega', prazo: dia(5), prioridade: 'media' });
+    const lista = async (consulta: string) => titulos((await unidade.get(`/api/tarefas?${consulta}`)).json());
+
+    expect(await lista('ordenarPor=titulo')).toEqual(['Amostra', 'Bolsa', 'Catálogo', 'Demonstração', 'Entrega']);
+    expect(await lista('ordenarPor=titulo&sentido=decrescente')).toEqual([
+      'Entrega',
+      'Demonstração',
+      'Catálogo',
+      'Bolsa',
+      'Amostra',
+    ]);
+    // Sem prazo fica no fim também no decrescente.
+    expect(await lista('ordenarPor=prazo&sentido=decrescente')).toEqual([
+      'Entrega',
+      'Bolsa',
+      'Demonstração',
+      'Amostra',
+      'Catálogo',
+    ]);
+    expect(await lista('ordenarPor=prioridade')).toEqual(['Demonstração', 'Catálogo', 'Amostra', 'Entrega', 'Bolsa']);
+    expect(await lista('ordenarPor=prioridade&sentido=decrescente')).toEqual([
+      'Bolsa',
+      'Amostra',
+      'Entrega',
+      'Demonstração',
+      'Catálogo',
+    ]);
+    expect((await unidade.get('/api/tarefas?ordenarPor=estado')).status).toBe(400);
+  });
+
   it('filtra por estado: abertas (padrão), um estado específico ou todas', async () => {
     const unidade = new Cliente(app, novoContexto('diretora'));
     await criarTarefa(unidade, { titulo: 'Pendente' });

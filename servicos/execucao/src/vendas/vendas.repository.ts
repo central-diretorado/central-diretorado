@@ -7,6 +7,7 @@
  */
 import { Injectable } from '@nestjs/common';
 import type {
+  COLUNAS_ORDENAVEIS_DE_VENDAS,
   ItemDaVenda,
   ListarVendasQueryValidada,
   MotivoDeCancelamento,
@@ -17,8 +18,22 @@ import type {
   Venda,
 } from '@central/contratos';
 import { somarMeses } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  sql,
+  type SQL,
+  type SQLWrapper,
+} from 'drizzle-orm';
 import { cliente } from '../clientes/clientes.schema.js';
 import { itemDaVenda, movimentoDaVenda, venda } from './vendas.schema.js';
 
@@ -189,6 +204,9 @@ export interface ItemParaGravar {
   custoUnitarioEmCentavos: number | null;
 }
 
+/** O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. */
+const ordenaveis = { data: venda.data } satisfies Record<(typeof COLUNAS_ORDENAVEIS_DE_VENDAS)[number], SQLWrapper>;
+
 @Injectable()
 export class VendasRepository {
   constructor(private readonly banco: Banco) {}
@@ -249,12 +267,15 @@ export class VendasRepository {
       condicoes.push(isNull(venda.canceladaEm), sql`${recebidoDaVenda} >= ${totalDaVenda}`);
     const filtro = and(...condicoes);
     const [totalizacao] = await tx.select({ total: count() }).from(venda).where(filtro);
+    // A coluna pedida vem primeiro. A ordem de sempre (mais recente primeiro) desempata; o id deixa a paginação
+    // estável.
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
     const linhas = await tx
       .select(colunasDaVenda)
       .from(venda)
       .innerJoin(cliente, and(eq(cliente.unidadeId, venda.unidadeId), eq(cliente.id, venda.clienteId)))
       .where(filtro)
-      .orderBy(desc(venda.data), desc(venda.criadoEm), desc(venda.id))
+      .orderBy(...pedida, desc(venda.data), desc(venda.criadoEm), desc(venda.id))
       .limit(filtros.tamanhoPagina)
       .offset((filtros.pagina - 1) * filtros.tamanhoPagina);
     return {
