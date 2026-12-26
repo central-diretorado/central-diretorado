@@ -9,6 +9,7 @@ import {
   cancelarVendaSchema,
   criarProdutoSchema,
   criarVendaSchema,
+  listarProdutosQuerySchema,
   listarVendasQuerySchema,
   registrarRecebimentoSchema,
   totalDoItem,
@@ -113,5 +114,14 @@ describe('recebimento e cancelamento', () => {
 
   it('total do item é quantidade vezes preço', () => {
     expect(totalDoItem(item)).toBe(9980);
+  });
+});
+
+describe('ordenação das vendas e dos produtos', () => {
+  it('vendas ordenam pelo dia da compra; produtos, por nome ou preço', () => {
+    expect(listarVendasQuerySchema.parse({ ordenarPor: 'data', sentido: 'crescente' }).ordenarPor).toBe('data');
+    expect(listarVendasQuerySchema.safeParse({ ordenarPor: 'totalEmCentavos' }).success).toBe(false);
+    expect(listarProdutosQuerySchema.parse({ ordenarPor: 'precoEmCentavos' }).ordenarPor).toBe('precoEmCentavos');
+    expect(listarProdutosQuerySchema.safeParse({ ordenarPor: 'custoEmCentavos' }).success).toBe(false);
   });
 });

@@ -106,6 +106,11 @@ describe('converterPotencialSchema', () => {
 });
 
 describe('listarPotenciaisQuerySchema', () => {
+  it('ordena por nome, etapa, próximo contato ou último contato', () => {
+    expect(listarPotenciaisQuerySchema.parse({ ordenarPor: 'ultimoContatoEm' }).ordenarPor).toBe('ultimoContatoEm');
+    expect(listarPotenciaisQuerySchema.safeParse({ ordenarPor: 'telefone' }).success).toBe(false);
+  });
+
   it('padrão: funil em andamento; "atrasados" vem da URL como texto', () => {
     expect(listarPotenciaisQuerySchema.parse({})).toMatchObject({ etapa: 'em_andamento', pagina: 1 });
     expect(listarPotenciaisQuerySchema.parse({ atrasados: 'true' }).atrasados).toBe(true);

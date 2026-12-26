@@ -14,7 +14,7 @@
  * - A venda não tem campo de texto livre (LGPD, D5).
  */
 import { z } from './zod.js';
-import { idSchema, paginacaoQuerySchema } from './comum.js';
+import { idSchema, ordenacaoQuerySchema, paginacaoQuerySchema } from './comum.js';
 import { mesSchema } from './metas.js';
 
 /** Teto de um valor (preço, custo, recebimento): R$ 1.000.000,00. Pega erro de digitação e evita estouro. */
@@ -66,8 +66,12 @@ export const atualizarProdutoSchema = z
 export type AtualizarProduto = z.input<typeof atualizarProdutoSchema>;
 export type AtualizarProdutoValidado = z.output<typeof atualizarProdutoSchema>;
 
+/** Colunas que o catálogo ordena. */
+export const COLUNAS_ORDENAVEIS_DE_PRODUTOS = ['nome', 'precoEmCentavos'] as const;
+
 export const listarProdutosQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
+  ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DE_PRODUTOS).shape,
   busca: z.string().trim().max(100).optional(),
   situacao: z.enum(['ativos', 'arquivados', 'todos']).default('ativos'),
 });
@@ -149,8 +153,12 @@ export type CriarVendaValidada = z.output<typeof criarVendaSchema>;
 
 export const FILTROS_DE_SITUACAO_DA_VENDA = ['todas', 'a_receber', 'recebidas', 'canceladas'] as const;
 
+/** Colunas que a lista de vendas ordena (o dia da compra). */
+export const COLUNAS_ORDENAVEIS_DE_VENDAS = ['data'] as const;
+
 export const listarVendasQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
+  ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DE_VENDAS).shape,
   /** Vendas com a data da compra neste mês (AAAA-MM). Sem mês, todas. */
   mes: mesSchema.optional(),
   clienteId: idSchema.optional(),

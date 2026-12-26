@@ -172,6 +172,11 @@ describe('configuração e texto do consentimento', () => {
 });
 
 describe('listarClientesQuerySchema', () => {
+  it('ordena por nome ou data do cadastro', () => {
+    expect(listarClientesQuerySchema.parse({ ordenarPor: 'criadoEm' }).ordenarPor).toBe('criadoEm');
+    expect(listarClientesQuerySchema.safeParse({ ordenarPor: 'email' }).success).toBe(false);
+  });
+
   it('padrão: ativas, primeira página', () => {
     expect(listarClientesQuerySchema.parse({})).toMatchObject({ situacao: 'ativas', pagina: 1 });
     expect(listarClientesQuerySchema.safeParse({ situacao: 'excluidas' }).success).toBe(false);

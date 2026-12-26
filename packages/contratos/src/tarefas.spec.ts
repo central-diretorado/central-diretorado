@@ -77,6 +77,14 @@ describe('concluirTarefaSchema', () => {
 });
 
 describe('listarTarefasQuerySchema', () => {
+  it('ordena por prazo, prioridade ou título', () => {
+    expect(listarTarefasQuerySchema.parse({ ordenarPor: 'prioridade', sentido: 'decrescente' })).toMatchObject({
+      ordenarPor: 'prioridade',
+      sentido: 'decrescente',
+    });
+    expect(listarTarefasQuerySchema.safeParse({ ordenarPor: 'responsavelId' }).success).toBe(false);
+  });
+
   it('padrão: abertas; vínculo só com tipo e ID juntos', () => {
     expect(listarTarefasQuerySchema.parse({})).toMatchObject({ estado: 'abertas', pagina: 1 });
     expect(listarTarefasQuerySchema.parse({ vencidas: 'true', responsavel: 'eu' })).toMatchObject({

@@ -11,7 +11,7 @@
  * - Objetos de entrada são estritos: campo desconhecido é recusado (ex.: `situacao` no PATCH).
  */
 import { z } from './zod.js';
-import { idSchema, paginacaoQuerySchema } from './comum.js';
+import { idSchema, ordenacaoQuerySchema, paginacaoQuerySchema } from './comum.js';
 import {
   dataOpcionalSchema,
   MAXIMO_DE_STATUS_POR_LISTA,
@@ -206,8 +206,12 @@ export type ListarAcompanhamentosQueryValidada = z.output<typeof listarAcompanha
  * A BASE: consultoras não arquivadas com status oficial entre os elegíveis da unidade ("Base elegível" do PDF),
  * com o acompanhamento em andamento, se houver.
  */
+/** Colunas que a base da reativação ordena. */
+export const COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO = ['nome', 'statusOficial', 'proximoContatoEm'] as const;
+
 export const listarBaseDaReativacaoQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,
+  ...ordenacaoQuerySchema(COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO).shape,
   busca: z.string().trim().max(100).optional(),
   /** "Filtro de status" do PDF: um dos status elegíveis. */
   status: statusOficialSchema.optional(),

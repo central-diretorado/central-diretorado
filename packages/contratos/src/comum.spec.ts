@@ -1,5 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { idsQuerySchema } from './comum.js';
+import { idsQuerySchema, ordenacaoQuerySchema } from './comum.js';
+
+describe('ordenacaoQuerySchema', () => {
+  const schema = ordenacaoQuerySchema(['nome', 'prazo']);
+
+  it('aceita só as colunas da lista, nos dois sentidos, com crescente como padrão', () => {
+    expect(schema.parse({ ordenarPor: 'prazo', sentido: 'decrescente' })).toEqual({
+      ordenarPor: 'prazo',
+      sentido: 'decrescente',
+    });
+    expect(schema.parse({ ordenarPor: 'nome' })).toEqual({ ordenarPor: 'nome', sentido: 'crescente' });
+  });
+
+  it('sem ordenarPor, a lista fica na ordem de sempre', () => {
+    expect(schema.parse({}).ordenarPor).toBeUndefined();
+  });
+
+  it('recusa coluna fora da lista e sentido desconhecido (nada da URL vai direto para o ORDER BY)', () => {
+    expect(schema.safeParse({ ordenarPor: 'senha' }).success).toBe(false);
+    expect(schema.safeParse({ ordenarPor: 'nome; drop table consultora' }).success).toBe(false);
+    expect(schema.safeParse({ ordenarPor: 'nome', sentido: 'desc' }).success).toBe(false);
+  });
+});
 
 describe('idsQuerySchema', () => {
   it('separa os IDs por vírgula', () => {
