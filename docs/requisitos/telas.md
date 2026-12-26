@@ -21,6 +21,9 @@ oficiais. Situação em 08/12/2026.
 Além do PDF (necessárias para operar): entrar, definir senha, aceitar convite, escolher unidade e
 **Equipe e acessos** (convidar, listar e remover pessoas).
 
+Os pontos a melhorar do relatório de 19/12/2026 (ordenação, filtros, ações em lote, painel, metas, catálogo, nota
+fiscal, passo a passo e busca global) estão em [relatorio-de-19-12.md](relatorio-de-19-12.md).
+
 ## O que cada tela precisa (do PDF)
 
 - **01 Painel**: indicadores (pontos, inícios, ativas, A3, tarefas vencidas, cursos concluídos); seleção de mês;
