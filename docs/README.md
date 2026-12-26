@@ -54,4 +54,4 @@ explicação de algo que existe no código, isso é um defeito de documentação
 
 - [Telas (resumo do PDF)](requisitos/telas.md) · [Regras de negócio](requisitos/regras-de-negocio.md)
 - [Pendências (decisões em aberto)](requisitos/pendencias.md) · [Glossário](requisitos/glossario.md)
-- [Cronograma](requisitos/cronograma.md)
+- [Cronograma](requisitos/cronograma.md) · [Relatório de 19/12/2026](requisitos/relatorio-de-19-12.md)

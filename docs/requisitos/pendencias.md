@@ -96,6 +96,76 @@ Fontes do levantamento (material não oficial):
 [número de consultor](https://www.ehow.com.br/encontrar-numero-consultor-mary-kay-como_13199/),
 [Em Sintonia na revista da unidade](https://www.yumpu.com/pt/document/view/59586832/revista-da-unidade-poder-rosa-dezembro-2017).
 
+### Relatório de 19/12/2026
+
+Dúvidas e divergências do [relatório de 19/12/2026](relatorio-de-19-12.md), registradas em 26/12/2026. Valem as mesmas
+regras do começo desta seção: a proposta não vira regra antes da confirmação do diretor, e o "Enquanto isso" diz como o
+sistema fica até lá. Os itens marcados "fase 1" precisam de resposta antes do PR que os cita no roteiro da fase 1.
+
+- [ ] **Tabela de status do relatório × decisão de 05/12/2026** ([comparação](relatorio-de-19-12.md#status-oficial)). O
+      relatório traz a tabela do Caderno Carreira 2026. A confirmar com o diretor, item por item:
+  - a nova em três códigos (N1, N2 e N3) em vez de só N;
+  - a terminada com número (T1 a T7), o que responde ao "só T ou com número" dos itens acima. Mas a fonte não diz o mês
+    de cada T;
+  - o XA (12 meses ou mais sem pedido): entra na base de reativação, como as terminadas?
+  - o pedido mínimo do A1: os 225 pontos no mês da decisão de 05/12, ou o pedido que alcança os 25% de desconto
+    (R$ 530,00 em Seção 1)? E os 300 pontos para quem está em P voltar a ativa antes do fechamento;
+  - o status da nova que não fez pedido depois do N3, que a fonte não diz.
+  - Enquanto isso: nada muda. Valem o glossário e as regras de 05/12. O campo já aceita os códigos novos como dado, mas
+    as opções do filtro e a base de reativação sugerida continuam as de 05/12.
+- [ ] **Colunas sem dado por consultora** (fase 1). As fotos mostram pontos no mês, último pedido, "sem pedido" e ritmo
+      por consultora. Hoje os pontos são um número da unidade, digitado por mês, e não há pedido por consultora.
+  - Proposta: essas colunas esperam a importação do Em Sintonia.
+  - Enquanto isso: a fase 1 ordena e filtra só pelos campos que já existem.
+- [ ] **Visões salvas: de quem são e quais vêm prontas** (fase 1). O relatório diz "por usuária".
+  - A confirmar: a visão é só de quem a salvou, ou toda a unidade vê? E as visões prontas da foto ("Em risco (A2/A3)",
+    "Novas sem pedido", "Ativas com pontos"): "sem pedido" e "com pontos" dependem do item anterior.
+  - Proposta: visão pessoal, sem visões prontas.
+- [ ] **Quais ações em lote** (fase 1). A foto mostra "Criar tarefa" para várias consultoras marcadas.
+  - A confirmar: a lista de ações e as telas que as têm. A exportação da seleção depende de "Exportação em planilha e
+    PDF", que está fora da fase 1.
+  - Proposta: só "Criar tarefa" nas consultoras e nos potenciais, até 100 por vez (o tamanho máximo da página).
+- [ ] **"Em risco (A2/A3)" no painel** (fase 1). O rótulo é novo: hoje o painel mostra as ativas (A1 + A2 + A3) e as A3,
+      e as A3 têm meta própria nas Metas.
+  - A confirmar: A2 e A3 aparecem como "em risco", mesmo continuando ativas?
+  - Enquanto isso: o painel mantém os cartões de hoje.
+- [ ] **Mês anterior sem histórico do status** (fase 1). O status oficial guarda só o valor de hoje, então o painel não
+      sabe quantas eram ativas no mês passado.
+  - Proposta: comparar só o que já tem histórico: os pontos digitados, os inícios (que têm data), as vendas e as ativas
+    e A3 do fechamento do mês anterior. Sem fechamento, o cartão mostra "sem comparação". Um retrato mensal do status
+    fica para os avisos de status.
+- [ ] **Série diária dos pontos** (fase 1). O gráfico de pontos acumulados dia a dia precisa dos pontos de cada dia, e
+      hoje há um número por mês.
+  - Proposta: na fase 1, a série diária sai do que tem data (inícios e vendas em reais, sem misturar com pontos). A dos
+    pontos espera o Em Sintonia.
+- [ ] **Ritmo e projeção das metas** (fase 1).
+  - A confirmar: os dias restantes são corridos ou úteis, e o dia de hoje conta? A foto mostra "Consultoras ativas
+    (A1)", mas a meta de ativas é A1 + A2 + A3: qual vale?
+  - Proposta: dias corridos no fuso da unidade, com hoje entre os restantes; as ativas seguem A1 + A2 + A3. A média
+    diária dos pontos conta os dias até a última gravação dos pontos, porque o número é digitado.
+- [ ] **Busca global: o que cada papel encontra** (fase 1).
+  - A confirmar: entram as mesmas pessoas e os mesmos campos das buscas de cada lista (a de potenciais também procura
+    no e-mail e no telefone)?
+  - Proposta: sim, com as permissões de cada lista; as clientes só para quem tem a permissão `cliente`. Os atalhos da
+    fase 1 são o Ctrl+K e as teclas do diálogo.
+  - A busca de hoje não ignora acentos ("Debora" não acha "Débora"). Ignorar acentos é decisão técnica, que vai em ADR.
+- [ ] **Sincronização pelo login da consultora.** O relatório pede o acesso ao Em Sintonia com o login de cada
+      consultora e a senha criptografada.
+  - Antes de decidir: guardar a senha de outro sistema é um risco novo, e o diretor pediu em 05/12 que a senha da
+    Central nunca seja a do Em Sintonia. Falta saber se o portal permite acesso automatizado (termos de uso) e se a
+    liberação dos dados de 10/12/2026 cobre isso. A alternativa é importar o arquivo que o portal exporta (item
+    "Importação do Em Sintonia").
+- [ ] **Agente de IA e dado de saúde.** O exemplo do relatório ("minha cliente tem problema de acne") descreve uma
+      condição de pele, que pode ser dado de saúde, um dado sensível pela LGPD (art. 5º, II). A ficha da cliente foi
+      feita sem dado de saúde ([ADR 0030](../adr/0030-clientes-da-unidade-com-consentimento-de-ofertas.md)).
+  - Antes do agente: decidir o que ele pode receber, o provedor (que vira operador e pode estar fora do Brasil) e a
+    base legal.
+- [ ] **Avisos às consultoras: canal e base legal.** O relatório pede SMS, e-mail e WhatsApp.
+  - Antes dos avisos: escolher os provedores (o de e-mail já está pendente em "Técnicas / operação") e a base legal
+    dos avisos. O consentimento registrado hoje é o das ofertas às clientes, que não cobre aviso à consultora.
+- [ ] **Ordem das fases depois da fase 1.** Os pontos 6 e 7, o resto da Parte 2 e os avisos de status estão sem fase
+      ([cronograma](cronograma.md#depois-do-relatório-de-19122026)).
+
 ## LGPD
 
 - **Onde estão as regras:** em [seguranca/lgpd.md](../seguranca/lgpd.md).
