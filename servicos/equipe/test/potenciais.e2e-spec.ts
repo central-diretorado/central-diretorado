@@ -355,6 +355,32 @@ describe('conversão (início confirmado)', () => {
   });
 });
 
+describe('ordenação pelo cabeçalho', () => {
+  it('ordena pelo nome, pela etapa na ordem do funil e pelo retorno, com quem não tem retorno no fim', async () => {
+    const unidade = new Cliente(app, novoContexto('diretora'));
+    await criarPotencial(unidade, { nome: 'Lia', etapa: 'interessado', proximoContatoEm: dia(3) });
+    await criarPotencial(unidade, { nome: 'Ana', etapa: 'abordado' });
+    await criarPotencial(unidade, { nome: 'Rita', etapa: 'novo_contato', proximoContatoEm: dia(1) });
+    await criarPotencial(unidade, { nome: 'Bete', etapa: 'follow_up', proximoContatoEm: dia(5) });
+    await criarPotencial(unidade, { nome: 'Cris', etapa: 'abordado', proximoContatoEm: dia(1) });
+    const nomes = async (consulta: string) =>
+      (await unidade.get(`/api/potenciais?${consulta}`)).json<Pagina<Potencial>>().itens.map((p) => p.nome);
+
+    // O empate segue a ordem de sempre: retorno mais cedo primeiro, sem retorno no fim, depois o nome.
+    expect(await nomes('ordenarPor=etapa')).toEqual(['Rita', 'Cris', 'Ana', 'Lia', 'Bete']);
+    expect(await nomes('ordenarPor=etapa&sentido=decrescente')).toEqual(['Bete', 'Lia', 'Cris', 'Ana', 'Rita']);
+    expect(await nomes('ordenarPor=proximoContatoEm&sentido=decrescente')).toEqual([
+      'Bete',
+      'Lia',
+      'Cris',
+      'Rita',
+      'Ana',
+    ]);
+    expect(await nomes('ordenarPor=nome')).toEqual(['Ana', 'Bete', 'Cris', 'Lia', 'Rita']);
+    expect((await unidade.get('/api/potenciais?ordenarPor=telefone')).status).toBe(400);
+  });
+});
+
 describe('busca em lote por IDs', () => {
   it('traz os potenciais pedidos, de qualquer etapa com etapa=todas, e nunca os de outra unidade', async () => {
     const unidade = new Cliente(app, novoContexto('diretora'));

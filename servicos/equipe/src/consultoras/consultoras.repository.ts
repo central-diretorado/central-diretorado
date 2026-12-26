@@ -10,11 +10,27 @@ import type {
   AtualizarConsultoraValidada,
   Consultora,
   CriarConsultoraValidada,
+  COLUNAS_ORDENAVEIS_DE_CONSULTORAS,
   Pagina,
   ResumoConsultoras,
+  SentidoDeOrdenacao,
 } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, desc, eq, ilike, inArray, isNotNull, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNotNull,
+  isNull,
+  or,
+  sql,
+  type SQL,
+  type SQLWrapper,
+} from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { registroAuditoria } from '../auditoria/auditoria.schema.js';
 import { consultora } from './consultoras.schema.js';
@@ -27,7 +43,19 @@ export interface FiltrosDeConsultoras {
   status?: string[] | undefined;
   situacao: 'ativas' | 'arquivadas' | 'todas';
   ids?: string[] | undefined;
+  /** Coluna do cabeçalho; sem ela, vale a ordem de sempre (nome). */
+  ordenarPor?: ColunaOrdenavelDeConsultoras | undefined;
+  sentido: SentidoDeOrdenacao;
 }
+
+type ColunaOrdenavelDeConsultoras = (typeof COLUNAS_ORDENAVEIS_DE_CONSULTORAS)[number];
+
+/** O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. */
+const ordenaveis = {
+  nome: consultora.nome,
+  codigoMk: consultora.codigoMk,
+  statusOficial: consultora.statusOficial,
+} satisfies Record<ColunaOrdenavelDeConsultoras, SQLWrapper>;
 
 /** Escapa curingas do LIKE (% e _) para que a busca seja literal. */
 export function escaparLike(texto: string): string {
@@ -123,12 +151,14 @@ export class ConsultorasRepository {
     }
     const filtro = and(...condicoes);
     const [totalizacao] = await tx.select({ total: count() }).from(consultora).where(filtro);
+    // A coluna pedida vem primeiro; a ordem de sempre desempata, e o id deixa a paginação estável.
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
     const linhas = await tx
       .select(colunas)
       .from(consultora)
       .leftJoin(iniciadora, eq(iniciadora.id, consultora.iniciadoraId))
       .where(filtro)
-      .orderBy(asc(consultora.nome), asc(consultora.id))
+      .orderBy(...pedida, asc(consultora.nome), asc(consultora.id))
       .limit(filtros.tamanhoPagina)
       .offset((filtros.pagina - 1) * filtros.tamanhoPagina);
     return {

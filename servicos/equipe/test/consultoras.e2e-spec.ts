@@ -150,6 +150,62 @@ describe('cadastro', () => {
     expect((await cliente.get('/api/consultoras?status=A1,')).status).toBe(400);
   });
 
+  it('ordena a base inteira pelo cabeçalho, não só a página aberta, com os vazios no fim', async () => {
+    const cliente = new Cliente(app, novoContexto('diretora'));
+    for (const [nome, statusOficial, codigoMk] of [
+      ['Gabi', 'A3', 'MK007'],
+      ['Ana', 'A1', 'MK003'],
+      ['Eva', 'P3', undefined],
+      ['Bia', 'P2', 'MK001'],
+      ['Fabi', undefined, 'MK002'],
+      ['Carla', 'A1', undefined],
+      ['Dani', 'P2', 'MK005'],
+    ] as const) {
+      await criarConsultora(cliente, { nome, statusOficial, codigoMk });
+    }
+    await criarConsultora(diretoraB, { nome: 'Aaa de outra unidade', statusOficial: 'P3' });
+    const nomes = async (consulta: string) =>
+      (await cliente.get(`/api/consultoras?${consulta}`)).json<Pagina<Consultora>>().itens.map((c) => c.nome);
+
+    // Decrescente pelo status, três por página: o empate segue pelo nome, e quem não tem status fica no fim.
+    const porStatus = 'ordenarPor=statusOficial&sentido=decrescente&tamanhoPagina=3';
+    expect(await nomes(`${porStatus}&pagina=1`)).toEqual(['Eva', 'Bia', 'Dani']);
+    expect(await nomes(`${porStatus}&pagina=2`)).toEqual(['Gabi', 'Ana', 'Carla']);
+    expect(await nomes(`${porStatus}&pagina=3`)).toEqual(['Fabi']);
+    expect(await nomes('ordenarPor=statusOficial&tamanhoPagina=100')).toEqual([
+      'Ana',
+      'Carla',
+      'Gabi',
+      'Bia',
+      'Dani',
+      'Eva',
+      'Fabi',
+    ]);
+    expect(await nomes('ordenarPor=codigoMk&sentido=decrescente')).toEqual([
+      'Gabi',
+      'Dani',
+      'Ana',
+      'Fabi',
+      'Bia',
+      'Carla',
+      'Eva',
+    ]);
+    expect(await nomes('ordenarPor=nome&sentido=decrescente')).toEqual([
+      'Gabi',
+      'Fabi',
+      'Eva',
+      'Dani',
+      'Carla',
+      'Bia',
+      'Ana',
+    ]);
+    // Sem ordenarPor, a ordem de sempre (nome).
+    expect(await nomes('sentido=decrescente')).toEqual(['Ana', 'Bia', 'Carla', 'Dani', 'Eva', 'Fabi', 'Gabi']);
+
+    expect((await cliente.get('/api/consultoras?ordenarPor=telefone')).status).toBe(400);
+    expect((await cliente.get('/api/consultoras?ordenarPor=nome&sentido=desc')).status).toBe(400);
+  });
+
   it('resumo conta por status oficial ("A confirmar" = sem status)', async () => {
     const cliente = new Cliente(app, novoContexto('diretora'));
     await criarConsultora(cliente, { nome: 'Com status', statusOficial: 'A3' });

@@ -7,8 +7,10 @@
  */
 import { Injectable } from '@nestjs/common';
 import {
+  ETAPAS_DO_POTENCIAL,
   ETAPAS_EM_ANDAMENTO,
   FUSO_HORARIO_DA_UNIDADE,
+  type COLUNAS_ORDENAVEIS_DE_POTENCIAIS,
   type AtualizarPotencialValidado,
   type CriarPotencialValidado,
   type EtapaDoPotencial,
@@ -19,8 +21,8 @@ import {
   type RegistrarContatoValidado,
   type ResumoPotenciais,
 } from '@central/contratos';
-import { Banco, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
-import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
+import { Banco, ordenarPela, posicaoNaLista, type ContextoDaUnidade, type Transacao } from '@central/nucleo/banco';
+import { and, asc, count, desc, eq, gte, ilike, inArray, lt, or, sql, type SQL, type SQLWrapper } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { consultora } from '../consultoras/consultoras.schema.js';
 import { escaparLike } from '../consultoras/consultoras.repository.js';
@@ -115,6 +117,16 @@ export interface PotencialParaAlterar {
   iniciadoraId: string | null;
 }
 
+/**
+ * O que cada coluna do cabeçalho ordena. A chave vem da lista fechada do contrato, nunca do texto da URL. A etapa
+ * segue a ordem do funil, não a do alfabeto.
+ */
+const ordenaveis = {
+  nome: potencial.nome,
+  etapa: posicaoNaLista(potencial.etapa, ETAPAS_DO_POTENCIAL),
+  proximoContatoEm: potencial.proximoContatoEm,
+} satisfies Record<(typeof COLUNAS_ORDENAVEIS_DE_POTENCIAIS)[number], SQLWrapper>;
+
 @Injectable()
 export class PotenciaisRepository {
   constructor(private readonly banco: Banco) {}
@@ -177,10 +189,12 @@ export class PotenciaisRepository {
     }
     const filtro = and(...condicoes);
     const [totalizacao] = await tx.select({ total: count() }).from(potencial).where(filtro);
-    // Próximo contato mais antigo primeiro (os atrasados aparecem no topo); sem data, no fim.
+    // A coluna pedida vem primeiro. A ordem de sempre desempata: próximo contato mais antigo primeiro (os
+    // atrasados no topo), sem data no fim; o id deixa a paginação estável.
+    const pedida = filtros.ordenarPor ? [ordenarPela(ordenaveis[filtros.ordenarPor], filtros.sentido)] : [];
     const linhas = await this.consulta(tx)
       .where(filtro)
-      .orderBy(sql`${potencial.proximoContatoEm} asc nulls last`, asc(potencial.nome), asc(potencial.id))
+      .orderBy(...pedida, sql`${potencial.proximoContatoEm} asc nulls last`, asc(potencial.nome), asc(potencial.id))
       .limit(filtros.tamanhoPagina)
       .offset((filtros.pagina - 1) * filtros.tamanhoPagina);
     return {
