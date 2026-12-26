@@ -106,8 +106,8 @@ export const atualizarPotencialSchema = z
 export type AtualizarPotencial = z.input<typeof atualizarPotencialSchema>;
 export type AtualizarPotencialValidado = z.output<typeof atualizarPotencialSchema>;
 
-/** Colunas que a lista de potenciais ordena. A etapa segue a ordem do funil, não a alfabética. */
-export const COLUNAS_ORDENAVEIS_DE_POTENCIAIS = ['nome', 'etapa', 'proximoContatoEm', 'ultimoContatoEm'] as const;
+/** Colunas que a lista de potenciais ordena (as da tabela). A etapa segue a ordem do funil, não a alfabética. */
+export const COLUNAS_ORDENAVEIS_DE_POTENCIAIS = ['nome', 'etapa', 'proximoContatoEm'] as const;
 
 export const listarPotenciaisQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,

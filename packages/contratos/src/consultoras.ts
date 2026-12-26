@@ -109,8 +109,8 @@ export const atualizarConsultoraSchema = z
 export type AtualizarConsultora = z.input<typeof atualizarConsultoraSchema>;
 export type AtualizarConsultoraValidada = z.output<typeof atualizarConsultoraSchema>;
 
-/** Colunas que a lista de consultoras ordena (cabeçalho da tela 02). */
-export const COLUNAS_ORDENAVEIS_DE_CONSULTORAS = ['nome', 'codigoMk', 'statusOficial', 'dataInicio'] as const;
+/** Colunas que a lista de consultoras ordena: as que a tabela da tela 02 mostra. */
+export const COLUNAS_ORDENAVEIS_DE_CONSULTORAS = ['nome', 'codigoMk', 'statusOficial'] as const;
 
 export const listarConsultorasQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,

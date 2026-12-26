@@ -172,9 +172,9 @@ describe('configuração e texto do consentimento', () => {
 });
 
 describe('listarClientesQuerySchema', () => {
-  it('ordena por nome ou data do cadastro', () => {
-    expect(listarClientesQuerySchema.parse({ ordenarPor: 'criadoEm' }).ordenarPor).toBe('criadoEm');
-    expect(listarClientesQuerySchema.safeParse({ ordenarPor: 'email' }).success).toBe(false);
+  it('ordena pela coluna da tabela: o nome', () => {
+    expect(listarClientesQuerySchema.parse({ ordenarPor: 'nome', sentido: 'decrescente' }).sentido).toBe('decrescente');
+    expect(listarClientesQuerySchema.safeParse({ ordenarPor: 'criadoEm' }).success).toBe(false);
   });
 
   it('padrão: ativas, primeira página', () => {

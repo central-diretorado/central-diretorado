@@ -106,8 +106,9 @@ describe('converterPotencialSchema', () => {
 });
 
 describe('listarPotenciaisQuerySchema', () => {
-  it('ordena por nome, etapa, próximo contato ou último contato', () => {
-    expect(listarPotenciaisQuerySchema.parse({ ordenarPor: 'ultimoContatoEm' }).ordenarPor).toBe('ultimoContatoEm');
+  it('ordena pelas colunas da tabela: nome, etapa ou retorno (próximo contato)', () => {
+    expect(listarPotenciaisQuerySchema.parse({ ordenarPor: 'proximoContatoEm' }).ordenarPor).toBe('proximoContatoEm');
+    expect(listarPotenciaisQuerySchema.safeParse({ ordenarPor: 'ultimoContatoEm' }).success).toBe(false);
     expect(listarPotenciaisQuerySchema.safeParse({ ordenarPor: 'telefone' }).success).toBe(false);
   });
 

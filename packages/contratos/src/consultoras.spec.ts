@@ -78,12 +78,13 @@ describe('listarConsultorasQuerySchema', () => {
     expect(listarConsultorasQuerySchema.safeParse({ tamanhoPagina: '500' }).success).toBe(false);
   });
 
-  it('ordena por nome, código MK, status ou data de início', () => {
+  it('ordena pelas colunas da tabela: nome, código MK ou status', () => {
     expect(listarConsultorasQuerySchema.parse({ ordenarPor: 'statusOficial', sentido: 'decrescente' })).toMatchObject({
       ordenarPor: 'statusOficial',
       sentido: 'decrescente',
     });
     expect(listarConsultorasQuerySchema.safeParse({ ordenarPor: 'telefone' }).success).toBe(false);
+    expect(listarConsultorasQuerySchema.safeParse({ ordenarPor: 'dataInicio' }).success).toBe(false);
   });
 
   it('filtra por um ou mais status separados por vírgula (as ativas: A1,A2,A3)', () => {

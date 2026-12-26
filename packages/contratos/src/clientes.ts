@@ -149,8 +149,8 @@ export const atualizarClienteSchema = z
 export type AtualizarCliente = z.input<typeof atualizarClienteSchema>;
 export type AtualizarClienteValidado = z.output<typeof atualizarClienteSchema>;
 
-/** Colunas que a lista de clientes ordena. */
-export const COLUNAS_ORDENAVEIS_DE_CLIENTES = ['nome', 'criadoEm'] as const;
+/** Colunas que a lista de clientes ordena: a tabela só tem o nome para ordenar. */
+export const COLUNAS_ORDENAVEIS_DE_CLIENTES = ['nome'] as const;
 
 export const listarClientesQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,

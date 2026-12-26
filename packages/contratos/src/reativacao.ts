@@ -206,8 +206,13 @@ export type ListarAcompanhamentosQueryValidada = z.output<typeof listarAcompanha
  * A BASE: consultoras não arquivadas com status oficial entre os elegíveis da unidade ("Base elegível" do PDF),
  * com o acompanhamento em andamento, se houver.
  */
-/** Colunas que a base da reativação ordena. */
-export const COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO = ['nome', 'statusOficial', 'proximoContatoEm'] as const;
+/** Colunas que a base da reativação ordena: as da tabela, com o próximo contato do acompanhamento em andamento. */
+export const COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO = [
+  'nome',
+  'statusOficial',
+  'ultimoContatoEm',
+  'proximoContatoEm',
+] as const;
 
 export const listarBaseDaReativacaoQuerySchema = z.strictObject({
   ...paginacaoQuerySchema.shape,

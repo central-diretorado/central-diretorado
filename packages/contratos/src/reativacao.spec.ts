@@ -98,7 +98,10 @@ describe('registrarContatoDeReativacaoSchema', () => {
 });
 
 describe('listarBaseDaReativacaoQuerySchema', () => {
-  it('ordena por nome, status ou próximo contato', () => {
+  it('ordena pelas colunas da tabela: nome, status, último contato ou próximo contato', () => {
+    expect(listarBaseDaReativacaoQuerySchema.parse({ ordenarPor: 'ultimoContatoEm' }).ordenarPor).toBe(
+      'ultimoContatoEm',
+    );
     expect(listarBaseDaReativacaoQuerySchema.parse({ ordenarPor: 'statusOficial' }).ordenarPor).toBe('statusOficial');
     expect(listarBaseDaReativacaoQuerySchema.safeParse({ ordenarPor: 'codigoMk' }).success).toBe(false);
   });
