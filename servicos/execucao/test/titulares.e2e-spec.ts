@@ -107,6 +107,42 @@ describe('exportação da execução', () => {
     expect(registrosDe(exportacao, 'ficha_da_cliente')).toEqual([]);
   });
 
+  it('traz o passo a passo aplicado à consultora, as etapas dele e as tarefas de que ela é a responsável', async () => {
+    const consultoraId = randomUUID();
+    const roteiroId = await criar('/api/roteiros', { nome: `Roteiro ${randomUUID().slice(0, 8)}` });
+    await diretora.post(`/api/roteiros/${roteiroId}/etapas`, {
+      titulo: 'Boas-vindas',
+      quemFaz: 'diretora',
+      prazoEmDias: 0,
+    });
+    await diretora.post(`/api/roteiros/${roteiroId}/etapas`, {
+      titulo: 'Lista de nomes',
+      quemFaz: 'consultora',
+      prazoEmDias: 2,
+    });
+    const aplicacao = await diretora.post(`/api/roteiros/${roteiroId}/aplicacoes`, {
+      vinculo: { tipo: 'consultora', id: consultoraId },
+    });
+    expect(aplicacao.status, JSON.stringify(aplicacao.corpo)).toBe(201);
+    const { id: aplicacaoId, etapas } = aplicacao.json<{ id: string; etapas: { id: string }[] }>();
+    // Responsável por uma tarefa ligada a outra pessoa: entra também.
+    const comoResponsavel = await criar('/api/tarefas', {
+      titulo: 'Ajudar no evento do potencial',
+      responsavelConsultoraId: consultoraId,
+      vinculo: { tipo: 'potencial', id: randomUUID() },
+    });
+    await criar('/api/tarefas', { titulo: 'De outra responsável', responsavelConsultoraId: randomUUID() });
+
+    const registros = registrosDe(await exportar(diretora, `consultoraId=${consultoraId}`), 'tarefas');
+
+    expect(registros.map((registro) => registro.id).sort()).toEqual(
+      [aplicacaoId, ...etapas.map((etapa) => etapa.id), comoResponsavel].sort(),
+    );
+    const daAplicacao = registros.find((registro) => registro.id === aplicacaoId);
+    expect(daAplicacao?.dados).toMatchObject({ roteiroId, vinculoTipo: 'consultora', vinculoId: consultoraId });
+    expect(daAplicacao?.historico.map((alteracao) => alteracao.operacao)).toEqual(['INSERT']);
+  });
+
   it('traz a ficha da cliente com o histórico e todos os consentimentos, concessões e revogações', async () => {
     const criada = await diretora.post('/api/clientes', { nome: 'Cliente Exportada', maioridadeConfirmada: true });
     expect(criada.status, JSON.stringify(criada.corpo)).toBe(201);

@@ -24,11 +24,11 @@ import { and, asc, count, eq, gte, ilike, inArray, lt, or, sql, type SQL } from 
 import { tarefa } from './tarefas.schema.js';
 
 /** Hoje (date) no fuso da unidade. O fuso vai como parâmetro, nunca concatenado. */
-const HOJE = sql`(now() at time zone ${FUSO_HORARIO_DA_UNIDADE}::text)::date`;
+export const HOJE = sql`(now() at time zone ${FUSO_HORARIO_DA_UNIDADE}::text)::date`;
 const INICIO_DO_MES = sql`(date_trunc('month', now() at time zone ${FUSO_HORARIO_DA_UNIDADE}::text))::date`;
 
-const aberta = inArray(tarefa.estado, [...ESTADOS_ABERTOS]);
-const vencida = and(aberta, lt(tarefa.prazo, HOJE));
+export const aberta = inArray(tarefa.estado, [...ESTADOS_ABERTOS]);
+export const vencida = and(aberta, lt(tarefa.prazo, HOJE));
 
 /** Conta as linhas que atendem à condição (o count do PostgreSQL vem como texto; vira número). */
 const contarSe = (condicao: SQL | undefined) => sql<number>`count(*) filter (where ${condicao})`.mapWith(Number);
@@ -38,7 +38,8 @@ function escaparLike(texto: string): string {
   return texto.replace(/[\\%_]/g, (caractere) => `\\${caractere}`);
 }
 
-const colunas = {
+/** Colunas da tarefa como a API devolve (também usadas pelo checklist do passo a passo). */
+export const colunasDaTarefa = {
   id: tarefa.id,
   titulo: tarefa.titulo,
   descricao: tarefa.descricao,
@@ -47,15 +48,18 @@ const colunas = {
   prazo: tarefa.prazo,
   vencida: sql<boolean>`coalesce(${vencida}, false)`,
   responsavelId: tarefa.responsavelId,
+  responsavelConsultoraId: tarefa.responsavelConsultoraId,
+  acompanhanteId: tarefa.acompanhanteId,
   vinculoTipo: tarefa.vinculoTipo,
   vinculoId: tarefa.vinculoId,
+  aplicacaoDeRoteiroId: tarefa.aplicacaoDeRoteiroId,
   resultado: tarefa.resultado,
   concluidaEm: tarefa.concluidaEm,
   criadoEm: tarefa.criadoEm,
   atualizadoEm: tarefa.atualizadoEm,
 };
 
-interface Linha {
+export interface LinhaDaTarefa {
   id: string;
   titulo: string;
   descricao: string | null;
@@ -64,15 +68,18 @@ interface Linha {
   prazo: string | null;
   vencida: boolean;
   responsavelId: string | null;
+  responsavelConsultoraId: string | null;
+  acompanhanteId: string | null;
   vinculoTipo: string | null;
   vinculoId: string | null;
+  aplicacaoDeRoteiroId: string | null;
   resultado: string | null;
   concluidaEm: string | null;
   criadoEm: Date;
   atualizadoEm: Date;
 }
 
-function paraTarefa(linha: Linha): Tarefa {
+export function paraTarefa(linha: LinhaDaTarefa): Tarefa {
   return {
     id: linha.id,
     titulo: linha.titulo,
@@ -82,8 +89,11 @@ function paraTarefa(linha: Linha): Tarefa {
     prazo: linha.prazo,
     vencida: linha.vencida,
     responsavelId: linha.responsavelId,
+    responsavelConsultoraId: linha.responsavelConsultoraId,
+    acompanhanteId: linha.acompanhanteId,
     vinculo:
       linha.vinculoTipo && linha.vinculoId ? { tipo: linha.vinculoTipo as TipoDeVinculo, id: linha.vinculoId } : null,
+    aplicacaoDeRoteiroId: linha.aplicacaoDeRoteiroId,
     resultado: linha.resultado,
     concluidaEm: linha.concluidaEm,
     criadoEm: linha.criadoEm.toISOString(),
@@ -92,7 +102,7 @@ function paraTarefa(linha: Linha): Tarefa {
 }
 
 /** Vínculo do contrato ({ tipo, id } | null | undefined) para as duas colunas da tabela. */
-function colunasDoVinculo(vinculo: CriarTarefaValidada['vinculo']) {
+export function colunasDoVinculo(vinculo: CriarTarefaValidada['vinculo']) {
   if (vinculo === undefined) return {};
   return { vinculoTipo: vinculo?.tipo ?? null, vinculoId: vinculo?.id ?? null };
 }
@@ -107,11 +117,24 @@ export class TarefasRepository {
 
   async buscar(tx: Transacao, contexto: ContextoDaUnidade, id: string): Promise<Tarefa | undefined> {
     const [linha] = await tx
-      .select(colunas)
+      .select(colunasDaTarefa)
       .from(tarefa)
       .where(and(eq(tarefa.unidadeId, contexto.unidadeId), eq(tarefa.id, id)))
       .limit(1);
     return linha ? paraTarefa(linha) : undefined;
+  }
+
+  /**
+   * A aplicação do passo a passo de que a tarefa é etapa: `null` se a tarefa é avulsa, `undefined` se a tarefa não
+   * existe na unidade. Lê sem travar: a coluna não muda depois de criada (a aplicação não tem UPDATE nela).
+   */
+  async aplicacaoDaTarefa(tx: Transacao, contexto: ContextoDaUnidade, id: string): Promise<string | null | undefined> {
+    const [linha] = await tx
+      .select({ aplicacaoDeRoteiroId: tarefa.aplicacaoDeRoteiroId })
+      .from(tarefa)
+      .where(and(eq(tarefa.unidadeId, contexto.unidadeId), eq(tarefa.id, id)))
+      .limit(1);
+    return linha ? linha.aplicacaoDeRoteiroId : undefined;
   }
 
   /** Lê o estado e BLOQUEIA a linha até o fim da transação: alterações simultâneas acontecem uma por vez. */
@@ -149,7 +172,7 @@ export class TarefasRepository {
     const [totalizacao] = await tx.select({ total: count() }).from(tarefa).where(filtro);
     // Prazo mais próximo primeiro (as vencidas no topo), depois a prioridade mais alta.
     const linhas = await tx
-      .select(colunas)
+      .select(colunasDaTarefa)
       .from(tarefa)
       .where(filtro)
       .orderBy(
@@ -190,7 +213,10 @@ export class TarefasRepository {
     return tarefaCriada;
   }
 
-  /** Edição pelos campos do contrato (o vínculo vira as duas colunas da tabela). */
+  /**
+   * Edição pelos campos do contrato (o vínculo vira as duas colunas da tabela). Informar uma responsável tira a outra:
+   * a tarefa tem uma só (CHECK `tarefa_um_responsavel`).
+   */
   atualizar(
     tx: Transacao,
     contexto: ContextoDaUnidade,
@@ -198,7 +224,11 @@ export class TarefasRepository {
     dados: AtualizarTarefaValidada,
   ): Promise<Tarefa | undefined> {
     const { vinculo, ...resto } = dados;
-    return this.gravar(tx, contexto, id, { ...resto, ...colunasDoVinculo(vinculo) });
+    const responsavel = {
+      ...(dados.responsavelId && dados.responsavelConsultoraId === undefined ? { responsavelConsultoraId: null } : {}),
+      ...(dados.responsavelConsultoraId && dados.responsavelId === undefined ? { responsavelId: null } : {}),
+    };
+    return this.gravar(tx, contexto, id, { ...resto, ...responsavel, ...colunasDoVinculo(vinculo) });
   }
 
   /** Conclusão: estado, resultado e dia juntos (o CHECK do banco exige os três coerentes). */

@@ -49,6 +49,12 @@ export const declaracoesDePermissao = {
    */
   trilha: ['ler', 'criar', 'editar', 'registrar'],
   /**
+   * Passo a passo (tela 06): roteiros guiados. "criar" e "editar" cuidam dos roteiros da unidade (editar inclui as
+   * etapas, arquivar e desarquivar); "aplicar" aplica um roteiro a uma pessoa e cancela uma aplicação. Aplicar cria
+   * tarefas, então também exige `tarefa:criar` (e cancelar, `tarefa:editar`).
+   */
+  roteiro: ['ler', 'criar', 'editar', 'aplicar'],
+  /**
    * Clientes (tela 05). São da unidade: só a diretora e a administradora acessam. "editar" inclui arquivar,
    * desarquivar e registrar o consentimento de ofertas; "configurar" define o nome que entra no texto do consentimento.
    */
@@ -99,6 +105,7 @@ export const papeis = {
     curso: ['ler', 'criar', 'editar', 'registrar'],
     meta: ['ler', 'editar'],
     trilha: ['ler', 'criar', 'editar', 'registrar'],
+    roteiro: ['ler', 'criar', 'editar', 'aplicar'],
     cliente: ['ler', 'criar', 'editar', 'configurar'],
     produto: ['ler', 'criar', 'editar'],
     venda: ['ler', 'criar', 'editar'],
@@ -116,6 +123,7 @@ export const papeis = {
     curso: ['ler', 'criar', 'editar', 'registrar'],
     meta: ['ler', 'editar'],
     trilha: ['ler', 'criar', 'editar', 'registrar'],
+    roteiro: ['ler', 'criar', 'editar', 'aplicar'],
     cliente: ['ler', 'criar', 'editar', 'configurar'],
     produto: ['ler', 'criar', 'editar'],
     venda: ['ler', 'criar', 'editar'],

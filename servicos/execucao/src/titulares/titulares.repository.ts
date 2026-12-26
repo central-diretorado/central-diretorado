@@ -1,6 +1,7 @@
 /**
  * Exportação dos dados de uma titular na execução (ADR 0032): tarefas e compromissos ligados à consultora ou ao
- * potencial, a ficha da cliente, todos os registros de consentimento de ofertas (concessões e revogações) e as compras
+ * potencial, as tarefas de que a consultora é a responsável, os passo a passo (roteiros) aplicados a ela, a ficha da
+ * cliente, todos os registros de consentimento de ofertas (concessões e revogações) e as compras
  * da cliente, com os itens e os recebimentos e estornos.
  * Só leitura, dentro de `naUnidade` e com filtro por `unidade_id` em toda consulta. Um ID de outra unidade não acha nada.
  */
@@ -10,6 +11,7 @@ import type { ExportarDadosDoTitularQueryValidada, SecaoExportada } from '@centr
 import { Banco, type ContextoDaUnidade, montarSecaoExportada } from '@central/nucleo/banco';
 import { compromisso } from '../agenda/agenda.schema.js';
 import { cliente, consentimentoDeOfertas } from '../clientes/clientes.schema.js';
+import { aplicacaoDeRoteiro } from '../roteiros/roteiros.schema.js';
 import { tarefa } from '../tarefas/tarefas.schema.js';
 import { itemDaVenda, movimentoDaVenda, venda } from '../vendas/vendas.schema.js';
 
@@ -29,7 +31,7 @@ const CAMPOS_DO_ITEM_EXPORTADOS = {
   precoUnitarioEmCentavos: itemDaVenda.precoUnitarioEmCentavos,
 };
 
-type TabelaComVinculo = typeof tarefa | typeof compromisso;
+type TabelaComVinculo = typeof tarefa | typeof compromisso | typeof aplicacaoDeRoteiro;
 
 /** Vínculo com a consultora ou com o potencial. A conta de acesso não entra: tarefa e compromisso não são dela. */
 function filtroDoVinculo(tabela: TabelaComVinculo, pessoa: ExportarDadosDoTitularQueryValidada): SQL | undefined {
@@ -50,12 +52,26 @@ export class TitularesRepository {
   exportar(contexto: ContextoDaUnidade, pessoa: ExportarDadosDoTitularQueryValidada): Promise<SecaoExportada[]> {
     const unidadeId = contexto.unidadeId;
     return this.banco.naUnidade(contexto, async (tx) => {
+      // Tarefas ligadas à pessoa e as de que a consultora é a responsável (com ou sem login).
       const vinculoDaTarefa = filtroDoVinculo(tarefa, pessoa);
-      const tarefas = vinculoDaTarefa
+      const daTarefa = [
+        ...(vinculoDaTarefa ? [vinculoDaTarefa] : []),
+        ...(pessoa.consultoraId ? [eq(tarefa.responsavelConsultoraId, pessoa.consultoraId)] : []),
+      ];
+      const tarefas =
+        daTarefa.length > 0
+          ? await tx
+              .select()
+              .from(tarefa)
+              .where(and(eq(tarefa.unidadeId, unidadeId), or(...daTarefa)))
+          : [];
+      // Os passo a passo aplicados à pessoa: só IDs, datas e o andamento (as etapas são as tarefas acima).
+      const vinculoDaAplicacao = filtroDoVinculo(aplicacaoDeRoteiro, pessoa);
+      const aplicacoes = vinculoDaAplicacao
         ? await tx
             .select()
-            .from(tarefa)
-            .where(and(eq(tarefa.unidadeId, unidadeId), vinculoDaTarefa))
+            .from(aplicacaoDeRoteiro)
+            .where(and(eq(aplicacaoDeRoteiro.unidadeId, unidadeId), vinculoDaAplicacao))
         : [];
 
       const vinculoDoCompromisso = filtroDoVinculo(compromisso, pessoa);
@@ -116,7 +132,10 @@ export class TitularesRepository {
 
       // Uma seção de cada vez: nada de consultas paralelas na mesma transação.
       return [
-        await montarSecaoExportada(tx, unidadeId, 'tarefas', [{ tabela: getTableName(tarefa), linhas: tarefas }]),
+        await montarSecaoExportada(tx, unidadeId, 'tarefas', [
+          { tabela: getTableName(tarefa), linhas: tarefas },
+          { tabela: getTableName(aplicacaoDeRoteiro), linhas: aplicacoes },
+        ]),
         await montarSecaoExportada(tx, unidadeId, 'compromissos', [
           { tabela: getTableName(compromisso), linhas: compromissos },
         ]),

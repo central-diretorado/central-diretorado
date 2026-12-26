@@ -4,8 +4,11 @@
  * núcleo (`tarefaDeEliminacaoDeTitular`).
  *
  * Alcança os mesmos registros que a exportação (titulares.repository.ts):
- * - Tarefas e compromissos ligados à consultora ou ao potencial: anonimizados. O título vira fixo; descrição, local e
- *   resultado ficam vazios. Estado, datas, responsável e o vínculo (só IDs) ficam.
+ * - Tarefas e compromissos ligados à consultora ou ao potencial, e as tarefas de que a consultora é a responsável:
+ *   anonimizados. O título vira fixo; descrição, local e resultado ficam vazios. Estado, datas, responsáveis e o vínculo
+ *   (só IDs) ficam.
+ * - Passo a passo aplicado à pessoa: fica como está. Só guarda IDs, datas, o andamento e o motivo de uma lista fechada;
+ *   as etapas são as tarefas, anonimizadas acima.
  * - Cliente: a ficha é anonimizada (nome fixo; telefone, e-mail, tipo de pele, necessidades, interesses e canal
  *   vazios). Os consentimentos de ofertas dela são apagados. As vendas e os recebimentos ficam, apontando para a ficha
  *   anonimizada: eles só guardam o `cliente_id`.
@@ -48,11 +51,15 @@ export const regrasDeEliminacaoDaExecucao: RegrasDeEliminacao = {
     const apagados: RegistroEliminado[] = [];
 
     const vinculoDaTarefa = doVinculo(tarefa, pessoa.consultoraId, pessoa.potencialId);
-    if (vinculoDaTarefa) {
+    const daTarefa = [
+      ...(vinculoDaTarefa ? [vinculoDaTarefa] : []),
+      ...(pessoa.consultoraId ? [eq(tarefa.responsavelConsultoraId, pessoa.consultoraId)] : []),
+    ];
+    if (daTarefa.length > 0) {
       const tarefas = await tx
         .update(tarefa)
         .set({ titulo: TITULO_DE_TAREFA_ANONIMIZADA, descricao: null, resultado: null })
-        .where(and(eq(tarefa.unidadeId, unidadeId), vinculoDaTarefa))
+        .where(and(eq(tarefa.unidadeId, unidadeId), or(...daTarefa)))
         .returning({ id: tarefa.id });
       anonimizados.push(...como('tarefa')(tarefas));
     }

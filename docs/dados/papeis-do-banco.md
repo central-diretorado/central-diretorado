@@ -89,7 +89,9 @@ do `npm run banco:migrar`: a migração para com uma mensagem clara se o papel n
 | equipe          | `registro_auditoria`       | SELECT, INSERT (somente acréscimo)                                                         |
 | equipe          | `nest_outbox.*`            | SELECT/INSERT/UPDATE/DELETE em `messages`, `dead_letters`, `inbox`; SELECT em `migrations` |
 | equipe          | `anonimizacao_pendente`    | INSERT (só anota o pedido de eliminação; sem SELECT nem DELETE)                            |
-| execução        | `tarefa`                   | SELECT, INSERT, UPDATE (sem DELETE: quem desiste cancela)                                  |
+| execução        | `tarefa`                   | SELECT, INSERT, UPDATE por coluna (sem a aplicação e a posição do roteiro; sem DELETE)     |
+| execução        | `roteiro`                  | SELECT, INSERT, UPDATE (sem DELETE: o roteiro é arquivado)                                 |
+| execução        | `aplicacao_de_roteiro`     | SELECT, INSERT, UPDATE só nas colunas do andamento e do cancelamento (sem DELETE)          |
 | execução        | `compromisso`              | SELECT, INSERT, UPDATE (sem DELETE: quem desiste cancela)                                  |
 | execução        | `cliente`                  | SELECT, INSERT, UPDATE (sem DELETE: a ficha é arquivada)                                   |
 | execução        | `consentimento_de_ofertas` | SELECT, INSERT (somente acréscimo: é a prova do consentimento)                             |

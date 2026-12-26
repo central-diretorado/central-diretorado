@@ -57,6 +57,13 @@ describe('papelTemPermissao', () => {
     expect(papelTemPermissao('consultora', { trilha: ['ler'] })).toBe(false);
   });
 
+  it('concede à diretora e ao administrador os roteiros do passo a passo; a consultora ainda não os vê', () => {
+    for (const papel of ['diretora', 'administrador']) {
+      expect(papelTemPermissao(papel, { roteiro: ['ler', 'criar', 'editar', 'aplicar'] })).toBe(true);
+    }
+    expect(papelTemPermissao('consultora', { roteiro: ['ler'] })).toBe(false);
+  });
+
   it('concede à diretora e ao administrador as clientes da unidade; a consultora não as vê', () => {
     for (const papel of ['diretora', 'administrador']) {
       expect(papelTemPermissao(papel, { cliente: ['ler', 'criar', 'editar', 'configurar'] })).toBe(true);

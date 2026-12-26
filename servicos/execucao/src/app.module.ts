@@ -1,5 +1,5 @@
 /**
- * Serviço de EXECUÇÃO: tarefas, agenda, clientes e vendas; em seguida, passo a passo (ADR 0005).
+ * Serviço de EXECUÇÃO: tarefas, agenda, clientes, vendas e passo a passo (ADR 0005).
  * Só atende requisições com TOKEN DE CONTEXTO válido (GuardaDeContexto), que o gateway obtém da identidade.
  * Arquitetura: docs/arquitetura/visao-geral.md. Serviço: docs/servicos/execucao.md.
  */
@@ -15,6 +15,7 @@ import { AgendaModule } from './agenda/agenda.module.js';
 import { ClientesModule } from './clientes/clientes.module.js';
 import * as esquema from './banco/esquema.js';
 import { MensageriaModule } from './mensageria/mensageria.module.js';
+import { RoteirosModule } from './roteiros/roteiros.module.js';
 import { TarefasModule } from './tarefas/tarefas.module.js';
 import { VendasModule } from './vendas/vendas.module.js';
 import { TitularesModule } from './titulares/titulares.module.js';
@@ -63,6 +64,7 @@ export class AppModule {
         AgendaModule,
         ClientesModule,
         VendasModule,
+        RoteirosModule,
         TitularesModule,
         MensageriaModule,
         SaudeModule.registrar({

@@ -68,6 +68,46 @@ describe('cadastro', () => {
     expect(titulos((await unidade.get(`/api/tarefas?responsavel=${outraPessoa}`)).json())).toEqual(['De outra pessoa']);
   });
 
+  it('a responsável pode ser uma consultora sem login; informar uma responsável tira a outra', async () => {
+    const unidade = new Cliente(app, novoContexto('diretora'));
+    const consultoraId = randomUUID();
+    const acompanhante = unidade.contexto.usuarioId;
+    const criada = await criarTarefa(unidade, {
+      titulo: 'Montar lista de nomes',
+      responsavelConsultoraId: consultoraId,
+      acompanhanteId: acompanhante,
+    });
+    // Com a consultora como responsável, a tarefa não fica também com quem criou.
+    expect(criada).toMatchObject({
+      responsavelId: null,
+      responsavelConsultoraId: consultoraId,
+      acompanhanteId: acompanhante,
+      aplicacaoDeRoteiroId: null,
+    });
+
+    const paraPessoa = await unidade.patch(`/api/tarefas/${criada.id}`, { responsavelId: acompanhante });
+    expect(paraPessoa.json<Tarefa>()).toMatchObject({ responsavelId: acompanhante, responsavelConsultoraId: null });
+    const paraConsultora = await unidade.patch(`/api/tarefas/${criada.id}`, { responsavelConsultoraId: consultoraId });
+    expect(paraConsultora.json<Tarefa>()).toMatchObject({ responsavelId: null, responsavelConsultoraId: consultoraId });
+    const semAcompanhante = await unidade.patch(`/api/tarefas/${criada.id}`, { acompanhanteId: null });
+    expect(semAcompanhante.json<Tarefa>().acompanhanteId).toBeNull();
+
+    const duas = await unidade.post('/api/tarefas', {
+      titulo: 'Duas responsáveis',
+      responsavelId: acompanhante,
+      responsavelConsultoraId: consultoraId,
+    });
+    expect(duas.status).toBe(400);
+    expect(
+      (
+        await unidade.patch(`/api/tarefas/${criada.id}`, {
+          responsavelId: acompanhante,
+          responsavelConsultoraId: consultoraId,
+        })
+      ).status,
+    ).toBe(400);
+  });
+
   it('edita campos, troca e remove o vínculo e filtra pelo vínculo', async () => {
     const unidade = new Cliente(app, novoContexto('diretora'));
     const consultoraId = randomUUID();

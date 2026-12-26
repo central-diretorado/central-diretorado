@@ -8,6 +8,17 @@ lançamento. Todo PR com mudança visível atualiza a seção "Não lançado".
 
 ### Adicionado
 
+- **Passo a passo, a API** (PR 1, [ADR 0035](docs/adr/0035-passo-a-passo-com-etapas-que-viram-tarefas.md),
+  [serviço de execução](docs/servicos/execucao.md#passo-a-passo)): a tela 06 segue o relatório de 19/12/2026
+  ("roteiros guiados"). A diretora cadastra roteiros (etapas com quem faz e prazo "hoje" ou "dia N") e aplica um a
+  uma consultora, a um potencial ou à unidade; cada etapa vira uma tarefa, com a responsável que a etapa diz: a
+  diretora, a consultora (mesmo sem login, e a diretora marca por ela) ou as duas (a consultora responde, a diretora
+  acompanha). Uma aplicação ativa por roteiro e por pessoa; concluir a última etapa conclui o passo a passo, e
+  cancelar pede um motivo e cancela só as etapas em aberto. O progresso (concluídas ÷ total, com as vencidas) sai das
+  tarefas. A tarefa ganhou a consultora como responsável e a acompanhante. A exportação e a eliminação de titulares
+  da execução incluem as tarefas de que a consultora é a responsável e o passo a passo aplicado a ela. Permissão
+  `roteiro` só para a diretora e a administradora. As telas e os roteiros de exemplo da demonstração vêm no PR 2.
+
 - **A demonstração volta ao Droplet da DigitalOcean**
   ([ADR 0033](docs/adr/0033-ambiente-de-demonstracao.md#volta-do-droplet-atualização-de-21122026),
   [guia](docs/guias/demonstracao.md)): o `infra/demo/subir.sh` prepara um Ubuntu 24.04 (SSH só por chave, UFW só com

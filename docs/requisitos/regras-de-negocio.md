@@ -71,6 +71,15 @@ Implementadas (com teste) e previstas. Regras que cruzam serviços indicam o eve
 | Recebimento em partes, nunca acima do que falta; o lançado por engano é removido, sem sumir do histórico          | execução            | 422 `VALOR_ACIMA_DO_SALDO` + `UPDATE` só em `removido_*`         |
 | Dia da compra nunca no futuro; o item copia nome, preço e custo da hora                                           | execução            | 422 `DATA_NO_FUTURO` + colunas no `item_da_venda`                |
 | Produto do catálogo é arquivado, nunca apagado; nome único na unidade                                             | execução            | sem `DELETE` + 409 `PRODUTO_DUPLICADO`, `PRODUTO_ARQUIVADO`      |
+| Passo a passo: aplicar o roteiro cria uma tarefa por etapa, sem módulo paralelo (relatório de 19/12, item 8)      | execução            | `aplicacao_de_roteiro` + `tarefa` (ADR 0035)                     |
+| A responsável da etapa é quem a etapa diz que faz; "as duas": a consultora responde e a diretora acompanha        | execução            | `responsavel_consultora_id` e `acompanhante_id` na `tarefa`      |
+| A diretora marca a etapa pela consultora sem login, e o histórico guarda quem marcou                              | execução            | gatilho `registrar_auditoria`                                    |
+| Prazo "hoje" ou "dia N" em dias corridos a partir do início, no fuso da unidade                                   | contratos/execução  | `somarDias` + `hojeNoFuso`                                       |
+| Uma aplicação ativa por roteiro e por pessoa; aplicar de novo só depois de concluir ou cancelar                   | execução            | índice único parcial + 409 `APLICACAO_EM_ANDAMENTO`              |
+| Cancelar o passo a passo pede motivo da lista e cancela só as etapas em aberto; as concluídas ficam               | execução            | `motivo_do_cancelamento` + CHECK                                 |
+| Progresso do passo a passo = etapas concluídas ÷ total, contado das tarefas a cada leitura                        | execução            | `progresso` da aplicação                                         |
+| Roteiro aplicado a um potencial que vira consultora continua ligado à pessoa                                      | execução            | vínculo não muda na conversão (ponta a ponta)                    |
+| Roteiro é arquivado, nunca apagado; arquivado não se aplica nem se edita, e as aplicações feitas continuam        | execução            | sem `DELETE` + 409 `ROTEIRO_ARQUIVADO`                           |
 
 ## Previstas (com o evento que liga os serviços)
 

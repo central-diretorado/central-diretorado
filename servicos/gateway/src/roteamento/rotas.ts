@@ -35,6 +35,7 @@ export const ROTAS: readonly Rota[] = [
   { prefixo: '/api/clientes', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/produtos', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/vendas', destino: 'execucao', modo: 'protegida' },
+  { prefixo: '/api/roteiros', destino: 'execucao', modo: 'protegida' },
   { prefixo: '/api/cursos', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/metas', destino: 'desenvolvimento', modo: 'protegida' },
   { prefixo: '/api/trilhas', destino: 'desenvolvimento', modo: 'protegida' },

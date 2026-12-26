@@ -528,6 +528,159 @@ describe('vendas (tabelas produto, venda, item_da_venda e movimento_da_venda)', 
   });
 });
 
+describe('passo a passo (tabelas roteiro e aplicacao_de_roteiro; etapas na tarefa)', () => {
+  /** Roteiro e aplicação ativa a uma consultora, com uma etapa (tarefa) na posição 0. */
+  async function novaAplicacao(
+    unidade: string,
+  ): Promise<{ roteiro: string; aplicacao: string; consultora: string; etapa: string }> {
+    return naUnidade(unidade, async (c) => {
+      const roteiro = (
+        await c.query<{ id: string }>(`insert into roteiro (unidade_id, nome) values ($1, $2) returning id`, [
+          unidade,
+          `Roteiro ${randomUUID()}`,
+        ])
+      ).rows[0]!.id;
+      const consultora = randomUUID();
+      const aplicacao = (
+        await c.query<{ id: string }>(
+          `insert into aplicacao_de_roteiro (unidade_id, roteiro_id, vinculo_tipo, vinculo_id, inicio)
+           values ($1, $2, 'consultora', $3, '2026-12-26') returning id`,
+          [unidade, roteiro, consultora],
+        )
+      ).rows[0]!.id;
+      const etapa = (
+        await c.query<{ id: string }>(
+          `insert into tarefa (unidade_id, titulo, responsavel_consultora_id, aplicacao_de_roteiro_id, posicao_no_roteiro)
+           values ($1, 'Etapa', $2, $3, 0) returning id`,
+          [unidade, consultora, aplicacao],
+        )
+      ).rows[0]!.id;
+      return { roteiro, aplicacao, consultora, etapa };
+    });
+  }
+
+  it('isola por unidade, recusa referência a outra unidade, não apaga nada e registra o histórico', async () => {
+    const { roteiro, aplicacao } = await novaAplicacao(unidadeA);
+    for (const [tabela, id] of [
+      ['roteiro', roteiro],
+      ['aplicacao_de_roteiro', aplicacao],
+    ] as const) {
+      expect(
+        (await naUnidade(unidadeB, (c) => c.query(`select id from ${tabela} where id = $1`, [id]))).rowCount,
+        tabela,
+      ).toBe(0);
+      await expect(
+        naUnidade(unidadeA, (c) => c.query(`delete from ${tabela} where id = $1`, [id])),
+        tabela,
+      ).rejects.toMatchObject({ code: '42501' });
+    }
+    // Roteiro e aplicação de outra unidade: a FK composta recusa, mesmo com a unidade certa na transação.
+    const deB = await novaAplicacao(unidadeB);
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(`insert into aplicacao_de_roteiro (unidade_id, roteiro_id, inicio) values ($1, $2, '2026-12-26')`, [
+          unidadeA,
+          deB.roteiro,
+        ]),
+      ),
+    ).rejects.toMatchObject({ code: '23503' });
+    await expect(
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into tarefa (unidade_id, titulo, aplicacao_de_roteiro_id, posicao_no_roteiro) values ($1, 'Intrusa', $2, 1)`,
+          [unidadeA, deB.aplicacao],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23503' });
+    const historico = await naUnidade(unidadeA, (c) =>
+      c.query(`select tabela from registro_auditoria where registro_id = any($1::uuid[]) order by tabela`, [
+        [roteiro, aplicacao],
+      ]),
+    );
+    expect(historico.rows).toEqual([{ tabela: 'aplicacao_de_roteiro' }, { tabela: 'roteiro' }]);
+  });
+
+  it('a aplicação só muda no andamento e no cancelamento, com coerência; a etapa não troca de aplicação', async () => {
+    const { aplicacao, etapa } = await novaAplicacao(unidadeA);
+    const atualizar = (tabela: string, sql: string, id: string) =>
+      naUnidade(unidadeA, (c) => c.query(`update ${tabela} set ${sql} where id = $1`, [id]));
+    for (const proibido of [
+      `inicio = '2026-12-01'`,
+      'roteiro_id = gen_random_uuid()',
+      'vinculo_id = gen_random_uuid()',
+    ]) {
+      await expect(atualizar('aplicacao_de_roteiro', proibido, aplicacao), proibido).rejects.toMatchObject({
+        code: '42501',
+      });
+    }
+    for (const proibido of ['aplicacao_de_roteiro_id = null', 'posicao_no_roteiro = 1', 'unidade_id = unidade_id']) {
+      await expect(atualizar('tarefa', proibido, etapa), proibido).rejects.toMatchObject({ code: '42501' });
+    }
+    const incoerentes = [
+      `estado = 'concluida'`,
+      `estado = 'cancelada', cancelada_em = now(), motivo_do_cancelamento = 'aplicado_por_engano'`,
+      `estado = 'cancelada', cancelada_em = now(), motivo_do_cancelamento = 'outro', cancelada_por = gen_random_uuid()`,
+      `estado = 'pausada'`,
+    ];
+    for (const incoerente of incoerentes) {
+      await expect(atualizar('aplicacao_de_roteiro', incoerente, aplicacao), incoerente).rejects.toMatchObject({
+        code: '23514',
+      });
+    }
+    const cancelada = await atualizar(
+      'aplicacao_de_roteiro',
+      `estado = 'cancelada', cancelada_em = now(), motivo_do_cancelamento = 'aplicado_por_engano', cancelada_por = gen_random_uuid()`,
+      aplicacao,
+    );
+    expect(cancelada.rowCount).toBe(1);
+  });
+
+  it('uma aplicação ativa por roteiro e por pessoa (a unidade conta como uma); a etapa tem posição e uma responsável', async () => {
+    const { roteiro, aplicacao, consultora } = await novaAplicacao(unidadeA);
+    const aplicar = (vinculo: string) =>
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into aplicacao_de_roteiro (unidade_id, roteiro_id, vinculo_tipo, vinculo_id, inicio)
+           values ($1, $2, ${vinculo}, '2026-12-26')`,
+          [unidadeA, roteiro],
+        ),
+      );
+    await expect(aplicar(`'consultora', '${consultora}'`)).rejects.toMatchObject({ code: '23505' });
+    await expect(aplicar(`'consultora', gen_random_uuid()`)).resolves.toMatchObject({ rowCount: 1 });
+    await expect(aplicar('null, null')).resolves.toMatchObject({ rowCount: 1 });
+    await expect(aplicar('null, null')).rejects.toMatchObject({ code: '23505' });
+    await expect(aplicar(`'consultora', null`)).rejects.toMatchObject({ code: '23514' });
+    const etapa = (valores: string) =>
+      naUnidade(unidadeA, (c) =>
+        c.query(
+          `insert into tarefa (unidade_id, titulo, responsavel_id, responsavel_consultora_id, aplicacao_de_roteiro_id, posicao_no_roteiro)
+           values ($1, 'Etapa', ${valores})`,
+          [unidadeA, aplicacao],
+        ),
+      );
+    await expect(etapa('null, null, $2, 0')).rejects.toMatchObject({ code: '23505' });
+    await expect(etapa('null, null, $2, null')).rejects.toMatchObject({ code: '23514' });
+    await expect(etapa('null, null, $2, 30')).rejects.toMatchObject({ code: '23514' });
+    await expect(etapa('gen_random_uuid(), gen_random_uuid(), $2, 1')).rejects.toMatchObject({ code: '23514' });
+    await expect(etapa('null, null, $2, 1')).resolves.toMatchObject({ rowCount: 1 });
+  });
+
+  it('roteiro: nome único na unidade sem diferença de maiúsculas e lista de etapas com tamanho limitado', async () => {
+    const unidade = randomUUID();
+    const inserir = (nome: string, etapas = '[]') =>
+      naUnidade(unidade, (c) =>
+        c.query(`insert into roteiro (unidade_id, nome, etapas) values ($1, $2, $3::jsonb)`, [unidade, nome, etapas]),
+      );
+    await inserir('Primeiros dias');
+    await expect(inserir('PRIMEIROS DIAS')).rejects.toMatchObject({ code: '23505' });
+    await expect(inserir('x')).rejects.toMatchObject({ code: '23514' });
+    await expect(inserir('Outro', '{}')).rejects.toMatchObject({ code: '23514' });
+    await expect(inserir('Outro', JSON.stringify(Array.from({ length: 31 }, () => ({}))))).rejects.toMatchObject({
+      code: '23514',
+    });
+  });
+});
+
 describe('verificação de segurança na partida do serviço', () => {
   it('aceita o papel da aplicação', async () => {
     await expect(verificarSegurancaDoBanco(app)).resolves.toBeUndefined();

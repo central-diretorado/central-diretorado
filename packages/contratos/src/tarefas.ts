@@ -4,8 +4,13 @@
  *
  * - Responsável e vínculo ficam guardados só pelo ID (ADR 0021). O nome vem, na tela, do serviço dono do
  *   dado: a identidade para pessoas; a equipe para consultoras e potenciais.
+ * - O responsável é uma pessoa com acesso à unidade (`responsavelId`) OU uma consultora da equipe
+ *   (`responsavelConsultoraId`), que pode ainda não ter login: um dos dois, nunca os dois. O acompanhante é uma
+ *   pessoa com acesso que segue a tarefa sem ser a responsável (ADR 0035).
  * - Concluir e reabrir têm rotas próprias. Tarefa concluída ou cancelada é somente leitura até ser reaberta,
  *   e o histórico de alterações guarda cada passo.
+ * - A tarefa que nasce de um roteiro do passo a passo (`aplicacaoDeRoteiroId`) segue as regras do roteiro: não
+ *   muda de vínculo e só é cancelada junto com o passo a passo (docs/servicos/execucao.md#passo-a-passo).
  */
 import { z } from './zod.js';
 import { idSchema, paginacaoQuerySchema } from './comum.js';
@@ -42,23 +47,45 @@ const campos = {
   descricao: textoOpcional(2000),
   prioridade: z.enum(PRIORIDADES_DA_TAREFA, { error: 'Prioridade inválida.' }),
   prazo: dataOpcionalSchema,
-  /** Pessoa com acesso à unidade (conta da identidade). Sem informar, ao criar, é quem cria. */
+  /**
+   * Pessoa com acesso à unidade (conta da identidade). Sem informar, ao criar, é quem cria, a não ser que a
+   * responsável seja uma consultora.
+   */
   responsavelId: idSchema.nullable().optional(),
+  /** Consultora da equipe responsável pela tarefa, com ou sem login. No lugar de `responsavelId`, nunca junto. */
+  responsavelConsultoraId: idSchema.nullable().optional(),
+  /** Pessoa com acesso à unidade que acompanha a tarefa (ex.: a diretora numa etapa "as duas" do passo a passo). */
+  acompanhanteId: idSchema.nullable().optional(),
   vinculo: vinculoSchema.nullable().optional(),
 };
 
-export const criarTarefaSchema = z.strictObject({
-  ...campos,
-  prioridade: campos.prioridade.default('media'),
-  estado: z.enum(ESTADOS_ABERTOS, { error: 'Estado inválido.' }).default('pendente'),
-});
+/** A tarefa tem uma responsável só: a pessoa com acesso ou a consultora. */
+const umResponsavelSo = (dados: { responsavelId?: string | null; responsavelConsultoraId?: string | null }) =>
+  !dados.responsavelId || !dados.responsavelConsultoraId;
+const mensagemDoResponsavel = {
+  message: 'Escolha uma responsável só: a pessoa com acesso ou a consultora.',
+  path: ['responsavelConsultoraId'],
+};
+
+export const criarTarefaSchema = z
+  .strictObject({
+    ...campos,
+    prioridade: campos.prioridade.default('media'),
+    estado: z.enum(ESTADOS_ABERTOS, { error: 'Estado inválido.' }).default('pendente'),
+  })
+  .refine(umResponsavelSo, mensagemDoResponsavel);
 export type CriarTarefa = z.input<typeof criarTarefaSchema>;
 export type CriarTarefaValidada = z.output<typeof criarTarefaSchema>;
 
+/**
+ * Edição. Informar uma responsável tira a outra: `responsavelId` limpa a consultora e `responsavelConsultoraId`
+ * limpa a pessoa com acesso (o serviço completa o que o corpo não diz).
+ */
 export const atualizarTarefaSchema = z
   .strictObject({ ...campos, estado: z.enum(ESTADOS_EDITAVEIS, { error: 'Estado inválido.' }) })
   .partial()
-  .refine((dados) => Object.keys(dados).length > 0, 'Envie ao menos um campo para alterar.');
+  .refine((dados) => Object.keys(dados).length > 0, 'Envie ao menos um campo para alterar.')
+  .refine(umResponsavelSo, mensagemDoResponsavel);
 export type AtualizarTarefa = z.input<typeof atualizarTarefaSchema>;
 export type AtualizarTarefaValidada = z.output<typeof atualizarTarefaSchema>;
 
@@ -101,7 +128,11 @@ export const tarefaSchema = z.object({
   /** Prazo antes de hoje com a tarefa aberta (calculado no fuso da unidade). */
   vencida: z.boolean(),
   responsavelId: z.uuid().nullable(),
+  responsavelConsultoraId: z.uuid().nullable(),
+  acompanhanteId: z.uuid().nullable(),
   vinculo: z.object({ tipo: z.enum(TIPOS_DE_VINCULO), id: z.uuid() }).nullable(),
+  /** O passo a passo de que a tarefa é uma etapa, quando nasceu de um roteiro. */
+  aplicacaoDeRoteiroId: z.uuid().nullable(),
   resultado: z.string().nullable(),
   concluidaEm: z.string().nullable(),
   criadoEm: z.string(),

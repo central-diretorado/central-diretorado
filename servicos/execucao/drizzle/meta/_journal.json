@@ -99,6 +99,20 @@
       "when": 1797606443905,
       "tag": "0013_eliminacao_de_titular",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798296531481,
+      "tag": "0014_passo_a_passo",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798296542424,
+      "tag": "0015_seguranca_passo_a_passo",
+      "breakpoints": true
     }
   ]
 }
