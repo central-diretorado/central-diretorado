@@ -44,7 +44,10 @@ export default async function PaginaReativacao({ searchParams }: PageProps<'/rea
     : 'todas';
   const atrasados = texto(parametros['atrasados']) === 'true';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
-  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DA_BASE_DA_REATIVACAO, {
+    ordenarPor: 'proximoContatoEm',
+    sentido: 'crescente',
+  });
 
   const [configuracao, resumo] = await Promise.all([
     buscarNaApi<ConfiguracaoDaReativacao>('/api/reativacao/configuracao'),

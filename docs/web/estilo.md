@@ -14,7 +14,8 @@ cartões de indicador, tabelas com cabeçalho rosa, chips de status, botões, fo
   em qualquer ponto. Rótulos curtos (papel, status) ficam sem ela, para não quebrarem no meio da palavra.
 - **Cabeçalho ordenável** (`componentes/CabecalhoOrdenavel.tsx`): o título da coluna é um link que põe `ordenarPor` e
   `sentido` na URL, e quem ordena é a API, na base inteira ([lista e ordenação](../api/referencia.md#listas-paginação-e-ordenação)).
-  O primeiro clique ordena crescente; o segundo, decrescente. Mudar a ordem volta à primeira página; a paginação e o
+  A coluna que a lista já segue (a ordem de sempre, o `padrao` do `lerOrdenacao`) aparece com a seta, e clicar nela
+  inverte o sentido; outra coluna começa crescente. Mudar a ordem volta à primeira página; a paginação e o
   formulário de filtros (`CamposDaOrdenacao`) mantêm a ordem. Funciona sem JavaScript. A tela lê a URL com
   `lerOrdenacao` (`lib/ordenacao.ts`) e a lista de colunas do contrato: valor desconhecido vira a ordem de sempre,
   sem erro na tela.

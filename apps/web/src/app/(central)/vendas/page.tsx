@@ -43,7 +43,10 @@ export default async function PaginaVendas({ searchParams }: PageProps<'/vendas'
   const todosOsMeses = texto(parametros['periodo']) === 'todos';
   const situacao = SITUACOES.includes(texto(parametros['situacao'])) ? texto(parametros['situacao']) : 'todas';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
-  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_VENDAS);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_VENDAS, {
+    ordenarPor: 'data',
+    sentido: 'decrescente',
+  });
 
   const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
   if (!todosOsMeses) consulta.set('mes', mes);

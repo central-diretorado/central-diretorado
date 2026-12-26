@@ -10,6 +10,9 @@ export interface Ordenacao<Coluna extends string = string> {
   sentido: SentidoDeOrdenacao;
 }
 
+/** Ordenação com a coluna dita: a lida da URL ou a ordem de sempre da lista. */
+export type OrdenacaoDefinida<Coluna extends string = string> = Required<Ordenacao<Coluna>>;
+
 /** O valor é um dos da lista (a coluna da tela, o sentido)? Parâmetro repetido na URL vem como lista e não é. */
 function estaNaLista<const Valores extends readonly string[]>(
   valores: Valores,
@@ -20,17 +23,20 @@ function estaNaLista<const Valores extends readonly string[]>(
 }
 
 /**
- * Lê a ordenação da URL, com as mesmas listas fechadas da API. URL adulterada (coluna que a lista não ordena, sentido
- * estranho, parâmetro repetido) deixa a lista na ordem de sempre, em vez de virar uma página de erro.
+ * Lê a ordenação da URL, com as mesmas listas fechadas da API. Sem ordenação na URL, vale `padrao`: a ordem de sempre
+ * da lista, dita como a coluna do cabeçalho que ela já segue (o nome das consultoras, a data das vendas). Assim o
+ * cabeçalho mostra a seta nessa coluna, e o primeiro clique nela inverte, em vez de não mudar nada. URL adulterada
+ * (coluna que a lista não ordena, sentido estranho, parâmetro repetido) também fica na ordem de sempre, em vez de
+ * virar uma página de erro.
  */
 export function lerOrdenacao<const Colunas extends readonly [string, ...string[]]>(
   parametros: Record<string, string | string[] | undefined>,
   colunas: Colunas,
-): Ordenacao<Colunas[number]> {
+  padrao: OrdenacaoDefinida<NoInfer<Colunas[number]>>,
+): OrdenacaoDefinida<Colunas[number]> {
   const ordenarPor = parametros['ordenarPor'];
   const sentido = parametros['sentido'] ?? 'crescente';
-  if (!estaNaLista(colunas, ordenarPor) || !estaNaLista(SENTIDOS_DE_ORDENACAO, sentido))
-    return { sentido: 'crescente' };
+  if (!estaNaLista(colunas, ordenarPor) || !estaNaLista(SENTIDOS_DE_ORDENACAO, sentido)) return padrao;
   return { ordenarPor, sentido };
 }
 

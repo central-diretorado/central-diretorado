@@ -56,7 +56,10 @@ export default async function PaginaTarefas({ searchParams }: PageProps<'/tarefa
   const vencidas = texto(parametros['vencidas']) === 'true';
   const vinculo = lerChaveDoVinculo(texto(parametros['vinculo']));
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
-  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_TAREFAS);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_TAREFAS, {
+    ordenarPor: 'prazo',
+    sentido: 'crescente',
+  });
 
   const consulta = new URLSearchParams({ estado, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);

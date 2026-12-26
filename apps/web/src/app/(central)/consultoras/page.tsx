@@ -28,7 +28,10 @@ export default async function PaginaConsultoras({ searchParams }: PageProps<'/co
     ? texto(parametros['situacao'])
     : 'ativas';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
-  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_CONSULTORAS);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_CONSULTORAS, {
+    ordenarPor: 'nome',
+    sentido: 'crescente',
+  });
 
   const consulta = new URLSearchParams({ situacao, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);

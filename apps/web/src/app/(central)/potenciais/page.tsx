@@ -36,7 +36,10 @@ export default async function PaginaPotenciais({ searchParams }: PageProps<'/pot
   const etapa = FILTROS_DE_ETAPA.includes(texto(parametros['etapa'])) ? texto(parametros['etapa']) : 'em_andamento';
   const atrasados = texto(parametros['atrasados']) === 'true';
   const pagina = Math.max(1, Number.parseInt(texto(parametros['pagina']), 10) || 1);
-  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_POTENCIAIS);
+  const ordenacao = lerOrdenacao(parametros, COLUNAS_ORDENAVEIS_DE_POTENCIAIS, {
+    ordenarPor: 'proximoContatoEm',
+    sentido: 'crescente',
+  });
 
   const consulta = new URLSearchParams({ etapa, pagina: String(pagina), tamanhoPagina: '20' });
   if (busca) consulta.set('busca', busca);
